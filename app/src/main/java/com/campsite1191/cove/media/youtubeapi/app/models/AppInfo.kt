@@ -13,7 +13,7 @@ open class AppInfo {
      * Path example: <b>/s/player/e49bfb00/tv-player-ias.vflset/tv-player-ias.js</b>
      */
     @RegExp("\"player_url\":\"(.*?)\"")
-    private var mPlayerUrl: String? = null
+    private var playerUrlValue: String? = null
 
     /**
      * Url for m=base script<br></br>
@@ -25,34 +25,34 @@ open class AppInfo {
         "\\.src = '(.*?m=base)'", // Cobalt path
         "\\.src = '(.*?)'; .\\.id = 'base-js'" // New Cobalt path
     )
-    private var mClientUrl: String? = null
+    private var clientUrlValue: String? = null
 
     /**
      * E.g. Cgs5azZUVjRoazRuNCiY8s6GBg%3D%3D
      */
     @RegExp("\"visitorData\":\"(.*?)\"")
-    private var mVisitorData: String? = null
+    private var visitorDataValue: String? = null
 
     /**
      * The TV poToken is bound to this id. E.g. wpeaWfYpTp8=
      */
     @RegExp("\"LIVING_ROOM_PO_TOKEN_ID\":\"(.*?)\"")
-    private var mLivingRoomPoTokenId: String? = null
+    private var livingRoomPoTokenIdValue: String? = null
 
-    open fun getLivingRoomPoTokenId(): String? = mLivingRoomPoTokenId?.replace("\\u003d", "=")
+    open val livingRoomPoTokenIdProp: String? get() = livingRoomPoTokenIdValue?.replace("\\u003d", "=")
 
-    open fun getPlayerUrl(): String? = ServiceHelper.tidyUrl(mPlayerUrl)
+    open val playerUrlProp: String? get() = ServiceHelper.tidyUrl(playerUrlValue)
 
-    open fun getClientUrl(): String? = ServiceHelper.tidyUrl(mClientUrl)
+    open val clientUrlProp: String? get() = ServiceHelper.tidyUrl(clientUrlValue)
 
-    open fun getVisitorData(): String? = mVisitorData
+    open val visitorDataProp: String? get() = visitorDataValue
 
     override fun equals(obj: Any?): Boolean {
         if (obj is AppInfo) {
-            return Helpers.equals(getPlayerUrl(), obj.getPlayerUrl()) &&
-                Helpers.equals(getClientUrl(), obj.getClientUrl()) &&
-                Helpers.equals(getVisitorData(), obj.getVisitorData()) &&
-                Helpers.equals(getLivingRoomPoTokenId(), obj.getLivingRoomPoTokenId())
+            return Helpers.equals(playerUrlProp, obj.playerUrlProp) &&
+                Helpers.equals(clientUrlProp, obj.clientUrlProp) &&
+                Helpers.equals(visitorDataProp, obj.visitorDataProp) &&
+                Helpers.equals(livingRoomPoTokenIdProp, obj.livingRoomPoTokenIdProp)
         }
 
         return super.equals(obj)

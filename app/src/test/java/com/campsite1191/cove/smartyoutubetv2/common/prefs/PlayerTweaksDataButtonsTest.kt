@@ -43,16 +43,16 @@ class PlayerTweaksDataButtonsTest {
 
     @Test
     fun onForANewUser() {
-        assertTrue(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
+        assertTrue(dataProp.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
         // Only the defaults: nothing to save (the storage sync would take the defaults for changes made here)
-        assertTrue(TextUtils.isEmpty(getPrefs().getProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA)))
+        assertTrue(TextUtils.isEmpty(prefsValue.getProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA)))
     }
 
     @Test
     fun turnedOnForTheSavedButtons() {
         saveButtons(OLD_BUTTONS or PlayerTweaksData.PLAYER_BUTTON_NEXT_FRAME.toLong())
 
-        val data = getData()
+        val data = dataProp
 
         assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
         // The others stay as they were
@@ -68,10 +68,10 @@ class PlayerTweaksDataButtonsTest {
     @Test
     fun turnedOffStaysOff() {
         saveButtons(OLD_BUTTONS)
-        getData().disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
+        dataProp.disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
         restart()
 
-        assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
+        assertFalse(dataProp.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
     }
 
     /**
@@ -79,28 +79,28 @@ class PlayerTweaksDataButtonsTest {
      */
     @Test
     fun turnedOffByANewUserStaysOff() {
-        getData().disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
+        dataProp.disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
         restart()
 
-        assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
+        assertFalse(dataProp.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
     }
 
     @Test
     fun eachAccountTurnsItOnOnce() {
         selectAccount(FIRST_ACCOUNT)
         saveButtons(OLD_BUTTONS)
-        getData().disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
+        dataProp.disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
         ShadowLooper.shadowMainLooper().idle() // saved before the account changes
 
         selectAccount(SECOND_ACCOUNT)
         saveButtons(OLD_BUTTONS)
 
         // Turned on for this one too, though the other one turned it off
-        assertTrue(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
+        assertTrue(dataProp.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
 
         selectAccount(FIRST_ACCOUNT)
 
-        assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
+        assertFalse(dataProp.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
     }
 
     /**
@@ -109,10 +109,10 @@ class PlayerTweaksDataButtonsTest {
      */
     @Test
     fun copiedSettingsKeepItOff() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
 
         selectAccount(FIRST_ACCOUNT)
-        getData().disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
+        dataProp.disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
         ShadowLooper.shadowMainLooper().idle() // saved before the account changes
 
         selectAccount(SECOND_ACCOUNT)
@@ -120,14 +120,14 @@ class PlayerTweaksDataButtonsTest {
         prefs.setProfileData(PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA, "")
         prefs.copyProfileData(FIRST_ACCOUNT)
 
-        assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
+        assertFalse(dataProp.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
     }
 
     @Test
     fun videoLinksOffForANewUser() {
-        assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS))
+        assertFalse(dataProp.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS))
         // Only the defaults: nothing to save
-        assertTrue(TextUtils.isEmpty(getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA)))
+        assertTrue(TextUtils.isEmpty(prefsValue.getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA)))
     }
 
     /**
@@ -137,7 +137,7 @@ class PlayerTweaksDataButtonsTest {
     fun videoLinksOnForTheButtonsOfTheTimestampsVersion() {
         saveTimestampsVersionButtons(OLD_BUTTONS)
 
-        val data = getData()
+        val data = dataProp
 
         assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS))
         assertFalse(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
@@ -147,16 +147,16 @@ class PlayerTweaksDataButtonsTest {
     @Test
     fun videoLinksTurnedOffStaysOff() {
         saveTimestampsVersionButtons(OLD_BUTTONS or PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
-        getData().disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS)
+        dataProp.disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS)
         restart()
 
-        val data = getData()
+        val data = dataProp
 
         assertFalse(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS))
         // The first field is kept as it was
         assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
         assertEquals(OLD_BUTTONS or PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong(), savedButtons())
-        assertEquals("0", getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA))
+        assertEquals("0", prefsValue.getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA))
     }
 
     /**
@@ -164,18 +164,18 @@ class PlayerTweaksDataButtonsTest {
      */
     @Test
     fun clocksButtonOffByDefaultAndSavedInTheSecondField() {
-        assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS))
+        assertFalse(dataProp.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS))
 
-        getData().enablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_CLOCKS)
+        dataProp.enablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_CLOCKS)
         restart()
 
-        val data = getData()
+        val data = dataProp
 
         assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS))
         assertFalse(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS))
         assertEquals(
             (PlayerTweaksData.PLAYER_BUTTON_CLOCKS ushr 32).toString(),
-            getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA)
+            prefsValue.getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA)
         )
     }
 
@@ -184,7 +184,7 @@ class PlayerTweaksDataButtonsTest {
      */
     @Test
     fun fieldsApart() {
-        val data = getData()
+        val data = dataProp
 
         data.enablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS)
         data.disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
@@ -203,7 +203,7 @@ class PlayerTweaksDataButtonsTest {
      */
     @Test
     fun allOffAndTheDefaultsBack() {
-        val data = getData()
+        val data = dataProp
 
         data.disablePlayerButtons(Long.MAX_VALUE)
 
@@ -222,10 +222,10 @@ class PlayerTweaksDataButtonsTest {
     @Test
     fun addedMarksOfEachField() {
         saveButtons(OLD_BUTTONS)
-        getData()
+        dataProp
 
-        assertEquals(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toString(), getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA))
-        assertTrue(TextUtils.isEmpty(getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_ADDED_DATA)))
+        assertEquals(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toString(), prefsValue.getProfileData(PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA))
+        assertTrue(TextUtils.isEmpty(prefsValue.getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_ADDED_DATA)))
     }
 
     /**
@@ -233,10 +233,10 @@ class PlayerTweaksDataButtonsTest {
      */
     @Test
     fun secondFieldSynced() {
-        val data = getData()
+        val data = dataProp
 
-        getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, "0")
-        getPrefs().onProfileDataSynced(setOf(PlayerTweaksData.PLAYER_BUTTONS2_DATA))
+        prefsValue.setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, "0")
+        prefsValue.onProfileDataSynced(setOf(PlayerTweaksData.PLAYER_BUTTONS2_DATA))
         ShadowLooper.shadowMainLooper().idle()
 
         assertFalse(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS))
@@ -259,10 +259,10 @@ class PlayerTweaksDataButtonsTest {
         private fun saveButtons(buttons: Long) {
             val values = arrayOfNulls<String>(BUTTONS_INDEX + 1)
             values[BUTTONS_INDEX] = buttons.toString()
-            getPrefs().setProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, Helpers.mergeData(*values))
-            getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA, "")
-            getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, "")
-            getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_ADDED_DATA, "")
+            prefsValue.setProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, Helpers.mergeData(*values))
+            prefsValue.setProfileData(PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA, "")
+            prefsValue.setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, "")
+            prefsValue.setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_ADDED_DATA, "")
             restart()
         }
 
@@ -272,40 +272,40 @@ class PlayerTweaksDataButtonsTest {
         private fun saveTimestampsVersionButtons(buttons: Long) {
             val values = arrayOfNulls<String>(BUTTONS_INDEX + 1)
             values[BUTTONS_INDEX] = buttons.toString()
-            getPrefs().setProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, Helpers.mergeData(*values))
-            getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA, PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toString())
-            getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, "")
-            getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_ADDED_DATA, "")
+            prefsValue.setProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, Helpers.mergeData(*values))
+            prefsValue.setProfileData(PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA, PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toString())
+            prefsValue.setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, "")
+            prefsValue.setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_ADDED_DATA, "")
             restart()
         }
 
         private fun savedButtons(): Long {
-            val split = Helpers.splitData(getPrefs().getProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA))
+            val split = Helpers.splitData(prefsValue.getProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA))
             return Helpers.parseInt(split, BUTTONS_INDEX, -1).toLong()
         }
 
         private fun selectAccount(account: Account?) {
             sAccount = account
-            getPrefs().onAccountChanged(account)
+            prefsValue.onAccountChanged(account)
         }
 
         private fun restart() {
             ShadowLooper.shadowMainLooper().idle()
             // Reads the saved values again, as the next start does, for the same account
-            getPrefs().onAccountChanged(sAccount)
+            prefsValue.onAccountChanged(sAccount)
         }
 
         private fun clearSaved() {
-            val prefs = getPrefs()
+            val prefs = prefsValue
             TestAccounts.clearSaved(prefs, PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA)
             TestAccounts.clearSaved(prefs, PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA)
             TestAccounts.clearSaved(prefs, PlayerTweaksData.PLAYER_BUTTONS2_DATA)
             TestAccounts.clearSaved(prefs, PlayerTweaksData.PLAYER_BUTTONS2_ADDED_DATA)
-            getPrefs().onAccountChanged(null) // reads the cleared values again
+            prefsValue.onAccountChanged(null) // reads the cleared values again
         }
 
-        private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        private fun getData(): PlayerTweaksData = PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val dataProp: PlayerTweaksData get() = PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication())
     }
 }

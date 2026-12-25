@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.annotation.NonNull
-import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import com.campsite1191.cove.di.AppDialogEntryPoint
@@ -33,9 +32,12 @@ import java.util.Stack
 import java.util.WeakHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 @Singleton
 class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
+    private val stateLock = ReentrantLock()
     private val context: Context = appContext
     private val viewMapping: MutableMap<Class<*>, Class<out Activity>> = HashMap()
     private val parentMapping: MutableMap<Class<out Activity>, Class<out Activity>> = HashMap()
@@ -53,7 +55,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
      * After the app is finished, unless it's started again before: the cached display metrics are reset too. On the main thread,
      * where the views take them.
      */
-    private val resetPresenters = Runnable {
+    private val resetPresenters: Runnable = {
         MotherActivity.invalidate()
     }
 
@@ -141,7 +143,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
 
     fun getView(activityClass: Class<out Activity>): Class<*>? = Helpers.getKey(viewMapping, activityClass)
 
-    fun getRootActivity(): Class<out Activity>? = rootActivity
+    val rootActivityValue: Class<out Activity>? get() = rootActivity
 
     /**
      * Use carefully<br></br>
@@ -261,7 +263,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
     private val topActivity: Class<out Activity>?
         get() = if (activityStack.isNotEmpty()) activityStack.peek() else null
 
-    fun setRoot(rootActivity: Class<out Activity>) {
+    fun updateRoot(rootActivity: Class<out Activity>) {
         this.rootActivity = rootActivity
     }
 
@@ -281,7 +283,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
         defaultTop = activity?.javaClass
     }
 
-    fun getBlockedTop(): Class<out Activity>? = defaultTop
+    val blockedTop: Class<out Activity>? get() = defaultTop
 
     fun removeTop(activity: Activity) {
         activityStack.remove(activity.javaClass)
@@ -309,7 +311,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
     fun isPlayerOnlyModeEnabled(): Boolean = isPlayerOnlyModeEnabled
 
     fun clearCaches() {
-        YouTubeServiceManager.instance().invalidateCache()
+        YouTubeServiceManager.instance.invalidateCache()
         // The poToken went with them: made again by the warm-up when the app is opened again (see MediaServiceManager#onCachesCleared)
         Utils.post { MediaServiceEntryPoint.from(context).onCachesCleared() }
         // Note, also deletes cached flags (internal cache)
@@ -345,7 +347,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
 
             // FIX: the mode kept after the player is the app's run's: the process outlives the exit, and the next launch switched the
             // display to the last video's mode before anything played (one after the process was ended didn't)
-            ModeSyncManager.instance().clearKeptMode()
+            ModeSyncManager.instance.clearKeptMode()
 
             activity.finishReally()
 
@@ -496,7 +498,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
 
     fun moveAppToForeground() {
         if (!Utils.isAppInForegroundFixed(context)) {
-            startView(SplashView::class.java)
+            startView(BrowseView::class.java)
         }
     }
 
@@ -514,11 +516,11 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
     fun cancelOnFinish() {
         Utils.removeCallbacks(resetPresenters)
 
-        synchronized(this) { onFinish?.clear() }
+        (stateLock).withLock { onFinish?.clear() }
     }
 
     fun addOnFinish(onFinish: Runnable) {
-        synchronized(this) {
+        (stateLock).withLock {
             val current = this.onFinish ?: Collections.newSetFromMap(WeakHashMap<Runnable, Boolean>()).also { this.onFinish = it }
 
             current.add(onFinish)
@@ -526,7 +528,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
     }
 
     private fun runOnFinish() {
-        val callbacks = synchronized(this) { onFinish?.toList() } ?: return
+        val callbacks = (stateLock).withLock { onFinish?.toList() } ?: return
 
         callbacks.forEach { it.run() }
     }

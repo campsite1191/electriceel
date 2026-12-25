@@ -101,7 +101,7 @@ class PlaylistOptionsTest {
 
     private fun isChecked(options: List<OptionItem>, title: String): Boolean {
         for (option in options) {
-            if (title == option.getTitle()?.toString()) {
+            if (title == option.titleProp?.toString()) {
                 return option.isSelected()
             }
         }
@@ -109,7 +109,7 @@ class PlaylistOptionsTest {
         return false
     }
 
-    private fun titles(options: List<OptionItem>): List<String?> = options.map { it.getTitle()?.toString() }
+    private fun titles(options: List<OptionItem>): List<String?> = options.map { it.titleProp?.toString() }
 
     private fun video(): Video = Video().apply { videoId = "video1" }
 

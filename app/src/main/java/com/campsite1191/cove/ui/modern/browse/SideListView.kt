@@ -1,5 +1,4 @@
 package com.campsite1191.cove.ui.modern.browse
-
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
@@ -44,6 +43,7 @@ import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.common.sentenceCase
 import com.campsite1191.cove.ui.modern.compose.CoveTheme
 
+
 /**
  * Page with a title, a list on the start side and a videos grid on the end side (channels).<br></br>
  * The list is shown only when it's ready, the spinner covers the grid area only and the tiles fade in.
@@ -59,7 +59,7 @@ abstract class SideListView(
     Section,
     Section.LoadingHost {
     // Kept a field: the Java subclasses of this class read it
-    protected val mGrid: GridView
+    protected val grid: GridView
     private val column: FrameLayout
     private val spinner: ProgressBar
     private val gridShift: Int
@@ -70,7 +70,7 @@ abstract class SideListView(
     private var state: View? by mutableStateOf(null)
     private var columnReady: Boolean by mutableStateOf(false)
     private var collapsed: Boolean by mutableStateOf(false)
-    private val showSpinnerRunnable = Runnable { spinner.visibility = View.VISIBLE }
+    private val showSpinnerRunnable: Runnable = { spinner.visibility = View.VISIBLE }
 
     init {
         clipChildren = false
@@ -85,13 +85,13 @@ abstract class SideListView(
 
         val gridLeft = res.getDimensionPixelSize(R.dimen.subs_grid_left)
 
-        mGrid = GridView(context, presenter)
-        mGrid.setContentLeft(gridLeft)
-        mGrid.setSoftReplace(true)
+        grid = GridView(context, presenter)
+        grid.updateContentLeft(gridLeft)
+        grid.updateSoftReplace(true)
         // While the grid has the focus the list slides out and the grid takes the content start: every column is fully visible
         gridShift = res.getDimensionPixelSize(R.dimen.content_left) - gridLeft
         columnShift = -res.getDimensionPixelSize(R.dimen.subs_divider_left)
-        gridWidth = gridLeft + mGrid.getColumnsWidth() + res.getDimensionPixelSize(R.dimen.tile_gap)
+        gridWidth = gridLeft + grid.columnsWidth + res.getDimensionPixelSize(R.dimen.tile_gap)
 
         // Centered on the grid columns
         spinner = Spinner.create(context)
@@ -110,12 +110,12 @@ abstract class SideListView(
      * Empty or error state of the shown item (e.g. a channel without videos) in place of the videos: the list stays.
      */
     fun showState(state: View) {
-        val hadFocus = mGrid.hasFocus() || this.state?.hasFocus() == true
+        val hadFocus = grid.hasFocus() || this.state?.hasFocus() == true
         clearState()
         this.state = state
         state.setPadding(0, 0, 0, 0)
         state.layoutParams = ViewGroup.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
-        mGrid.visibility = View.INVISIBLE
+        grid.visibility = View.INVISIBLE
 
         if (hadFocus && !StatePage.focus(state)) {
             focusColumn()
@@ -126,7 +126,7 @@ abstract class SideListView(
         val state = this.state
         if (state != null) {
             this.state = null
-            mGrid.visibility = View.VISIBLE
+            grid.visibility = View.VISIBLE
         }
     }
 
@@ -140,7 +140,7 @@ abstract class SideListView(
     override fun requestChildFocus(child: View?, focused: View?) {
         super.requestChildFocus(child, focused)
         // The grid is nested in Compose: the focused view can be one of its tiles rather than the grid itself
-        updateCollapsed(isWithin(focused, mGrid))
+        updateCollapsed(isWithin(focused, grid))
     }
 
     /**
@@ -153,7 +153,7 @@ abstract class SideListView(
     /**
      * The view of the start side list.
      */
-    protected fun setColumn(column: View) {
+    protected fun updateColumn(column: View) {
         this.column.addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
@@ -172,7 +172,7 @@ abstract class SideListView(
      * The start key from the first grid column goes to the list, not to the rail.
      * @return true if the focus moved
      */
-    fun onStartEdge(): Boolean = mGrid.hasFocus() && isColumnShown() && focusColumn()
+    fun onStartEdge(): Boolean = grid.hasFocus() && isColumnShown() && focusColumn()
 
     protected abstract fun focusColumn(): Boolean
 
@@ -185,7 +185,7 @@ abstract class SideListView(
             postDelayed(showSpinnerRunnable, SPINNER_DELAY_MS)
         } else {
             spinner.visibility = View.GONE
-            mGrid.onLoadFinished()
+            grid.onLoadFinished()
         }
     }
 
@@ -194,23 +194,23 @@ abstract class SideListView(
         removeCallbacks(showSpinnerRunnable)
     }
 
-    override fun getView(): View = this
+    override val view: View get() = this
 
     override fun clear() {
         clearState()
-        mGrid.clear()
+        grid.clear()
     }
 
-    override fun isEmpty(): Boolean = mGrid.isEmpty()
+    override fun isEmpty(): Boolean = grid.isEmpty()
 
-    override fun getPosition(): Int = mGrid.getPosition()
+    override val positionValue: Int get() = grid.positionValue
 
-    override fun setPosition(index: Int) {
-        mGrid.setPosition(index)
+    override fun updatePosition(index: Int) {
+        grid.updatePosition(index)
     }
 
     override fun selectItem(item: Video?) {
-        mGrid.selectItem(item)
+        grid.selectItem(item)
     }
 
     /**
@@ -292,7 +292,7 @@ abstract class SideListView(
                     .fillMaxHeight()
                     .graphicsLayer { translationX = gridTranslation }
             ) {
-                AndroidView(factory = { mGrid }, modifier = Modifier.fillMaxSize())
+                AndroidView(factory = { grid }, modifier = Modifier.fillMaxSize())
             }
 
             val shownState = state

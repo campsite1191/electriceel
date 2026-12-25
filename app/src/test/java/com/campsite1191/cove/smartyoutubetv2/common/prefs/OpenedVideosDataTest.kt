@@ -22,35 +22,35 @@ class OpenedVideosDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
     }
 
     @Test
     fun openedVideosAreShownByDefault() {
-        assertFalse(getData().isHidden)
+        assertFalse(dataProp.isHidden)
     }
 
     @Test
     fun valueSurvivesRestart() {
-        getData().isHidden = true
+        dataProp.isHidden = true
         ShadowLooper.shadowMainLooper().idle() // saved right away
-        getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
+        prefsValue.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        assertTrue(getData().isHidden)
+        assertTrue(dataProp.isHidden)
     }
 
     @Test
     fun eachAccountHasItsOwnValue() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
 
         prefs.onAccountChanged(TestAccounts.FIRST)
         data.isHidden = true
@@ -67,11 +67,11 @@ class OpenedVideosDataTest {
     }
 
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), OpenedVideosData::class.java.simpleName)
-        getPrefs().onAccountChanged(null) // reads the cleared values again
+        TestAccounts.clearSaved(prefsValue, OpenedVideosData::class.java.simpleName)
+        prefsValue.onAccountChanged(null) // reads the cleared values again
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): OpenedVideosData = OpenedVideosDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: OpenedVideosData get() = OpenedVideosDataEntryPoint.from(RuntimeEnvironment.getApplication())
 }

@@ -137,7 +137,7 @@ class DefaultSabrChunkSourceLiveTest {
     @Test
     fun aLiveRequestAnsweredWithNoSegmentTellsItsWait() {
         val told = longArrayOf(-1, -1)
-        DefaultSabrChunkSource.setLiveHeadWaitListener(object : DefaultSabrChunkSource.LiveHeadWaitListener {
+        DefaultSabrChunkSource.updateLiveHeadWaitListener(object : DefaultSabrChunkSource.LiveHeadWaitListener {
             override fun onLiveHeadWait(trackType: Int, waitMs: Long) {
                 told[0] = trackType.toLong()
                 told[1] = waitMs
@@ -159,7 +159,7 @@ class DefaultSabrChunkSourceLiveTest {
             assertEquals(C.TRACK_TYPE_AUDIO.toLong(), told[0])
             assertEquals(1_000L, told[1]) // a quarter of the 4 s segments
         } finally {
-            DefaultSabrChunkSource.setLiveHeadWaitListener(null)
+            DefaultSabrChunkSource.updateLiveHeadWaitListener(null)
         }
     }
 

@@ -44,7 +44,7 @@ class PlaybackSession(private val context: Context, buttons: List<CommandButton>
     /**
      * Builds the session for the first player, then swaps the player of the kept one.
      */
-    fun setPlayer(player: Player) {
+    fun updatePlayer(player: Player) {
         val current = session
 
         if (current == null) {

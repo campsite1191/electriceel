@@ -11,10 +11,10 @@ import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.Noti
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.NotificationMediaItem
 
 internal open class NotificationsServiceInt {
-    private val mService: NotificationsApi = RetrofitHelper.create(NotificationsApi::class.java)
+    private val service: NotificationsApi = RetrofitHelper.create(NotificationsApi::class.java)
 
-    open fun getItems(): MediaGroup? {
-        val result = mService.getNotifications(NotificationsApiHelper.getNotificationsQuery())
+    open val items: MediaGroup? get() {
+        val result = service.getNotifications(NotificationsApiHelper.notificationsQuery)
 
         return RetrofitHelper.getWithErrors(result)?.let { NotificationsMediaGroup(it) }
     }
@@ -27,7 +27,7 @@ internal open class NotificationsServiceInt {
 
     open fun modifyNotification(notificationState: NotificationState?) {
         if (notificationState is NotificationStateImpl) {
-            notificationState.setSelected()
+            notificationState.updateSelected()
 
             // if (!notificationState.isSubscribed) {
             //    ActionsService.instance().subscribe(notificationState.channelId, notificationState.params)
@@ -37,7 +37,7 @@ internal open class NotificationsServiceInt {
             // changed as it is. Not the state of the video's info, as the channel can be unsubscribed since (see ActionsServiceWrapper).
             val channelId = notificationState.channelId
             if (channelId == null || !ChannelGroupServiceImpl.isSubscribed(channelId)) {
-                ActionsServiceWrapper.instance().subscribe(channelId, notificationState.params)
+                ActionsServiceWrapper.instance.subscribe(channelId, notificationState.params)
             }
 
             modifyNotification(notificationState.stateParams)
@@ -49,7 +49,7 @@ internal open class NotificationsServiceInt {
             return
         }
 
-        val result = mService.getHideNotification(NotificationsApiHelper.getHideNotificationQuery(hideNotificationToken))
+        val result = service.getHideNotification(NotificationsApiHelper.getHideNotificationQuery(hideNotificationToken))
 
         RetrofitHelper.get(result)
     }
@@ -59,7 +59,7 @@ internal open class NotificationsServiceInt {
             return
         }
 
-        val result = mService.getModifyNotification(NotificationsApiHelper.getModifyNotificationQuery(modifyNotificationParams))
+        val result = service.getModifyNotification(NotificationsApiHelper.getModifyNotificationQuery(modifyNotificationParams))
 
         RetrofitHelper.getWithErrors(result)
     }

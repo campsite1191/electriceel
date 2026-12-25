@@ -9,7 +9,6 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.di.AppDialogEntryPoint
@@ -35,15 +34,15 @@ import com.campsite1191.cove.util.helpers.Helpers
 open class AutoFrameRateController :
     BasePlayerController(),
     AutoFrameRateListener {
-    private var mAutoFrameRateHelper: AutoFrameRateHelper? = null
-    private val mModeSyncManager: ModeSyncManager
-    private val mApplyAfr = Runnable { applyAfr() }
-    private val mOnFrameRateMeasured = Runnable { onFrameRateMeasured() }
-    private val mCheckSystemSwitch = Runnable { checkSystemSwitch() }
-    private val mCheckTrack = Runnable {
-        val player = getPlayer()
+    private var autoFrameRateHelperValue: AutoFrameRateHelper? = null
+    private val modeSyncManager: ModeSyncManager
+    private val applyAfrValue: Runnable = { applyAfr() }
+    private val onFrameRateMeasuredValue: Runnable = { onFrameRateMeasured() }
+    private val checkSystemSwitchValue: Runnable = { checkSystemSwitch() }
+    private val checkTrack: Runnable = {
+        val player = playerProp
         if (player != null) {
-            onTrackChanged(player.getVideoFormat())
+            onTrackChanged(player.videoFormatValue)
         }
     }
 
@@ -52,120 +51,120 @@ open class AutoFrameRateController :
      * e.g. HDMI QMS) before the AFR is applied (see checkSystemSwitch): null for none
      */
     @Nullable
-    private var mSystemSwitchMode: Mode? = null
+    private var systemSwitchMode: Mode? = null
 
     /**
      * The video's track changed while held or paused, or during a switch (see onTrackChanged): looked at again once let go
      */
-    private var mIsTrackCheckPending = false
+    private var isTrackCheckPending = false
 
     /**
      * The hold for a switch timed out while the switch went on (see countModeSwitch): counted as not reported once it ends unreported
      */
-    private var mIsUnconfirmedPending = false
+    private var isUnconfirmedPending = false
 
     /**
      * The AFR was on when last applied (see applyAfr): turned off since, the display is restored (see onViewResumed)
      */
-    private var mWasAfrEnabled = false
+    private var wasAfrEnabled = false
 
     /**
      * The AFR waits for the video's frame rate timed till then at most (see SystemClock#uptimeMillis)
      */
-    private var mFrameRateWaitEndMs = 0L
+    private var frameRateWaitEndMs = 0L
 
     /**
      * The AFR is applied once the video's frame rate is timed (see isFrameRateAwaited)
      */
-    private var mIsFrameRateAwaited = false
+    private var isFrameRateAwaitedValue = false
 
     /**
      * The video's frame rate was timed while held or paused (see onFrameRateMeasured): looked at again once let go (see
      * checkFrameRateAgain)
      */
-    private var mIsFrameRateCheckPending = false
-    private val mApplyAfrStop = Runnable { applyAfrStop() }
-    private var mIsPlay = false
+    private var isFrameRateCheckPending = false
+    private val applyAfrStopValue: Runnable = { applyAfrStop() }
+    private var isPlay = false
 
     /**
      * The playback was blocked for the pause chosen by the user (see savePlayback, maybePausePlayback): restorePlayback undoes it
      */
-    private var mIsPlayBlocked = false
-    private var mIsHeld = false
+    private var isPlayBlocked = false
+    private var isHeld = false
 
     /**
      * A frame rate hint other than none was given to the player, and not cleared since (see updateFrameRateHint)
      */
-    private var mIsFrameRateHintSent = false
+    private var isFrameRateHintSentValue = false
 
     /**
      * The mode the app last asked the display for, till it's reported (see onModeEnd)
      */
     @Nullable
-    private var mRequestedMode: Mode? = null
+    private var requestedModeValue: Mode? = null
 
     /**
      * Android said the switch to mRequestedMode is seamless (see onModeStart)
      */
-    private var mIsRequestedSeamless = false
+    private var isRequestedSeamless = false
 
     /**
      * Since when the playback is held (elapsed realtime, see holdPlayback)
      */
-    private var mHeldSinceMs = 0L
-    private var mIsHeldPlay = false
+    private var heldSinceMs = 0L
+    private var isHeldPlay = false
 
     /**
      * The display mode will switch for the video loaded (see isModeSwitchComing), worked out once as it loads
      */
-    private var mIsSwitchComing = false
+    private var isSwitchComing = false
 
     /**
      * The mode the display switched to for the video (see onModeEnd), null if none: a cancel while it's in it doesn't undo it on the
      * overlay (see onModeCancel)
      */
-    private var mSwitchedMode: Mode? = null
+    private var switchedMode: Mode? = null
 
     /**
      * The video is loaded (see onVideoLoaded): its format is the one played, not the previous video's (see onPlayerShown)
      */
-    private var mIsVideoLoaded = false
+    private var isVideoLoaded = false
 
     /**
      * The AFR is skipped for the video's frame rate, or the refresh rate it would have (see getFrameRateSkipped,
      * getRefreshRateSkipped), worked out with the display's modes read (see updateHintAndBackend)
      */
-    private var mRateSkipped: String? = null
-    private val mReleasePlayback = Runnable { releasePlayback(MODE_SWITCH_TIMED_OUT) }
+    private var rateSkipped: String? = null
+    private val releasePlaybackValue: Runnable = { releasePlayback(MODE_SWITCH_TIMED_OUT) }
 
     /**
      * How the hold ends after its margin (see mReleasePlaybackAfterMargin): the switch reported, or made by the system
      */
-    private var mMarginReleaseHow: String = MODE_SWITCH_REPORTED
-    private val mReleasePlaybackAfterMargin = Runnable { releasePlayback(mMarginReleaseHow) }
-    private var mStateController: VideoStateController? = null
-    private var mHQDialogController: HQDialogController? = null
-    private val mPlaybackResumeHandler = Runnable {
-        if (getPlayer() != null) {
+    private var marginReleaseHow: String = MODE_SWITCH_REPORTED
+    private val releasePlaybackAfterMargin: Runnable = { releasePlayback(marginReleaseHow) }
+    private var stateControllerValue: VideoStateController? = null
+    private var hQDialogController: HQDialogController? = null
+    private val playbackResumeHandler: Runnable = {
+        if (playerProp != null) {
             restorePlayback("pause over")
         }
     }
 
     init {
-        mModeSyncManager = ModeSyncManager.instance()
+        modeSyncManager = ModeSyncManager.instance
     }
 
     /**
      * The app's helper, made when first needed: a subclass is built before its context is set (see setAltContext), and the helper
      * is a singleton of the app graph.
      */
-    private fun getAutoFrameRateHelper(): AutoFrameRateHelper {
-        var helper = mAutoFrameRateHelper
+    private val autoFrameRateHelper: AutoFrameRateHelper get() {
+        var helper = autoFrameRateHelperValue
 
         if (helper == null) {
-            helper = AutoFrameRateHelperEntryPoint.from(checkNotNull(getContext()) { "No context" })
-            helper.setListener(this)
-            mAutoFrameRateHelper = helper
+            helper = AutoFrameRateHelperEntryPoint.from(checkNotNull(contextValue) { "No context" })
+            helper.updateListener(this)
+            autoFrameRateHelperValue = helper
         }
 
         return helper
@@ -175,14 +174,14 @@ open class AutoFrameRateController :
         // The display left in the last video's mode (see keepOrClearMode) is not the original: the one before stays. FIX: with the AFR
         // on only: with it off the display was read, and the boot resolution written, at each player start. Saved once it's turned
         // on, before its first switch (see applyAfr).
-        if (getPlayerData().isAfrEnabled &&
-            (!mModeSyncManager.isKeepingMode() || getAutoFrameRateHelper().getOriginalMode() == null)
+        if (playerData.isAfrEnabled &&
+            (!modeSyncManager.isKeepingMode() || autoFrameRateHelper.originalModeValue == null)
         ) {
-            getAutoFrameRateHelper().saveOriginalState(getActivity())
+            autoFrameRateHelper.saveOriginalState(activity)
         }
-        FrameRateMeter.setOnMeasured(mOnFrameRateMeasured)
-        mStateController = getController(VideoStateController::class.java)
-        mHQDialogController = getController(HQDialogController::class.java)
+        FrameRateMeter.updateOnMeasured(onFrameRateMeasuredValue)
+        stateControllerValue = getController(VideoStateController::class.java)
+        hQDialogController = getController(HQDialogController::class.java)
     }
 
     override fun onViewResumed() {
@@ -191,7 +190,7 @@ open class AutoFrameRateController :
 
         // FIX: the AFR turned off elsewhere (e.g. in the settings) while the player was away: the display stayed in the video's mode,
         // and the surface told its frame rate on, till the next video. With the AFR off all along, nothing.
-        if (mIsVideoLoaded && mWasAfrEnabled && getPlayer() != null && !getPlayerData().isAfrEnabled) {
+        if (isVideoLoaded && wasAfrEnabled && playerProp != null && !playerData.isAfrEnabled) {
             applyAfr()
         }
 
@@ -202,11 +201,11 @@ open class AutoFrameRateController :
      * The AFR's settings, from the user's (see PlayerData): no call to the system
      */
     private fun syncSettings() {
-        getAutoFrameRateHelper().setFpsCorrectionEnabled(getPlayerData().isAfrFpsCorrectionEnabled)
-        getAutoFrameRateHelper().setResolutionSwitchEnabled(getPlayerData().isAfrResSwitchEnabled, false)
-        getAutoFrameRateHelper().setDoubleRefreshRateEnabled(getPlayerData().isDoubleRefreshRateEnabled)
-        getAutoFrameRateHelper().setSkip24RateEnabled(getPlayerData().isSkip24RateEnabled)
-        getAutoFrameRateHelper().setSkippedRefreshRates(getPlayerData().afrSkipRefreshRates)
+        autoFrameRateHelper.updateFpsCorrectionEnabled(playerData.isAfrFpsCorrectionEnabled)
+        autoFrameRateHelper.updateResolutionSwitchEnabled(playerData.isAfrResSwitchEnabled, false)
+        autoFrameRateHelper.updateDoubleRefreshRateEnabled(playerData.isDoubleRefreshRateEnabled)
+        autoFrameRateHelper.updateSkip24RateEnabled(playerData.isSkip24RateEnabled)
+        autoFrameRateHelper.updateSkippedRefreshRates(playerData.afrSkipRefreshRates)
     }
 
     /**
@@ -217,11 +216,11 @@ open class AutoFrameRateController :
      */
     fun onPlayerShown() {
         // FIX: the surface's frame rate cleared in PIP (see onPlayerHidden) is told again
-        if (mIsVideoLoaded && getPlayer() != null && !isFrameRateHintSent() && isFrameRateTold()) {
+        if (isVideoLoaded && playerProp != null && !isFrameRateHintSent() && isFrameRateTold()) {
             updateHintAndBackend()
         }
 
-        if (!mIsVideoLoaded || getPlayer() == null || mStateController == null || mIsHeld || mIsPlayBlocked || !isVideoModeMissing()) {
+        if (!isVideoLoaded || playerProp == null || stateControllerValue == null || isHeld || isPlayBlocked || !isVideoModeMissing()) {
             return
         }
 
@@ -236,15 +235,15 @@ open class AutoFrameRateController :
      * screen (see onPlayerShown).
      */
     fun onPlayerHidden() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        Utils.removeCallbacks(mApplyAfr)
-        Utils.removeCallbacks(mCheckSystemSwitch)
-        mSystemSwitchMode = null
+        Utils.removeCallbacks(applyAfrValue)
+        Utils.removeCallbacks(checkSystemSwitchValue)
+        systemSwitchMode = null
         cancelPendingSwitch()
-        mRequestedMode = null
+        requestedModeValue = null
         restorePlayback("player hidden")
         releasePlayback("player hidden")
         updateFrameRateHint(null)
@@ -257,8 +256,8 @@ open class AutoFrameRateController :
      */
     private fun applyAfrAgain() {
         cancelPendingSwitch()
-        mSystemSwitchMode = null // not the load's
-        mIsSwitchComing = true
+        systemSwitchMode = null // not the load's
+        isSwitchComing = true
         savePlayback()
         maybeHoldPlayback()
         applyAfrDelayed()
@@ -270,7 +269,7 @@ open class AutoFrameRateController :
      */
     @VisibleForTesting
     open fun isPlayerShown(): Boolean {
-        val activity = getActivity()
+        val activity = activity
 
         return activity != null && UhdHelper.isWindowShown(activity.window)
     }
@@ -279,7 +278,7 @@ open class AutoFrameRateController :
      * The app's AFR is on for the video, and the display isn't in its mode (see onPlayerShown)
      */
     @VisibleForTesting
-    open fun isVideoModeMissing(): Boolean = isAppAfrActive() && getAutoFrameRateHelper().isModeSwitchNeeded(getPlayer()!!.getVideoFormat())
+    open fun isVideoModeMissing(): Boolean = isAppAfrActive() && autoFrameRateHelper.isModeSwitchNeeded(requireNotNull(playerProp).videoFormatValue)
 
     /**
      * FIX: a pause or hold of the previous video's (e.g. Next pressed during it) is let go before this one's restored play state (see
@@ -287,21 +286,21 @@ open class AutoFrameRateController :
      */
     override fun onNewVideo(item: Video?) {
         dropPlaybackBlocks()
-        mIsVideoLoaded = false
-        mRateSkipped = null
+        isVideoLoaded = false
+        rateSkipped = null
         // Asked for the previous video (see onPlayerShown): this one's asked for at its load (see onVideoLoaded)
-        Utils.removeCallbacks(mApplyAfr)
-        mIsFrameRateAwaited = false
-        mIsFrameRateCheckPending = false
-        mIsTrackCheckPending = false
-        Utils.removeCallbacks(mCheckSystemSwitch)
-        mSystemSwitchMode = null
+        Utils.removeCallbacks(applyAfrValue)
+        isFrameRateAwaitedValue = false
+        isFrameRateCheckPending = false
+        isTrackCheckPending = false
+        Utils.removeCallbacks(checkSystemSwitchValue)
+        systemSwitchMode = null
 
         // FIX: the previous video's switch, still pending, is no longer waited for: its late report ended this video's hold, and the
         // overlay told it for this video. This video asks for its own (see applyAfr). FIX: whether or not one is known as asked for: a
         // restore that went no further (e.g. no window, see restoreAfr) forgot the one in progress, whose late report ended the hold.
         cancelPendingSwitch()
-        mRequestedMode = null
+        requestedModeValue = null
     }
 
     /**
@@ -309,36 +308,36 @@ open class AutoFrameRateController :
      */
     @VisibleForTesting
     open fun cancelPendingSwitch() {
-        mIsUnconfirmedPending = false // not known if the display would have reported it
-        getAutoFrameRateHelper().cancelPendingSwitch()
+        isUnconfirmedPending = false // not known if the display would have reported it
+        autoFrameRateHelper.cancelPendingSwitch()
     }
 
     override fun onVideoLoaded(item: Video?) {
-        mSwitchedMode = null
-        mFrameRateWaitEndMs = SystemClock.uptimeMillis() + FRAME_RATE_WAIT_MS
-        mIsFrameRateCheckPending = false
-        mIsTrackCheckPending = false
+        switchedMode = null
+        frameRateWaitEndMs = SystemClock.uptimeMillis() + FRAME_RATE_WAIT_MS
+        isFrameRateCheckPending = false
+        isTrackCheckPending = false
         // FIX: the AFR daemon's stop for the engine released (see onEngineReleased) isn't sent once a video is loaded: it switched the
         // display back, and the start (see applyAfr) to the video's mode again
-        Utils.removeCallbacks(mApplyAfrStop)
+        Utils.removeCallbacks(applyAfrStopValue)
         // Before the first frame: a switch the system makes for the surface's frame rate is made before the video plays
         val targetMode = updateHintAndBackend()
 
         // A block left over without a new video (e.g. the same one loaded again): the play state the load skipped for it, and the
         // controls with it, are restored as it's let go (see VideoStateController#blockPlay)
-        val isBlocked = mIsHeld || mIsPlayBlocked
+        val isBlocked = isHeld || isPlayBlocked
 
-        val stateController = mStateController
+        val stateController = stateControllerValue
         if (isBlocked && stateController != null) {
             // FIX: the play state the hold or pause saved: the player's pause event for it (see VideoStateController#onPause) took its
             // place, and the video loaded again stayed paused
-            stateController.setPlayEnabled(getSavedPlay())
+            stateController.updatePlayEnabled(savedPlay)
         }
 
-        mIsVideoLoaded = true
+        isVideoLoaded = true
         // FIX: not with the player hidden (e.g. background playback after Home): Android doesn't switch the display for it, so each video
         // start was paused till the hold's timeout (5 s), and counted as a switch not reported, which cut the hold short after
-        mIsSwitchComing = isPlayerShown() && isModeSwitchComing(targetMode)
+        isSwitchComing = isPlayerShown() && isModeSwitchComing(targetMode)
 
         // FIX: keep the player's play blocks until maybeHoldPlayback() / updatePlayBlock() below: if a new block is taken,
         // the pending play state isn't restored between blocks; if none is taken, updatePlayBlock() lets go and restores the
@@ -351,11 +350,11 @@ open class AutoFrameRateController :
 
         // FIX: a switch the system makes for the surface's frame rate (seamless, e.g. HDMI QMS) is looked for till the AFR is applied:
         // the video was held half a second for one made at once, and it was told as no switch (see onModeCancel)
-        Utils.removeCallbacks(mCheckSystemSwitch)
-        mSystemSwitchMode = if (mIsSwitchComing && isFrameRateHintSent() && (mIsHeld || mIsPlayBlocked)) targetMode else null
+        Utils.removeCallbacks(checkSystemSwitchValue)
+        systemSwitchMode = if (isSwitchComing && isFrameRateHintSent() && (isHeld || isPlayBlocked)) targetMode else null
 
-        if (mSystemSwitchMode != null) {
-            Utils.postDelayed(mCheckSystemSwitch, SYSTEM_SWITCH_CHECK_MS)
+        if (systemSwitchMode != null) {
+            Utils.postDelayed(checkSystemSwitchValue, SYSTEM_SWITCH_CHECK_MS)
         }
 
         // Sometimes AFR is not working on activity startup. Trying to fix with delay.
@@ -368,16 +367,16 @@ open class AutoFrameRateController :
      * now, not once its delay is over (see applyAfrDelayed)
      */
     private fun checkSystemSwitch() {
-        if (mSystemSwitchMode == null || (!mIsHeld && !mIsPlayBlocked) || getPlayer() == null) {
+        if (systemSwitchMode == null || (!isHeld && !isPlayBlocked) || playerProp == null) {
             return
         }
 
-        if (UhdHelper.isSameMode(getCurrentMode(), mSystemSwitchMode)) {
+        if (UhdHelper.isSameMode(currentModeValue, systemSwitchMode)) {
             Log.d(TAG, "The system switched the display for the video: applying the AFR now")
-            Utils.removeCallbacks(mApplyAfr)
+            Utils.removeCallbacks(applyAfrValue)
             applyAfr()
         } else {
-            Utils.postDelayed(mCheckSystemSwitch, SYSTEM_SWITCH_CHECK_MS)
+            Utils.postDelayed(checkSystemSwitchValue, SYSTEM_SWITCH_CHECK_MS)
         }
     }
 
@@ -385,24 +384,24 @@ open class AutoFrameRateController :
      * The system switched the display to the video's mode for the surface's frame rate before the AFR was applied (see
      * mSystemSwitchMode)
      */
-    private fun isSystemSwitchMade(): Boolean = mSystemSwitchMode != null && mSwitchedMode == null && UhdHelper.isSameMode(getCurrentMode(), mSystemSwitchMode)
+    private fun isSystemSwitchMade(): Boolean = systemSwitchMode != null && switchedMode == null && UhdHelper.isSameMode(currentModeValue, systemSwitchMode)
 
     /**
      * Told and let go as a switch reported (see onModeEnd), Android's own being seamless: the user's pause from it, and "Automatic" a
      * moment for the TV
      */
     private fun onSystemSwitchMade() {
-        val mode = getCurrentMode()
-        mSystemSwitchMode = null
-        mRequestedMode = null
+        val mode = currentModeValue
+        systemSwitchMode = null
+        requestedModeValue = null
         keepOrClearMode(mode)
-        mSwitchedMode = mode
+        switchedMode = mode
 
-        if (mIsPlayBlocked) {
+        if (isPlayBlocked) {
             maybePausePlayback()
         }
 
-        if (mIsHeld && getPlayerData().afrPauseMs == PlayerData.AFR_PAUSE_AUTO) {
+        if (isHeld && playerData.afrPauseMs == PlayerData.AFR_PAUSE_AUTO) {
             postReleaseAfterMargin(MODE_SWITCH_BY_SYSTEM)
             return
         }
@@ -414,16 +413,16 @@ open class AutoFrameRateController :
      * "Automatic": the hold ends a moment after the switch, for the TV to show the new mode (see AUTO_PAUSE_MARGIN_MS)
      */
     private fun postReleaseAfterMargin(how: String) {
-        Utils.removeCallbacks(mReleasePlayback)
-        Utils.removeCallbacks(mReleasePlaybackAfterMargin)
-        mMarginReleaseHow = how
-        Utils.postDelayed(mReleasePlaybackAfterMargin, AUTO_PAUSE_MARGIN_MS)
+        Utils.removeCallbacks(releasePlaybackValue)
+        Utils.removeCallbacks(releasePlaybackAfterMargin)
+        marginReleaseHow = how
+        Utils.postDelayed(releasePlaybackAfterMargin, AUTO_PAUSE_MARGIN_MS)
     }
 
     /**
      * The play state the hold or the pause saved (see holdPlayback, maybePausePlayback): the pause's, which saved the hold's if held
      */
-    private fun getSavedPlay(): Boolean = if (mIsPlayBlocked) mIsPlay else mIsHeldPlay
+    private val savedPlay: Boolean get() = if (isPlayBlocked) isPlay else isHeldPlay
 
     /**
      * FIX: played or paused by the user during a hold or pause for a switch: it's what plays once it's let go. A pause was played over.
@@ -437,12 +436,12 @@ open class AutoFrameRateController :
     }
 
     private fun onUserPlay(play: Boolean) {
-        if (mIsHeld) {
-            mIsHeldPlay = play
+        if (isHeld) {
+            isHeldPlay = play
         }
 
-        if (mIsPlayBlocked) {
-            mIsPlay = play
+        if (isPlayBlocked) {
+            isPlay = play
         }
     }
 
@@ -451,8 +450,8 @@ open class AutoFrameRateController :
      * next video
      */
     override fun onFinish() {
-        Utils.removeCallbacks(mCheckSystemSwitch)
-        mSystemSwitchMode = null
+        Utils.removeCallbacks(checkSystemSwitchValue)
+        systemSwitchMode = null
         dropPlaybackBlocks()
     }
 
@@ -463,17 +462,17 @@ open class AutoFrameRateController :
      * for it.
      */
     override fun onTrackChanged(track: FormatItem?) {
-        if (track == null || track.type != FormatItem.TYPE_VIDEO || !mIsVideoLoaded || getPlayer() == null || mStateController == null) {
+        if (track == null || track.type != FormatItem.TYPE_VIDEO || !isVideoLoaded || playerProp == null || stateControllerValue == null) {
             return
         }
 
         // Held or paused for a switch, or one going on: looked at once let go (see checkFrameRateAgain)
-        if (mIsHeld || mIsPlayBlocked || mRequestedMode != null) {
-            mIsTrackCheckPending = true
+        if (isHeld || isPlayBlocked || requestedModeValue != null) {
+            isTrackCheckPending = true
             return
         }
 
-        if (!isPlayerShown() || !getPlayerData().isAfrEnabled) {
+        if (!isPlayerShown() || !playerData.isAfrEnabled) {
             return
         }
 
@@ -486,10 +485,10 @@ open class AutoFrameRateController :
             return
         }
 
-        val format = getPlayer()!!.getVideoFormat()
+        val format = requireNotNull(playerProp).videoFormatValue
         val targetMode = getTargetMode(format)
 
-        if (targetMode == null || targetMode == getCurrentMode() || isPlayedEvenly(format)) {
+        if (targetMode == null || targetMode == currentModeValue || isPlayedEvenly(format)) {
             return
         }
 
@@ -502,22 +501,22 @@ open class AutoFrameRateController :
      */
     @Nullable
     @VisibleForTesting
-    open fun getTargetMode(@Nullable format: FormatItem?): Mode? = getAutoFrameRateHelper().getTargetMode(format)
+    open fun getTargetMode(@Nullable format: FormatItem?): Mode? = autoFrameRateHelper.getTargetMode(format)
 
     /**
      * See AutoFrameRateHelper#isPlayedEvenly
      */
     @VisibleForTesting
-    open fun isPlayedEvenly(@Nullable format: FormatItem?): Boolean = getAutoFrameRateHelper().isPlayedEvenly(format)
+    open fun isPlayedEvenly(@Nullable format: FormatItem?): Boolean = autoFrameRateHelper.isPlayedEvenly(format)
 
     override fun onModeStart(newMode: Mode, seamless: Boolean) {
-        if (getContext() == null) {
+        if (contextValue == null) {
             return
         }
 
-        mRequestedMode = newMode
-        mIsRequestedSeamless = seamless
-        mIsUnconfirmedPending = false // the switch before wasn't seen to end: not known if the display would have reported it
+        requestedModeValue = newMode
+        isRequestedSeamless = seamless
+        isUnconfirmedPending = false // the switch before wasn't seen to end: not known if the display would have reported it
 
         // A switch Android says is seamless (e.g. HDMI QMS) is held or paused for as well: Android says so when the display could make
         // it seamless, and one that doesn't (e.g. a rate out of its QMS range) goes blank all the same. Not held for, the video played
@@ -525,7 +524,7 @@ open class AutoFrameRateController :
 
         // Ugoos already displays this message on each mode switch
         @SuppressLint("StringFormatMatches")
-        val message = getContext()!!.getString(
+        val message = requireNotNull(contextValue).getString(
             R.string.auto_frame_rate_applying,
             newMode?.physicalWidth,
             newMode?.physicalHeight,
@@ -533,12 +532,12 @@ open class AutoFrameRateController :
         )
         Log.d(TAG, message)
         // MessageHelpers.showLongMessage(getActivity(), message);
-        if (isPlayerShown() && !getPlayerData().isVideoOff) {
+        if (isPlayerShown() && !playerData.isVideoOff) {
             maybePausePlayback()
             if (isHoldPause()) {
                 holdPlayback()
             }
-        } else if (getPlayerData().isVideoOff) {
+        } else if (playerData.isVideoOff) {
             // FIX: Audio only: nothing to see, the sound isn't stopped for the display's switch (e.g. back to the original mode, see
             // applyAfr)
             restorePlayback("audio only")
@@ -549,32 +548,32 @@ open class AutoFrameRateController :
             restorePlayback("player hidden")
             releasePlayback("player hidden")
         }
-        getPlayerData().afrSwitchTimeMs = System.currentTimeMillis()
+        playerData.afrSwitchTimeMs = System.currentTimeMillis()
     }
 
     override fun onModeError(newMode: Mode?) {
-        if (getContext() == null) {
+        if (contextValue == null) {
             return
         }
 
         // This error could appear even on success.
-        val msg = getContext()!!.getString(R.string.msg_mode_switch_error, if (newMode != null) UhdHelper.toResolution(newMode) else null)
+        val msg = requireNotNull(contextValue).getString(R.string.msg_mode_switch_error, if (newMode != null) UhdHelper.toResolution(newMode) else null)
         Log.e(TAG, msg)
         // The display reported another mode (one of the same size and rate is the one asked for, see UhdHelper#isSameMode): not made.
         // Two of a mode skip it (see DisplaySyncHelper#FAILED_SWITCHES_TO_SKIP). FIX: none, the display has one mode (see
         // DisplaySyncHelper#syncDisplayMode): nothing failed, and it was told as "Failed: mode unknown" for each video.
         if (newMode != null) {
         } else {
-            val currentMode = getCurrentMode()
+            val currentMode = currentModeValue
         }
 
-        mRequestedMode = null
+        requestedModeValue = null
         // FIX: a switch the display refused isn't one it didn't report: not counted as one (see countModeSwitch)
-        mIsUnconfirmedPending = false
+        isUnconfirmedPending = false
 
         // FIX: a mode kept is the one the display is in now, not the one a switch before was made to (see keepOrClearMode)
-        if (mModeSyncManager.isKeepingMode()) {
-            keepOrClearMode(getCurrentMode())
+        if (modeSyncManager.isKeepingMode()) {
+            keepOrClearMode(currentModeValue)
         }
 
         // Seems that the device doesn't support direct mode switching.
@@ -596,19 +595,19 @@ open class AutoFrameRateController :
             return
         }
 
-        mIsUnconfirmedPending = false
+        isUnconfirmedPending = false
 
         // FIX: the AFR applied again (e.g. the quality dialog closed) with the display still in the mode switched to for the video: no
         // switch needed then, but "No switch: ... matches" took the place of the switch made
-        if (mSwitchedMode == null || !UhdHelper.isSameMode(mSwitchedMode, getCurrentMode())) {
+        if (switchedMode == null || !UhdHelper.isSameMode(switchedMode, currentModeValue)) {
         }
 
-        mRequestedMode = null
+        requestedModeValue = null
 
         // FIX: no switch made (e.g. the display already in the video's mode, or "Keep refresh rate" turned on during it): the mode kept
         // stayed the one of before, or none (see keepOrClearMode)
         if (isAppAfrActive()) {
-            keepOrClearMode(getCurrentMode())
+            keepOrClearMode(currentModeValue)
         }
         restorePlayback("no mode switch")
         releasePlayback("cancelled")
@@ -616,31 +615,31 @@ open class AutoFrameRateController :
 
     override fun onModeEnd(reported: Boolean) {
         // FIX: the hold that timed out during the switch is counted now (see countModeSwitch): made, but not reported
-        if (!reported && mIsUnconfirmedPending && mRequestedMode != null) {
-            mIsUnconfirmedPending = false
+        if (!reported && isUnconfirmedPending && requestedModeValue != null) {
+            isUnconfirmedPending = false
 
             // Still held (e.g. for the video loaded again): counted as the hold ends below (see countModeSwitch), not twice
-            if (!mIsHeld) {
+            if (!isHeld) {
                 addUnconfirmedSwitch()
             }
         }
 
-        val requestedMode = mRequestedMode
+        val requestedMode = requestedModeValue
 
         if (requestedMode != null) {
             keepOrClearMode(requestedMode)
-            mSwitchedMode = requestedMode
-            mRequestedMode = null
+            switchedMode = requestedMode
+            requestedModeValue = null
 
             // FIX: reported after the hold ended (see holdPlayback), the display reports all the same: it was counted as one that
             // doesn't, and once held for less (UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS), its reports always came after, and it stayed so.
             // Found made once the wait timed out, it wasn't reported: still counted as not.
-            if (reported && !mIsHeld) {
+            if (reported && !isHeld) {
                 countModeSwitch(MODE_SWITCH_REPORTED)
             }
         }
 
-        if (reported && mIsHeld && getPlayerData().afrPauseMs == PlayerData.AFR_PAUSE_AUTO) {
+        if (reported && isHeld && playerData.afrPauseMs == PlayerData.AFR_PAUSE_AUTO) {
             // "Automatic": the TV is given a moment to show the new mode
             postReleaseAfterMargin(MODE_SWITCH_REPORTED)
             return
@@ -653,29 +652,29 @@ open class AutoFrameRateController :
         // FIX: the engine released during a pause or hold (e.g. the quality changed, or the decoder fell back after the switch): the
         // play state saved for the reload (see VideoStateController#onEngineReleased) was the paused player's, and the video stayed
         // paused once loaded again. It's the one the pause or hold saved.
-        val stateController = mStateController
-        if (stateController != null && (mIsPlayBlocked || mIsHeld)) {
-            stateController.setPlayEnabled(getSavedPlay())
+        val stateController = stateControllerValue
+        if (stateController != null && (isPlayBlocked || isHeld)) {
+            stateController.updatePlayEnabled(savedPlay)
         }
 
         // FIX: asked for after the player left (within half a second of a load): the display switched for a window going away, and
         // back after. The pause is dropped at the reload (see onVideoLoaded), the play state above restored.
-        Utils.removeCallbacks(mApplyAfr)
-        Utils.removeCallbacks(mPlaybackResumeHandler)
-        Utils.removeCallbacks(mCheckSystemSwitch)
-        mSystemSwitchMode = null
-        mIsFrameRateAwaited = false
-        mIsFrameRateCheckPending = false
-        mIsTrackCheckPending = false
+        Utils.removeCallbacks(applyAfrValue)
+        Utils.removeCallbacks(playbackResumeHandler)
+        Utils.removeCallbacks(checkSystemSwitchValue)
+        systemSwitchMode = null
+        isFrameRateAwaitedValue = false
+        isFrameRateCheckPending = false
+        isTrackCheckPending = false
 
         releasePlayback("engine released")
-        mIsVideoLoaded = false // loaded again with the engine
+        isVideoLoaded = false // loaded again with the engine
 
         // FIX: the player left (Back, Home) before the display switched: the switch is never made without its window, and its timeout
         // counted it as one the display refused, two of a mode skipping it till the app restarts (see
         // DisplaySyncHelper#FAILED_SWITCHES_TO_SKIP). The next video asks for its own.
         cancelPendingSwitch()
-        mRequestedMode = null
+        requestedModeValue = null
         // FIX: not for a card's preview (see BasePlayerController#isEmbedPlayer): the display isn't the player's, and each preview
         // stopped put off the original mode's save (see DisplaySyncHelper#saveOriginalState) and sent the AFR daemon a stop
         if (isEmbedPlayer()) {
@@ -684,41 +683,41 @@ open class AutoFrameRateController :
 
         // The display goes back by itself once the player is gone: not to be saved as the original meanwhile (see
         // DisplaySyncHelper#saveOriginalState)
-        getAutoFrameRateHelper().onDisplayGoingBack()
+        autoFrameRateHelper.onDisplayGoingBack()
 
-        if (getPlayerData().isAfrEnabled) {
+        if (playerData.isAfrEnabled) {
             applyAfrStopDelayed()
         }
     }
 
     private fun applyAfrStopDelayed() {
-        Utils.postDelayed(mApplyAfrStop, 200)
+        Utils.postDelayed(applyAfrStopValue, 200)
     }
 
     private fun applyAfrStop() {
         // Send data to AFR daemon via tvQuickActions app
-        TvQuickActions.sendStopAFR(getContext())
+        TvQuickActions.sendStopAFR(contextValue)
     }
 
     private fun onFpsCorrectionClick() {
-        getAutoFrameRateHelper().setFpsCorrectionEnabled(getPlayerData().isAfrFpsCorrectionEnabled)
+        autoFrameRateHelper.updateFpsCorrectionEnabled(playerData.isAfrFpsCorrectionEnabled)
     }
 
     private fun onResolutionSwitchClick() {
-        getAutoFrameRateHelper().setResolutionSwitchEnabled(getPlayerData().isAfrResSwitchEnabled, getPlayerData().isAfrEnabled)
+        autoFrameRateHelper.updateResolutionSwitchEnabled(playerData.isAfrResSwitchEnabled, playerData.isAfrEnabled)
     }
 
     private fun onDoubleRefreshRateClick() {
-        getAutoFrameRateHelper().setDoubleRefreshRateEnabled(getPlayerData().isDoubleRefreshRateEnabled)
+        autoFrameRateHelper.updateDoubleRefreshRateEnabled(playerData.isDoubleRefreshRateEnabled)
     }
 
     fun onSkip24RateClick() {
-        getAutoFrameRateHelper().setSkip24RateEnabled(getPlayerData().isSkip24RateEnabled)
+        autoFrameRateHelper.updateSkip24RateEnabled(playerData.isSkip24RateEnabled)
     }
 
     private fun applyAfrWrapper() {
-        if (getPlayerData().isAfrEnabled) {
-            AppDialogEntryPoint.from(getContext()).showDialogMessage("Applying AFR...", mApplyAfr, 1_000)
+        if (playerData.isAfrEnabled) {
+            AppDialogEntryPoint.from(contextValue).showDialogMessage("Applying AFR...", applyAfrValue, 1_000)
         }
     }
 
@@ -726,25 +725,25 @@ open class AutoFrameRateController :
      * Sometimes AFR is not working on activity startup. Trying to fix with delay.
      */
     private fun applyAfrDelayed() {
-        Utils.postDelayed(mApplyAfr, AUTO_FRAME_RATE_DELAY_MS)
+        Utils.postDelayed(applyAfrValue, AUTO_FRAME_RATE_DELAY_MS)
     }
 
     open fun applyAfr() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        Utils.removeCallbacks(mCheckSystemSwitch) // applied now
+        Utils.removeCallbacks(checkSystemSwitchValue) // applied now
         // FIX: the user's settings, changed meanwhile: the AFR panel of the player's button (see AutoFrameRateSettingsPresenter) applies
         // the AFR as it closes, and its frame rate correction, resolution switch, double refresh rate and Skip 24 fps waited for the player
         // to be shown again (see onViewResumed)
         syncSettings()
 
         // Applied once the video's frame rate is timed, if soon: the display isn't switched for 60 fps, then again for 59.94
-        mIsFrameRateAwaited = isFrameRateAwaited()
+        isFrameRateAwaitedValue = isFrameRateAwaited()
 
-        if (mIsFrameRateAwaited) {
-            Utils.postDelayed(mApplyAfr, Math.max(0, mFrameRateWaitEndMs - SystemClock.uptimeMillis()))
+        if (isFrameRateAwaitedValue) {
+            Utils.postDelayed(applyAfrValue, Math.max(0, frameRateWaitEndMs - SystemClock.uptimeMillis()))
             return
         }
 
@@ -754,18 +753,18 @@ open class AutoFrameRateController :
             return
         }
 
-        mWasAfrEnabled = getPlayerData().isAfrEnabled
+        wasAfrEnabled = playerData.isAfrEnabled
 
-        if (!skipAfr() && getPlayerData().isAfrEnabled) {
+        if (!skipAfr() && playerData.isAfrEnabled) {
             // The AFR turned on after the player started (see onInit): the display's mode before its first switch is the original
-            if (getAutoFrameRateHelper().getOriginalMode() == null) {
-                getAutoFrameRateHelper().saveOriginalState(getActivity())
+            if (autoFrameRateHelper.originalModeValue == null) {
+                autoFrameRateHelper.saveOriginalState(activity)
             }
 
-            val videoFormat = getPlayer()!!.getVideoFormat()
+            val videoFormat = requireNotNull(playerProp).videoFormatValue
             applyAfr(videoFormat, false)
             // Send data to AFR daemon via tvQuickActions app
-            TvQuickActions.sendStartAFR(getContext(), videoFormat)
+            TvQuickActions.sendStartAFR(contextValue, videoFormat)
         } else {
             // FIX: the video was stopped at load for a switch that isn't made now (e.g. the AFR turned off meanwhile): a restore that
             // switches stops it again (see onModeStart), one that doesn't left it stopped for good with a pause chosen by the user.
@@ -780,20 +779,20 @@ open class AutoFrameRateController :
     /**
      * The app's AFR, applied for the video loaded, waits for its frame rate timed (see isFrameRateTiming)
      */
-    private fun isFrameRateAwaited(): Boolean = mIsVideoLoaded && isAppAfrActive() && isFrameRateTiming()
+    private fun isFrameRateAwaited(): Boolean = isVideoLoaded && isAppAfrActive() && isFrameRateTiming()
 
     /**
      * The video's frame rate is being timed (see FrameRateMeter), the display's mode depends on it (e.g. 59.94 or 60 Hz for 60 fps,
      * see AutoFrameRateHelper#getPlayFrameRate), and the video loaded less than FRAME_RATE_WAIT_MS ago
      */
     private fun isFrameRateTiming(): Boolean {
-        if (SystemClock.uptimeMillis() >= mFrameRateWaitEndMs) {
+        if (SystemClock.uptimeMillis() >= frameRateWaitEndMs) {
             return false
         }
 
-        val format = getPlayer()!!.getVideoFormat()
+        val format = requireNotNull(playerProp).videoFormatValue
 
-        return format != null && format.measuredFrameRate == 0f && getAutoFrameRateHelper().isModeOfMeasuredRate(format)
+        return format != null && format.measuredFrameRate == 0f && autoFrameRateHelper.isModeOfMeasuredRate(format)
     }
 
     /**
@@ -804,12 +803,12 @@ open class AutoFrameRateController :
      */
     @VisibleForTesting
     fun onFrameRateMeasured() {
-        if (!mIsVideoLoaded || getPlayer() == null || mStateController == null) {
+        if (!isVideoLoaded || playerProp == null || stateControllerValue == null) {
             return
         }
 
-        if (mIsFrameRateAwaited) {
-            Utils.removeCallbacks(mApplyAfr)
+        if (isFrameRateAwaitedValue) {
+            Utils.removeCallbacks(applyAfrValue)
             applyAfr()
             return
         }
@@ -819,10 +818,10 @@ open class AutoFrameRateController :
         }
 
         // A switch in progress: to the mode instead (see AutoFrameRateHelper#apply), held for as it is
-        if (mRequestedMode != null) {
-            val targetMode = getAutoFrameRateHelper().getTargetMode(getPlayer()!!.getVideoFormat())
+        if (requestedModeValue != null) {
+            val targetMode = autoFrameRateHelper.getTargetMode(requireNotNull(playerProp).videoFormatValue)
 
-            if (targetMode != null && !UhdHelper.isSameMode(targetMode, mRequestedMode)) {
+            if (targetMode != null && !UhdHelper.isSameMode(targetMode, requestedModeValue)) {
                 Log.d(TAG, "Video frame rate timed: switching to its mode instead")
                 applyAfr()
             }
@@ -833,8 +832,8 @@ open class AutoFrameRateController :
         // Held or paused: for the AFR applied soon (see applyAfrDelayed), or a switch made. FIX: a switch made (e.g. in the margin of
         // "Automatic", or the pause chosen by the user): the rate timed was dropped, and the display stayed in the mode of the rate told
         // (e.g. 60 Hz for 59.94) for the whole video. Looked at again once let go.
-        if (mIsHeld || mIsPlayBlocked) {
-            mIsFrameRateCheckPending = true
+        if (isHeld || isPlayBlocked) {
+            isFrameRateCheckPending = true
             return
         }
 
@@ -851,15 +850,15 @@ open class AutoFrameRateController :
      * The video's frame rate timed while held or paused (see onFrameRateMeasured), looked at once neither is
      */
     private fun checkFrameRateAgain() {
-        if (mIsFrameRateCheckPending && !mIsHeld && !mIsPlayBlocked) {
-            mIsFrameRateCheckPending = false
-            Utils.post(mOnFrameRateMeasured)
+        if (isFrameRateCheckPending && !isHeld && !isPlayBlocked) {
+            isFrameRateCheckPending = false
+            Utils.post(onFrameRateMeasuredValue)
         }
 
         // The video's track changed meanwhile (see onTrackChanged)
-        if (mIsTrackCheckPending && !mIsHeld && !mIsPlayBlocked) {
-            mIsTrackCheckPending = false
-            Utils.post(mCheckTrack)
+        if (isTrackCheckPending && !isHeld && !isPlayBlocked) {
+            isTrackCheckPending = false
+            Utils.post(checkTrack)
         }
     }
 
@@ -875,28 +874,28 @@ open class AutoFrameRateController :
     @Nullable
     @VisibleForTesting
     open fun updateHintAndBackend(): Mode? {
-        if (getPlayerData().isAfrEnabled) {
-            getAutoFrameRateHelper().isSupported()
+        if (playerData.isAfrEnabled) {
+            autoFrameRateHelper.isSupported()
             // No call to the system: the rates the video's mode isn't of (see getRefreshRateSkipped)
-            getAutoFrameRateHelper().setSkippedRefreshRates(getPlayerData().afrSkipRefreshRates)
+            autoFrameRateHelper.updateSkippedRefreshRates(playerData.afrSkipRefreshRates)
         }
 
         // FIX: worked out once, for the hint and the switch coming: it was worked out again for each. FIX: and for the refresh rates
         // skipped (see getRefreshRateSkipped): it was worked out twice with one chosen.
         var targetMode: Mode? = null
         var isTargetModeFound = false
-        mRateSkipped = getFrameRateSkipped()
+        rateSkipped = frameRateSkipped
 
-        if (mRateSkipped == null && isRefreshRateSkipChecked()) {
-            targetMode = getAutoFrameRateHelper().getTargetMode(getPlayer()!!.getVideoFormat())
+        if (rateSkipped == null && isRefreshRateSkipChecked()) {
+            targetMode = autoFrameRateHelper.getTargetMode(requireNotNull(playerProp).videoFormatValue)
             isTargetModeFound = true
-            mRateSkipped = getRefreshRateSkipped(targetMode)
+            rateSkipped = getRefreshRateSkipped(targetMode)
         }
 
         if (!isAppAfrActive()) {
             targetMode = null
         } else if (!isTargetModeFound) {
-            targetMode = getAutoFrameRateHelper().getTargetMode(getPlayer()!!.getVideoFormat())
+            targetMode = autoFrameRateHelper.getTargetMode(requireNotNull(playerProp).videoFormatValue)
         }
 
         // Not while the video's frame rate is timed: the system would switch the display for the rate told (e.g. to 59.94 Hz for 60 fps),
@@ -914,18 +913,18 @@ open class AutoFrameRateController :
     private fun updateFrameRateHint(@Nullable hint: VideoFrameRateHint?) {
         // FIX: not a card's preview (see BasePlayerController#isEmbedPlayer): it's told none (see skipAfr), and its clear stood for the
         // player's, whose surface, kept with its activity, told the frame rate of before on
-        if (getPlayer() == null || isEmbedPlayer()) {
+        if (playerProp == null || isEmbedPlayer()) {
             return
         }
 
-        if (hint == null && !mIsFrameRateHintSent) {
+        if (hint == null && !isFrameRateHintSentValue) {
             return
         }
 
         Log.d(TAG, String.format("Video frame rate hint: %s", hint))
-        getPlayer()!!.setVideoFrameRateHint(hint)
+        requireNotNull(playerProp).updateVideoFrameRateHint(hint)
         // A null hint clears what the surface was told: none to clear after
-        mIsFrameRateHintSent = hint != null
+        isFrameRateHintSentValue = hint != null
     }
 
     /**
@@ -942,7 +941,7 @@ open class AutoFrameRateController :
      * @return null for nothing
      */
     @Nullable
-    private fun getFrameRateHint(@Nullable targetMode: Mode?): VideoFrameRateHint? = if (isFrameRateTold()) toFrameRateHint(getAutoFrameRateHelper().getRefreshRate(targetMode)) else null
+    private fun getFrameRateHint(@Nullable targetMode: Mode?): VideoFrameRateHint? = if (isFrameRateTold()) toFrameRateHint(autoFrameRateHelper.getRefreshRate(targetMode)) else null
 
     /**
      * A video plays with its frames (see skipAfr). FIX: not in PIP (see onPlayerHidden): the PIP window's surface switched the display
@@ -954,7 +953,7 @@ open class AutoFrameRateController :
      * A frame rate hint other than none was given to the player (see updateFrameRateHint)
      */
     @VisibleForTesting
-    open fun isFrameRateHintSent(): Boolean = mIsFrameRateHintSent
+    open fun isFrameRateHintSent(): Boolean = isFrameRateHintSentValue
 
     @Nullable
     private fun toFrameRateHint(refreshRate: Float): VideoFrameRateHint? = if (refreshRate > 0) VideoFrameRateHint.ofRate(refreshRate, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS) else null
@@ -963,15 +962,15 @@ open class AutoFrameRateController :
      * The app switches the display mode for the video itself (see applyAfr). With the AFR off, no more than a preference read.
      */
     @VisibleForTesting
-    open fun isAppAfrActive(): Boolean = getPlayer() != null && getPlayerData().isAfrEnabled && !skipAfr() && getAutoFrameRateHelper().isSupportedAsRead()
+    open fun isAppAfrActive(): Boolean = playerProp != null && playerData.isAfrEnabled && !skipAfr() && autoFrameRateHelper.isSupportedAsRead()
 
     /**
      * The app's other screens stay in the mode switched to after the player, if the user chose so (see ModeSyncManager#keepMode).
      * The original mode, or the option off, is the display's own again.
      */
     private fun keepOrClearMode(mode: Mode?) {
-        val playerData = getPlayerData()
-        val originalMode = getAutoFrameRateHelper().getOriginalMode()
+        val playerData = playerData
+        val originalMode = autoFrameRateHelper.originalModeValue
 
         if (mode != null && playerData.isAfrEnabled && playerData.isAfrKeepModeEnabled &&
             originalMode != null && !UhdHelper.isSameMode(mode, originalMode) &&
@@ -981,18 +980,18 @@ open class AutoFrameRateController :
                 playerData.afrSkipRefreshRates
             )
         ) {
-            mModeSyncManager.keepMode(mode)
+            modeSyncManager.keepMode(mode)
         } else {
-            mModeSyncManager.clearKeptMode()
+            modeSyncManager.clearKeptMode()
         }
     }
 
     /**
      * The mode the display is in now
      */
-    @Nullable
+    @get:Nullable
     @VisibleForTesting
-    open fun getCurrentMode(): Mode? = getAutoFrameRateHelper().getCurrentMode()
+    open val currentModeValue: Mode? get() = autoFrameRateHelper.currentModeValue
 
     /**
      * @return true if the display is switched back (see onModeStart)
@@ -1000,9 +999,9 @@ open class AutoFrameRateController :
     private fun restoreAfr(): Boolean {
         val msg = "Restoring original frame rate..."
         Log.d(TAG, msg)
-        mModeSyncManager.clearKeptMode()
-        mRequestedMode = null
-        return getAutoFrameRateHelper().restoreOriginalState(getActivity())
+        modeSyncManager.clearKeptMode()
+        requestedModeValue = null
+        return autoFrameRateHelper.restoreOriginalState(activity)
     }
 
     private fun applyAfr(videoFormat: FormatItem?, force: Boolean) {
@@ -1012,44 +1011,44 @@ open class AutoFrameRateController :
                 videoFormat.frameRate,
                 videoFormat.width,
                 videoFormat.height,
-                getContext()!!.javaClass.simpleName
+                requireNotNull(contextValue).javaClass.simpleName
             )
             Log.d(TAG, msg)
         }
 
         // FIX: with no format too (e.g. the video track gone since the load): told as no switch (see AutoFrameRateHelper#apply), the hold
         // or pause let go. A hold for the switch coming waited out its timeout (5 s), counted as a switch not reported.
-        getAutoFrameRateHelper().apply(getActivity(), videoFormat, force)
+        autoFrameRateHelper.apply(activity, videoFormat, force)
     }
 
     private fun maybePausePlayback() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
         var delayMs = PLAY_BLOCK_TIMEOUT_MS
 
-        if (getPlayerData().afrPauseMs > 0) {
-            if (!mIsPlayBlocked) { // not foreseen by savePlayback
+        if (playerData.afrPauseMs > 0) {
+            if (!isPlayBlocked) { // not foreseen by savePlayback
                 // FIX: held (see holdPlayback), the player was paused by the hold: the play state is the one it saved
-                mIsPlay = if (mIsHeld) mIsHeldPlay else mStateController?.isPlayEnabled() ?: false
-                mIsPlayBlocked = true
+                isPlay = if (isHeld) isHeldPlay else stateControllerValue?.isPlayEnabled() ?: false
+                isPlayBlocked = true
                 updatePlayBlock()
             }
-            getPlayer()!!.setPlayWhenReady(false)
+            requireNotNull(playerProp).updatePlayWhenReady(false)
             // FIX: from the switch's start: Amazon's overlay shown first took its 2 s from it (see UhdHelper#getSwitchStartDelayMs)
-            delayMs = getPlayerData().afrPauseMs + getSwitchStartDelayMs()
+            delayMs = playerData.afrPauseMs + switchStartDelayMs
         }
 
         // Posted again: a switch asked for again doesn't end the pause sooner
-        Utils.postDelayed(mPlaybackResumeHandler, delayMs)
+        Utils.postDelayed(playbackResumeHandler, delayMs)
     }
 
     /**
      * Holds the playback from the start when the display mode will switch for the video (see holdPlayback)
      */
     private fun maybeHoldPlayback() {
-        if (isHoldPause() && mIsSwitchComing) {
+        if (isHoldPause() && isSwitchComing) {
             holdPlayback()
         }
     }
@@ -1059,7 +1058,7 @@ open class AutoFrameRateController :
      * margin after the report. Not with a pause of the user's (see maybePausePlayback).
      */
     private fun isHoldPause(): Boolean {
-        val pauseMs = getPlayerData().afrPauseMs
+        val pauseMs = playerData.afrPauseMs
         return pauseMs == 0 || pauseMs == PlayerData.AFR_PAUSE_AUTO
     }
 
@@ -1071,17 +1070,17 @@ open class AutoFrameRateController :
     @VisibleForTesting
     open fun isModeSwitchComing(@Nullable targetMode: Mode?): Boolean {
         // FIX: not with Audio only: nothing to see, the sound isn't stopped for the display's switch (see onModeStart)
-        if (getPlayer() == null || !getPlayerData().isAfrEnabled || isEmbedPreviewWithAfr() || getPlayerData().isVideoOff) {
+        if (playerProp == null || !playerData.isAfrEnabled || isEmbedPreviewWithAfr() || playerData.isVideoOff) {
             return false
         }
 
         // FIX: a video the AFR skips (e.g. a Short) switches the display back to the original mode (see applyAfr)
         if (skipAfr()) {
-            return getAutoFrameRateHelper().isRestoreNeeded()
+            return autoFrameRateHelper.isRestoreNeeded()
         }
 
         // Null with the app's AFR off for the video too (e.g. the display's modes not known): no switch then, as before
-        return getAutoFrameRateHelper().isModeSwitchNeeded(targetMode)
+        return autoFrameRateHelper.isModeSwitchNeeded(targetMode)
     }
 
     /**
@@ -1089,64 +1088,64 @@ open class AutoFrameRateController :
      * pause chosen by the user, the playback waits for the display to report the new mode instead.
      */
     private fun holdPlayback() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
         val nowMs = SystemClock.elapsedRealtime()
 
-        if (!mIsHeld) {
-            mIsHeld = true
-            mHeldSinceMs = nowMs
+        if (!isHeld) {
+            isHeld = true
+            heldSinceMs = nowMs
             // The pause below clears it. Paused for the user's pause too: the play state that one saved.
-            mIsHeldPlay = if (mIsPlayBlocked) mIsPlay else mStateController?.isPlayEnabled() ?: false
+            isHeldPlay = if (isPlayBlocked) isPlay else stateControllerValue?.isPlayEnabled() ?: false
             updatePlayBlock()
-            getPlayer()!!.setPlayWhenReady(false)
+            requireNotNull(playerProp).updatePlayWhenReady(false)
         }
 
-        Utils.removeCallbacks(mReleasePlayback)
-        Utils.removeCallbacks(mReleasePlaybackAfterMargin) // another switch: held till it's reported
+        Utils.removeCallbacks(releasePlaybackValue)
+        Utils.removeCallbacks(releasePlaybackAfterMargin) // another switch: held till it's reported
         // The display may never report it: on one that didn't for the last switches, no longer than the stall it holds for
-        var timeoutMs = if (getUnconfirmedSwitches() >= UNCONFIRMED_SWITCHES) UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS else MODE_SWITCH_TIMEOUT_MS
+        var timeoutMs = if (unconfirmedSwitches >= UNCONFIRMED_SWITCHES) UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS else MODE_SWITCH_TIMEOUT_MS
 
         // FIX: from the AFR applied, at a load that waits for the video's frame rate timed (see isFrameRateAwaited): on such a display
         // both took 2 s, and the hold could end first, the video played a moment, then was held again for the switch
         if (isFrameRateAwaited()) {
-            timeoutMs += mFrameRateWaitEndMs - SystemClock.uptimeMillis()
+            timeoutMs += frameRateWaitEndMs - SystemClock.uptimeMillis()
         }
 
         // FIX: from the switch's start: Amazon's overlay shown first (see UhdHelper#getSwitchStartDelayMs) took its 2 s from the hold, all
         // of it after a display that didn't report, and the video played as the display switched
-        val startDelayMs = getSwitchStartDelayMs()
+        val startDelayMs = switchStartDelayMs
         val totalTimeoutMs = timeoutMs + startDelayMs
         // Held already (e.g. from the start, and the switch is asked for now): the timeout is the hold's, not begun again at each
         // call, with the time of a switch's stall left at least. FD9EZWET 5GGmGihSd6s: held at the start, asked again 2 s in, and a
         // switch the display never reported kept a start with its first frame decoded waiting 7.0 s.
         val minLeftMs = UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS + startDelayMs
-        val leftMs = Math.max(minLeftMs, totalTimeoutMs - (nowMs - mHeldSinceMs))
-        Utils.postDelayed(mReleasePlayback, Math.min(totalTimeoutMs, leftMs))
+        val leftMs = Math.max(minLeftMs, totalTimeoutMs - (nowMs - heldSinceMs))
+        Utils.postDelayed(releasePlaybackValue, Math.min(totalTimeoutMs, leftMs))
     }
 
     /**
      * @param how why it ends, e.g. [MODE_SWITCH_REPORTED]
      */
     private fun releasePlayback(how: String) {
-        Utils.removeCallbacks(mReleasePlayback)
-        Utils.removeCallbacks(mReleasePlaybackAfterMargin)
+        Utils.removeCallbacks(releasePlaybackValue)
+        Utils.removeCallbacks(releasePlaybackAfterMargin)
 
-        if (!mIsHeld) {
+        if (!isHeld) {
             // FIX: a switch nothing was held for (e.g. Audio only) ends here too: the track changed during it was never looked at
             checkFrameRateAgain()
             return
         }
 
-        mIsHeld = false
+        isHeld = false
         updatePlayBlock()
         countModeSwitch(how)
 
         // FIX: still paused for the user's pause (see maybePausePlayback): it plays at its end
-        if (getPlayer() != null && !mIsPlayBlocked) {
-            getPlayer()!!.setPlayWhenReady(mIsHeldPlay)
+        if (playerProp != null && !isPlayBlocked) {
+            requireNotNull(playerProp).updatePlayWhenReady(isHeldPlay)
         }
 
         checkFrameRateAgain()
@@ -1156,16 +1155,16 @@ open class AutoFrameRateController :
      * FIX: the hold and the pause block the play state each (see holdPlayback, maybePausePlayback): one ended doesn't end the other's
      */
     private fun updatePlayBlock() {
-        val stateController = mStateController ?: return
+        val stateController = stateControllerValue ?: return
 
         // FIX: the block taken before the other's let go: from the hold to the pause (see onVideoLoaded) none was left between, and the
         // play state restored then played the video a moment
         for (block in booleanArrayOf(true, false)) {
-            if (mIsHeld == block) {
+            if (isHeld == block) {
                 stateController.blockPlay(PLAY_BLOCK_HOLD, block)
             }
 
-            if (mIsPlayBlocked == block) {
+            if (isPlayBlocked == block) {
                 stateController.blockPlay(PLAY_BLOCK_PAUSE, block)
             }
         }
@@ -1179,7 +1178,7 @@ open class AutoFrameRateController :
     private fun dropPlaybackBlocks(): Boolean {
         val isDropped = endPlaybackBlocks()
 
-        val stateController = mStateController
+        val stateController = stateControllerValue
         if (isDropped && stateController != null) {
             stateController.dropPlayBlock(PLAY_BLOCK_HOLD)
             stateController.dropPlayBlock(PLAY_BLOCK_PAUSE)
@@ -1195,22 +1194,22 @@ open class AutoFrameRateController :
      * @return true if there was one
      */
     private fun endPlaybackBlocks(): Boolean {
-        Utils.removeCallbacks(mPlaybackResumeHandler)
-        Utils.removeCallbacks(mReleasePlayback)
-        Utils.removeCallbacks(mReleasePlaybackAfterMargin)
+        Utils.removeCallbacks(playbackResumeHandler)
+        Utils.removeCallbacks(releasePlaybackValue)
+        Utils.removeCallbacks(releasePlaybackAfterMargin)
 
-        if (!mIsHeld && !mIsPlayBlocked) {
+        if (!isHeld && !isPlayBlocked) {
             return false
         }
 
-        if (mIsHeld) {
+        if (isHeld) {
         }
 
-        if (mIsPlayBlocked) {
+        if (isPlayBlocked) {
         }
 
-        mIsHeld = false
-        mIsPlayBlocked = false
+        isHeld = false
+        isPlayBlocked = false
 
         return true
     }
@@ -1219,15 +1218,15 @@ open class AutoFrameRateController :
      * The switches running the display didn't report (see holdPlayback): kept over the app's runs, as the display is the same
      */
     @VisibleForTesting
-    fun getUnconfirmedSwitches(): Int {
-        if (getContext() == null) {
+    val unconfirmedSwitches: Int get() {
+        if (contextValue == null) {
             return 0
         }
 
-        val prefs = getPrefs()
+        val prefs = prefsValue
         // FIX: of the display whose modes they're of: another TV (or AVR) reports its switches or not on its own, and two that one didn't
         // report cut the holds of the next short for good
-        val modes = getModesSignature()
+        val modes = modesSignatureValue
 
         if (modes != null && modes != prefs.getString(KEY_MODES, null)) {
             prefs.edit().putString(KEY_MODES, modes).putInt(KEY_UNCONFIRMED, 0).apply()
@@ -1238,21 +1237,21 @@ open class AutoFrameRateController :
     }
 
     private fun countModeSwitch(how: String) {
-        if (getContext() == null) {
+        if (contextValue == null) {
             return
         }
 
         if (MODE_SWITCH_REPORTED == how) {
-            mIsUnconfirmedPending = false
-            getPrefs().edit().putInt(KEY_UNCONFIRMED, 0).apply()
+            isUnconfirmedPending = false
+            prefsValue.edit().putInt(KEY_UNCONFIRMED, 0).apply()
         } else if (MODE_SWITCH_TIMED_OUT == how && isPlayerShown()) {
             // FIX: not with the player hidden meanwhile (e.g. Home pressed during the hold): Android doesn't switch the display for it
             // (see onVideoLoaded), so it wasn't the display's to report, and two cut the holds after short. FIX: the switch still going
             // on (the hold's 5 s run out before its 15 s): counted once it ends unreported (see onModeEnd). A switch the display
             // refused (see onModeError) was counted as one it didn't report, and two of a broken mode cut the holds of the modes that
             // switch short.
-            if (mRequestedMode != null) {
-                mIsUnconfirmedPending = true
+            if (requestedModeValue != null) {
+                isUnconfirmedPending = true
             } else {
                 addUnconfirmedSwitch()
             }
@@ -1262,13 +1261,13 @@ open class AutoFrameRateController :
     /**
      * See AutoFrameRateHelper#getModesSignature
      */
-    @Nullable
+    @get:Nullable
     @VisibleForTesting
-    open fun getModesSignature(): String? = getAutoFrameRateHelper().getModesSignature()
+    open val modesSignatureValue: String? get() = autoFrameRateHelper.modesSignatureValue
 
     private fun addUnconfirmedSwitch() {
-        if (getContext() != null) {
-            getPrefs().edit().putInt(KEY_UNCONFIRMED, getUnconfirmedSwitches() + 1).apply()
+        if (contextValue != null) {
+            prefsValue.edit().putInt(KEY_UNCONFIRMED, unconfirmedSwitches + 1).apply()
         }
     }
 
@@ -1276,28 +1275,28 @@ open class AutoFrameRateController :
      * See UhdHelper#getSwitchStartDelayMs
      */
     @VisibleForTesting
-    open fun getSwitchStartDelayMs(): Long = getAutoFrameRateHelper().getSwitchStartDelayMs()
+    open val switchStartDelayMs: Long get() = autoFrameRateHelper.switchStartDelayMs
 
-    private fun getPrefs(): SharedPreferences = getContext()!!.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private val prefsValue: SharedPreferences get() = requireNotNull(contextValue).applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /**
      * With a pause chosen by the user, blocks the playback from the start when the display mode will switch for the video: not for each
      * video (a switch not needed held each start till the AFR was applied)
      */
     private fun savePlayback() {
-        mIsPlay = mStateController?.isPlayEnabled() ?: false
+        isPlay = stateControllerValue?.isPlayEnabled() ?: false
 
-        if (getPlayerData().afrPauseMs > 0 && mIsSwitchComing) {
-            mIsPlayBlocked = true
+        if (playerData.afrPauseMs > 0 && isSwitchComing) {
+            isPlayBlocked = true
             updatePlayBlock()
             // The start waits for it: a row of its own. Starts ready with their first frame up and a full buffer played seconds later,
             // and no row said why (6PYNS53T, 1P5GQ87Z, G58H8T4Y).
             // FIX: the play state was restored before (see VideoStateController#restorePosition): the video played till the AFR was
             // applied, up to half a second on, and that part, its sound with it, was lost to the switch, whatever the pause chosen
-            getPlayer()!!.setPlayWhenReady(false)
+            requireNotNull(playerProp).updatePlayWhenReady(false)
             // FIX: let go by the switch's start, or its cancel or error, once the AFR is applied: with none (e.g. the video's format
             // not known yet), the video stayed paused for good. A switch's start posts it again, for its own pause.
-            Utils.postDelayed(mPlaybackResumeHandler, PLAY_BLOCK_TIMEOUT_MS)
+            Utils.postDelayed(playbackResumeHandler, PLAY_BLOCK_TIMEOUT_MS)
         }
     }
 
@@ -1308,18 +1307,18 @@ open class AutoFrameRateController :
      * @param how why the pause ends
      */
     private fun restorePlayback(how: String) {
-        if (!mIsPlayBlocked) {
+        if (!isPlayBlocked) {
             return
         }
 
-        mIsPlayBlocked = false
+        isPlayBlocked = false
         // Before the play: a start that plays at once ends with it. Before the block's let go too: the last one restores the play state
         // (see VideoStateController#blockPlay).
         updatePlayBlock()
 
         // FIX: still held for the switch (see holdPlayback): it plays once it's reported
-        if (getPlayer() != null && !mIsHeld) {
-            getPlayer()!!.setPlayWhenReady(mIsPlay)
+        if (playerProp != null && !isHeld) {
+            requireNotNull(playerProp).updatePlayWhenReady(isPlay)
         }
 
         checkFrameRateAgain()
@@ -1327,13 +1326,13 @@ open class AutoFrameRateController :
 
     // Avoid nested dialogs. They have problems with timings. So player controls may hide without user interaction.
     private fun addUiOptions() {
-        val hqDialogController = mHQDialogController ?: return // not initialized (see onInit)
+        val hqDialogController = hQDialogController ?: return // not initialized (see onInit)
 
         // FIX: as read, not read again at each resume: the modes are read again for each video with the AFR on (see
         // updateHintAndBackend). The menus are made again at each resume though, and two read the display's modes for their items (see
         // createAutoFrameRateSkipRefreshRatesCategory, createAutoFrameRateModesCategory), with the AFR off too: a read each.
-        val context = getContext()
-        if (getAutoFrameRateHelper().isSupportedAsRead() && context != null) {
+        val context = contextValue
+        if (autoFrameRateHelper.isSupportedAsRead() && context != null) {
             val afrCategory = createAutoFrameRateCategory(
                 context,
                 PlayerDataEntryPoint.from(context),
@@ -1392,24 +1391,24 @@ open class AutoFrameRateController :
                     options
                 )
             )
-            hqDialogController.addOnDialogHide(mApplyAfr) // Apply NEW Settings on dialog close
+            hqDialogController.addOnDialogHide(applyAfrValue) // Apply NEW Settings on dialog close
         } else {
             hqDialogController.removeCategory(AUTO_FRAME_RATE_ID)
-            hqDialogController.removeOnDialogHide(mApplyAfr)
+            hqDialogController.removeOnDialogHide(applyAfrValue)
         }
     }
 
     private fun skipAfr(): Boolean {
-        val player = getPlayer() ?: return true
+        val player = playerProp ?: return true
 
-        if (player.getVideo() == null) {
+        if (player.videoProp == null) {
             return true
         }
 
         // NOTE: Avoid detecting shorts by Video.isShorts. Because this is working only in certain places (e.g. Shorts section).
         // Audio only: no frames to match the display to, and no mode switch to hold the playback for (see maybeHoldPlayback)
-        return isEmbedPlayer() || player.getDurationMs() <= SHORTS_DURATION_MIN_MS || isSkipShortsPrefs() ||
-            getPlayerData().isVideoOff || mRateSkipped != null
+        return isEmbedPlayer() || player.durationMsValue <= SHORTS_DURATION_MIN_MS || isSkipShortsPrefs() ||
+            playerData.isVideoOff || rateSkipped != null
     }
 
     /**
@@ -1418,15 +1417,15 @@ open class AutoFrameRateController :
      *
      * @return the rate it's skipped for, e.g. "48 fps", null if not skipped
      */
-    @Nullable
-    private fun getFrameRateSkipped(): String? {
-        val playerData = getPlayerData()
+    @get:Nullable
+    private val frameRateSkipped: String? get() {
+        val playerData = playerData
 
-        if (getPlayer() == null || !playerData.isAfrEnabled || isEmbedPlayer()) {
+        if (playerProp == null || !playerData.isAfrEnabled || isEmbedPlayer()) {
             return null
         }
 
-        val format = getPlayer()!!.getVideoFormat()
+        val format = requireNotNull(playerProp).videoFormatValue
 
         if (format == null) {
             return null
@@ -1442,11 +1441,11 @@ open class AutoFrameRateController :
      * The user chose refresh rates to skip (see getRefreshRateSkipped), and the display's modes can be read
      */
     private fun isRefreshRateSkipChecked(): Boolean {
-        val playerData = getPlayerData()
+        val playerData = playerData
 
-        return getPlayer() != null && playerData.isAfrEnabled && !isEmbedPlayer() &&
-            getPlayer()!!.getVideoFormat() != null && playerData.afrSkipRefreshRates.isNotEmpty() &&
-            getAutoFrameRateHelper().isSupportedAsRead()
+        return playerProp != null && playerData.isAfrEnabled && !isEmbedPlayer() &&
+            requireNotNull(playerProp).videoFormatValue != null && playerData.afrSkipRefreshRates.isNotEmpty() &&
+            autoFrameRateHelper.isSupportedAsRead()
     }
 
     /**
@@ -1465,10 +1464,10 @@ open class AutoFrameRateController :
             return null
         }
 
-        val unskippedMode = getAutoFrameRateHelper().getUnskippedTargetMode(getPlayer()!!.getVideoFormat())
-        val refreshRate = getAutoFrameRateHelper().getRefreshRate(unskippedMode)
+        val unskippedMode = autoFrameRateHelper.getUnskippedTargetMode(requireNotNull(playerProp).videoFormatValue)
+        val refreshRate = autoFrameRateHelper.getRefreshRate(unskippedMode)
 
-        return if (isListedRefreshRate(refreshRate, getPlayerData().afrSkipRefreshRates)) {
+        return if (isListedRefreshRate(refreshRate, playerData.afrSkipRefreshRates)) {
             UhdHelper.formatRate(refreshRate) + " Hz"
         } else {
             null
@@ -1480,14 +1479,14 @@ open class AutoFrameRateController :
      * original mode let go of the mode kept after the player (see keepOrClearMode), and held the preview for the switch. With the app's
      * AFR on, the preview leaves the display as it is. With it off, as before.
      */
-    private fun isEmbedPreviewWithAfr(): Boolean = isEmbedPlayer() && getPlayerData().isAfrEnabled
+    private fun isEmbedPreviewWithAfr(): Boolean = isEmbedPlayer() && playerData.isAfrEnabled
 
     private fun isSkipShortsPrefs(): Boolean {
-        val player = getPlayer() ?: return false
-        val video = player.getVideo()
+        val player = playerProp ?: return false
+        val video = player.videoProp
 
-        return getPlayerData().isSkipShortsEnabled &&
-            (video?.isShorts == true || player.getDurationMs() <= SHORTS_DURATION_MAX_MS)
+        return playerData.isSkipShortsEnabled &&
+            (video?.isShorts == true || player.durationMsValue <= SHORTS_DURATION_MAX_MS)
     }
 
     companion object {
@@ -1541,7 +1540,7 @@ open class AutoFrameRateController :
             val afrEnableOption = UiOptionItem.from(afrEnable, afrEnableDesc, { optionItem ->
                 playerData.isAfrEnabled = optionItem.isSelected()
                 if (!optionItem.isSelected()) {
-                    ModeSyncManager.instance().clearKeptMode()
+                    ModeSyncManager.instance.clearKeptMode()
                 }
                 onAfrCallback.run()
             }, playerData.isAfrEnabled)
@@ -1624,7 +1623,7 @@ open class AutoFrameRateController :
             options.add(
                 UiOptionItem.from(context.getString(R.string.option_disabled), { _ ->
                     playerData.applyAfrKeepModeEnabled(false)
-                    ModeSyncManager.instance().clearKeptMode()
+                    ModeSyncManager.instance.clearKeptMode()
                 }, !isKeeping)
             )
 
@@ -1658,7 +1657,7 @@ open class AutoFrameRateController :
             playerData.applyAfrKeepModeEnabled(true)
             playerData.isAfrEnabled = true
 
-            ModeSyncManager.instance().clearKeptModeIfNotKept(minRate, playerData.afrSkipRefreshRates)
+            ModeSyncManager.instance.clearKeptModeIfNotKept(minRate, playerData.afrSkipRefreshRates)
         }
 
         /**
@@ -1714,7 +1713,7 @@ open class AutoFrameRateController :
                         UhdHelper.formatRate(rateMilli / 1000f) + " Hz",
                         { optionItem ->
                             playerData.setAfrSkipRefreshRate(rateMilli, optionItem.isSelected())
-                            ModeSyncManager.instance().clearKeptModeIfNotKept(
+                            ModeSyncManager.instance.clearKeptModeIfNotKept(
                                 playerData.afrKeepModeMinRate,
                                 playerData.afrSkipRefreshRates
                             )

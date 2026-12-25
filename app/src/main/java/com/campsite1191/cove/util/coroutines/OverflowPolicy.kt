@@ -12,7 +12,7 @@ import java.util.concurrent.ThreadPoolExecutor
  * (e.g. while the sections loaded), and its work that waits (a request, a poToken) froze the app: an ANR.
  */
 internal class OverflowPolicy(private val overflow: Executor) : RejectedExecutionHandler {
-    constructor() : this(Executors.newCachedThreadPool())
+    constructor() : this(cachedThreadPool())
 
     /**
      * @param overflow where the tasks the pool can't take run

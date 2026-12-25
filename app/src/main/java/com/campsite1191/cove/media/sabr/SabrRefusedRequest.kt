@@ -1,6 +1,8 @@
 package com.campsite1191.cove.media.sabr
 
 import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * The last requests SABR's media server refused with HTTP 401 or 403 (see DefaultSabrChunkSource#onChunkLoadError): what it asked for
@@ -25,7 +27,8 @@ class SabrRefusedRequest private constructor(
          * of isn't always the last, and the error told nothing of its request. The last few are kept.
          */
         private const val MAX_KEPT = 4
-        private val sKept = ArrayDeque<SabrRefusedRequest>()
+        private val keptRefusals = ArrayDeque<SabrRefusedRequest>()
+        private val keptRefusalsLock = ReentrantLock()
 
         /**
          * A load of the track failed: kept when its server refused it
@@ -34,11 +37,11 @@ class SabrRefusedRequest private constructor(
             val refusal = findRefusal(error)
 
             if (refusal != null) {
-                synchronized(sKept) {
-                    sKept.addLast(SabrRefusedRequest(refusal, request, sessionAgeMs))
+                (keptRefusalsLock).withLock {
+                    keptRefusals.addLast(SabrRefusedRequest(refusal, request, sessionAgeMs))
 
-                    while (sKept.size > MAX_KEPT) {
-                        sKept.removeFirst()
+                    while (keptRefusals.size > MAX_KEPT) {
+                        keptRefusals.removeFirst()
                     }
                 }
             }
@@ -50,8 +53,8 @@ class SabrRefusedRequest private constructor(
         fun of(error: Throwable?): SabrRefusedRequest? {
             val kept: List<SabrRefusedRequest>
 
-            synchronized(sKept) {
-                kept = ArrayList(sKept)
+            (keptRefusalsLock).withLock {
+                kept = ArrayList(keptRefusals)
             }
 
             var cause = error
@@ -94,8 +97,8 @@ class SabrRefusedRequest private constructor(
          * For the tests: none kept
          */
         fun resetForTesting() {
-            synchronized(sKept) {
-                sKept.clear()
+            (keptRefusalsLock).withLock {
+                keptRefusals.clear()
             }
         }
     }

@@ -15,6 +15,7 @@ import android.widget.TextView
 import androidx.annotation.RequiresApi
 import androidx.core.content.withStyledAttributes
 import androidx.core.graphics.withTranslation
+import androidx.core.util.TypedValueCompat
 import com.campsite1191.cove.R
 import com.campsite1191.cove.util.ViewUtil
 
@@ -376,7 +377,7 @@ open class MarqueeTextViewCompat : TextView {
         // NOP
     }
 
-    fun setMarqueeSpeedFactor(factor: Float) {
+    fun updateMarqueeSpeedFactor(factor: Float) {
         speed = dpToPx(ORIGINAL_SPEED * factor, context)
     }
 
@@ -396,11 +397,7 @@ open class MarqueeTextViewCompat : TextView {
         startScroll()
     }
 
-    // Convert px value to sp value
-    private fun dpToPx(dp: Float, context: Context): Float {
-        val density = context.resources.displayMetrics.density
-        return dp * density
-    }
+    private fun dpToPx(dp: Float, context: Context): Float = TypedValueCompat.dpToPx(dp, context.resources.displayMetrics)
 
     private fun isStaticMode(): Boolean = !isMarqueeEnabled ||
         isTextFullyVisible() ||

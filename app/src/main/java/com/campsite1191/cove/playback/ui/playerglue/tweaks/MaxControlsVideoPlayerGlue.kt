@@ -32,7 +32,7 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
     SeekUiListener,
     LiveClickListener,
     PlayerView {
-    private val pausedLiveStateUpdater = Runnable { updatePausedLiveState() }
+    private val pausedLiveStateUpdater: Runnable = { updatePausedLiveState() }
     private var qualityInfo: String? = null
     private var video: Video? = null
     private var framePositionMs = -1L
@@ -78,12 +78,12 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
                 val viewHolder = vh as ViewHolder
                 transportViewHolder = WeakReference(viewHolder)
 
-                viewHolder.setTopEdgeFocusListener(this@MaxControlsVideoPlayerGlue)
-                viewHolder.setSeekUiListener(this@MaxControlsVideoPlayerGlue)
-                viewHolder.setLiveClickListener(this@MaxControlsVideoPlayerGlue)
-                viewHolder.setQualityInfo(qualityInfo)
-                viewHolder.setPlayerPlaying(isPlaying())
-                viewHolder.setLiveState(liveState)
+                viewHolder.updateTopEdgeFocusListener(this@MaxControlsVideoPlayerGlue)
+                viewHolder.updateSeekUiListener(this@MaxControlsVideoPlayerGlue)
+                viewHolder.updateLiveClickListener(this@MaxControlsVideoPlayerGlue)
+                viewHolder.updateQualityInfo(qualityInfo)
+                viewHolder.updatePlayerPlaying(isPlaying())
+                viewHolder.applyLiveState(liveState)
                 // Don't uncomment
                 // Reset to defaults
                 // viewHolder.setSeekPreviewTitle(null);
@@ -96,22 +96,22 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
                 vh.onKeyListener = null
             }
         }
-        rowPresenter.setDescriptionPresenter(detailsPresenter)
+        rowPresenter.updateDescriptionPresenter(detailsPresenter)
         return rowPresenter
     }
 
-    override fun setQualityInfo(info: String?) {
+    override fun updateQualityInfo(info: String?) {
         qualityInfo = info
 
-        transportViewHolder?.get()?.setQualityInfo(info)
+        transportViewHolder?.get()?.updateQualityInfo(info)
     }
 
-    override fun setVideo(video: Video?) {
+    override fun updateVideo(video: Video?) {
         this.video = video
         updateLiveState()
     }
 
-    override fun getVideoSurfaceView(): View? = if (host is SurfacePlaybackFragmentGlueHost) (host as SurfacePlaybackFragmentGlueHost).getSurfaceView() else null
+    override val videoSurfaceView: View? get() = if (host is SurfacePlaybackFragmentGlueHost) (host as SurfacePlaybackFragmentGlueHost).surfaceView else null
 
     override fun onVideoFormatChanged(format: FormatItem?) {
         if (host !is SurfacePlaybackFragmentGlueHost) {
@@ -120,12 +120,12 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
 
         val track = format
         val isHdr = track != null && track.track != null &&
-            TrackSelectorUtil.getHdrTier(track.track!!.format) > 0
+            TrackSelectorUtil.getHdrTier(requireNotNull(track.track).format) > 0
 
-        (host as SurfacePlaybackFragmentGlueHost).setHdrPlayback(isHdr)
+        (host as SurfacePlaybackFragmentGlueHost).updateHdrPlayback(isHdr)
     }
 
-    override fun setFramePositionMs(positionMs: Long) {
+    override fun updateFramePositionMs(positionMs: Long) {
         framePositionMs = positionMs
         onUpdateProgress()
     }
@@ -133,24 +133,24 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
     /**
      * MOD: after frame stepping, the frame on screen is ahead of the player's own position
      */
-    override fun getCurrentPosition(): Long = if (framePositionMs != -1L) framePositionMs else super.getCurrentPosition()
+    override val currentPosition: Long get() = if (framePositionMs != -1L) framePositionMs else super.currentPosition
 
     override fun play() {
         super.play()
 
-        transportViewHolder?.get()?.setPlay(true)
+        transportViewHolder?.get()?.updatePlay(true)
     }
 
     override fun pause() {
         super.pause()
 
-        transportViewHolder?.get()?.setPlay(false)
+        transportViewHolder?.get()?.updatePlay(false)
     }
 
     override fun onPlayStateChanged() {
         super.onPlayStateChanged()
 
-        transportViewHolder?.get()?.setPlayerPlaying(isPlaying())
+        transportViewHolder?.get()?.updatePlayerPlaying(isPlaying())
 
         updatePausedLiveState()
     }
@@ -175,7 +175,7 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
         }
     }
 
-    fun setSeekPreviewTitle(title: String?) {
+    fun applySeekPreviewTitle(title: String?) {
         // the chapter title when show full ui (the seek preview is the Compose transport's now)
         val descriptionHolder = descriptionViewHolder?.get()
         if (descriptionHolder != null) {
@@ -184,8 +184,8 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
         }
     }
 
-    open fun setSeekBarSegments(segments: List<SeekBarSegment>?) {
-        transportViewHolder?.get()?.setSeekBarSegments(segments)
+    open fun updateSeekBarSegments(segments: List<SeekBarSegment>?) {
+        transportViewHolder?.get()?.updateSeekBarSegments(segments)
     }
 
     private fun updateLiveEndingTime() {
@@ -201,13 +201,13 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
         val playerAdapter = playerAdapter ?: return
 
         // Apply duration on videos with uncommon length.
-        if (playerAdapter.getDuration() > Video.MAX_LIVE_DURATION_MS) {
+        if (playerAdapter.duration > Video.MAX_LIVE_DURATION_MS) {
             controlsRow.duration = if (playerAdapter.isPrepared()) liveDurationMs else -1
         }
     }
 
     private fun updateLiveState() {
-        transportViewHolder?.get()?.setLiveState(liveState)
+        transportViewHolder?.get()?.applyLiveState(liveState)
     }
 
     /**

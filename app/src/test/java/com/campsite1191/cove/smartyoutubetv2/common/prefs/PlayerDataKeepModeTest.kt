@@ -31,20 +31,20 @@ class PlayerDataKeepModeTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        savedAfrEnabled = getData().isAfrEnabled
-        savedKeepMode = getData().isAfrKeepModeEnabled
+        savedAfrEnabled = dataProp.isAfrEnabled
+        savedKeepMode = dataProp.isAfrKeepModeEnabled
     }
 
     @After
     fun tearDown() {
-        getData().isAfrEnabled = savedAfrEnabled
-        getData().applyAfrKeepModeEnabled(savedKeepMode)
-        getData().applyAfrKeepModeMinRate(0)
-        getData().setAfrSkipFrameRate(48_000, false)
-        getData().setAfrSkipRefreshRate(47_952, false)
-        getData().setAfrSkipRefreshRate(24_000, false)
+        dataProp.isAfrEnabled = savedAfrEnabled
+        dataProp.applyAfrKeepModeEnabled(savedKeepMode)
+        dataProp.applyAfrKeepModeMinRate(0)
+        dataProp.setAfrSkipFrameRate(48_000, false)
+        dataProp.setAfrSkipRefreshRate(47_952, false)
+        dataProp.setAfrSkipRefreshRate(24_000, false)
         ShadowLooper.shadowMainLooper().idle()
-        ModeSyncManager.instance().clearKeptMode()
+        ModeSyncManager.instance.clearKeptMode()
         AutoFrameRateHelper.resetForTesting()
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
@@ -52,24 +52,24 @@ class PlayerDataKeepModeTest {
     @Test
     fun anAccountWithTheKeepOptionOffLetsGoOfTheKeptMode() {
         keep(true)
-        getData().applyAfrKeepModeEnabled(false)
+        dataProp.applyAfrKeepModeEnabled(false)
 
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
         ShadowLooper.shadowMainLooper().idle()
 
-        assertFalse(ModeSyncManager.instance().isKeepingMode())
+        assertFalse(ModeSyncManager.instance.isKeepingMode())
     }
 
     @Test
     fun anAccountWithTheAfrOffLetsGoOfTheKeptMode() {
         keep(true)
-        getData().isAfrEnabled = false
+        dataProp.isAfrEnabled = false
         ShadowLooper.shadowMainLooper().idle() // saved
 
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
         ShadowLooper.shadowMainLooper().idle()
 
-        assertFalse(ModeSyncManager.instance().isKeepingMode())
+        assertFalse(ModeSyncManager.instance.isKeepingMode())
     }
 
     /**
@@ -78,12 +78,12 @@ class PlayerDataKeepModeTest {
     @Test
     fun anAccountWithAHigherLowestRateLetsGoOfTheKeptMode() {
         keep(true)
-        getData().applyAfrKeepModeMinRate(50)
+        dataProp.applyAfrKeepModeMinRate(50)
 
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
         ShadowLooper.shadowMainLooper().idle()
 
-        assertFalse(ModeSyncManager.instance().isKeepingMode())
+        assertFalse(ModeSyncManager.instance.isKeepingMode())
     }
 
     /**
@@ -92,49 +92,49 @@ class PlayerDataKeepModeTest {
     @Test
     fun anAccountSkippingTheKeptRateLetsGoOfTheKeptMode() {
         keep(true)
-        getData().setAfrSkipRefreshRate(24_000, true)
+        dataProp.setAfrSkipRefreshRate(24_000, true)
 
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
         ShadowLooper.shadowMainLooper().idle()
 
-        assertFalse(ModeSyncManager.instance().isKeepingMode())
+        assertFalse(ModeSyncManager.instance.isKeepingMode())
     }
 
     @Test
     fun theLowestRateAndTheSkippedRatesAreSaved() {
-        getData().applyAfrKeepModeMinRate(48)
-        getData().setAfrSkipFrameRate(48_000, true)
-        getData().setAfrSkipRefreshRate(47_952, true)
-        getData().setAfrSkipRefreshRate(23_976, true)
-        getData().setAfrSkipRefreshRate(23_976, false)
+        dataProp.applyAfrKeepModeMinRate(48)
+        dataProp.setAfrSkipFrameRate(48_000, true)
+        dataProp.setAfrSkipRefreshRate(47_952, true)
+        dataProp.setAfrSkipRefreshRate(23_976, true)
+        dataProp.setAfrSkipRefreshRate(23_976, false)
 
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
 
-        assertEquals(48, getData().afrKeepModeMinRate)
-        assertEquals(listOf(48_000), getData().afrSkipFrameRates)
-        assertEquals(listOf(47_952), getData().afrSkipRefreshRates)
+        assertEquals(48, dataProp.afrKeepModeMinRate)
+        assertEquals(listOf(48_000), dataProp.afrSkipFrameRates)
+        assertEquals(listOf(47_952), dataProp.afrSkipRefreshRates)
     }
 
     @Test
     fun anAccountKeepingTheModeKeepsIt() {
         keep(true)
 
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
         ShadowLooper.shadowMainLooper().idle()
 
-        assertTrue(ModeSyncManager.instance().isKeepingMode())
+        assertTrue(ModeSyncManager.instance.isKeepingMode())
     }
 
     private companion object {
         private val MODE_24HZ = Mode(3, 3840, 2160, 24f)
 
         private fun keep(keepMode: Boolean) {
-            getData().isAfrEnabled = true
-            getData().applyAfrKeepModeEnabled(keepMode)
+            dataProp.isAfrEnabled = true
+            dataProp.applyAfrKeepModeEnabled(keepMode)
             ShadowLooper.shadowMainLooper().idle() // saved
-            ModeSyncManager.instance().keepMode(MODE_24HZ)
+            ModeSyncManager.instance.keepMode(MODE_24HZ)
         }
 
-        private fun getData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val dataProp: PlayerData get() = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
     }
 }

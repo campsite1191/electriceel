@@ -69,7 +69,7 @@ class SabrStreamSegmentStartTest {
             "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
             5, -1, -1, null, false, "test", C.TIME_UNSET
         )
-        sabrStream.setFormatSelector(AudioSelector("audio", false, FormatId(itag = ITAG)))
+        sabrStream.updateFormatSelector(AudioSelector("audio", false, FormatId(itag = ITAG)))
         return sabrStream
     }
 

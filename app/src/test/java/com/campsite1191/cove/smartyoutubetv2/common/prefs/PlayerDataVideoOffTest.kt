@@ -38,7 +38,7 @@ class PlayerDataVideoOffTest {
 
     @Test
     fun videoOff_keepsTheSavedFormat() {
-        val data = getData()
+        val data = dataProp
         data.updateFormat(AV1_FHD)
 
         data.isVideoOff = true
@@ -53,7 +53,7 @@ class PlayerDataVideoOffTest {
 
     @Test
     fun videoOff_isSaved() {
-        val data = getData()
+        val data = dataProp
         data.updateFormat(AV1_FHD)
         data.isVideoOff = true
 
@@ -70,7 +70,7 @@ class PlayerDataVideoOffTest {
      */
     @Test
     fun noVideoFormat_turnsTheVideoOff() {
-        val data = getData()
+        val data = dataProp
         data.updateFormat(AV1_FHD)
         data.tempVideoFormat = FormatItem.VIDEO_SD_AVC_30
 
@@ -83,7 +83,7 @@ class PlayerDataVideoOffTest {
 
     @Test
     fun aFormatPicked_turnsTheVideoOn() {
-        val data = getData()
+        val data = dataProp
         data.isVideoOff = true
 
         data.updateFormat(AV1_FHD)
@@ -97,7 +97,7 @@ class PlayerDataVideoOffTest {
      */
     @Test
     fun legacyVideoOff_isMigrated() {
-        val data = getData()
+        val data = dataProp
         val legacy = arrayOfNulls<String>(10)
         legacy[9] = FormatItem.NO_VIDEO.toString()
         AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData(*legacy))
@@ -112,7 +112,7 @@ class PlayerDataVideoOffTest {
 
     @Test
     fun legacyFormat_isIgnored() {
-        val data = getData()
+        val data = dataProp
         val legacy = arrayOfNulls<String>(10)
         legacy[9] = AV1_FHD.toString()
         AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData(*legacy))
@@ -128,12 +128,12 @@ class PlayerDataVideoOffTest {
         private val AV1_FHD: FormatItem = checkNotNull(ExoFormatItem.fromVideoSpec("1920,1080,60,av01", false))
 
         private fun reset() {
-            val data = getData()
+            val data = dataProp
             data.isVideoOff = false
             data.updateFormat(FormatItem.VIDEO_HD_AVC_30)
             data.tempVideoFormat = null
         }
 
-        private fun getData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val dataProp: PlayerData get() = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
     }
 }

@@ -30,8 +30,8 @@ class AboutSettingsPresenter @Inject constructor(
         appDialogPresenter.showPanel(
             String.format(
                 "%s %s",
-                context!!.getString(com.campsite1191.cove.R.string.app_name),
-                AppInfoHelpers.getAppVersionName(context!!)
+                requireNotNull(context).getString(com.campsite1191.cove.R.string.app_name),
+                AppInfoHelpers.getAppVersionName(requireNotNull(context))
             ),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -51,7 +51,7 @@ class AboutSettingsPresenter @Inject constructor(
 
     private fun appendInstallBridge(settingsPresenter: SettingsRows) {
         val installBridgeOption: OptionItem = UiOptionItem.from(
-            context!!.getString(R.string.install_bridge)
+            requireNotNull(context).getString(R.string.install_bridge)
         ) { startBridgePresenter() }
 
         settingsPresenter.appendSingleButton(installBridgeOption)

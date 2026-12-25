@@ -1,14 +1,15 @@
 package com.campsite1191.cove.media.sabr
 
 import androidx.annotation.VisibleForTesting
-import androidx.core.view.isNotEmpty
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * The other hosts a signed googlevideo URL can be asked on, as the YouTube app builds them (21.44), and the media networks that
  * failed lately. Both the SABR and the DASH requests use them. No Android dependency: plain JUnit tests.
  */
-object GoogleVideoHosts {
+internal object GoogleVideoHosts {
     private const val GOOGLEVIDEO_SUFFIX = ".googlevideo.com"
     private const val A1_SUFFIX = ".a1" + GOOGLEVIDEO_SUFFIX
 
@@ -23,17 +24,18 @@ object GoogleVideoHosts {
      * that hangs on cache misses).
      */
     private const val FAILED_NETWORK_TTL_MS = 30 * 60 * 1_000L
-    private val sFailedNetworks = HashMap<String, Long>()
+    private val failedNetworks = HashMap<String, Long>()
+    private val failedNetworksLock = ReentrantLock()
 
     /**
      * Keeps the networks marked failed across runs (see #setStore), null for none. Under sFailedNetworks' lock.
      */
-    private var sStore: Store? = null
+    private var networkStateStore: Store? = null
 
     /**
      * The store's networks were given back to sFailedNetworks. Under its lock.
      */
-    private var sIsRestored = false
+    private var isRestored = false
 
     /**
      * Keeps the networks marked failed across runs. A new process skipped none of them: its first requests went to the network that had
@@ -148,10 +150,10 @@ object GoogleVideoHosts {
 
         val store: Store?
 
-        synchronized(sFailedNetworks) {
+        (failedNetworksLock).withLock {
             restoreIfNeeded()
-            sFailedNetworks[network] = nowMs() + FAILED_NETWORK_TTL_MS
-            store = sStore
+            failedNetworks[network] = nowMs() + FAILED_NETWORK_TTL_MS
+            store = networkStateStore
         }
 
         if (store != null) {
@@ -163,10 +165,10 @@ object GoogleVideoHosts {
      * Keeps the networks marked failed across runs, and gives back the ones still within FAILED_NETWORK_TTL_MS at the first mark or
      * check. Null for none.
      */
-    fun setStore(store: Store?) {
-        synchronized(sFailedNetworks) {
-            sStore = store
-            sIsRestored = false
+    fun updateStore(store: Store?) {
+        (failedNetworksLock).withLock {
+            networkStateStore = store
+            isRestored = false
         }
     }
 
@@ -174,21 +176,21 @@ object GoogleVideoHosts {
      * Under sFailedNetworks' lock
      */
     private fun restoreIfNeeded() {
-        val store = sStore
+        val store = networkStateStore
 
-        if (sIsRestored || store == null) {
+        if (isRestored || store == null) {
             return
         }
 
-        sIsRestored = true
+        isRestored = true
         val now = nowMs()
 
         for (failed in store.failedAgoMs.entries) {
             val agoMs = failed.value
             val leftMs = if (agoMs != null) FAILED_NETWORK_TTL_MS - agoMs else -1
 
-            if (leftMs > 0 && !sFailedNetworks.containsKey(failed.key)) {
-                sFailedNetworks[failed.key] = now + leftMs
+            if (leftMs > 0 && !failedNetworks.containsKey(failed.key)) {
+                failedNetworks[failed.key] = now + leftMs
             }
         }
     }
@@ -205,16 +207,16 @@ object GoogleVideoHosts {
             return false
         }
 
-        synchronized(sFailedNetworks) {
+        (failedNetworksLock).withLock {
             restoreIfNeeded()
-            val expiresAt = sFailedNetworks[network]
+            val expiresAt = failedNetworks[network]
 
             if (expiresAt == null) {
                 return false
             }
 
             if (expiresAt <= nowMs()) {
-                sFailedNetworks.remove(network)
+                failedNetworks.remove(network)
                 return false
             }
 
@@ -232,18 +234,18 @@ object GoogleVideoHosts {
             return
         }
 
-        synchronized(sFailedNetworks) {
+        (failedNetworksLock).withLock {
             restoreIfNeeded()
-            sFailedNetworks.remove(network)
+            failedNetworks.remove(network)
         }
     }
 
     @VisibleForTesting
     fun clearFailedNetworks() {
-        synchronized(sFailedNetworks) {
-            sFailedNetworks.clear()
-            sStore = null
-            sIsRestored = false
+        (failedNetworksLock).withLock {
+            failedNetworks.clear()
+            networkStateStore = null
+            isRestored = false
         }
     }
 

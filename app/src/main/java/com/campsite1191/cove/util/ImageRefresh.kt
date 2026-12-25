@@ -1,5 +1,6 @@
 package com.campsite1191.cove.util
 
+import com.campsite1191.cove.util.coroutines.fixedThreadPool
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Handler
@@ -8,7 +9,6 @@ import android.os.Process
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.core.content.edit
-import androidx.core.view.isNotEmpty
 import coil3.decode.DataSource
 import coil3.disk.DiskCache
 import coil3.imageLoader
@@ -20,6 +20,10 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
+
+private val imageRefreshLock = ReentrantLock()
 
 /**
  * Checks that an image of Coil's caches is still the one at its url, as a browser does: one that changed there (e.g. a thumbnail its
@@ -61,15 +65,8 @@ class ImageRefresh private constructor() {
         // A check that failed (no network, the server's error): not again right away
         private val RETRY_MS = TimeUnit.MINUTES.toMillis(10)
         private const val TIMEOUT_MS = 10_000L
-        private val mainHandler = Handler(Looper.getMainLooper())
-        private val executor: ExecutorService = Executors.newFixedThreadPool(2) { runnable ->
-            val thread = Thread({
-                Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
-                runnable.run()
-            }, TAG)
-            thread.isDaemon = true
-            thread
-        }
+        private val mainHandler = Handler.createAsync(Looper.getMainLooper())
+        private val executor: ExecutorService = fixedThreadPool(2, TAG, isDaemon = true, priority = Process.THREAD_PRIORITY_BACKGROUND)
 
         // Main thread only: when each url is to be checked again, and the ones being checked, with what to run when they changed
         private val freshUntilByUrl: MutableMap<String, Long> = HashMap()
@@ -318,7 +315,7 @@ class ImageRefresh private constructor() {
         private fun getVersions(context: Context): SharedPreferences = versions
             ?: context.applicationContext.getSharedPreferences(VERSIONS_NAME, Context.MODE_PRIVATE).also { versions = it }
 
-        private val client: OkHttpClient get() = httpClient ?: synchronized(ImageRefresh::class.java) {
+        private val client: OkHttpClient get() = httpClient ?: (imageRefreshLock).withLock {
             httpClient ?: OkHttpClient.Builder()
                 .connectTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
                 .readTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)

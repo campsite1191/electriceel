@@ -30,8 +30,8 @@ class KeptTokensTest {
 
     @After
     fun tearDown() {
-        MediaServiceData.instance().keptAuthHeader = null
-        MediaServiceData.instance().keptTvPoToken = null
+        MediaServiceData.instance.keptAuthHeader = null
+        MediaServiceData.instance.keptTvPoToken = null
     }
 
     @Test
@@ -52,7 +52,7 @@ class KeptTokensTest {
     fun theRefreshTokenIsNotKeptInTheClear() {
         KeptTokens.storeAuthHeader("refresh1", AuthHeader.of("Bearer abc", System.currentTimeMillis(), 3599))
 
-        assertEquals(false, MediaServiceData.instance().keptAuthHeader!!.contains("refresh1"))
+        assertEquals(false, MediaServiceData.instance.keptAuthHeader!!.contains("refresh1"))
     }
 
     /**
@@ -89,9 +89,9 @@ class KeptTokensTest {
     @Test
     fun aHeaderKeptWithNoExpiryIsMadeAgain() {
         KeptTokens.storeAuthHeader("refresh1", AuthHeader.of("Bearer abc", System.currentTimeMillis(), 3600))
-        MediaServiceData.instance().keptAuthHeader = MediaServiceData.instance().keptAuthHeader!!.replace(Regex(",\"expiresMs\":\\d+"), "")
+        MediaServiceData.instance.keptAuthHeader = MediaServiceData.instance.keptAuthHeader!!.replace(Regex(",\"expiresMs\":\\d+"), "")
 
-        assertEquals(false, MediaServiceData.instance().keptAuthHeader!!.contains("expiresMs"))
+        assertEquals(false, MediaServiceData.instance.keptAuthHeader!!.contains("expiresMs"))
         assertNull(KeptTokens.loadAuthHeader("refresh1"))
     }
 
@@ -142,7 +142,7 @@ class KeptTokensTest {
         assertNull(KeptTokens.loadTvPoToken(TV_USER_AGENT))
 
         // As a run before kept it
-        MediaServiceData.instance().keptTvPoToken =
+        MediaServiceData.instance.keptTvPoToken =
             """{"poToken":"pot","visitorData":"visitor","livingRoomId":"living room","expirationMs":$expirationMs}"""
 
         assertNull(KeptTokens.loadTvPoToken(TV_USER_AGENT))
@@ -173,8 +173,8 @@ class KeptTokensTest {
 
     @Test
     fun aBrokenOneIsNone() {
-        MediaServiceData.instance().keptTvPoToken = "{broken"
-        MediaServiceData.instance().keptAuthHeader = APP_JSON.encodeToString(listOf(1, 2))
+        MediaServiceData.instance.keptTvPoToken = "{broken"
+        MediaServiceData.instance.keptAuthHeader = APP_JSON.encodeToString(listOf(1, 2))
 
         assertNull(KeptTokens.loadTvPoToken(TV_USER_AGENT))
         assertNull(KeptTokens.loadAuthHeader("refresh1"))

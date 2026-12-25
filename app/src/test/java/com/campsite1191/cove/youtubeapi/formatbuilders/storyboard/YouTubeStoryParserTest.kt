@@ -24,8 +24,8 @@ class YouTubeStoryParserTest {
     fun testRegularVideoSB() {
         val storyboard = YouTubeStoryParser.from(REGULAR_VIDEO_SB).extractStory()!!
 
-        assertNotNull("Has group size", storyboard.getGroupSize())
-        assertTrue("Has group duration", storyboard.getGroupDurationMS() > 0)
+        assertNotNull("Has group size", storyboard.groupSize)
+        assertTrue("Has group duration", storyboard.groupDurationMS > 0)
     }
 
     @Test
@@ -34,18 +34,18 @@ class YouTubeStoryParserTest {
         val spec = REGULAR_VIDEO_SB + "|320#180#9#3#3#2000#M\$M#ys1sharper"
         val storyboard = YouTubeStoryParser.from(spec).extractStory()!!
 
-        assertEquals(320, storyboard.getGroupSize().getWidth())
+        assertEquals(320, storyboard.groupSize.widthProp)
         assertTrue(storyboard.getGroupUrl(0).contains("storyboard3_L3"))
     }
 
     @Test
     fun testLiveVideoSB() {
         val storyParser = YouTubeStoryParser.from(LIVE_VIDEO_SB)
-        storyParser.setSegmentDurationUs(1_000_000)
+        storyParser.updateSegmentDurationUs(1_000_000)
         val storyboard = storyParser.extractStory()!!
 
-        assertNotNull("Has group size", storyboard.getGroupSize())
-        assertTrue("Has group duration", storyboard.getGroupDurationMS() > 0)
+        assertNotNull("Has group size", storyboard.groupSize)
+        assertTrue("Has group duration", storyboard.groupDurationMS > 0)
     }
 
     private companion object {

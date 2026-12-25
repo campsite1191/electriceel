@@ -8,7 +8,7 @@ import androidx.compose.ui.unit.dp
  * Component geometry that only one view uses stays next to it. Typography and colors belong
  * to the Material theme (see CoveTheme); motion belongs to Theme.
  */
-object Tokens {
+internal object Tokens {
     /** Icon sizes: the inline glyph and the rail avatar. */
     object Icon {
         val inline = 18.dp

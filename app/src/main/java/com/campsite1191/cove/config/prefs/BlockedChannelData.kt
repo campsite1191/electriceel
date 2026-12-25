@@ -1,7 +1,6 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.PendingSave
 import com.campsite1191.cove.util.helpers.Helpers
@@ -10,6 +9,8 @@ import java.util.TreeSet
 import java.util.concurrent.CopyOnWriteArrayList
 import javax.inject.Inject
 import javax.inject.Singleton
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * The channels are matched by the channel id, by the name only when there's no channel id to compare (see Channel#matches).<br></br>
@@ -20,6 +21,7 @@ class BlockedChannelData @Inject constructor(
     @ApplicationContext context: Context,
     private val prefs: AppPrefs
 ) : ProfileChangeListener {
+    private val stateLock = ReentrantLock()
 
     // Alphabetical, as the Blocked channels section shows them. Two channels of the same name are two entries.
     private val channels = TreeSet<Channel>(Comparator { channel1, channel2 -> compare(channel1, channel2) })
@@ -74,7 +76,7 @@ class BlockedChannelData @Inject constructor(
             return
         }
 
-        synchronized(this) {
+        (stateLock).withLock {
             removeMatching(channelId, channelName)
             channels.add(Channel(channelId, channelName))
         }
@@ -91,7 +93,7 @@ class BlockedChannelData @Inject constructor(
             return
         }
 
-        synchronized(this) {
+        (stateLock).withLock {
             removeMatching(channelId, channelName)
         }
 
@@ -103,20 +105,20 @@ class BlockedChannelData @Inject constructor(
      * Gives the channel blocked by its name alone its id, once it's found (see BlockedChannelManager.block).
      * Nothing when it's been unblocked since.
      */
-    fun setChannelId(channelName: String?, channelId: String?) {
-        setChannelId(channelName, channelId, channelName)
+    fun updateChannelId(channelName: String?, channelId: String?) {
+        updateChannelId(channelName, channelId, channelName)
     }
 
     /**
      * As [.setChannelId], under the name the channel has now: renamed since it was blocked
      * (see BlockedChannelResolver)
      */
-    fun setChannelId(channelName: String?, channelId: String?, currentName: String?) {
+    fun updateChannelId(channelName: String?, channelId: String?, currentName: String?) {
         if (channelName == null || !isChannelId(channelId)) {
             return
         }
 
-        synchronized(this) {
+        (stateLock).withLock {
             if (!containsNameOnly(channelName)) {
                 return
             }
@@ -209,7 +211,7 @@ class BlockedChannelData @Inject constructor(
      * Clear all blacklisted channels
      */
     fun clear() {
-        synchronized(this) {
+        (stateLock).withLock {
             channels.clear()
         }
 
@@ -272,7 +274,7 @@ class BlockedChannelData @Inject constructor(
     private fun persistStateInt() {
         val channels: List<Channel>
 
-        synchronized(this) {
+        (stateLock).withLock {
             channels = ArrayList(this.channels)
         }
 

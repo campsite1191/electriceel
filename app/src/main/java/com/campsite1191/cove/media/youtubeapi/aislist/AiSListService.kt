@@ -28,7 +28,7 @@ internal object AiSListService {
     private const val MAX_RESPONSE_BYTES = 5 * 1024 * 1024 // 5 MB
     private const val MAX_MESSAGE_BYTES = 64 * 1024
     private const val MAX_MESSAGE_LENGTH = 200 // a toast
-    private val mAiSListApi = RetrofitHelper.create(AiSListApi::class.java)
+    private val aiSListApi = RetrofitHelper.create(AiSListApi::class.java)
 
     // Lenient: an error page isn't JSON but must not fail the report either
     private val json = Json { isLenient = true }
@@ -44,13 +44,13 @@ internal object AiSListService {
      * Returns the cached lists, downloading fresh ones when the cache is older than [REFRESH_PERIOD_MS].<br/>
      * A failed download keeps the cached copy. Must be called off the main thread.
      */
-    fun getData(): AiSListData {
+    val dataProp: AiSListData get() {
         val blocklistFile = getFile(BLOCKLIST_FILE)
         val warnlistFile = getFile(WARNLIST_FILE)
 
         if (blocklistFile != null && warnlistFile != null) {
-            refreshIfStale(mAiSListApi.getBlocklist(), blocklistFile)
-            refreshIfStale(mAiSListApi.getWarnlist(), warnlistFile)
+            refreshIfStale(aiSListApi.blocklist(), blocklistFile)
+            refreshIfStale(aiSListApi.warnlist(), warnlistFile)
         }
 
         val blocklist = parse(blocklistFile)
@@ -70,7 +70,7 @@ internal object AiSListService {
      * @return the answer, with the status 0 when the server wasn't reached
      */
     fun report(channelHandle: String, videoUrl: String, username: String): AiSListReport {
-        val call = mAiSListApi.reportChannel(createReportRequest(channelHandle, videoUrl, username))
+        val call = aiSListApi.reportChannel(createReportRequest(channelHandle, videoUrl, username))
 
         // Why it failed, and the server's host: what the user is told names it (e.g. "timed out (api.aisloplist.com)")
         var failure: String? = null

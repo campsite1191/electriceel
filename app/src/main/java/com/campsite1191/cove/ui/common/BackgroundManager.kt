@@ -1,5 +1,4 @@
 package com.campsite1191.cove.ui.common
-
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
@@ -26,6 +25,7 @@ import androidx.interpolator.view.animation.FastOutLinearInInterpolator
 import kotlin.math.max
 import kotlin.math.min
 
+
 /**
  * App-owned replacement for Leanback's BackgroundManager.
  *
@@ -42,14 +42,14 @@ class BackgroundManager(private val activity: Activity) {
     private var lastSetTime = 0L
     private var changeRunnable: ChangeBackgroundRunnable? = null
     private var changeRunnablePending = false
-    private val handler = Handler(Looper.getMainLooper())
+    private val handler = Handler.createAsync(Looper.getMainLooper())
     private val emptyDrawable = Color.TRANSPARENT.toDrawable()
 
     private val animator = ValueAnimator.ofInt(0, FULL_ALPHA).apply {
         duration = FADE_DURATION_MS
         interpolator = FastOutLinearInInterpolator()
         addUpdateListener { animation ->
-            backgroundView?.setInAlpha(animation.animatedValue as Int)
+            backgroundView?.updateInAlpha(animation.animatedValue as Int)
         }
         addListener(object : AnimatorListenerAdapter() {
             override fun onAnimationEnd(animation: Animator) {
@@ -80,7 +80,7 @@ class BackgroundManager(private val activity: Activity) {
         updateImmediate()
     }
 
-    fun setColor(color: Int) {
+    fun updateColor(color: Int) {
         backgroundColor = color
         backgroundDrawable = null
 
@@ -88,29 +88,29 @@ class BackgroundManager(private val activity: Activity) {
             return
         }
 
-        setDrawableInternal(defaultDrawable())
+        updateDrawableInternal(defaultDrawable())
     }
 
-    fun setDrawable(drawable: Drawable?) {
+    fun updateDrawable(drawable: Drawable?) {
         backgroundDrawable = drawable
 
         if (backgroundView == null) {
             return
         }
 
-        setDrawableInternal(drawable ?: defaultDrawable())
+        updateDrawableInternal(drawable ?: defaultDrawable())
     }
 
     fun clearDrawable() {
-        setDrawable(null)
+        updateDrawable(null)
     }
 
     /**
      * Shows the bitmap scaled and cropped to the window, as Leanback did.
      */
-    fun setBitmap(bitmap: Bitmap?) {
+    fun updateBitmap(bitmap: Bitmap?) {
         if (bitmap == null) {
-            setDrawable(null)
+            updateDrawable(null)
             return
         }
 
@@ -140,14 +140,14 @@ class BackgroundManager(private val activity: Activity) {
             }
         }
 
-        setDrawable(MatrixBitmapDrawable(bitmap, matrix))
+        updateDrawable(MatrixBitmapDrawable(bitmap, matrix))
     }
 
     /**
      * Drops the drawables held, so their bitmaps can be collected while the activity is stopped.
      */
     fun release() {
-        changeRunnable?.let { handler.removeCallbacks(it) }
+        changeRunnable?.let { handler.removeCallbacks(it.task) }
         changeRunnable = null
         changeRunnablePending = false
 
@@ -159,15 +159,15 @@ class BackgroundManager(private val activity: Activity) {
         backgroundDrawable = null
     }
 
-    fun setAutoReleaseOnStop(autoRelease: Boolean) {
+    fun updateAutoReleaseOnStop(autoRelease: Boolean) {
         autoReleaseOnStop = autoRelease
     }
 
     fun isAutoReleaseOnStop(): Boolean = autoReleaseOnStop
 
-    fun getColor(): Int = backgroundColor
+    val color: Int get() = backgroundColor
 
-    fun getDrawable(): Drawable? = backgroundDrawable
+    val drawableValue: Drawable? get() = backgroundDrawable
 
     private fun updateImmediate() {
         val view = backgroundView ?: return
@@ -190,14 +190,14 @@ class BackgroundManager(private val activity: Activity) {
         return ContextCompat.getDrawable(activity, resourceId) ?: emptyDrawable
     }
 
-    private fun setDrawableInternal(drawable: Drawable) {
+    private fun updateDrawableInternal(drawable: Drawable) {
         val pending = changeRunnable
         if (pending != null) {
             if (sameDrawable(drawable, pending.drawable)) {
                 return
             }
 
-            handler.removeCallbacks(pending)
+            handler.removeCallbacks(pending.task)
             changeRunnable = null
         }
 
@@ -214,7 +214,7 @@ class BackgroundManager(private val activity: Activity) {
 
         val delay = max(0L, lastSetTime + CHANGE_BG_DELAY_MS - System.currentTimeMillis())
         lastSetTime = System.currentTimeMillis()
-        handler.postDelayed(runnable, delay)
+        handler.postDelayed(runnable.task, delay)
         changeRunnablePending = false
     }
 
@@ -226,7 +226,7 @@ class BackgroundManager(private val activity: Activity) {
             return true
         }
         if (first is MatrixBitmapDrawable && second is MatrixBitmapDrawable) {
-            if (first.getBitmap().sameAs(second.getBitmap())) {
+            if (first.bitmapValue.sameAs(second.bitmapValue)) {
                 return true
             }
         }
@@ -238,15 +238,17 @@ class BackgroundManager(private val activity: Activity) {
         return false
     }
 
-    private inner class ChangeBackgroundRunnable(val drawable: Drawable) : Runnable {
-        override fun run() {
+    private inner class ChangeBackgroundRunnable(val drawable: Drawable) {
+        val task: Runnable = Runnable(::run)
+
+        fun run() {
             runTask()
             changeRunnable = null
         }
 
         private fun runTask() {
             val view = backgroundView ?: return
-            val current = view.getInDrawable()
+            val current = view.inDrawableValue
 
             if (current != null) {
                 if (sameDrawable(drawable, current)) {
@@ -263,9 +265,9 @@ class BackgroundManager(private val activity: Activity) {
         private fun applyBackgroundChanges() {
             val view = backgroundView ?: return
 
-            if (view.getInDrawable() == null) {
-                view.setIn(drawable)
-                view.setInAlpha(0)
+            if (view.inDrawableValue == null) {
+                view.updateIn(drawable)
+                view.updateInAlpha(0)
             }
 
             animator.start()
@@ -283,13 +285,13 @@ class BackgroundManager(private val activity: Activity) {
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }
 
-        fun getInDrawable(): Drawable? = inDrawable
+        val inDrawableValue: Drawable? get() = inDrawable
 
-        fun setIn(drawable: Drawable) {
+        fun updateIn(drawable: Drawable) {
             inDrawable = drawable
         }
 
-        fun setInAlpha(alpha: Int) {
+        fun updateInAlpha(alpha: Int) {
             inAlpha = alpha
             invalidate()
         }
@@ -341,7 +343,7 @@ class BackgroundManager(private val activity: Activity) {
     ) : Drawable() {
         private val paint = Paint().apply { isFilterBitmap = true }
 
-        fun getBitmap(): Bitmap = bitmap
+        val bitmapValue: Bitmap get() = bitmap
 
         override fun draw(canvas: Canvas) {
             if (matrix == null) {

@@ -21,6 +21,6 @@ class LeanbackPlaybackAction(val delegate: PlaybackAction) : PlaybackControlsRow
         icon = delegate.icon
         label1 = delegate.label1
         label2 = delegate.label2
-        index = delegate.getIndex()
+        index = delegate.indexProp
     }
 }

@@ -6,82 +6,82 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.util.helpers.Helpers
 
 class YouTubeAccount : Account {
-    private var mId: Int = 0
-    private var mName: String? = null
-    private var mEmail: String? = null
-    private var mImageUrl: String? = null
-    private var mIsSelected: Boolean = false
-    private var mRefreshToken: String? = null
-    private var mHasChannel: Boolean = false
-    private var mPageIdToken: String? = null
-    private var mChannelName: String? = null
-    private var mProfileName: String? = null
-    private var mSharedProfileName: String? = null
+    private var accountId: Int = 0
+    private var accountName: String? = null
+    private var emailAddress: String? = null
+    private var imageUrl: String? = null
+    private var selectedAccount: Boolean = false
+    private var refreshToken: String? = null
+    private var hasYouTubeChannel: Boolean = false
+    private var pageIdToken: String? = null
+    private var channelName: String? = null
+    private var accountProfileName: String? = null
+    private var sharedAccountProfileName: String? = null
 
     override fun toString(): String = Helpers.mergeData(
-        mId, mName, mImageUrl, mIsSelected, mRefreshToken, mEmail, mHasChannel, mPageIdToken, mChannelName,
-        mProfileName, mSharedProfileName
+        accountId, accountName, imageUrl, selectedAccount, refreshToken, emailAddress, hasYouTubeChannel, pageIdToken, channelName,
+        accountProfileName, sharedAccountProfileName
     )
 
-    override val id: Int get() = mId
+    override val id: Int get() = accountId
 
-    override val name: String? get() = mName
+    override val name: String? get() = accountName
 
-    override val email: String? get() = mEmail
+    override val email: String? get() = emailAddress
 
-    override val avatarImageUrl: String? get() = mImageUrl
+    override val avatarImageUrl: String? get() = imageUrl
 
-    override val isSelected: Boolean get() = mIsSelected
+    override val isSelected: Boolean get() = selectedAccount
 
     override val isEmpty: Boolean get() = name == null && email == null
 
     /**
      * Named after the account until it has one of its own (see YouTubeAccountManager)
      */
-    override val profileName: String get() = mProfileName ?: getNameProfileName()
+    override val profileName: String get() = accountProfileName ?: nameProfileName
 
-    override val sharedProfileName: String? get() = mSharedProfileName
+    override val sharedProfileName: String? get() = sharedAccountProfileName
 
     /**
      * The profile named after the account: every account had it before each had one of its own
      */
-    fun getNameProfileName(): String = mName?.replace(" ", "_") ?: ANONYMOUS_PROFILE_NAME
+    val nameProfileName: String get() = accountName?.replace(" ", "_") ?: ANONYMOUS_PROFILE_NAME
 
-    fun hasProfileName(): Boolean = mProfileName != null
+    fun hasProfileName(): Boolean = accountProfileName != null
 
-    fun setProfileName(profileName: String?, sharedProfileName: String?) {
-        mProfileName = profileName
-        mSharedProfileName = sharedProfileName
+    fun updateProfileName(profileName: String?, sharedProfileName: String?) {
+        accountProfileName = profileName
+        sharedAccountProfileName = sharedProfileName
     }
 
     override fun equals(obj: Any?): Boolean {
         if (obj is YouTubeAccount) {
-            val token = obj.getRefreshToken()
-            val pageId = obj.getPageIdToken()
+            val token = obj.refreshTokenValue
+            val pageId = obj.pageIdTokenValue
             val name = obj.name
             val email = obj.email
-            val channel = obj.getChannelName()
-            val tokenEquals = Helpers.equals(token, getRefreshToken())
-            val pageIdEquals = Helpers.equals(pageId, getPageIdToken())
+            val channel = obj.channelNameValue
+            val tokenEquals = Helpers.equals(token, refreshTokenValue)
+            val pageIdEquals = Helpers.equals(pageId, pageIdTokenValue)
             val nameEquals = Helpers.equals(name, this.name)
             val emailEquals = email == null || this.email == null || Helpers.equals(email, this.email)
-            val channelEquals = channel == null || getChannelName() == null || Helpers.equals(channel, getChannelName())
+            val channelEquals = channel == null || channelNameValue == null || Helpers.equals(channel, channelNameValue)
             return (tokenEquals && pageIdEquals) || (nameEquals && emailEquals && channelEquals)
         }
 
         return super.equals(obj)
     }
 
-    fun getChannelName(): String? = mChannelName
+    val channelNameValue: String? get() = channelName
 
-    fun getRefreshToken(): String? = mRefreshToken
+    val refreshTokenValue: String? get() = refreshToken
 
-    fun setRefreshToken(token: String?) {
-        mRefreshToken = token
+    fun updateRefreshToken(token: String?) {
+        refreshToken = token
     }
 
-    fun setSelected(selected: Boolean) {
-        mIsSelected = selected
+    fun updateSelected(selected: Boolean) {
+        selectedAccount = selected
     }
 
     /**
@@ -89,12 +89,12 @@ class YouTubeAccount : Account {
      * This method could be served as a simple testing<br></br>
      * whether the account is belongs to YouTube
      */
-    override fun hasChannel(): Boolean = mHasChannel
+    override fun hasChannel(): Boolean = hasYouTubeChannel
 
     /**
      * This token token used along with the access token to support restricted videos
      */
-    fun getPageIdToken(): String? = mPageIdToken
+    val pageIdTokenValue: String? get() = pageIdToken
 
     fun merge(account: Account) {
         if (!equals(account)) {
@@ -103,18 +103,18 @@ class YouTubeAccount : Account {
 
         val originAccount = account as YouTubeAccount
 
-        if (mRefreshToken == null) {
-            mRefreshToken = originAccount.getRefreshToken()
+        if (refreshToken == null) {
+            refreshToken = originAccount.refreshTokenValue
         }
-        if (mPageIdToken == null) {
-            mPageIdToken = originAccount.getPageIdToken()
+        if (pageIdToken == null) {
+            pageIdToken = originAccount.pageIdTokenValue
         }
-        if (mEmail == null) {
-            mEmail = originAccount.email
+        if (emailAddress == null) {
+            emailAddress = originAccount.email
         }
-        if (mProfileName == null) {
-            mProfileName = originAccount.mProfileName
-            mSharedProfileName = originAccount.mSharedProfileName
+        if (accountProfileName == null) {
+            accountProfileName = originAccount.accountProfileName
+            sharedAccountProfileName = originAccount.sharedAccountProfileName
         }
     }
 
@@ -127,13 +127,13 @@ class YouTubeAccount : Account {
         fun from(accountInt: AccountInt): YouTubeAccount {
             val account = YouTubeAccount()
 
-            account.mName = accountInt.getName()
-            account.mEmail = accountInt.getEmail()
-            account.mImageUrl = YouTubeHelper.findOptimalResThumbnailUrl(accountInt.getThumbnails())
-            account.mIsSelected = accountInt.isSelected()
-            account.mHasChannel = accountInt.hasChannel()
-            account.mPageIdToken = accountInt.getPageIdToken()
-            account.mChannelName = accountInt.getChannelName()
+            account.accountName = accountInt.nameProp
+            account.emailAddress = accountInt.emailValue
+            account.imageUrl = YouTubeHelper.findOptimalResThumbnailUrl(accountInt.thumbnailsProp)
+            account.selectedAccount = accountInt.isSelected()
+            account.hasYouTubeChannel = accountInt.hasChannel()
+            account.pageIdToken = accountInt.pageIdTokenValue
+            account.channelName = accountInt.channelNameValue
 
             return account
         }
@@ -147,21 +147,21 @@ class YouTubeAccount : Account {
 
             val account = YouTubeAccount()
 
-            account.mId = Helpers.parseInt(split, 0)
-            account.mName = Helpers.parseStr(split, 1)
-            account.mImageUrl = Helpers.parseStr(split, 2)
-            account.mIsSelected = Helpers.parseBoolean(split, 3)
-            account.mRefreshToken = Helpers.parseStr(split, 4)
-            account.mEmail = Helpers.parseStr(split, 5)
-            account.mHasChannel = Helpers.parseBoolean(split, 6, true)
-            account.mPageIdToken = Helpers.parseStr(split, 7)
-            account.mChannelName = Helpers.parseStr(split, 8)
-            account.mProfileName = Helpers.parseStr(split, 9)
-            account.mSharedProfileName = Helpers.parseStr(split, 10)
+            account.accountId = Helpers.parseInt(split, 0)
+            account.accountName = Helpers.parseStr(split, 1)
+            account.imageUrl = Helpers.parseStr(split, 2)
+            account.selectedAccount = Helpers.parseBoolean(split, 3)
+            account.refreshToken = Helpers.parseStr(split, 4)
+            account.emailAddress = Helpers.parseStr(split, 5)
+            account.hasYouTubeChannel = Helpers.parseBoolean(split, 6, true)
+            account.pageIdToken = Helpers.parseStr(split, 7)
+            account.channelName = Helpers.parseStr(split, 8)
+            account.accountProfileName = Helpers.parseStr(split, 9)
+            account.sharedAccountProfileName = Helpers.parseStr(split, 10)
 
-            account.mImageUrl = YouTubeHelper.avatarBlockFix(account.mImageUrl)
+            account.imageUrl = YouTubeHelper.avatarBlockFix(account.imageUrl)
 
-            if (account.mRefreshToken == null) { // the account is broken
+            if (account.refreshToken == null) { // the account is broken
                 return null
             }
 
@@ -171,8 +171,8 @@ class YouTubeAccount : Account {
         fun fromToken(token: String?): YouTubeAccount {
             val account = YouTubeAccount()
 
-            account.mRefreshToken = token
-            account.mIsSelected = true
+            account.refreshToken = token
+            account.selectedAccount = true
 
             return account
         }

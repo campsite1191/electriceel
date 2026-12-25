@@ -115,9 +115,9 @@ class SabrProcessor(
         initializeFormatSelector()
     }
 
-    fun getPlayerTimeMs(): Long = playerTimeMs
+    val playerTimeMsValue: Long get() = playerTimeMs
 
-    fun setPlayerTimeMs(playerTimeMs: Long) {
+    fun updatePlayerTimeMs(playerTimeMs: Long) {
         this.playerTimeMs = playerTimeMs
     }
 
@@ -181,7 +181,7 @@ class SabrProcessor(
         if (isLive()) {
             // Underestimate the duration of the segment slightly as
             // the real duration may be slightly shorter than the target duration.
-            estimatedDurationMs = (getLiveSegmentTargetDurationSec() * 1_000) - getLiveSegmentTargetDurationToleranceMs()
+            estimatedDurationMs = (liveSegmentTargetDurationSecValue * 1_000) - liveSegmentTargetDurationToleranceMsValue
         } else if (isInitSegment) {
             estimatedDurationMs = 0
         }
@@ -342,7 +342,7 @@ class SabrProcessor(
         }
 
         if (segment.initializedFormat.currentSegment != null && isLive()) {
-            val previousSegment = segment.initializedFormat.currentSegment!!
+            val previousSegment = requireNotNull(segment.initializedFormat.currentSegment)
             Log.d(
                 TAG,
                 String.format(
@@ -554,7 +554,7 @@ class SabrProcessor(
                 result.seekSabrParts.add(
                     MediaSeekSabrPart(
                         MediaSeekSabrPart.Reason.SERVER_SEEK,
-                        izf.formatId!!,
+                        requireNotNull(izf.formatId),
                         izf.formatSelector
                     )
                 )
@@ -585,7 +585,7 @@ class SabrProcessor(
             result.seekSabrParts.add(
                 MediaSeekSabrPart(
                     MediaSeekSabrPart.Reason.SERVER_SEEK,
-                    initializedFormat.formatId!!,
+                    requireNotNull(initializedFormat.formatId),
                     initializedFormat.formatSelector
                 )
             )
@@ -650,25 +650,25 @@ class SabrProcessor(
 
     fun isLive(): Boolean = liveMetadata != null || live
 
-    fun getLiveHeadSequenceNumber(): Long {
+    val liveHeadSequenceNumber: Long get() {
         val metadata = liveMetadata
         return metadata?.head_sequence_number?.toLong() ?: -1
     }
 
-    fun setLive(live: Boolean) {
+    fun updateLive(live: Boolean) {
         this.live = live
     }
 
     /**
      * Of the streams fetched again (see SabrManifest#refreshSession, #requestSessionRefresh): the requests from now on send it
      */
-    fun setPoToken(`poToken`: String?) {
+    fun updatePoToken(`poToken`: String?) {
         attestation = poToken
     }
 
-    fun getLiveSegmentTargetDurationToleranceMs(): Int = liveSegmentTargetDurationToleranceMs
+    val liveSegmentTargetDurationToleranceMsValue: Int get() = liveSegmentTargetDurationToleranceMs
 
-    fun getLiveSegmentTargetDurationSec(): Int = liveSegmentTargetDurationSec
+    val liveSegmentTargetDurationSecValue: Int get() = liveSegmentTargetDurationSec
 
     fun getSegmentStartTimeMs(iTag: Int): Long {
         val mediaHeader = initializedFormats[iTag]
@@ -692,7 +692,7 @@ class SabrProcessor(
 
     fun getSegmentDurationMs(iTag: Int): Long = initializedFormats[iTag]?.duration_ms ?: 0L
 
-    fun getBackoffTimeMs(): Int = nextRequestPolicy?.backoff_time_ms ?: 0
+    val backoffTimeMsValue: Int get() = nextRequestPolicy?.backoff_time_ms ?: 0
 
     fun createStreamerContext(): StreamerContext {
         val attestation = this.attestation
@@ -757,14 +757,14 @@ class SabrProcessor(
         return emptySelector
     }
 
-    fun getFormatSelector(): FormatSelector = formatSelector!!
+    val formatSelectorValue: FormatSelector get() = requireNotNull(formatSelector)
 
-    fun setFormatSelector(formatSelector: FormatSelector) {
+    fun updateFormatSelector(formatSelector: FormatSelector) {
         this.formatSelector = formatSelector
         initializeFormatSelector()
     }
 
-    fun getInitializedFormats(): MutableMap<Int, MediaHeader> = initializedFormats
+    val initializedFormatsValue: MutableMap<Int, MediaHeader> get() = initializedFormats
 
     /**
      * Of a live stream, the newest media segment's header read for the format since the last reset, its media maybe still to come;

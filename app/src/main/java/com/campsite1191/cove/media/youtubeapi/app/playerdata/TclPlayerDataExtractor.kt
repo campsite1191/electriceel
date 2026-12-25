@@ -38,7 +38,7 @@ private fun toTclPlayerUrl(playerUrl: String): String {
 internal class TclPlayerDataExtractor(override val playerUrl: String) : PlayerDataExtractor {
     private val tag = TclPlayerDataExtractor::class.java.simpleName
     private val data
-        get() = MediaServiceData.instance()
+        get() = MediaServiceData.instance
     private var nFuncCode: Boolean = false
     private var cpnCode: String? = null
     private var signatureTimestamp: String? = null
@@ -103,9 +103,9 @@ internal class TclPlayerDataExtractor(override val playerUrl: String) : PlayerDa
     /**
      * "signatureTimestamp":20522
      */
-    override fun getSignatureTimestamp(): String? = signatureTimestamp
+    override val signatureTimestampProp: String? get() = signatureTimestamp
 
-    override fun setSignatureTimestamp(timestamp: String) {
+    override fun updateSignatureTimestamp(timestamp: String) {
         signatureTimestamp = timestamp
     }
 
@@ -212,6 +212,6 @@ internal class TclPlayerDataExtractor(override val playerUrl: String) : PlayerDa
         /**
          * Of the last player loaded that worked, whose timestamp and nonce are kept (see persistAllData). Null for none.
          */
-        fun getLastWorkingPlayerUrl(): String? = MediaServiceData.instance().tclPlayerExtractorCache?.playerUrl
+        val lastWorkingPlayerUrl: String? get() = MediaServiceData.instance.tclPlayerExtractorCache?.playerUrl
     }
 }

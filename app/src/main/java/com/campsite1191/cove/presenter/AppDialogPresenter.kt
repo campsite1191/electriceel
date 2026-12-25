@@ -21,24 +21,24 @@ class AppDialogPresenter @Inject constructor(
     @ApplicationContext context: Context
 ) : BasePresenter<AppDialogView>(context),
     SettingsRows {
-    private val mHandler = Handler(Looper.getMainLooper())
-    private val mCloseDialog = Runnable { closeDialog() }
-    private val mOnStart: MutableSet<Runnable> = HashSet()
-    private val mOnFinish: MutableSet<Runnable> = HashSet()
-    private var mTitle: CharSequence? = null
-    private var mTimeoutMs = 0L
-    private var mIsTransparent = false
-    private var mIsOverlay = false
-    private var mCategories: MutableList<OptionCategory> = ArrayList()
-    private var mIsExpandable = true
-    private var mId = 0
-    private var mTitlePrefix: CharSequence? = null
-    private var mTitlePath: CharSequence? = null
-    private var mIsNestedTitlesEnabled = false
-    private var mFocusedItem: OptionItem? = null
-    private var mIsReplace = false
-    private var mIsPage = false
-    private var mFocusedItemMatcher: ItemMatcher? = null
+    private val handler = Handler.createAsync(Looper.getMainLooper())
+    private val closeDialogValue: Runnable = { closeDialog() }
+    private val onStartValue: MutableSet<Runnable> = HashSet()
+    private val onFinishValue: MutableSet<Runnable> = HashSet()
+    private var titleValue: CharSequence? = null
+    private var timeoutMsValue = 0L
+    private var isTransparentValue = false
+    private var isOverlayValue = false
+    private var categoriesValue: MutableList<OptionCategory> = ArrayList()
+    private var isExpandable = true
+    private var idValue = 0
+    private var titlePrefixValue: CharSequence? = null
+    private var titlePathValue: CharSequence? = null
+    private var isNestedTitlesEnabledValue = false
+    private var focusedItemValue: OptionItem? = null
+    private var isReplace = false
+    private var isPageValue = false
+    private var focusedItemMatcher: ItemMatcher? = null
 
     /**
      * A row of a dialog built by someone else, e.g. a setting the settings search opens
@@ -47,94 +47,94 @@ class AppDialogPresenter @Inject constructor(
         fun matches(category: OptionCategory, item: OptionItem): Boolean
     }
 
-    private var mBackupTitle: CharSequence? = null
-    private var mBackupCategories: MutableList<OptionCategory>? = null
-    private var mBackupId = 0
-    private var mBackupIsTransparent = false
-    private var mBackupIsOverlay = false
-    private var mBackupIsExpandable = false
-    private var mBackupTitlePrefix: CharSequence? = null
-    private var mBackupTitlePath: CharSequence? = null
-    private var mBackupIsNestedTitlesEnabled = false
-    private var mBackupFocusedItem: OptionItem? = null
-    private var mBackupIsReplace = false
-    private var mBackupIsPage = false
+    private var backupTitle: CharSequence? = null
+    private var backupCategories: MutableList<OptionCategory>? = null
+    private var backupId = 0
+    private var backupIsTransparent = false
+    private var backupIsOverlay = false
+    private var backupIsExpandable = false
+    private var backupTitlePrefix: CharSequence? = null
+    private var backupTitlePath: CharSequence? = null
+    private var backupIsNestedTitlesEnabled = false
+    private var backupFocusedItem: OptionItem? = null
+    private var backupIsReplace = false
+    private var backupIsPage = false
 
     /**
      * Builds the next dialog again (see setRebuild), and the shown one's
      */
-    private var mRebuild: Runnable? = null
-    private var mBackupRebuild: Runnable? = null
+    private var rebuildValue: Runnable? = null
+    private var backupRebuild: Runnable? = null
 
     /**
      * While a rebuild runs unseen: the dialog it builds is kept here instead of shown (see onSettingsSynced)
      */
-    private var mIsCapturing = false
-    private var mCaptured: List<OptionCategory>? = null
+    private var isCapturing = false
+    private var captured: List<OptionCategory>? = null
 
     /**
      * Called when user pressed back button.
      */
     override fun onFinish() {
         super.onFinish()
-        Utils.runMyCallbacks(mOnFinish)
+        Utils.runMyCallbacks(onFinishValue)
         clear()
     }
 
     private fun clear() {
-        mTimeoutMs = 0
-        mHandler.removeCallbacks(mCloseDialog)
+        timeoutMsValue = 0
+        handler.removeCallbacks(closeDialogValue)
         resetData()
-        mBackupCategories = null // Mem leak fix (UiOption callback holds PlaybackActivity)
-        mBackupFocusedItem = null // Same
-        mBackupRebuild = null // Same
-        mOnStart.clear()
-        mOnFinish.clear()
-        mFocusedItemMatcher = null
+        backupCategories = null // Mem leak fix (UiOption callback holds PlaybackActivity)
+        backupFocusedItem = null // Same
+        backupRebuild = null // Same
+        onStartValue.clear()
+        onFinishValue.clear()
+        focusedItemMatcher = null
     }
 
     /**
      * Doubled items fix / Empty dialog fix (multiple overlapped dialogs)
      */
     private fun backupData() {
-        mBackupCategories = mCategories
-        mBackupTitle = mTitle
-        mBackupId = mId
-        mBackupIsExpandable = mIsExpandable
-        mBackupIsTransparent = mIsTransparent
-        mBackupIsOverlay = mIsOverlay
-        mBackupTitlePrefix = mTitlePrefix
-        mBackupTitlePath = mTitlePath
-        mBackupIsNestedTitlesEnabled = mIsNestedTitlesEnabled
-        mBackupFocusedItem = mFocusedItem
-        mBackupIsReplace = mIsReplace
-        mBackupIsPage = mIsPage
-        mBackupRebuild = mRebuild
+        backupCategories = categoriesValue
+        backupTitle = titleValue
+        backupId = idValue
+        backupIsExpandable = isExpandable
+        backupIsTransparent = isTransparentValue
+        backupIsOverlay = isOverlayValue
+        backupTitlePrefix = titlePrefixValue
+        backupTitlePath = titlePathValue
+        backupIsNestedTitlesEnabled = isNestedTitlesEnabledValue
+        backupFocusedItem = focusedItemValue
+        backupIsReplace = isReplace
+        backupIsPage = isPageValue
+        backupRebuild = rebuildValue
     }
 
     private fun resetData() {
-        mCategories = ArrayList()
-        mIsExpandable = true
-        mIsTransparent = false
-        mIsOverlay = false
-        mId = 0
-        mTitle = null
-        mFocusedItem = null
-        mIsReplace = false
-        mIsPage = false
-        mRebuild = null
+        categoriesValue = ArrayList()
+        isExpandable = true
+        isTransparentValue = false
+        isOverlayValue = false
+        idValue = 0
+        titleValue = null
+        focusedItemValue = null
+        isReplace = false
+        isPageValue = false
+        rebuildValue = null
     }
 
     override fun onViewInitialized() {
-        view!!.show(
-            mBackupCategories!!,
-            mBackupTitle!!,
-            mBackupIsExpandable,
-            mBackupIsTransparent,
-            mBackupIsOverlay,
-            mBackupId
+        requireNotNull(view).show(
+            requireNotNull(backupCategories),
+            requireNotNull(backupTitle),
+            backupIsExpandable,
+            backupIsTransparent,
+            backupIsOverlay,
+            backupId
         )
-        Utils.runMyCallbacks(mOnStart)
+        Utils.runMyCallbacks(onStartValue)
     }
 
     /**
@@ -166,25 +166,25 @@ class AppDialogPresenter @Inject constructor(
     }
 
     fun showDialog(dialogTitle: CharSequence?, onFinish: Runnable?) {
-        if (mIsCapturing) {
+        if (isCapturing) {
             // Built again unseen: its rows only (see onSettingsSynced). Neither shown nor its onFinish kept.
-            mCaptured = mCategories
+            captured = categoriesValue
             resetData()
             return
         }
 
         // Shown: the row the matcher was set for (after the capture above, which leaves it to the dialog it was set for)
-        val matcher = mFocusedItemMatcher
-        if (mFocusedItem == null && matcher != null) {
-            mFocusedItem = findItem(mCategories, matcher)
+        val matcher = focusedItemMatcher
+        if (focusedItemValue == null && matcher != null) {
+            focusedItemValue = findItem(categoriesValue, matcher)
         }
 
         // Of this dialog only
-        mFocusedItemMatcher = null
+        focusedItemMatcher = null
 
-        mTitle = dialogTitle
+        titleValue = dialogTitle
         if (onFinish != null) {
-            mOnFinish.add(onFinish)
+            onFinishValue.add(onFinish)
         }
 
         backupData() // overlapped dialog fix
@@ -194,7 +194,7 @@ class AppDialogPresenter @Inject constructor(
             onViewInitialized()
         }
 
-        getViewManager().startView(AppDialogView::class.java, true)
+        viewManager.startView(AppDialogView::class.java, true)
 
         setupTimeout()
     }
@@ -204,9 +204,9 @@ class AppDialogPresenter @Inject constructor(
      * Null stops it.
      */
     var titlePrefix: CharSequence?
-        get() = mBackupTitlePrefix
+        get() = backupTitlePrefix
         set(prefix) {
-            mTitlePrefix = prefix
+            titlePrefixValue = prefix
         }
 
     /**
@@ -214,9 +214,9 @@ class AppDialogPresenter @Inject constructor(
      * its own title (see DialogPageView). Null for none.
      */
     var titlePath: CharSequence?
-        get() = mBackupTitlePath
+        get() = backupTitlePath
         set(path) {
-            mTitlePath = path
+            titlePathValue = path
         }
 
     /**
@@ -224,7 +224,7 @@ class AppDialogPresenter @Inject constructor(
      * The rows that open them keep their own title.
      */
     fun enableNestedTitles(enable: Boolean) {
-        mIsNestedTitlesEnabled = enable
+        isNestedTitlesEnabledValue = enable
     }
 
     /**
@@ -232,15 +232,15 @@ class AppDialogPresenter @Inject constructor(
      * when the dialog is opened again after it. Of the items appended to it.
      */
     override fun focusItem(item: OptionItem?) {
-        mFocusedItem = item
+        focusedItemValue = item
     }
 
     /**
      * The row of the next dialog that has the focus when it opens: the first item it matches, of the ones appended to it.
      * For a dialog built by someone else (e.g. a setting the settings search opens), whose items are made when it's shown.
      */
-    fun setFocusedItemMatcher(matcher: ItemMatcher?) {
-        mFocusedItemMatcher = matcher
+    fun updateFocusedItemMatcher(matcher: ItemMatcher?) {
+        focusedItemMatcher = matcher
     }
 
     /**
@@ -249,35 +249,35 @@ class AppDialogPresenter @Inject constructor(
      */
     fun clearPending() {
         resetData()
-        mFocusedItemMatcher = null
+        focusedItemMatcher = null
     }
 
     /**
      * Of the dialog shown: null for the first row
      */
     val focusedItem: OptionItem?
-        get() = mBackupFocusedItem
+        get() = backupFocusedItem
 
     /**
      * What builds the next dialog (a settings card's action that does nothing else, see SettingsItem.setRebuildable): while the
      * dialog is shown, settings changed under it are shown in it (see onSettingsSynced). Null for a dialog that can't be built
      * again unseen.
      */
-    fun setRebuild(rebuild: Runnable?) {
-        mRebuild = rebuild
+    fun updateRebuild(rebuild: Runnable?) {
+        rebuildValue = rebuild
     }
 
     private fun refreshFromSettings() {
-        val rebuild = mBackupRebuild
+        val rebuild = backupRebuild
 
-        if (rebuild == null || mBackupCategories == null || mIsCapturing || !isDialogShown()) {
+        if (rebuild == null || backupCategories == null || isCapturing || !isDialogShown()) {
             return
         }
 
         val fresh = buildUnseen(rebuild)
 
-        if (fresh != null && copyStates(fresh, mBackupCategories!!) && view != null) {
-            view!!.refreshStates()
+        if (fresh != null && copyStates(fresh, requireNotNull(backupCategories)) && view != null) {
+            requireNotNull(view).refreshStates()
         }
     }
 
@@ -286,20 +286,20 @@ class AppDialogPresenter @Inject constructor(
      */
     @VisibleForTesting
     fun buildUnseen(rebuild: Runnable): List<OptionCategory>? {
-        mIsCapturing = true
+        isCapturing = true
 
         try {
             rebuild.run()
-            return mCaptured
+            return captured
         } finally {
-            mIsCapturing = false
+            isCapturing = false
 
             // It threw, or returned without a dialog: its rows aren't left for the next dialog
-            if (mCaptured == null) {
+            if (captured == null) {
                 resetData()
             }
 
-            mCaptured = null
+            captured = null
         }
     }
 
@@ -307,21 +307,21 @@ class AppDialogPresenter @Inject constructor(
      * Of the dialog shown (see setRebuild): what opens it again, null when it can't be
      */
     val rebuild: Runnable?
-        get() = mBackupRebuild
+        get() = backupRebuild
 
     /**
      * The next dialog takes the place of the lists shown, the ones Back goes to included, instead of opening over them:
      * e.g. a list built again after a change in it. Of a list (not of a single category opened right away).
      */
     fun enableReplace(enable: Boolean) {
-        mIsReplace = enable
+        isReplace = enable
     }
 
     /**
      * Of the dialog shown
      */
     val isReplaceEnabled: Boolean
-        get() = mBackupIsReplace
+        get() = backupIsReplace
 
     /**
      * The next dialog opens as a page in a skin that has them (see DialogPageView), not as its side panel: e.g. a page
@@ -330,13 +330,13 @@ class AppDialogPresenter @Inject constructor(
      * Of a dialog that opens a screen: one shown in the dialog that's there is shown as that one is.
      */
     fun enablePage(enable: Boolean) {
-        mIsPage = enable
+        isPageValue = enable
     }
 
     /**
      * Of the dialog shown, see [enablePage]
      */
-    fun isPageEnabled(): Boolean = mBackupIsPage
+    fun isPageEnabled(): Boolean = backupIsPage
 
     /**
      * The dialog shown is a page (see DialogPageView), not a side panel
@@ -351,13 +351,13 @@ class AppDialogPresenter @Inject constructor(
      * Of the dialog shown: its rows
      */
     @VisibleForTesting
-    fun getCategories(): List<OptionCategory>? = mBackupCategories
+    val categories: List<OptionCategory>? get() = backupCategories
 
     /**
      * Of the dialog shown, see [titlePath]
      */
     val isNestedTitlesEnabled: Boolean
-        get() = mBackupIsNestedTitlesEnabled
+        get() = backupIsNestedTitlesEnabled
 
     fun closeDialog() {
         view?.finish()
@@ -378,7 +378,7 @@ class AppDialogPresenter @Inject constructor(
         val view = view
 
         return (view != null && isVisible(view) && !view.isPaused) ||
-            getViewManager().isViewPending(AppDialogView::class.java)
+            viewManager.isViewPending(AppDialogView::class.java)
     }
 
     /**
@@ -386,7 +386,7 @@ class AppDialogPresenter @Inject constructor(
      * DialogPageView): it says so itself. Not counted, a page was shown only while its screen was pending, and what
      * opens over it once it's loaded (e.g. the releases of Release notes) was dropped without a word.
      */
-    private fun isVisible(view: AppDialogView): Boolean = getViewManager().isVisible(view) || (view.isPage && view.isShown())
+    private fun isVisible(view: AppDialogView): Boolean = viewManager.isVisible(view) || (view.isPage && view.isShown())
 
     /**
      * The list of the category is shown, on top (see AppDialogView#isListShown)
@@ -400,50 +400,50 @@ class AppDialogPresenter @Inject constructor(
     fun isCommentsDialogShown(): Boolean = isDialogShown() && isTypeComments()
 
     override fun appendCategory(category: OptionCategory) {
-        mCategories.add(category)
+        categoriesValue.add(category)
     }
 
     fun showDialogMessage(dialogTitle: String?, onClose: Runnable?, timeoutMs: Int) {
         showDialog(dialogTitle, onClose)
 
-        Handler(Looper.getMainLooper()).postDelayed({
+        Handler.createAsync(Looper.getMainLooper()).postDelayed({
             view?.finish()
         }, timeoutMs.toLong())
     }
 
-    fun setCloseTimeoutMs(timeoutMs: Long) {
-        mTimeoutMs = timeoutMs
+    fun updateCloseTimeoutMs(timeoutMs: Long) {
+        timeoutMsValue = timeoutMs
     }
 
-    fun setOnStart(onStart: Runnable?) {
-        Utils.addMyCallback(mOnStart, onStart)
+    fun updateOnStart(onStart: Runnable?) {
+        Utils.addMyCallback(onStartValue, onStart)
     }
 
-    fun setOnFinish(onFinish: Runnable?) {
-        Utils.addMyCallback(mOnFinish, onFinish)
+    fun updateOnFinish(onFinish: Runnable?) {
+        Utils.addMyCallback(onFinishValue, onFinish)
     }
 
     fun enableTransparent(enable: Boolean) {
-        mIsTransparent = enable
+        isTransparentValue = enable
     }
 
     /**
      * Close the dialog on movements keys
      */
     fun enableOverlay(enable: Boolean) {
-        mIsOverlay = enable
+        isOverlayValue = enable
     }
 
-    fun isTransparent(): Boolean = view != null && view!!.isTransparent
+    fun isTransparent(): Boolean = view != null && requireNotNull(view).isTransparent
 
-    fun isOverlay(): Boolean = view != null && view!!.isOverlay
+    fun isOverlay(): Boolean = view != null && requireNotNull(view).isOverlay
 
     fun isComments(): Boolean {
-        if (mBackupCategories == null || mBackupCategories!!.isEmpty()) {
+        if (backupCategories == null || requireNotNull(backupCategories).isEmpty()) {
             return false
         }
 
-        val optionCategory = mBackupCategories!![0]
+        val optionCategory = requireNotNull(backupCategories)[0]
 
         return optionCategory.type == OptionCategory.TYPE_COMMENTS
     }
@@ -452,34 +452,34 @@ class AppDialogPresenter @Inject constructor(
      * Show a category contents instead of title if a single category has been added
      */
     fun enableExpandable(enable: Boolean) {
-        mIsExpandable = enable
+        isExpandable = enable
     }
 
-    fun setId(id: Int) {
-        mId = id
+    fun updateId(id: Int) {
+        idValue = id
     }
 
     val id: Int
-        get() = if (view != null) view!!.viewId else mId
+        get() = if (view != null) requireNotNull(view).viewId else idValue
 
-    fun isEmpty(): Boolean = mCategories.isEmpty()
+    fun isEmpty(): Boolean = categoriesValue.isEmpty()
 
     private fun setupTimeout() {
-        mHandler.removeCallbacks(mCloseDialog)
+        handler.removeCallbacks(closeDialogValue)
 
-        if (mTimeoutMs > 0) {
-            mHandler.postDelayed(mCloseDialog, mTimeoutMs)
+        if (timeoutMsValue > 0) {
+            handler.postDelayed(closeDialogValue, timeoutMsValue)
         }
     }
 
     private fun isTypeComments(): Boolean {
-        if (mBackupCategories == null) {
+        if (backupCategories == null) {
             return false
         }
 
         var isComments = false
 
-        for (category in mBackupCategories!!) {
+        for (category in requireNotNull(backupCategories)) {
             if (category.type == OptionCategory.TYPE_COMMENTS) {
                 isComments = true
                 break
@@ -538,10 +538,10 @@ class AppDialogPresenter @Inject constructor(
                         val shownItem = shownOptions[j]
                         val builtItem = builtOptions[j]
 
-                        if (sameText(shownItem.getTitle(), builtItem.getTitle()) &&
+                        if (sameText(shownItem.titleProp, builtItem.titleProp) &&
                             shownItem.isSelected() != builtItem.isSelected()
                         ) {
-                            shownItem.setSelected(builtItem.isSelected())
+                            shownItem.updateSelected(builtItem.isSelected())
                             isChanged = true
                         }
                     }

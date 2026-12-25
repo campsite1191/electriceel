@@ -4,6 +4,7 @@ import android.app.Activity
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Handler
+import android.os.Looper
 import android.util.DisplayMetrics
 import android.util.Log
 import android.view.View
@@ -28,9 +29,9 @@ class UriBackgroundManager(private val activity: Activity) {
     private var backgroundURI: Uri? = null
     private var defaultBackground: Drawable? = null
     private val metrics = DisplayMetrics()
-    private lateinit var backgroundTask: Runnable
+    private val backgroundTask = Runnable(::updateBackground)
     private var backgroundManager: BackgroundManager? = null
-    private val handler = Handler()
+    private val handler = Handler.createAsync(Looper.getMainLooper())
     private var backgroundColor = -1
 
     /**
@@ -45,10 +46,9 @@ class UriBackgroundManager(private val activity: Activity) {
 
     private fun prepareBackgroundManager() {
         backgroundManager = BackgroundManager(activity)
-        backgroundManager!!.attach(activity.window)
+        requireNotNull(backgroundManager).attach(activity.window)
 
         defaultBackground = ContextCompat.getDrawable(activity, Helpers.getThemeAttr(activity, R.attr.shelfBackground))
-        backgroundTask = UpdateBackgroundTask()
         activity.windowManager.defaultDisplay.getMetrics(metrics)
     }
 
@@ -64,7 +64,7 @@ class UriBackgroundManager(private val activity: Activity) {
         }
     }
 
-    fun setBackgroundFrom(item: Video?) {
+    fun updateBackgroundFrom(item: Video?) {
         // Selectively change background picture
     }
 
@@ -72,7 +72,7 @@ class UriBackgroundManager(private val activity: Activity) {
         if (backgroundURI != null) {
             showBackground(backgroundURI.toString())
         } else if (backgroundColor != -1) {
-            setBackgroundColor(backgroundColor)
+            updateBackgroundColor(backgroundColor)
         } else {
             setDefaultBackground()
         }
@@ -96,28 +96,26 @@ class UriBackgroundManager(private val activity: Activity) {
     }
 
     fun removeBackground() {
-        backgroundManager!!.setDrawable(null)
+        requireNotNull(backgroundManager).updateDrawable(null)
     }
 
     fun setDefaultBackground() {
-        backgroundManager!!.setDrawable(defaultBackground)
+        requireNotNull(backgroundManager).updateDrawable(defaultBackground)
     }
 
-    fun setBackgroundColor(color: Int) {
+    fun updateBackgroundColor(color: Int) {
         backgroundColor = color
-        backgroundManager!!.setColor(color)
+        requireNotNull(backgroundManager).updateColor(color)
     }
 
-    private inner class UpdateBackgroundTask : Runnable {
-        override fun run() {
-            val uri = backgroundURI
-            if (uri != null) {
-                showBackground(uri.toString())
-            }
+    private fun updateBackground() {
+        val uri = backgroundURI
+        if (uri != null) {
+            showBackground(uri.toString())
         }
     }
 
-    fun getBackgroundManager(): BackgroundManager? = backgroundManager
+    val backgroundManagerValue: BackgroundManager? get() = backgroundManager
 
     fun showBackground(uri: String?) {
         // Destroyed (see #onDestroy): nothing to show it on, and the activity's loader would throw
@@ -158,7 +156,7 @@ class UriBackgroundManager(private val activity: Activity) {
                         // a video that couldn't play closed the player)
                         val manager = backgroundManager
                         if (manager != null) {
-                            manager.setBitmap(image.toBitmap())
+                            manager.updateBitmap(image.toBitmap())
                         }
                     }
                 )
@@ -197,7 +195,7 @@ class UriBackgroundManager(private val activity: Activity) {
             videoView.visibility = View.INVISIBLE
         }
 
-        backgroundManager?.setColor(color)
+        backgroundManager?.updateColor(color)
     }
 
     /**

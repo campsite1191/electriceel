@@ -30,14 +30,14 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
 class AiSListManagerTest {
-    private lateinit var mFilterData: AiSListFilterData
+    private lateinit var filterData: AiSListFilterData
 
     @Before
     fun setUp() {
         val context: Context = RuntimeEnvironment.getApplication()
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(context)
-        mFilterData = AiSListFilterDataEntryPoint.from(context)
+        filterData = AiSListFilterDataEntryPoint.from(context)
         disableAll()
 
         // Lists are stored lowercased
@@ -49,84 +49,72 @@ class AiSListManagerTest {
     @After
     fun tearDown() {
         disableAll()
-        MediaServiceData.instance().dataApiKey = null
+        MediaServiceData.instance.dataApiKey = null
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test
-    fun nothingIsHiddenWhileFiltersAreOff() {
+    fun nothingIsMarkedWhileFiltersAreOff() {
         val home = createGroup(MediaGroup.TYPE_HOME)
 
         addVideos(home)
 
         assertEquals(3, home.size)
+        assertTrue(home.videos.all { it.aiMarkList == -1 })
     }
 
     @Test
-    fun blocklistedChannelIsHiddenOnlyInEnabledSection() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
+    fun blocklistedChannelIsMarkedOnlyInEnabledSection() {
+        filterData.setSectionEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
 
         val home = createGroup(MediaGroup.TYPE_HOME)
         val search = createGroup(MediaGroup.TYPE_SEARCH)
         addVideos(home)
         addVideos(search)
 
-        assertEquals(2, home.size)
-        assertFalse(containsHandle(home, AI_HANDLE))
-        assertTrue(containsHandle(home, WARN_HANDLE))
+        assertEquals(3, home.size)
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, home.markOf(AI_HANDLE))
+        assertEquals(-1, home.markOf(WARN_HANDLE))
+        assertEquals(-1, home.markOf(HUMAN_HANDLE))
         assertEquals(3, search.size)
+        assertTrue(search.videos.all { it.aiMarkList == -1 })
     }
 
     @Test
     fun warnlistIsIndependentOfBlocklist() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_SUBSCRIPTIONS, true)
+        filterData.setSectionEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_SUBSCRIPTIONS, true)
 
         val subscriptions = createGroup(MediaGroup.TYPE_SUBSCRIPTIONS)
         addVideos(subscriptions)
 
-        assertEquals(2, subscriptions.size)
-        assertTrue(containsHandle(subscriptions, AI_HANDLE))
-        assertFalse(containsHandle(subscriptions, WARN_HANDLE))
+        assertEquals(3, subscriptions.size)
+        assertEquals(-1, subscriptions.markOf(AI_HANDLE))
+        assertEquals(AiSListFilterData.LIST_WARNLIST, subscriptions.markOf(WARN_HANDLE))
+        assertEquals(-1, subscriptions.markOf(HUMAN_HANDLE))
     }
 
     @Test
-    fun channelPageIsNeverHidden() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_CHANNELS, true)
+    fun channelPageIsMarkedInChannelsSection() {
+        filterData.setSectionEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_CHANNELS, true)
 
-        // Sidebar Channels section is mark only too
+        // Sidebar Channels section
         val channelsSection = createGroup(MediaGroup.TYPE_CHANNEL_UPLOADS)
         addVideos(channelsSection)
         assertEquals(3, channelsSection.size)
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, channelsSection.markOf(AI_HANDLE))
+        assertEquals(-1, channelsSection.markOf(WARN_HANDLE))
 
         // The channel page has no browse section
         val channelPage = VideoGroup.from(ArrayList<Video>())
         channelPage.type = MediaGroup.TYPE_CHANNEL_UPLOADS
         addVideos(channelPage)
         assertEquals(3, channelPage.size)
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, channelPage.markOf(AI_HANDLE))
+        assertEquals(-1, channelPage.markOf(WARN_HANDLE))
     }
 
     @Test
-    fun channelPageIsMarkedInMarkMode() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_CHANNELS, true)
-        setMarkEnabled(true)
-
-        val channelPage = VideoGroup.from(ArrayList<Video>())
-        channelPage.type = MediaGroup.TYPE_CHANNEL_UPLOADS
-        addVideos(channelPage)
-
-        assertEquals(3, channelPage.size)
-        for (video in channelPage.videos) {
-            assertEquals(
-                if (AI_HANDLE == video.channelHandle) AiSListFilterData.LIST_BLOCKLIST else -1,
-                video.aiMarkList
-            )
-        }
-        // Marked, not blocked
-        assertTrue(AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty())
-    }
-
-    @Test
-    fun historyPlaylistsAndWatchLaterAreMarkOnly() {
+    fun historyPlaylistsAndWatchLaterAreMarked() {
         assertEquals(AiSListFilterData.SECTION_HISTORY, AiSListManager.getSection(MediaGroup.TYPE_HISTORY, true))
         assertEquals(AiSListFilterData.SECTION_PLAYLISTS, AiSListManager.getSection(MediaGroup.TYPE_USER_PLAYLISTS, true))
         // The sidebar section, as the playlist opened as a channel
@@ -139,77 +127,82 @@ class AiSListManagerTest {
         // The Home row "From your Watch later playlist"
         assertEquals(AiSListFilterData.SECTION_HOME, AiSListManager.getSection(MediaGroup.TYPE_HOME, true, "VLWL"))
 
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HISTORY, true)
+        filterData.setSectionEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HISTORY, true)
+        filterData.setSectionEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_PLAYLISTS, true)
+        filterData.setSectionEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_WATCH_LATER, true)
 
-        // Never hidden, marked only in the mark mode
         val history = createGroup(MediaGroup.TYPE_HISTORY)
+        val playlists = createGroup(MediaGroup.TYPE_USER_PLAYLISTS)
+        val watchLater = createGroup(MediaGroup.TYPE_WATCH_LATER)
         addVideos(history)
+        addVideos(playlists)
+        addVideos(watchLater)
         assertEquals(3, history.size)
-        assertFalse(containsMarked(history))
-
-        setMarkEnabled(true)
-        val markedHistory = createGroup(MediaGroup.TYPE_HISTORY)
-        addVideos(markedHistory)
-        assertEquals(3, markedHistory.size)
-        assertTrue(containsMarked(markedHistory))
+        assertEquals(3, playlists.size)
+        assertEquals(3, watchLater.size)
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, history.markOf(AI_HANDLE))
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, playlists.markOf(AI_HANDLE))
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, watchLater.markOf(AI_HANDLE))
+        assertEquals(-1, history.markOf(WARN_HANDLE))
     }
 
     @Test
     fun newSectionsDontShiftSavedSettings() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_WATCH_LATER, true)
+        filterData.setSectionEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_WATCH_LATER, true)
 
-        assertEquals(AiSListFilterData.MARK_MODE_OFF, mFilterData.getMarkMode(AiSListFilterData.LIST_BLOCKLIST))
-        assertEquals(AiSListFilterData.MARK_MODE_OFF, mFilterData.getMarkMode(AiSListFilterData.LIST_WARNLIST))
-        assertEquals(AiSListFilterData.MARK_COLOR_OFF, mFilterData.getMarkColor(AiSListFilterData.LIST_BLOCKLIST))
-        assertEquals(AiSListFilterData.MARK_COLOR_OFF, mFilterData.getMarkColor(AiSListFilterData.LIST_WARNLIST))
+        assertEquals(AiSListFilterData.MARK_COLOR_OFF, filterData.getMarkColor(AiSListFilterData.LIST_BLOCKLIST))
+        assertEquals(AiSListFilterData.MARK_COLOR_OFF, filterData.getMarkColor(AiSListFilterData.LIST_WARNLIST))
         for (section in 0 until AiSListFilterData.SECTION_COUNT) {
-            assertEquals(section == AiSListFilterData.SECTION_WATCH_LATER, mFilterData.isHideEnabled(AiSListFilterData.LIST_WARNLIST, section))
-            assertFalse(mFilterData.isHideEnabled(AiSListFilterData.LIST_BLOCKLIST, section))
+            assertEquals(section == AiSListFilterData.SECTION_WATCH_LATER, filterData.isSectionChecked(AiSListFilterData.LIST_WARNLIST, section))
+            assertEquals(section == AiSListFilterData.SECTION_WATCH_LATER, filterData.isSectionEnabled(AiSListFilterData.LIST_WARNLIST, section))
+            assertFalse(filterData.isSectionChecked(AiSListFilterData.LIST_BLOCKLIST, section))
+            assertFalse(filterData.isSectionEnabled(AiSListFilterData.LIST_BLOCKLIST, section))
         }
     }
 
     @Test
     fun everythingCoversEverySectionWithoutTouchingItsSwitches() {
-        mFilterData.setEverythingEnabled(AiSListFilterData.LIST_BLOCKLIST, true)
+        filterData.setEverythingEnabled(AiSListFilterData.LIST_BLOCKLIST, true)
 
         val search = createGroup(MediaGroup.TYPE_SEARCH)
         addVideos(search)
-        assertFalse(containsHandle(search, AI_HANDLE))
+        assertEquals(3, search.size)
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, search.markOf(AI_HANDLE))
         // The warnlist is still off
-        assertTrue(containsHandle(search, WARN_HANDLE))
+        assertEquals(-1, search.markOf(WARN_HANDLE))
 
         for (section in 0 until AiSListFilterData.SECTION_COUNT) {
-            assertTrue(mFilterData.isHideEnabled(AiSListFilterData.LIST_BLOCKLIST, section))
-            assertFalse(mFilterData.isSectionChecked(AiSListFilterData.LIST_BLOCKLIST, section))
+            assertTrue(filterData.isSectionEnabled(AiSListFilterData.LIST_BLOCKLIST, section))
+            assertFalse(filterData.isSectionChecked(AiSListFilterData.LIST_BLOCKLIST, section))
         }
 
-        mFilterData.setEverythingEnabled(AiSListFilterData.LIST_BLOCKLIST, false)
+        filterData.setEverythingEnabled(AiSListFilterData.LIST_BLOCKLIST, false)
         val search2 = createGroup(MediaGroup.TYPE_SEARCH)
         addVideos(search2)
-        assertTrue(containsHandle(search2, AI_HANDLE))
+        assertEquals(3, search2.size)
+        assertTrue(search2.videos.all { it.aiMarkList == -1 })
     }
 
     @Test
     fun eachListHasItsOwnMarkerColor() {
-        mFilterData.setMarkColor(AiSListFilterData.LIST_BLOCKLIST, 0xFFFF0000.toInt())
-        mFilterData.setMarkColor(AiSListFilterData.LIST_WARNLIST, 0xFF2196F3.toInt())
-        assertEquals(0xFFFF0000.toInt(), mFilterData.getMarkColor(AiSListFilterData.LIST_BLOCKLIST))
-        assertEquals(0xFF2196F3.toInt(), mFilterData.getMarkColor(AiSListFilterData.LIST_WARNLIST))
+        filterData.setMarkColor(AiSListFilterData.LIST_BLOCKLIST, 0xFFFF0000.toInt())
+        filterData.setMarkColor(AiSListFilterData.LIST_WARNLIST, 0xFF2196F3.toInt())
+        assertEquals(0xFFFF0000.toInt(), filterData.getMarkColor(AiSListFilterData.LIST_BLOCKLIST))
+        assertEquals(0xFF2196F3.toInt(), filterData.getMarkColor(AiSListFilterData.LIST_WARNLIST))
 
         // The same color for both is fine
-        mFilterData.setMarkColor(AiSListFilterData.LIST_WARNLIST, 0xFFFF0000.toInt())
-        assertEquals(0xFFFF0000.toInt(), mFilterData.getMarkColor(AiSListFilterData.LIST_WARNLIST))
+        filterData.setMarkColor(AiSListFilterData.LIST_WARNLIST, 0xFFFF0000.toInt())
+        assertEquals(0xFFFF0000.toInt(), filterData.getMarkColor(AiSListFilterData.LIST_WARNLIST))
 
         // A warnlisted channel is marked for the warnlist
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_HOME, true)
-        setMarkEnabled(true)
+        filterData.setSectionEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
+        filterData.setSectionEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_HOME, true)
         val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
         assertEquals(AiSListFilterData.LIST_BLOCKLIST, manager.getMarkedList(AI_HANDLE, AiSListFilterData.SECTION_HOME))
         assertEquals(AiSListFilterData.LIST_WARNLIST, manager.getMarkedList(WARN_HANDLE, AiSListFilterData.SECTION_HOME))
 
-        mFilterData.setMarkColor(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.MARK_COLOR_OFF)
-        mFilterData.setMarkColor(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.MARK_COLOR_OFF)
+        filterData.setMarkColor(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.MARK_COLOR_OFF)
+        filterData.setMarkColor(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.MARK_COLOR_OFF)
     }
 
     @Test
@@ -241,60 +234,48 @@ class AiSListManagerTest {
     private fun luminance(color: Int): Double = 0.2126 * ((color shr 16) and 0xFF) + 0.7152 * ((color shr 8) and 0xFF) + 0.0722 * (color and 0xFF)
 
     @Test
-    fun eachListMarksOrHidesOnItsOwn() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_HOME, true)
-        mFilterData.setMarkMode(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.MARK_MODE_ALL)
+    fun eachListMarksOnItsOwn() {
+        filterData.setSectionEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
+        filterData.setSectionEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_HOME, true)
 
         val home = createGroup(MediaGroup.TYPE_HOME)
         addVideos(home)
 
-        // The blocklisted channel is marked, the warnlisted one is hidden
-        assertEquals(2, home.size)
-        assertTrue(containsHandle(home, AI_HANDLE))
-        assertFalse(containsHandle(home, WARN_HANDLE))
-
-        // History is mark only: only the list with marking applies there
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HISTORY, true)
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_HISTORY, true)
-        val history = createGroup(MediaGroup.TYPE_HISTORY)
-        addVideos(history)
-        assertEquals(3, history.size)
-        for (video in history.videos) {
-            assertEquals(
-                if (AI_HANDLE == video.channelHandle) AiSListFilterData.LIST_BLOCKLIST else -1,
-                video.aiMarkList
-            )
-        }
+        assertEquals(3, home.size)
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, home.markOf(AI_HANDLE))
+        assertEquals(AiSListFilterData.LIST_WARNLIST, home.markOf(WARN_HANDLE))
+        assertEquals(-1, home.markOf(HUMAN_HANDLE))
     }
 
     @Test
-    fun markOnlySectionsModeStillHidesElsewhere() {
-        setMarkMode(AiSListFilterData.MARK_MODE_MARK_ONLY_SECTIONS)
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HISTORY, true)
+    fun blocklistWinsWhenAChannelIsOnBothLists() {
+        val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
+        manager.setListsForTesting(
+            hashSetOf(AI_HANDLE.lowercase()),
+            hashSetOf(AI_HANDLE.lowercase(), WARN_HANDLE.lowercase())
+        )
+        filterData.setSectionEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
+        filterData.setSectionEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_HOME, true)
 
-        // Home hides and collects the channel
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, manager.getMarkedList(AI_HANDLE, AiSListFilterData.SECTION_HOME))
+        assertEquals(AiSListFilterData.LIST_WARNLIST, manager.getMarkedList(WARN_HANDLE, AiSListFilterData.SECTION_HOME))
+
         val home = createGroup(MediaGroup.TYPE_HOME)
         addVideos(home)
-        assertEquals(2, home.size)
-        assertFalse(containsHandle(home, AI_HANDLE))
-        assertFalse(containsMarked(home))
-        assertEquals(1, AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().size)
-
-        // History marks
-        val history = createGroup(MediaGroup.TYPE_HISTORY)
-        addVideos(history)
-        assertEquals(3, history.size)
-        assertTrue(containsMarked(history))
+        assertEquals(3, home.size)
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, home.markOf(AI_HANDLE))
+        assertEquals(AiSListFilterData.LIST_WARNLIST, home.markOf(WARN_HANDLE))
     }
 
     @Test
     fun handleMatchIsCaseInsensitive() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
+        filterData.setSectionEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
+        val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        assertTrue(AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).isHidden("@AISLOPCHANNEL", AiSListFilterData.SECTION_HOME))
-        assertFalse(AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).isHidden(null, AiSListFilterData.SECTION_HOME))
+        assertTrue(manager.isMarked("@AISLOPCHANNEL", AiSListFilterData.SECTION_HOME))
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, manager.getMarkedList("@aislopchannel", AiSListFilterData.SECTION_HOME))
+        assertFalse(manager.isMarked(null, AiSListFilterData.SECTION_HOME))
+        assertFalse(manager.isMarked("@AISLOPCHANNEL", AiSListFilterData.SECTION_SEARCH))
     }
 
     @Test
@@ -307,181 +288,62 @@ class AiSListManagerTest {
     }
 
     @Test
-    fun hiddenChannelsAreCollectedForTheSidebarSection() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
+    fun sectionEnabledCoversEitherListAndTheChannelsSwitch() {
+        val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        addVideos(createGroup(MediaGroup.TYPE_HOME))
-        addVideos(createGroup(MediaGroup.TYPE_HOME)) // the same channel isn't added twice
+        assertFalse(manager.isSectionEnabled(AiSListFilterData.SECTION_HOME))
 
-        val blocked = AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels()
-        assertEquals(1, blocked.size)
-        assertEquals(AI_HANDLE, blocked[0].channelHandle)
+        filterData.setSectionEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_HOME, true)
+        assertTrue(manager.isSectionEnabled(AiSListFilterData.SECTION_HOME))
+        assertFalse(manager.isSectionEnabled(AiSListFilterData.SECTION_SEARCH))
+
+        filterData.setSectionEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_CHANNELS, true)
+        assertTrue(manager.isSectionEnabled(AiSListFilterData.SECTION_CHANNELS))
+        assertTrue(manager.isSectionEnabled(AiSListManager.SECTION_CHANNEL_PAGE))
+        assertFalse(manager.isSectionEnabled(-1))
+
+        // Everything turns every section on
+        filterData.setEverythingEnabled(AiSListFilterData.LIST_BLOCKLIST, true)
+        assertTrue(manager.isSectionEnabled(AiSListFilterData.SECTION_SEARCH))
+        assertTrue(manager.isSectionEnabled(AiSListFilterData.SECTION_HOME))
     }
 
     @Test
-    fun markModeKeepsVideosAndDoesNotCountThemAsBlocked() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
-        setMarkEnabled(true)
+    fun marksDoNotHideVideos() {
+        filterData.setSectionEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
 
         val home = createGroup(MediaGroup.TYPE_HOME)
         addVideos(home)
 
         assertEquals(3, home.size)
-        for (video in home.videos) {
-            assertEquals(
-                if (AI_HANDLE == video.channelHandle) AiSListFilterData.LIST_BLOCKLIST else -1,
-                video.aiMarkList
-            )
-        }
-        assertTrue(AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty())
-    }
-
-    @Test
-    fun enablingMarkModeClearsBlockedChannels() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
-        addVideos(createGroup(MediaGroup.TYPE_HOME))
-
-        setMarkEnabled(true)
-
-        assertTrue(AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty())
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, home.markOf(AI_HANDLE))
+        assertEquals(-1, home.markOf(WARN_HANDLE))
+        assertTrue(containsMarked(home))
     }
 
     /**
-     * A channel card is never hidden, only marked where the list marks anything
+     * A channel card is marked too, but not a playlist or a show that opens like a channel
      */
     @Test
-    fun channelCardIsOnlyMarked() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SEARCH, true)
-
-        // The list hides and marks nothing: the card is left alone
-        val search = createGroup(MediaGroup.TYPE_SEARCH)
-        search.add(createChannel(AI_HANDLE))
-        assertEquals(1, search.size)
-        assertEquals(-1, search.get(0)!!.aiMarkList)
-
-        // The list hides here and marks in the mark only sections
-        setMarkMode(AiSListFilterData.MARK_MODE_MARK_ONLY_SECTIONS)
-        val search2 = createGroup(MediaGroup.TYPE_SEARCH)
-        search2.add(createChannel(AI_HANDLE))
-        search2.add(createChannel(HUMAN_HANDLE))
-        addVideos(search2)
-        assertEquals(4, search2.size)
-        assertEquals(AiSListFilterData.LIST_BLOCKLIST, search2.get(0)!!.aiMarkList)
-        assertEquals(-1, search2.get(1)!!.aiMarkList)
-        assertFalse(containsVideo(search2, "1"))
-
-        // Not where the list is off
-        val home = createGroup(MediaGroup.TYPE_HOME)
-        home.add(createChannel(AI_HANDLE))
-        assertEquals(-1, home.get(0)!!.aiMarkList)
-    }
-
-    /**
-     * Off, the quick toggle marks the listed videos where they'd be hidden. A mark only section stays as the lists are set.
-     */
-    @Test
-    fun quickToggleOffMarksInsteadOfHiding() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HISTORY, true)
-        mFilterData.applyQuickToggleEnabled(true)
-        mFilterData.applyQuickToggleHiding(false)
-
-        val home = createGroup(MediaGroup.TYPE_HOME)
-        addVideos(home)
-
-        assertEquals(3, home.size)
-        for (video in home.videos) {
-            assertEquals(
-                if (AI_HANDLE == video.channelHandle) AiSListFilterData.LIST_BLOCKLIST else -1,
-                video.aiMarkList
-            )
-        }
-        // Marked, not blocked
-        assertTrue(AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty())
-
-        // The lists mark nothing in History (mark mode Off), the quick toggle doesn't either
-        val history = createGroup(MediaGroup.TYPE_HISTORY)
-        addVideos(history)
-        assertEquals(3, history.size)
-        assertFalse(containsMarked(history))
-    }
-
-    @Test
-    fun quickToggleOnHidesAsTheListsAreSet() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
-        mFilterData.applyQuickToggleEnabled(true)
-
-        val home = createGroup(MediaGroup.TYPE_HOME)
-        addVideos(home)
-        assertEquals(2, home.size)
-        assertFalse(containsHandle(home, AI_HANDLE))
-
-        // Disabled, the quick toggle's state doesn't count
-        mFilterData.applyQuickToggleHiding(false)
-        mFilterData.applyQuickToggleEnabled(false)
-
-        val home2 = createGroup(MediaGroup.TYPE_HOME)
-        addVideos(home2)
-        assertEquals(2, home2.size)
-        assertFalse(containsHandle(home2, AI_HANDLE))
-    }
-
-    @Test
-    fun turningTheQuickToggleOffClearsBlockedChannels() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
-        mFilterData.applyQuickToggleEnabled(true)
-        addVideos(createGroup(MediaGroup.TYPE_HOME))
-        assertEquals(1, AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().size)
-
-        mFilterData.applyQuickToggleHiding(false)
-
-        assertTrue(AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty())
-    }
-
-    /**
-     * The list marks where it hid, so a channel card there is marked too
-     */
-    @Test
-    fun channelCardIsMarkedWhileTheQuickToggleIsOff() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SEARCH, true)
-        mFilterData.applyQuickToggleEnabled(true)
-        mFilterData.applyQuickToggleHiding(false)
+    fun channelCardIsMarked() {
+        filterData.setSectionEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SEARCH, true)
 
         val search = createGroup(MediaGroup.TYPE_SEARCH)
         search.add(createChannel(AI_HANDLE))
         search.add(createChannel(HUMAN_HANDLE))
-
+        addVideos(search)
+        assertEquals(5, search.size)
         assertEquals(AiSListFilterData.LIST_BLOCKLIST, search.get(0)!!.aiMarkList)
         assertEquals(-1, search.get(1)!!.aiMarkList)
-    }
+        assertTrue(containsVideo(search, "1"))
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, search.markOf(AI_HANDLE, videoOnly = true))
+        assertEquals(-1, search.markOf(WARN_HANDLE, videoOnly = true))
 
-    /**
-     * Where the quick toggle changes what a section shows
-     */
-    @Test
-    fun setToHideWhateverTheQuickToggle() {
-        val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
-
-        assertFalse(manager.isSetToHide(AiSListFilterData.SECTION_HOME))
-
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_HOME, true)
-        assertTrue(manager.isSetToHide(AiSListFilterData.SECTION_HOME))
-        assertFalse(manager.isSetToHide(AiSListFilterData.SECTION_SEARCH))
-
-        mFilterData.applyQuickToggleEnabled(true)
-        mFilterData.applyQuickToggleHiding(false)
-        assertTrue(manager.isSetToHide(AiSListFilterData.SECTION_HOME))
-
-        // Nothing is hidden from a mark only section
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_HISTORY, true)
-        setMarkMode(AiSListFilterData.MARK_MODE_MARK_ONLY_SECTIONS)
-        assertFalse(manager.isSetToHide(AiSListFilterData.SECTION_HISTORY))
-        assertFalse(manager.isSetToHide(AiSListManager.SECTION_CHANNEL_PAGE))
-        assertFalse(manager.isSetToHide(-1))
-
-        // Nor by a list that marks everywhere
-        setMarkEnabled(true)
-        assertFalse(manager.isSetToHide(AiSListFilterData.SECTION_HOME))
+        // Not where the list is off
+        val home = createGroup(MediaGroup.TYPE_HOME)
+        home.add(createChannel(AI_HANDLE))
+        assertEquals(1, home.size)
+        assertEquals(-1, home.get(0)!!.aiMarkList)
     }
 
     /**
@@ -489,8 +351,7 @@ class AiSListManagerTest {
      */
     @Test
     fun playlistAndShowCardsAreNotChannelCards() {
-        mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SEARCH, true)
-        setMarkEnabled(true)
+        filterData.setSectionEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SEARCH, true)
 
         val playlist = createChannel(AI_HANDLE)
         playlist.itemType = MediaItem.TYPE_PLAYLIST
@@ -574,7 +435,7 @@ class AiSListManagerTest {
     fun handleOfTheCardIsUsedWithoutLookup() {
         val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
         val lookedUp = ArrayList<String?>()
-        manager.setHandleLookupForTesting { videoId ->
+        manager.updateHandleLookupForTesting { videoId ->
             lookedUp.add(videoId)
             TestFlows.just(handleMap("@Other" to null))
         }
@@ -590,7 +451,7 @@ class AiSListManagerTest {
         val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
         val handles = handleMap("@fexl" to "UCFlnKDqG512KkbDvPa2ybRw", "@Frequensyt" to null)
         val lookedUp = ArrayList<String?>()
-        manager.setHandleLookupForTesting { videoId ->
+        manager.updateHandleLookupForTesting { videoId ->
             lookedUp.add(videoId)
             TestFlows.just(handles)
         }
@@ -609,7 +470,7 @@ class AiSListManagerTest {
     @Test
     fun cardWithoutChannelNameIsLookedUpByVideo() {
         val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
-        manager.setHandleLookupForTesting { videoId -> TestFlows.just(handleMap("@$videoId" to null)) }
+        manager.updateHandleLookupForTesting { videoId -> TestFlows.just(handleMap("@$videoId" to null)) }
 
         assertEquals(handleMap("@nameless" to null), TestFlows.first(manager.getChannelHandles(createVideo("nameless", null))))
     }
@@ -617,7 +478,7 @@ class AiSListManagerTest {
     @Test
     fun noHandleWhenLookupFails() {
         val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
-        manager.setHandleLookupForTesting { TestFlows.error(IllegalStateException("Offline")) }
+        manager.updateHandleLookupForTesting { TestFlows.error(IllegalStateException("Offline")) }
         val video = createVideo("1", null)
         video.author = "Someone"
 
@@ -632,15 +493,15 @@ class AiSListManagerTest {
 
     @Test
     fun channelsAreLookedUpTogetherWithDataApiKey() {
-        MediaServiceData.instance().dataApiKey = "key"
+        MediaServiceData.instance.dataApiKey = "key"
         val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
         val lookedUp = ArrayList<String?>()
-        manager.setHandleLookupForTesting { videoId ->
+        manager.updateHandleLookupForTesting { videoId ->
             lookedUp.add(videoId)
             TestFlows.just(handleMap("@$videoId" to null))
         }
         val batches = ArrayList<List<String>>()
-        manager.setBatchHandleLookupForTesting { videoIds ->
+        manager.updateBatchHandleLookupForTesting { videoIds ->
             batches.add(videoIds)
             val found = LinkedHashMap<String, VideoChannel>()
             found["a"] = createChannel("UCalpha", "@Alpha", "Alpha")
@@ -673,14 +534,14 @@ class AiSListManagerTest {
      */
     @Test
     fun channelWithAndInItsNameIsLookedUpTogether() {
-        MediaServiceData.instance().dataApiKey = "key"
+        MediaServiceData.instance.dataApiKey = "key"
         val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
         val lookedUp = ArrayList<String?>()
-        manager.setHandleLookupForTesting { videoId ->
+        manager.updateHandleLookupForTesting { videoId ->
             lookedUp.add(videoId)
             TestFlows.just(handleMap("@$videoId" to null))
         }
-        manager.setBatchHandleLookupForTesting {
+        manager.updateBatchHandleLookupForTesting {
             TestFlows.just(mapOf("duo" to createChannel("UCdanandphil", "@danandphil", "Dan and Phil")))
         }
 
@@ -695,17 +556,17 @@ class AiSListManagerTest {
      */
     @Test
     fun collaborationOfKnownChannelNeedsNoWatchNext() {
-        MediaServiceData.instance().dataApiKey = "key"
+        MediaServiceData.instance.dataApiKey = "key"
         val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
         val lookedUp = ArrayList<String?>()
-        manager.setHandleLookupForTesting { videoId ->
+        manager.updateHandleLookupForTesting { videoId ->
             lookedUp.add(videoId)
             TestFlows.just(handleMap("@$videoId" to null))
         }
         val found = LinkedHashMap<String, VideoChannel>()
         found["solo"] = createChannel("UCfrequensi", "@Frequensyt", "Frequensi")
         found["collab"] = createChannel("UCfexl", "@fexl", "Fexl")
-        manager.setBatchHandleLookupForTesting { TestFlows.just(found) }
+        manager.updateBatchHandleLookupForTesting { TestFlows.just(found) }
 
         TestFlows.first(manager.resolveHandles(mapOf("Frequensi" to "solo")))
         TestFlows.first(manager.resolveHandles(mapOf("Fexl and Frequensi" to "collab")))
@@ -723,15 +584,15 @@ class AiSListManagerTest {
      */
     @Test
     fun collaborationOfUnknownChannelIsLookedUpByWatchNext() {
-        MediaServiceData.instance().dataApiKey = "key"
+        MediaServiceData.instance.dataApiKey = "key"
         val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
         val lookedUp = ArrayList<String?>()
         val collaborators = handleMap("@fexl" to "UCfexl", "@Frequensyt" to null)
-        manager.setHandleLookupForTesting { videoId ->
+        manager.updateHandleLookupForTesting { videoId ->
             lookedUp.add(videoId)
             TestFlows.just(collaborators)
         }
-        manager.setBatchHandleLookupForTesting {
+        manager.updateBatchHandleLookupForTesting {
             TestFlows.just(mapOf("collab" to createChannel("UCfexl", "@fexl", "Fexl")))
         }
 
@@ -745,15 +606,15 @@ class AiSListManagerTest {
 
     @Test
     fun channelsAreLookedUpOneByOneWithoutDataApiKey() {
-        MediaServiceData.instance().dataApiKey = null
+        MediaServiceData.instance.dataApiKey = null
         val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
         val lookedUp = ArrayList<String?>()
-        manager.setHandleLookupForTesting { videoId ->
+        manager.updateHandleLookupForTesting { videoId ->
             lookedUp.add(videoId)
             TestFlows.just(handleMap("@$videoId" to null))
         }
         val batches = ArrayList<List<String>>()
-        manager.setBatchHandleLookupForTesting { videoIds ->
+        manager.updateBatchHandleLookupForTesting { videoIds ->
             batches.add(videoIds)
             TestFlows.just(emptyMap<String, VideoChannel>())
         }
@@ -769,14 +630,14 @@ class AiSListManagerTest {
 
     @Test
     fun failedBatchFallsBackToOneLookupPerChannel() {
-        MediaServiceData.instance().dataApiKey = "key"
+        MediaServiceData.instance.dataApiKey = "key"
         val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
         val lookedUp = ArrayList<String?>()
-        manager.setHandleLookupForTesting { videoId ->
+        manager.updateHandleLookupForTesting { videoId ->
             lookedUp.add(videoId)
             TestFlows.just(handleMap("@$videoId" to null))
         }
-        manager.setBatchHandleLookupForTesting { TestFlows.error(IllegalStateException("Offline")) }
+        manager.updateBatchHandleLookupForTesting { TestFlows.error(IllegalStateException("Offline")) }
         val videoIdByKey = LinkedHashMap<String, String>()
         videoIdByKey["Alpha"] = "a"
         videoIdByKey["Beta"] = "b"
@@ -789,12 +650,12 @@ class AiSListManagerTest {
 
     @Test
     fun channelBeingLookedUpIsNotBatchedAgain() {
-        MediaServiceData.instance().dataApiKey = "key"
+        MediaServiceData.instance.dataApiKey = "key"
         val manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication())
-        manager.setHandleLookupForTesting { videoId -> TestFlows.just(handleMap("@$videoId" to null)) }
+        manager.updateHandleLookupForTesting { videoId -> TestFlows.just(handleMap("@$videoId" to null)) }
         val firstBatch = TestSubject<Map<String, VideoChannel>>() // ends when the test says
         val batches = ArrayList<List<String>>()
-        manager.setBatchHandleLookupForTesting { videoIds ->
+        manager.updateBatchHandleLookupForTesting { videoIds ->
             batches.add(videoIds)
             if (batches.size == 1) firstBatch else TestFlows.just(emptyMap<String, VideoChannel>())
         }
@@ -829,25 +690,11 @@ class AiSListManagerTest {
             get() = title
     }
 
-    private fun setMarkEnabled(enable: Boolean) {
-        setMarkMode(if (enable) AiSListFilterData.MARK_MODE_ALL else AiSListFilterData.MARK_MODE_OFF)
-    }
-
-    private fun setMarkMode(mode: Int) {
-        mFilterData.setMarkMode(AiSListFilterData.LIST_BLOCKLIST, mode)
-        mFilterData.setMarkMode(AiSListFilterData.LIST_WARNLIST, mode)
-    }
-
     private fun disableAll() {
-        mFilterData.applyQuickToggleEnabled(false)
-        mFilterData.applyQuickToggleHiding(true)
-        // Toggling the mark mode also clears the collected channels
-        setMarkEnabled(true)
-        setMarkEnabled(false)
         for (list in intArrayOf(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST)) {
-            mFilterData.setEverythingEnabled(list, false)
+            filterData.setEverythingEnabled(list, false)
             for (section in 0 until AiSListFilterData.SECTION_COUNT) {
-                mFilterData.setHideEnabled(list, section, false)
+                filterData.setSectionEnabled(list, section, false)
             }
         }
     }
@@ -878,6 +725,9 @@ class AiSListManagerTest {
         video.channelHandle = handle
         return video
     }
+
+    private fun VideoGroup.markOf(handle: String, videoOnly: Boolean = false): Int =
+        videos.first { handle == it.channelHandle && (!videoOnly || it.videoId != null) }.aiMarkList
 
     private fun containsVideo(group: VideoGroup, videoId: String): Boolean {
         for (video in group.videos) {

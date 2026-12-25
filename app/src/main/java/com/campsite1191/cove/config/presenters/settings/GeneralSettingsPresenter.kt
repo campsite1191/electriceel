@@ -1,7 +1,6 @@
 package com.campsite1191.cove.config.presenters.settings
 
 import android.content.Context
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
@@ -35,14 +34,14 @@ import javax.inject.Singleton
 @Singleton
 class GeneralSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val generalData: GeneralData,
+    override val generalData: GeneralData,
     private val playerData: PlayerData,
-    private val playerTweaksData: PlayerTweaksData,
-    private val mainUIData: MainUIData,
+    override val playerTweaksData: PlayerTweaksData,
+    override val mainUIData: MainUIData,
     private val networkData: NetworkData,
-    private val searchData: SearchData
+    override val searchData: SearchData
 ) : BasePresenter<Void>(context) {
-    private val mediaServiceData: MediaServiceData = MediaServiceData.instance()
+    private val mediaServiceData: MediaServiceData = MediaServiceData.instance
     private var restartApp = false
     private val onFinish = {
         if (restartApp) {
@@ -56,7 +55,7 @@ class GeneralSettingsPresenter @Inject constructor(
      */
     fun showBackgroundPlayback() {
         AppDialogEntryPoint.from(context).showPanel(
-            context!!.getString(R.string.category_background_playback),
+            requireNotNull(context).getString(R.string.category_background_playback),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@GeneralSettingsPresenter.appendBackgroundPlaybackRows(rows)
@@ -78,7 +77,7 @@ class GeneralSettingsPresenter @Inject constructor(
      */
     fun showNetwork() {
         AppDialogEntryPoint.from(context).showPanel(
-            context!!.getString(R.string.network_settings),
+            requireNotNull(context).getString(R.string.network_settings),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@GeneralSettingsPresenter.appendNetworkRows(rows)
@@ -100,7 +99,7 @@ class GeneralSettingsPresenter @Inject constructor(
      */
     fun showHistory() {
         AppDialogEntryPoint.from(context).showPanel(
-            context!!.getString(R.string.header_history),
+            requireNotNull(context).getString(R.string.header_history),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@GeneralSettingsPresenter.appendHistoryRows(rows)
@@ -122,7 +121,7 @@ class GeneralSettingsPresenter @Inject constructor(
      */
     fun showApiKeys() {
         AppDialogEntryPoint.from(context).showPanel(
-            context!!.getString(R.string.api_keys),
+            requireNotNull(context).getString(R.string.api_keys),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@GeneralSettingsPresenter.appendApiKeysRows(rows)
@@ -145,7 +144,7 @@ class GeneralSettingsPresenter @Inject constructor(
      */
     fun showMisc() {
         AppDialogEntryPoint.from(context).showPanel(
-            context!!.getString(R.string.settings_misc_options),
+            requireNotNull(context).getString(R.string.settings_misc_options),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@GeneralSettingsPresenter.appendMiscRows(rows)
@@ -167,7 +166,7 @@ class GeneralSettingsPresenter @Inject constructor(
      */
     fun showChildMode() {
         AppDialogEntryPoint.from(context).showPanel(
-            context!!.getString(R.string.child_mode),
+            requireNotNull(context).getString(R.string.child_mode),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@GeneralSettingsPresenter.appendChildModeRows(rows)
@@ -189,7 +188,7 @@ class GeneralSettingsPresenter @Inject constructor(
      */
     fun showRemember() {
         AppDialogEntryPoint.from(context).showPanel(
-            context!!.getString(R.string.settings_remember_options),
+            requireNotNull(context).getString(R.string.settings_remember_options),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@GeneralSettingsPresenter.appendRememberRows(rows)
@@ -207,7 +206,7 @@ class GeneralSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.remember_position_subscriptions),
+                requireNotNull(context).getString(R.string.remember_position_subscriptions),
                 { option -> generalData.isRememberSubscriptionsPositionEnabled = option.isSelected() },
                 generalData.isRememberSubscriptionsPositionEnabled
             )
@@ -215,13 +214,13 @@ class GeneralSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.remember_position_pinned),
+                requireNotNull(context).getString(R.string.remember_position_pinned),
                 { option -> generalData.isRememberPinnedPositionEnabled = option.isSelected() },
                 generalData.isRememberPinnedPositionEnabled
             )
         )
 
-        rows.appendToggleCategory(context!!.getString(R.string.settings_remember_options), options)
+        rows.appendToggleCategory(requireNotNull(context).getString(R.string.settings_remember_options), options)
     }
 
     /**
@@ -229,7 +228,7 @@ class GeneralSettingsPresenter @Inject constructor(
      */
     fun showDisable() {
         AppDialogEntryPoint.from(context).showPanel(
-            context!!.getString(R.string.settings_disable_options),
+            requireNotNull(context).getString(R.string.settings_disable_options),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@GeneralSettingsPresenter.appendDisableRows(rows)
@@ -248,14 +247,14 @@ class GeneralSettingsPresenter @Inject constructor(
         // Disable long press on buggy controllers.
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.disable_ok_long_press),
-                context!!.getString(R.string.disable_ok_long_press_desc),
+                requireNotNull(context).getString(R.string.disable_ok_long_press),
+                requireNotNull(context).getString(R.string.disable_ok_long_press_desc),
                 { option -> generalData.isOkButtonLongPressDisabled = option.isSelected() },
                 generalData.isOkButtonLongPressDisabled
             )
         )
 
-        rows.appendToggleCategory(context!!.getString(R.string.settings_disable_options), options)
+        rows.appendToggleCategory(requireNotNull(context).getString(R.string.settings_disable_options), options)
     }
 
     /**
@@ -263,7 +262,7 @@ class GeneralSettingsPresenter @Inject constructor(
      */
     fun showExit() {
         AppDialogEntryPoint.from(context).showPanel(
-            context!!.getString(R.string.settings_exit_options),
+            requireNotNull(context).getString(R.string.settings_exit_options),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@GeneralSettingsPresenter.appendExitRows(rows)
@@ -279,15 +278,15 @@ class GeneralSettingsPresenter @Inject constructor(
     fun appendExitRows(settingsPresenter: SettingsRows) {
         val options = mutableListOf<OptionItem>()
 
-        val appExit: OptionItem = UiOptionItem.from(context!!.getString(R.string.app_exit_shortcut)) { showAppExitMenu() }
+        val appExit: OptionItem = UiOptionItem.from(requireNotNull(context).getString(R.string.app_exit_shortcut)) { showAppExitMenu() }
         // Opens a list: its rows are found by the settings search (see setPanel)
-        appExit.setMenu(true)
-        appExit.setPanel(settingsPanel { rows -> appendAppExitCategory(rows) })
+        appExit.updateMenu(true)
+        appExit.updatePanel(settingsPanel { rows -> appendAppExitCategory(rows) })
         options.add(appExit)
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.player_exit_shortcut) + ": " + context!!.getString(R.string.app_double_back_exit),
+                requireNotNull(context).getString(R.string.player_exit_shortcut) + ": " + requireNotNull(context).getString(R.string.app_double_back_exit),
                 { option -> generalData.playerExitShortcut = if (option.isSelected()) GeneralData.EXIT_DOUBLE_BACK else GeneralData.EXIT_SINGLE_BACK },
                 generalData.playerExitShortcut == GeneralData.EXIT_DOUBLE_BACK
             )
@@ -295,13 +294,13 @@ class GeneralSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.search_exit_shortcut) + ": " + context!!.getString(R.string.app_double_back_exit),
+                requireNotNull(context).getString(R.string.search_exit_shortcut) + ": " + requireNotNull(context).getString(R.string.app_double_back_exit),
                 { option -> generalData.searchExitShortcut = if (option.isSelected()) GeneralData.EXIT_DOUBLE_BACK else GeneralData.EXIT_SINGLE_BACK },
                 generalData.searchExitShortcut == GeneralData.EXIT_DOUBLE_BACK
             )
         )
 
-        val title = context!!.getString(R.string.settings_exit_options)
+        val title = requireNotNull(context).getString(R.string.settings_exit_options)
         settingsPresenter.appendToggleCategory(title, options)
     }
 
@@ -310,7 +309,7 @@ class GeneralSettingsPresenter @Inject constructor(
 
         appendAppExitCategory(settingsPresenter)
 
-        settingsPresenter.showDialog(context!!.getString(R.string.app_exit_shortcut))
+        settingsPresenter.showDialog(requireNotNull(context).getString(R.string.app_exit_shortcut))
     }
 
     private fun appendAppExitCategory(settingsPresenter: SettingsRows) {
@@ -323,18 +322,18 @@ class GeneralSettingsPresenter @Inject constructor(
         )) {
             options.add(
                 UiOptionItem.from(
-                    context!!.getString(pair[0]),
+                    requireNotNull(context).getString(pair[0]),
                     { generalData.appExitShortcut = pair[1] },
                     generalData.appExitShortcut == pair[1]
                 )
             )
         }
 
-        settingsPresenter.appendRadioCategory(context!!.getString(R.string.app_exit_shortcut), options)
+        settingsPresenter.appendRadioCategory(requireNotNull(context).getString(R.string.app_exit_shortcut), options)
     }
 
     private fun appendBackgroundPlaybackCategory(settingsPresenter: SettingsRows) {
-        val category: OptionCategory = AppDialogUtil.createBackgroundPlaybackCategory(context!!, playerData, generalData)
+        val category: OptionCategory = AppDialogUtil.createBackgroundPlaybackCategory(requireNotNull(context), playerData, generalData)
         settingsPresenter.appendRadioCategory(category.title, category.options)
     }
 
@@ -349,14 +348,14 @@ class GeneralSettingsPresenter @Inject constructor(
         )) {
             options.add(
                 UiOptionItem.from(
-                    context!!.getString(pair[0]),
-                    { getServiceManager().applyHistoryState(context, pair[1]) },
+                    requireNotNull(context).getString(pair[0]),
+                    { serviceManager.applyHistoryState(context, pair[1]) },
                     generalData.historyState == pair[1]
                 )
             )
         }
 
-        settingsPresenter.appendRadioCategory(context!!.getString(R.string.header_history), options)
+        settingsPresenter.appendRadioCategory(requireNotNull(context).getString(R.string.header_history), options)
     }
 
     private fun appendChildModeCategory(settingsPresenter: SettingsRows) {
@@ -364,13 +363,13 @@ class GeneralSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.child_mode),
-                context!!.getString(R.string.child_mode_desc),
+                requireNotNull(context).getString(R.string.child_mode),
+                requireNotNull(context).getString(R.string.child_mode_desc),
                 { option ->
                     if (option.isSelected()) {
                         AppDialogUtil.showConfirmationDialog(
-                            context!!,
-                            context!!.getString(R.string.lost_setting_warning),
+                            requireNotNull(context),
+                            requireNotNull(context).getString(R.string.lost_setting_warning),
                             { enableChildMode(true) },
                             { AppDialogEntryPoint.from(context).closeDialog() }
                         )
@@ -383,7 +382,7 @@ class GeneralSettingsPresenter @Inject constructor(
             )
         )
 
-        settingsPresenter.appendToggleCategory(context!!.getString(R.string.child_mode), options)
+        settingsPresenter.appendToggleCategory(requireNotNull(context).getString(R.string.child_mode), options)
     }
 
     private fun appendMiscCategory(settingsPresenter: SettingsRows) {
@@ -391,7 +390,7 @@ class GeneralSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.return_to_launcher),
+                requireNotNull(context).getString(R.string.return_to_launcher),
                 { option -> generalData.isReturnToLauncherEnabled = option.isSelected() },
                 generalData.isReturnToLauncherEnabled
             )
@@ -399,19 +398,19 @@ class GeneralSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.select_channel_section),
+                requireNotNull(context).getString(R.string.select_channel_section),
                 { option -> generalData.isSelectChannelSectionEnabled = option.isSelected() },
                 generalData.isSelectChannelSectionEnabled
             )
         )
 
-        settingsPresenter.appendToggleCategory(context!!.getString(R.string.settings_misc_options), options)
+        settingsPresenter.appendToggleCategory(requireNotNull(context).getString(R.string.settings_misc_options), options)
     }
 
     private fun appendDataApiKeySwitch(settingsPresenter: SettingsRows) {
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
-                context!!.getString(R.string.data_api_key),
+                requireNotNull(context).getString(R.string.data_api_key),
                 { option ->
                     if (option.isSelected()) {
                         showDataApiKeyDialog(AppDialogEntryPoint.from(context))
@@ -429,7 +428,7 @@ class GeneralSettingsPresenter @Inject constructor(
      */
     private fun appendDataApiKeyButton(settingsPresenter: SettingsRows) {
         settingsPresenter.appendSingleButton(
-            UiOptionItem.from(context!!.getString(R.string.data_api_key_change)) {
+            UiOptionItem.from(requireNotNull(context).getString(R.string.data_api_key_change)) {
                 showDataApiKeyDialog(AppDialogEntryPoint.from(context))
             }
         )
@@ -447,7 +446,7 @@ class GeneralSettingsPresenter @Inject constructor(
             val typeIndex = pair[1]
             typeOptions.add(
                 UiOptionItem.from(
-                    context!!.getString(pair[0]),
+                    requireNotNull(context).getString(pair[0]),
                     {
                         val config = networkData.proxyConfig
                         updateProxyConfig(
@@ -466,7 +465,7 @@ class GeneralSettingsPresenter @Inject constructor(
                 )
             )
         }
-        settingsPresenter.appendRadioCategory(context!!.getString(R.string.proxy_type), typeOptions)
+        settingsPresenter.appendRadioCategory(requireNotNull(context).getString(R.string.proxy_type), typeOptions)
 
         val editOptions = mutableListOf<OptionItem>()
         appendProxyEditOption(editOptions, R.string.proxy_host, proxyConfig.host) { showProxyHostDialog() }
@@ -474,16 +473,16 @@ class GeneralSettingsPresenter @Inject constructor(
         appendProxyEditOption(editOptions, R.string.proxy_username, proxyConfig.username) { showProxyUsernameDialog() }
         appendProxyEditOption(editOptions, R.string.proxy_password, if (proxyConfig.password.isNotEmpty()) PASSWORD_MASK else "") { showProxyPasswordDialog() }
 
-        settingsPresenter.appendToggleCategory(context!!.getString(R.string.proxy_server), editOptions)
+        settingsPresenter.appendToggleCategory(requireNotNull(context).getString(R.string.proxy_server), editOptions)
     }
 
     /**
      * A row that shows the value and opens its dialog when selected (a menu of a list: not a switch)
      */
     private fun appendProxyEditOption(options: MutableList<OptionItem>, titleRes: Int, value: String, onClick: () -> Unit) {
-        val shownValue = value.ifEmpty { context!!.getString(R.string.proxy_not_set) }
-        val item = UiOptionItem.from(context!!.getString(titleRes) + ": " + shownValue) { onClick() }
-        item.setMenu(true)
+        val shownValue = value.ifEmpty { requireNotNull(context).getString(R.string.proxy_not_set) }
+        val item = UiOptionItem.from(requireNotNull(context).getString(titleRes) + ": " + shownValue) { onClick() }
+        item.updateMenu(true)
         options.add(item)
     }
 
@@ -492,8 +491,8 @@ class GeneralSettingsPresenter @Inject constructor(
 
         SimpleEditDialog.showUrl(
             context,
-            context!!.getString(R.string.proxy_host),
-            context!!.getString(R.string.proxy_host_hint),
+            requireNotNull(context).getString(R.string.proxy_host),
+            requireNotNull(context).getString(R.string.proxy_host_hint),
             config.host
         ) { newValue ->
             updateProxyConfig(config.copy(host = newValue.trim()))
@@ -506,8 +505,8 @@ class GeneralSettingsPresenter @Inject constructor(
 
         SimpleEditDialog.show(
             context,
-            context!!.getString(R.string.proxy_port),
-            context!!.getString(R.string.proxy_port_hint),
+            requireNotNull(context).getString(R.string.proxy_port),
+            requireNotNull(context).getString(R.string.proxy_port_hint),
             if (config.port > 0) config.port.toString() else ""
         ) { newValue ->
             val port = newValue.trim().toIntOrNull()
@@ -527,8 +526,8 @@ class GeneralSettingsPresenter @Inject constructor(
 
         SimpleEditDialog.showOptional(
             context,
-            context!!.getString(R.string.proxy_username),
-            context!!.getString(R.string.proxy_username_hint),
+            requireNotNull(context).getString(R.string.proxy_username),
+            requireNotNull(context).getString(R.string.proxy_username_hint),
             config.username
         ) { newValue ->
             updateProxyConfig(config.copy(username = newValue.trim()))
@@ -541,8 +540,8 @@ class GeneralSettingsPresenter @Inject constructor(
 
         SimpleEditDialog.showPasswordOptional(
             context,
-            context!!.getString(R.string.proxy_password),
-            context!!.getString(R.string.proxy_password_hint),
+            requireNotNull(context).getString(R.string.proxy_password),
+            requireNotNull(context).getString(R.string.proxy_password_hint),
             config.password
         ) { newValue ->
             updateProxyConfig(config.copy(password = newValue))
@@ -603,8 +602,8 @@ class GeneralSettingsPresenter @Inject constructor(
         settingsPresenter.closeDialog()
         SimpleEditDialog.show(
             context,
-            context!!.getString(R.string.data_api_key),
-            context!!.getString(R.string.data_api_key_hint),
+            requireNotNull(context).getString(R.string.data_api_key),
+            requireNotNull(context).getString(R.string.data_api_key_hint),
             mediaServiceData.dataApiKey
         ) { newValue ->
             mediaServiceData.dataApiKey = newValue
@@ -618,21 +617,21 @@ class GeneralSettingsPresenter @Inject constructor(
             return
         }
 
-        val context = context!!
+        val context = requireNotNull(context)
 
         Coroutines.execute(
-            getMediaItemService().checkDataApiKeyObserve(key),
+            mediaItemService.checkDataApiKeyObserve(key),
             { reason ->
                 MessageHelpers.showLongMessage(
                     context,
-                    if (reason!!.isEmpty()) {
+                    if (requireNotNull(reason).isEmpty()) {
                         context.getString(R.string.data_api_key_works)
                     } else {
                         context.getString(R.string.data_api_key_fails, reason)
                     }
                 )
             },
-            { error -> MessageHelpers.showLongMessage(context, context.getString(R.string.data_api_key_fails, error!!.message)) }
+            { error -> MessageHelpers.showLongMessage(context, context.getString(R.string.data_api_key_fails, requireNotNull(error).message)) }
         )
     }
 

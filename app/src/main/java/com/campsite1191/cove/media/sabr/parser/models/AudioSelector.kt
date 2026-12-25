@@ -12,5 +12,5 @@ open class AudioSelector : FormatSelector {
     constructor(displayName: String, discardMedia: Boolean, vararg selectedFormats: Format?) :
         super(displayName, discardMedia, *selectedFormats)
 
-    override fun getMimePrefix(): String = "audio"
+    override val mimePrefix: String get() = "audio"
 }

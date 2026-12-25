@@ -12,7 +12,6 @@ import android.util.TypedValue
 import android.view.ContextThemeWrapper
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
-import androidx.core.content.res.getColorOrThrow
 import androidx.core.content.res.getDrawableOrThrow
 import androidx.core.content.withStyledAttributes
 import androidx.core.graphics.ColorUtils
@@ -26,7 +25,7 @@ import com.campsite1191.cove.di.MainUIDataEntryPoint
  * Color scheme of the modern interface (User interface > Theme), see values/modern_schemes.xml.
  * Layouts read the scheme through theme attributes, code through these helpers.
  */
-object ColorScheme {
+internal object ColorScheme {
     private const val BORDER_SUBTLE_DARK = 0x1F97979F
 
     /**
@@ -204,7 +203,7 @@ object ColorScheme {
      */
     fun liveBackground(context: Context): Drawable {
         val background = DrawableCompat.wrap(
-            ContextCompat.getDrawable(context, R.drawable.live_bg)!!.mutate()
+            requireNotNull(ContextCompat.getDrawable(context, R.drawable.live_bg)).mutate()
         )
         DrawableCompat.setTint(background, ContextCompat.getColor(context, CommonR.color.dark_red))
         return background
@@ -277,16 +276,8 @@ object ColorScheme {
     }
 
     private fun color(context: Context, attr: Int, defaultResId: Int): Int {
-        val value = TypedValue()
-
-        if (!context.getTheme().resolveAttribute(attr, value, true)) {
-            return ContextCompat.getColor(context, defaultResId)
-        }
-
-        if (value.type >= TypedValue.TYPE_FIRST_COLOR_INT && value.type <= TypedValue.TYPE_LAST_COLOR_INT) {
-            return value.data
-        }
-
-        return ContextCompat.getColor(context, if (value.resourceId != 0) value.resourceId else defaultResId)
+        var result = ContextCompat.getColor(context, defaultResId)
+        context.withStyledAttributes(null, intArrayOf(attr)) { result = getColor(0, result) }
+        return result
     }
 }

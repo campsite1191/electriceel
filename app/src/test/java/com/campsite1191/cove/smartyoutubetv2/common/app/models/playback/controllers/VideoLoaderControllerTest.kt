@@ -71,7 +71,7 @@ class VideoLoaderControllerTest {
     @After
     fun tearDown() {
         PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication()).playerDataSource = mSavedEngine
-        YouTubeServiceManager.instance().clearPickedClient()
+        YouTubeServiceManager.instance.clearPickedClient()
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
@@ -100,9 +100,9 @@ class VideoLoaderControllerTest {
         controller.pickClient("WEB")
 
         assertEquals(1, controller.mReloads)
-        assertEquals("WEB", controller.getPickedClient())
-        assertEquals(AppClient.WEB, VideoInfoService.instance().getPickedClient("bNAlycU0Xzg"))
-        assertNull(VideoInfoService.instance().getPickedClient("another"))
+        assertEquals("WEB", controller.pickedClient)
+        assertEquals(AppClient.WEB, VideoInfoService.instance.getPickedClient("bNAlycU0Xzg"))
+        assertNull(VideoInfoService.instance.getPickedClient("another"))
     }
 
     /**
@@ -114,11 +114,11 @@ class VideoLoaderControllerTest {
         controller.pickClient("WEB")
 
         resetPickedClient(controller, video("bNAlycU0Xzg"))
-        assertEquals(AppClient.WEB, VideoInfoService.instance().getPickedClient("bNAlycU0Xzg"))
+        assertEquals(AppClient.WEB, VideoInfoService.instance.getPickedClient("bNAlycU0Xzg"))
 
         resetPickedClient(controller, video("another"))
-        assertNull(getField(controller, "mPickedClientVideoId"))
-        assertNull(VideoInfoService.instance().getPickedClient("bNAlycU0Xzg"))
+        assertNull(getField(controller, "pickedClientVideoId"))
+        assertNull(VideoInfoService.instance.getPickedClient("bNAlycU0Xzg"))
     }
 
     /**
@@ -131,9 +131,9 @@ class VideoLoaderControllerTest {
         val playable = formatInfo(hashMapOf())
         controller.pickClient("WEB")
 
-        setField(controller, "mFormatClient", "WEB")
+        setField(controller, "formatClientValue", "WEB")
         showPickedClientFallback(controller, playable)
-        setField(controller, "mFormatClient", "WEB_SAFARI")
+        setField(controller, "formatClientValue", "WEB_SAFARI")
         showPickedClientFallback(controller, formatInfo(mapOf("isUnplayable" to true)))
         assertEquals(0, ShadowToast.shownToastCount())
 
@@ -151,10 +151,10 @@ class VideoLoaderControllerTest {
     @Test
     fun aClientPickThatStoppedAtTheAttestationWallIsForgotten() {
         val controller = PickingController(video("Gp_c7blMwZE"))
-        setField(controller, "mFormatVideoId", "Gp_c7blMwZE")
-        setField(controller, "mFormatClient", "MWEB")
-        setField(controller, "mPendingPick", "MWEB")
-        setField(controller, "mPendingPickVideoId", "Gp_c7blMwZE")
+        setField(controller, "formatVideoId", "Gp_c7blMwZE")
+        setField(controller, "formatClientValue", "MWEB")
+        setField(controller, "pendingPick", "MWEB")
+        setField(controller, "pendingPickVideoId", "Gp_c7blMwZE")
         VideoClientPicks.remember(RuntimeEnvironment.getApplication(), "Gp_c7blMwZE", "MWEB")
         VideoClientPicks.remember(RuntimeEnvironment.getApplication(), "8aJEcMj1AOg", "MWEB")
 
@@ -165,7 +165,7 @@ class VideoLoaderControllerTest {
         assertEquals("MWEB", VideoClientPicks.get(RuntimeEnvironment.getApplication(), "8aJEcMj1AOg"))
 
         // Moved on to WEB since: its own pick stays
-        setField(controller, "mFormatClient", "WEB")
+        setField(controller, "formatClientValue", "WEB")
         VideoClientPicks.remember(RuntimeEnvironment.getApplication(), "Gp_c7blMwZE", "IOS")
         controller.forgetWallClientPick()
 
@@ -204,12 +204,12 @@ class VideoLoaderControllerTest {
         // Left for another video: the switch is undone, and only that
         val other = video("regular")
         resetLiveClientSwitch(controller, other)
-        assertNull(getField(controller, "mLiveSwitchVideoId"))
+        assertNull(getField(controller, "liveSwitchVideoId"))
 
         // The same stream, not known as live yet (e.g. a link)
         resetLiveClientSwitch(controller, video("WsDyRAPFBC8"))
-        assertEquals("WsDyRAPFBC8", getField(controller, "mLiveSwitchVideoId"))
-        assertEquals(1, getField(controller, "mLiveClientSwitches"))
+        assertEquals("WsDyRAPFBC8", getField(controller, "liveSwitchVideoId"))
+        assertEquals(1, getField(controller, "liveClientSwitches"))
 
         resetLiveClientSwitch(controller, other)
 
@@ -217,13 +217,13 @@ class VideoLoaderControllerTest {
         val channelVideo = video("channelVideo")
         channelVideo.channelId = "channel"
         resetLiveClientSwitch(controller, channelVideo)
-        assertNull(getField(controller, "mLiveSwitchVideoId"))
+        assertNull(getField(controller, "liveSwitchVideoId"))
 
         val channelLive = video("channelLive")
         channelLive.channelId = "channel"
         channelLive.isLive = true
         resetLiveClientSwitch(controller, channelLive)
-        assertEquals("channelLive", getField(controller, "mLiveSwitchVideoId"))
+        assertEquals("channelLive", getField(controller, "liveSwitchVideoId"))
     }
 
     /**
@@ -238,7 +238,7 @@ class VideoLoaderControllerTest {
             isLiveClientToSwitch(controller, live)
         }
 
-        assertTrue((getField(controller, "mLiveSwitches") as Map<*, *>).isEmpty())
+        assertTrue((getField(controller, "liveSwitches") as Map<*, *>).isEmpty())
     }
 
     /**
@@ -280,7 +280,7 @@ class VideoLoaderControllerTest {
 
         // A live stream's manifest is fetched again by the player
         val live = PlayingController(video("WsDyRAPFBC8"))
-        live.getVideo().isLive = true
+        live.videoProp.isLive = true
         setFormats(live, "WsDyRAPFBC8", System.currentTimeMillis() - 1_000)
         live.onPlay()
 
@@ -306,7 +306,7 @@ class VideoLoaderControllerTest {
         assertEquals(1, controller.mRefreshed.size)
         assertSame(controller.mFetched, controller.mRefreshed[0])
         assertEquals(0, controller.mReloads)
-        assertEquals(expireTimeMs, getField(controller, "mStreamsExpireTimeMs"))
+        assertEquals(expireTimeMs, getField(controller, "streamsExpireTimeMsValue"))
     }
 
     /**
@@ -369,7 +369,7 @@ class VideoLoaderControllerTest {
         assertEquals(1, controller.mFetches)
         assertEquals(1, controller.mRefreshed.size)
         assertEquals(0, controller.mReloads)
-        assertEquals(expireTimeMs + 6 * 60 * 60_000L, getField(controller, "mStreamsExpireTimeMs"))
+        assertEquals(expireTimeMs + 6 * 60 * 60_000L, getField(controller, "streamsExpireTimeMsValue"))
 
         // The next time is the new streams'
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(11))
@@ -467,9 +467,9 @@ class VideoLoaderControllerTest {
         val opened = arrayOfNulls<Video>(1)
         val player = stub(PlaybackView::class.java, mapOf("isEngineInitialized" to true))
         val controller = object : TestController(videoItem) {
-            override fun getPlayer(): PlaybackView = player
+            override val playerProp: PlaybackView get() = player
 
-            override fun getMainController(): PlayerEventListener = Proxy.newProxyInstance(
+            override val mainController: PlayerEventListener get() = Proxy.newProxyInstance(
                 PlayerEventListener::class.java.classLoader,
                 arrayOf<Class<*>>(PlayerEventListener::class.java),
                 InvocationHandler { _, method, args ->
@@ -601,7 +601,7 @@ class VideoLoaderControllerTest {
     @Test
     fun theEndOfAVideoWhoseMetadataFailedAsksAgainAndOpensTheNextOnceKnown() {
         val controller = NextController(video("current"), false)
-        controller.mSuggestions.mError = "HTTP 429 (www.youtube.com)"
+        controller.mSuggestions.errorValue = "HTTP 429 (www.youtube.com)"
         controller.mSuggestions.mIsPending = true
 
         applyPlaybackMode(controller, PlayerConstants.PLAYBACK_MODE_ALL)
@@ -633,7 +633,7 @@ class VideoLoaderControllerTest {
 
         assertEquals("Please wait while data is loading…", ShadowToast.getTextOfLatestToast())
 
-        controller.mSuggestions.mError = "refused (www.youtube.com)"
+        controller.mSuggestions.errorValue = "refused (www.youtube.com)"
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
 
         assertEquals(
@@ -656,7 +656,7 @@ class VideoLoaderControllerTest {
     }
 
     private open class TestController(private val mVideo: Video) : VideoLoaderController() {
-        override fun getVideo(): Video = mVideo
+        override val videoProp: Video get() = mVideo
     }
 
     /**
@@ -670,19 +670,19 @@ class VideoLoaderControllerTest {
         var mReloads = 0
 
         init {
-            setAltContext(RuntimeEnvironment.getApplication())
+            updateAltContext(RuntimeEnvironment.getApplication())
             val values = hashMapOf<String, Any?>(
                 "containsMedia" to containsMedia,
-                "getDurationMs" to 201_800L,
-                "getPositionMs" to 201_300L,
-                "getSpeed" to 1.0f
+                "getDurationMsValue" to 201_800L,
+                "getPositionMsValue" to 201_300L,
+                "getSpeedValue" to 1.0f
             )
             val stub = stub(PlaybackView::class.java, values)
             mPlayer = Proxy.newProxyInstance(
                 PlaybackView::class.java.classLoader,
                 arrayOf<Class<*>>(PlaybackView::class.java),
                 InvocationHandler { _, method, args ->
-                    if ("setPositionMs" == method.name) {
+                    if ("updatePositionMs" == method.name) {
                         mSeeks.add(args!![0] as Long)
                     }
 
@@ -691,7 +691,7 @@ class VideoLoaderControllerTest {
             ) as PlaybackView
         }
 
-        override fun getPlayer(): PlaybackView = mPlayer
+        override val playerProp: PlaybackView get() = mPlayer
 
         override fun reloadVideo(delayMs: Int) {
             mReloads++
@@ -720,7 +720,7 @@ class VideoLoaderControllerTest {
             ) as PlaybackView
         }
 
-        override fun getPlayer(): PlaybackView = mPlayer
+        override val playerProp: PlaybackView get() = mPlayer
     }
 
     /**
@@ -736,13 +736,13 @@ class VideoLoaderControllerTest {
         var mReloads = 0
 
         init {
-            val stub = stub(PlaybackView::class.java, mapOf("getDurationMs" to 7_200_000L))
+            val stub = stub(PlaybackView::class.java, mapOf("getDurationMsValue" to 7_200_000L))
             mPlayer = Proxy.newProxyInstance(
                 PlaybackView::class.java.classLoader,
                 arrayOf<Class<*>>(PlaybackView::class.java),
                 InvocationHandler { _, method, args ->
                     when (method.name) {
-                        "setPlayWhenReady" -> {
+                        "updatePlayWhenReady" -> {
                             mPlayWhenReady = args!![0] as Boolean
                             null
                         }
@@ -757,7 +757,7 @@ class VideoLoaderControllerTest {
                             null
                         }
 
-                        "setPositionMs" -> {
+                        "updatePositionMs" -> {
                             mSeeks.add(args!![0] as Long)
                             null
                         }
@@ -768,9 +768,9 @@ class VideoLoaderControllerTest {
             ) as PlaybackView
         }
 
-        override fun getVideo(): Video? = mVideo
+        override val videoProp: Video? get() = mVideo
 
-        override fun getPlayer(): PlaybackView = mPlayer
+        override val playerProp: PlaybackView get() = mPlayer
 
         override fun reloadVideo(delayMs: Int) {
             mReloads++
@@ -784,7 +784,7 @@ class VideoLoaderControllerTest {
         private val mPlayer = stub(PlaybackView::class.java, hashMapOf())
         var mReloads = 0
 
-        override fun getPlayer(): PlaybackView = mPlayer
+        override val playerProp: PlaybackView get() = mPlayer
 
         override fun reloadVideo(delayMs: Int) {
             mReloads++
@@ -817,7 +817,7 @@ class VideoLoaderControllerTest {
             ) as PlaybackView
         }
 
-        override fun getPlayer(): PlaybackView = mSabrPlayer
+        override val playerProp: PlaybackView get() = mSabrPlayer
 
         override fun fetchStreams(videoId: String?): Flow<MediaItemFormatInfo> {
             mFetches++
@@ -845,12 +845,12 @@ class VideoLoaderControllerTest {
         ) as PlayerEventListener
 
         init {
-            setAltContext(RuntimeEnvironment.getApplication())
+            updateAltContext(RuntimeEnvironment.getApplication())
             mSuggestions = NextSuggestions(isShortsGroupPlaying)
-            setField(this, "mSuggestionsController", mSuggestions)
+            setField(this, "suggestionsController", mSuggestions)
         }
 
-        override fun getMainController(): PlayerEventListener = mMain
+        override val mainController: PlayerEventListener get() = mMain
     }
 
     private class NextSuggestions(isShortsGroupPlaying: Boolean) :
@@ -877,7 +877,7 @@ class VideoLoaderControllerTest {
          */
         val mRequests = ArrayList<String>()
         var mIsPending = false
-        var mError: String? = null
+        var errorValue: String? = null
 
         override fun requestMetadata(video: Video?, trigger: String) {
             mRequests.add(trigger)
@@ -885,9 +885,9 @@ class VideoLoaderControllerTest {
 
         override fun isMetadataPending(): Boolean = mIsPending
 
-        override fun getMetadataError(): String? = mError
+        override val metadataError: String? get() = errorValue
 
-        override fun getNext(): Video? = mNext
+        override val nextValue: Video? get() = mNext
 
         override fun isShortsGroupPlaying(): Boolean = mIsShortsGroupPlaying
 
@@ -901,7 +901,7 @@ class VideoLoaderControllerTest {
      */
     private class PickingController(video: Video) : PlayingController(video) {
         init {
-            setAltContext(RuntimeEnvironment.getApplication())
+            updateAltContext(RuntimeEnvironment.getApplication())
         }
     }
 
@@ -913,7 +913,7 @@ class VideoLoaderControllerTest {
                 Int::class.javaPrimitiveType!!
             )
             method.isAccessible = true
-            method.invoke(controller, controller.getVideo(), playbackMode)
+            method.invoke(controller, controller.videoProp, playbackMode)
         }
 
         private fun premiere(startTimestamp: String?): MediaItemFormatInfo {
@@ -934,10 +934,10 @@ class VideoLoaderControllerTest {
                 PlaybackView::class.java.classLoader,
                 arrayOf<Class<*>>(PlaybackView::class.java),
                 InvocationHandler { _, method, args ->
-                    if ("getDurationMs" == method.name) {
+                    if ("getDurationMsValue" == method.name) {
                         durationMs
                     } else {
-                        if ("setPositionMs" == method.name) {
+                        if ("updatePositionMs" == method.name) {
                             positionMs[0] = args!![0] as Long
                         }
 
@@ -946,7 +946,7 @@ class VideoLoaderControllerTest {
                 }
             ) as PlaybackView
             val controller = object : TestController(video) {
-                override fun getPlayer(): PlaybackView = player
+                override val playerProp: PlaybackView get() = player
             }
 
             stopPlayback(controller)
@@ -974,15 +974,15 @@ class VideoLoaderControllerTest {
          * Streams given for 6 h, as YouTube's are
          */
         private fun setFormats(controller: VideoLoaderController, videoId: String, streamsExpireTimeMs: Long) {
-            setField(controller, "mFormatVideoId", videoId)
-            setField(controller, "mStreamsExpireTimeMs", streamsExpireTimeMs)
-            setField(controller, "mStreamsLifetimeMs", 6 * 60 * 60_000L)
+            setField(controller, "formatVideoId", videoId)
+            setField(controller, "streamsExpireTimeMsValue", streamsExpireTimeMs)
+            setField(controller, "streamsLifetimeMs", 6 * 60 * 60_000L)
         }
 
         private fun setSabrFormats(controller: VideoLoaderController, videoId: String, streamsExpireTimeMs: Long) {
             setFormats(controller, videoId, streamsExpireTimeMs)
-            setField(controller, "mFormatProtocol", VideoLoaderController.PROTOCOL_SABR)
-            setField(controller, "mFormatClient", "TV")
+            setField(controller, "formatProtocolValue", VideoLoaderController.PROTOCOL_SABR)
+            setField(controller, "formatClientValue", "TV")
         }
 
         private fun scheduleStreamsRefresh(controller: VideoLoaderController) {

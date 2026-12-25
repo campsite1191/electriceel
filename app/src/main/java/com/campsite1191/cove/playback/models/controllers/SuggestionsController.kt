@@ -2,12 +2,10 @@ package com.campsite1191.cove.playback.models.controllers
 
 import android.text.TextUtils
 import android.util.Log
-import android.util.Pair
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.getColorOrThrow
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.di.AppDialogEntryPoint
@@ -15,9 +13,11 @@ import com.campsite1191.cove.di.BrowseProcessorManagerEntryPoint
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.manager.BrowseProcessor
+import com.campsite1191.cove.manager.EpisodeOrderResolver
 import com.campsite1191.cove.manager.HiddenVideoResolver
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MembersVideos
+import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.NoAnswerException
 import com.campsite1191.cove.media.mediaserviceinterfaces.ContentService
@@ -25,6 +25,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChapterItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.Video
@@ -39,61 +40,80 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlin.properties.Delegates
 
 open class SuggestionsController(
     private val hiddenVideoResolver: HiddenVideoResolver
 ) : BasePlayerController() {
-    private val mActions: MutableList<Job?> = ArrayList()
-    private lateinit var mMediaItemService: MediaItemService
-    private lateinit var mContentService: ContentService
-    private lateinit var mBrowseProcessor: BrowseProcessor
-    private var mNextSectionVideo: Video? = null
+    private val actions: MutableList<Job?> = ArrayList()
+    @get:JvmName("mediaItemServiceField")
+    override var mediaItemService: MediaItemService by Delegates.notNull()
+    @get:JvmName("contentServiceField")
+    override var contentService: ContentService by Delegates.notNull()
+    private var browseProcessorBacking: BrowseProcessor? = null
+    private var browseProcessor: BrowseProcessor
+        get() = requireNotNull(browseProcessorBacking)
+        set(value) { browseProcessorBacking = value }
+    private var nextSectionVideo: Video? = null
+    private var episodeOrderAction: Job? = null
+    private var episodeOrderVideoId: String? = null
+    private var episodeOrder: List<Video>? = null
 
     /**
      * Of the video playing, as its metadata gave them: a video to play instead of the next one the Members setting hides (see getNext)
      */
-    private var mSuggestions: List<MediaGroup?>? = null
-    private var mFocusCount = 0
-    private var mNextRetryCount = 0
-    private var mChapters: List<ChapterItem>? = null
-    private val mChapterHandler = Runnable { startChapterNotificationServiceIfNeededInt() }
+    private var suggestionsValue: List<MediaGroup?>? = null
+    private var focusCount = 0
+    private var nextRetryCount = 0
+    private var chaptersValue: List<ChapterItem>? = null
+    private val chapterHandler: Runnable = { startChapterNotificationServiceIfNeededInt() }
 
     /**
      * The load of the next page of a Shorts group (see continueShortsGroup): one at a time, of the group in mShortsContinueGroup. A new
      * video doesn't dispose it: the next Shorts play on with that page.
      */
-    private var mShortsContinueAction: Job? = null
-    private var mShortsContinueGroup: VideoGroup? = null
+    private var shortsContinueAction: Job? = null
+    private var shortsContinueGroup: VideoGroup? = null
 
     /**
      * Waits for the next Short of mNextShortVideo, run once its group's next page has it (see loadNextShort)
      */
-    private var mNextShortCallback: Runnable? = null
-    private var mNextShortVideo: Video? = null
+    private var nextShortCallback: Runnable? = null
+    private var nextShortVideo: Video? = null
 
     /**
      * Of the last load of the metadata (see loadSuggestions): going on, failed or asked again soon
      */
-    private var mMetadataVideoId: String? = null
-    private var mIsMetadataLoading = false
-    private var mIsMetadataRetryDue = false
+    private var metadataVideoId: String? = null
+    private var isMetadataLoadingValue = false
+    private var isMetadataRetryDue = false
 
     /**
      * Of mMetadataVideoId, since its last load that answered, or the last round asked (see requestMetadata)
      */
-    private var mMetadataFailures = 0
+    private var metadataFailures = 0
 
     /**
      * Why the last load of mMetadataVideoId failed, null when it answered
      */
-    private var mMetadataError: String? = null
-    private val mRetryMetadata = Runnable {
-        mIsMetadataRetryDue = false
-        val video = getVideo()
+    private var metadataErrorValue: String? = null
+    private val retryMetadata: Runnable = {
+        isMetadataRetryDue = false
+        val video = videoProp
 
-        if (video != null && Helpers.equals(video.videoId, mMetadataVideoId) && !video.isSynced) {
+        if (video != null && Helpers.equals(video.videoId, metadataVideoId) && !video.isSynced) {
             loadSuggestions(video, METADATA_RETRY)
         }
     }
@@ -107,16 +127,17 @@ open class SuggestionsController(
     }
 
     override fun onInit() {
-        mBrowseProcessor = BrowseProcessorManagerEntryPoint.from(getContext())
-            .create(PlaybackEntryPoint.from(getContext()!!)::syncItem)
-        mMediaItemService = YouTubeServiceManager.instance().getMediaItemService()
-        mContentService = YouTubeServiceManager.instance().getContentService()
+        browseProcessor = BrowseProcessorManagerEntryPoint.from(contextValue)
+            .create(PlaybackEntryPoint.from(requireNotNull(contextValue))::syncItem)
+        mediaItemService = YouTubeServiceManager.instance.mediaItemService
+        contentService = YouTubeServiceManager.instance.contentService
     }
 
     override fun onNewVideo(video: Video?) {
         // Remote control fix. Slow network fix. Suggestions may still be loading.
         // This could lead to changing current video info (title, id etc) to wrong one.
         disposeActions()
+        disposeEpisodeOrder()
         // mCurrentGroup = video.getGroup(); // disable garbage collected
         // appendNextSectionVideoIfNeeded(video); // ConcurrentModificationException error
     }
@@ -126,6 +147,7 @@ open class SuggestionsController(
      */
     override fun onVideoLoaded(item: Video?) {
         loadSuggestions(item, METADATA_START)
+        resolveEpisodeOrder(item)
         continueShortsGroupIfNeeded(item)
     }
 
@@ -137,11 +159,13 @@ open class SuggestionsController(
 
     override fun onEngineReleased() {
         disposeActions()
+        disposeEpisodeOrder()
         disposeShortsActions()
     }
 
     override fun onFinish() {
         disposeActions()
+        disposeEpisodeOrder()
         disposeShortsActions()
     }
 
@@ -176,11 +200,11 @@ open class SuggestionsController(
     }
 
     override fun onSeekEnd() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        if (getPlayer()!!.isControlsShown()) {
+        if (requireNotNull(playerProp).isControlsShown()) {
             focusCurrentChapter()
         } else {
             startChapterNotificationServiceIfNeeded()
@@ -188,7 +212,7 @@ open class SuggestionsController(
     }
 
     override fun onSeekPositionChanged(positionMs: Long) {
-        if (getPlayer() != null && getPlayer()!!.isControlsShown()) {
+        if (playerProp != null && requireNotNull(playerProp).isControlsShown()) {
             updateSeekPreviewTitle(positionMs)
         }
     }
@@ -197,12 +221,12 @@ open class SuggestionsController(
      * To the next chapter's start, or to the end of the video after the last one (or when it has none)
      */
     fun onNextChapter() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
-        val nextChapter = getNextChapter()
-        player.setPositionMs(nextChapter?.startTimeMs ?: player.getDurationMs())
+        val nextChapter = nextChapterValue
+        player.updatePositionMs(nextChapter?.startTimeMs ?: player.durationMsValue)
         if (nextChapter != null) {
-            MessageHelpers.showMessage(getContext(), nextChapter.title)
+            MessageHelpers.showMessage(contextValue, nextChapter.title)
         }
     }
 
@@ -211,14 +235,14 @@ open class SuggestionsController(
     }
 
     private fun updateLiveDescription() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
         if (!player.isPlaying()) {
             return
         }
 
-        val video = getVideo()
+        val video = videoProp
 
-        if (video == null || !video.isLive || Coroutines.isAnyActionRunning(mActions)) {
+        if (video == null || !video.isLive || Coroutines.isAnyActionRunning(actions)) {
             return
         }
 
@@ -234,7 +258,7 @@ open class SuggestionsController(
     }
 
     private fun continueGroup(group: VideoGroup?, callback: OnVideoGroup?, showLoading: Boolean) {
-        val player = getPlayer()
+        val player = playerProp
         if (player == null || group == null) {
             Log.e(TAG, "Can't continue group. The group is null.")
             return
@@ -248,14 +272,14 @@ open class SuggestionsController(
 
         val mediaGroup = group.mediaGroup
 
-        val continueAction = hiddenVideoResolver.resolveGroup(mContentService.continueGroupObserve(mediaGroup), group.section)
+        val continueAction = hiddenVideoResolver.resolveGroup(contentService.continueGroupObserve(mediaGroup), group.section)
             .subscribe(
                 { continueMediaGroup ->
-                    getPlayer()?.showProgressBar(false)
+                    playerProp?.showProgressBar(false)
 
                     val videoGroup = VideoGroup.from(group, continueMediaGroup)
-                    getPlayer()?.updateSuggestions(videoGroup)
-                    mBrowseProcessor.process(videoGroup)
+                    playerProp?.updateSuggestions(videoGroup)
+                    browseProcessor.process(videoGroup)
 
                     mergeUserAndRemoteQueue(videoGroup)
 
@@ -267,22 +291,22 @@ open class SuggestionsController(
                 },
                 { error ->
                     Log.e(TAG, String.format("continueGroup error: %s", error.message))
-                    getPlayer()?.showProgressBar(false)
+                    playerProp?.showProgressBar(false)
                 },
-                { getPlayer()?.showProgressBar(false) }
+                { playerProp?.showProgressBar(false) }
             )
 
-        mActions.add(continueAction)
+        actions.add(continueAction)
     }
 
     /**
      * @return false when the video isn't played on (see skipMembersVideo): its suggestions aren't added
      */
     private fun syncCurrentVideo(mediaItemMetadata: MediaItemMetadata, video: Video): Boolean {
-        val player = getPlayer() ?: return false
+        val player = playerProp ?: return false
 
         video.sync(mediaItemMetadata)
-        player.setVideo(video)
+        player.updateVideo(video)
 
         // Its own badge says it, not its card (e.g. YouTube's next one): a member account plays it, unless the Members setting hides it
         if (video.membersLabel != null) {
@@ -292,13 +316,13 @@ open class SuggestionsController(
         val loader = getController(VideoLoaderController::class.java)
 
         // Or it was skipped before this said what's next (its formats failed first, see VideoLoaderController.skipMembersVideo)
-        if (loader != null && (MembersVideos.isHidden(getContext(), video) || loader.isMembersSkipPending(video)) &&
+        if (loader != null && (MembersVideos.isHidden(contextValue, video) || loader.isMembersSkipPending(video)) &&
             loader.skipMembersVideo(video)
         ) {
             return false
         }
 
-        player.setNextTitle(getNext())
+        player.updateNextTitle(nextValue)
 
         appendDislikes(video)
 
@@ -318,7 +342,7 @@ open class SuggestionsController(
         }
 
         clearSuggestionsIfNeeded(video)
-        loadMetadata(video, trigger) { metadata -> updateSuggestions(metadata, video!!) }
+        loadMetadata(video, trigger) { metadata -> updateSuggestions(metadata, requireNotNull(video)) }
     }
 
     /**
@@ -333,8 +357,8 @@ open class SuggestionsController(
             return
         }
 
-        if (Helpers.equals(video.videoId, mMetadataVideoId)) {
-            mMetadataFailures = 0
+        if (Helpers.equals(video.videoId, metadataVideoId)) {
+            metadataFailures = 0
         }
 
         loadSuggestions(video, trigger)
@@ -344,9 +368,9 @@ open class SuggestionsController(
      * A load of the metadata of the video playing goes on, or one is due after a failure (see METADATA_RETRY_MS)
      */
     open fun isMetadataPending(): Boolean {
-        val video = getVideo()
+        val video = videoProp
 
-        return video != null && Helpers.equals(video.videoId, mMetadataVideoId) && (mIsMetadataLoading || mIsMetadataRetryDue)
+        return video != null && Helpers.equals(video.videoId, metadataVideoId) && (isMetadataLoadingValue || isMetadataRetryDue)
     }
 
     /**
@@ -354,13 +378,13 @@ open class SuggestionsController(
      * describeMetadataError), e.g. "HTTP 429 (www.youtube.com)" or "timed out (www.youtube.com)". Null when it answered, or none was
      * made.
      */
-    open fun getMetadataError(): String? {
-        val video = getVideo()
+    open val metadataError: String? get() {
+        val video = videoProp
 
-        return if (video != null && Helpers.equals(video.videoId, mMetadataVideoId)) mMetadataError else null
+        return if (video != null && Helpers.equals(video.videoId, metadataVideoId)) metadataErrorValue else null
     }
 
-    private fun isMetadataLoading(video: Video): Boolean = mIsMetadataLoading && Helpers.equals(video.videoId, mMetadataVideoId)
+    private fun isMetadataLoading(video: Video): Boolean = isMetadataLoadingValue && Helpers.equals(video.videoId, metadataVideoId)
 
     /**
      * @param trigger what asked for it (one of the Plays.METADATA_ triggers): its load is tracked, asked again after a failure. Null
@@ -376,7 +400,7 @@ open class SuggestionsController(
 
         // NOTE: Load suggestions from mediaItem isn't robust. Because playlistId may be initialized from RemoteControlManager.
         // Video might be loaded from Channels section (has playlistParams)
-        val observable = mMediaItemService.getMetadataObserve(video.videoId, video.resolvedPlaylistId(), video.playlistIndex, video.playlistParams)
+        val observable = mediaItemService.getMetadataObserve(video.videoId, video.resolvedPlaylistId(), video.playlistIndex, video.playlistParams)
 
         if (trigger != null) {
             onMetadataAsked(video, trigger)
@@ -397,8 +421,8 @@ open class SuggestionsController(
 
                     // Usual errors here is something with title parsing. One of the network's or the server's is said when the
                     // next video waits for it (see VideoLoaderController#waitMetadataSync), after it's asked again.
-                    if (!isNoAnswer(error) && (trigger == null || mMetadataFailures == 0)) {
-                        MessageHelpers.showLongMessage(getContext(), "loadSuggestions error: %s", reason)
+                    if (!isNoAnswer(error) && (trigger == null || metadataFailures == 0)) {
+                        MessageHelpers.showLongMessage(contextValue, "loadSuggestions error: %s", reason)
                     }
 
                     if (trigger != null) {
@@ -409,35 +433,35 @@ open class SuggestionsController(
                 }
             )
 
-        mActions.add(metadataAction)
+        actions.add(metadataAction)
     }
 
     private fun onMetadataAsked(video: Video, trigger: String) {
-        if (!Helpers.equals(video.videoId, mMetadataVideoId)) {
-            mMetadataVideoId = video.videoId
-            mMetadataFailures = 0
-            mMetadataError = null
+        if (!Helpers.equals(video.videoId, metadataVideoId)) {
+            metadataVideoId = video.videoId
+            metadataFailures = 0
+            metadataErrorValue = null
         }
 
-        mIsMetadataLoading = true
+        isMetadataLoadingValue = true
     }
 
     private fun onMetadataLoaded(video: Video) {
-        mIsMetadataLoading = false
-        mMetadataFailures = 0
-        mMetadataError = null
+        isMetadataLoadingValue = false
+        metadataFailures = 0
+        metadataErrorValue = null
     }
 
     private fun onMetadataFailed(video: Video, reason: String) {
-        mIsMetadataLoading = false
-        mMetadataError = reason
+        isMetadataLoadingValue = false
+        metadataErrorValue = reason
 
-        if (mMetadataFailures < METADATA_RETRY_MS.size) {
-            mIsMetadataRetryDue = true
-            Utils.postDelayed(mRetryMetadata, METADATA_RETRY_MS[mMetadataFailures])
+        if (metadataFailures < METADATA_RETRY_MS.size) {
+            isMetadataRetryDue = true
+            Utils.postDelayed(retryMetadata, METADATA_RETRY_MS[metadataFailures])
         }
 
-        mMetadataFailures++
+        metadataFailures++
     }
 
     /**
@@ -453,14 +477,14 @@ open class SuggestionsController(
      * after it, else the first suggestion. YouTube's next one is only an id and a title: it's known to be such when a card of it was
      * seen (e.g. the suggestions), or once it was tried.
      */
-    open fun getNext(): Video? {
-        if (getPlayer() == null || getVideo() == null) {
+    open val nextValue: Video? get() {
+        if (playerProp == null || videoProp == null) {
             return null
         }
 
-        val next = getNextInt()
+        val next = nextInt
 
-        if (!MembersVideos.isHidden(getContext(), next)) {
+        if (!MembersVideos.isHidden(contextValue, next)) {
             return next
         }
 
@@ -475,10 +499,10 @@ open class SuggestionsController(
      */
     @Nullable
     private fun findQueuedToPlay(): Video? {
-        val queue = Playlist.instance().allAfterCurrent
+        val queue = Playlist.instance.allAfterCurrent
 
         for (video in queue) {
-            if (!MembersVideos.isHidden(getContext(), video)) {
+            if (!MembersVideos.isHidden(contextValue, video)) {
                 video.fromQueue = true
                 return video
             }
@@ -494,8 +518,8 @@ open class SuggestionsController(
      */
     @Nullable
     private fun findSuggestionToPlay(): Video? {
-        val suggestions = mSuggestions ?: return null
-        val current = getVideo() ?: return null
+        val suggestions = suggestionsValue ?: return null
+        val current = videoProp ?: return null
 
         for (group in suggestions) {
             val videoGroup = if (group != null && !group.isEmpty()) VideoGroup.from(group) else null
@@ -518,7 +542,7 @@ open class SuggestionsController(
                 val video = videos[i]
 
                 if (video.hasVideo() && !video.isChapter && !video.isUpcoming && !Helpers.equals(video.videoId, current.videoId) &&
-                    !MembersVideos.isHidden(getContext(), video)
+                    !MembersVideos.isHidden(contextValue, video)
                 ) {
                     return video
                 }
@@ -528,11 +552,120 @@ open class SuggestionsController(
         return null
     }
 
-    private fun getNextInt(): Video? {
-        val current = getVideo() ?: return null
+    private fun resolveEpisodeOrder(video: Video?) {
+        disposeEpisodeOrder()
+
+        val current = video ?: return
+        val videoId = current.videoId ?: return
+        if (current.isLive || current.isUpcoming || isEmbedPlayer()) {
+            return
+        }
+
+        val activePlaylistId = current.findPlaylistId()
+        val orderFlow: Flow<List<Video>?> = when {
+            activePlaylistId != null && !isEpisodePlaylistId(activePlaylistId) -> flowOf(null)
+            activePlaylistId != null -> contentService.getPlaylistVideosObserve(activePlaylistId).map { group ->
+                findEpisodeOrder(current, group, current.group?.title ?: current.playlistInfo?.title)
+            }
+            else -> discoverEpisodeOrder(current)
+        }
+
+        episodeOrderAction = orderFlow.subscribe(
+            { order ->
+                if (videoProp?.videoId == videoId) {
+                    episodeOrderVideoId = videoId.takeIf { order != null }
+                    episodeOrder = order
+                    playerProp?.updateNextTitle(nextValue)
+                }
+            },
+            { error -> Log.e(TAG, String.format("episode order lookup error: %s", error.message)) }
+        )
+    }
+
+    private fun discoverEpisodeOrder(video: Video): Flow<List<Video>?> = flow {
+        val videoId = video.videoId
+        if (videoId == null) {
+            emit(null)
+            return@flow
+        }
+
+        val playlists = mediaItemService.getPlaylistsInfoObserve(videoId).first()
+            .filter { it.isSelected && isEpisodePlaylistId(it.playlistId) }
+        val semaphore = Semaphore(MAX_EPISODE_PLAYLIST_LOOKUPS)
+        val orders = coroutineScope {
+            playlists.map { playlist ->
+                async {
+                    semaphore.withPermit { loadEpisodeOrder(video, playlist) }
+                }
+            }.awaitAll().filterNotNull()
+        }
+        val nextVideoId = EpisodeOrderResolver.agreeingNextVideoId(videoId, orders.map { order -> order.mapNotNull { it.videoId } })
+        emit(orders.firstOrNull { order -> order.any { it.videoId == nextVideoId } }.takeIf { nextVideoId != null })
+    }
+
+    private suspend fun loadEpisodeOrder(video: Video, playlist: PlaylistInfo): List<Video>? {
+        val playlistId = playlist.playlistId ?: return null
+
+        return try {
+            val group = contentService.getPlaylistVideosObserve(playlistId).first()
+            findEpisodeOrder(video, group, playlist.title)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Throwable) {
+            Log.e(TAG, String.format("episode playlist lookup error: %s", error.message))
+            null
+        }
+    }
+
+    private fun findEpisodeOrder(video: Video, group: MediaGroup, playlistTitle: String?): List<Video>? {
+        val videos = group.mediaItems.orEmpty().mapNotNull { item -> Video.from(item) }
+        val indexes = EpisodeOrderResolver.resolve(
+            playlistTitle ?: group.title,
+            videos.map { item ->
+                EpisodeOrderResolver.Episode(
+                    item.unlocalizedTitle ?: item.title,
+                    item.hasVideo() && !item.isLive && !item.isUpcoming && !item.isChapter
+                )
+            }
+        ) ?: return null
+        val order = indexes.map(videos::get)
+
+        return order.takeIf { episodes -> episodes.any { isSameVideo(it.videoId, video) } }
+    }
+
+    private fun getEpisodeNextVideo(current: Video): Video? {
+        if (current.isShuffled || !Helpers.equals(episodeOrderVideoId, current.videoId)) {
+            return null
+        }
+
+        val order = episodeOrder ?: return null
+        val currentIndex = order.indexOfFirst { isSameVideo(it.videoId, current) }
+        if (currentIndex < 0) {
+            return null
+        }
+
+        return order.drop(currentIndex + 1).firstOrNull { item ->
+            item.hasVideo() && !item.isLive && !item.isUpcoming && !isSameVideo(item.videoId, current)
+        }
+    }
+
+    private fun isEpisodePlaylistId(playlistId: String?): Boolean = playlistId != null &&
+        !Helpers.equalsAny(playlistId, WatchLaterManager.WATCH_LATER_PLAYLIST_ID, LIKED_PLAYLIST_ID, Video.PLAYLIST_LIKED_MUSIC) &&
+        !playlistId.startsWith(MIX_PLAYLIST_PREFIX)
+
+    private fun disposeEpisodeOrder() {
+        Coroutines.disposeActions(episodeOrderAction)
+        episodeOrderAction = null
+        episodeOrderVideoId = null
+        episodeOrder = null
+    }
+
+    private val nextInt: Video? get() {
+        val current = videoProp ?: return null
         var result: Video? = null
-        val next = Playlist.instance().next
+        val next = Playlist.instance.next
         val shortsGroup = getShortsGroup(current)
+        val episodeNext = getEpisodeNextVideo(current)
         // YouTube's next video, but the one playing (see isSameVideo)
         val hasNextItem = current.nextMediaItem != null && !isSameVideo(current.nextMediaItem?.videoId, current)
 
@@ -542,12 +675,14 @@ open class SuggestionsController(
         } else if (shortsGroup != null) {
             result = getNextFromGroup(current, shortsGroup)
         } else if (!current.isShuffled &&
-            Helpers.startsWith(current.resolvedPlaylistId(), "RD") &&
+            Helpers.startsWith(current.resolvedPlaylistId(), MIX_PLAYLIST_PREFIX) &&
             current.hasNextPlaylist() && hasNextItem
         ) {
             result = current.nextMediaItem?.let { Video.from(it) }
-        } else if (mNextSectionVideo != null && !current.isShuffled) {
-            result = mNextSectionVideo
+        } else if (episodeNext != null) {
+            result = episodeNext
+        } else if (nextSectionVideo != null && !current.isShuffled) {
+            result = nextSectionVideo
         } else if (hasNextItem) {
             result = current.nextMediaItem?.let { Video.from(it) }
         }
@@ -580,7 +715,7 @@ open class SuggestionsController(
     /**
      * The video playing is a Short that goes on with its group (see getShortsGroup)
      */
-    open fun isShortsGroupPlaying(): Boolean = getShortsGroup(getVideo()) != null
+    open fun isShortsGroupPlaying(): Boolean = getShortsGroup(videoProp) != null
 
     /**
      * In its group, the first video after it that plays: not one the Members setting hides (see MembersVideos), nor it again (see
@@ -592,7 +727,7 @@ open class SuggestionsController(
 
         for (item in group.videos) {
             if (found && item.hasVideo() && !item.isUpcoming && !isSameVideo(item.videoId, current) &&
-                !MembersVideos.isHidden(getContext(), item)
+                !MembersVideos.isHidden(contextValue, item)
             ) {
                 return item
             }
@@ -612,16 +747,16 @@ open class SuggestionsController(
      * Short stays and it says why: there are no more Shorts, or the page didn't load (asked again, it's loaded again).
      */
     open fun loadNextShort(onNextShort: Runnable) {
-        val video = getVideo()
+        val video = videoProp
         val group = getShortsGroup(video)
 
         if (group == null) {
             return
         }
 
-        mNextShortVideo = video
-        mNextShortCallback = onNextShort
-        MessageHelpers.showMessage(getContext(), R.string.wait_data_loading)
+        nextShortVideo = video
+        nextShortCallback = onNextShort
+        MessageHelpers.showMessage(contextValue, R.string.wait_data_loading)
         continueShortsGroup(group)
     }
 
@@ -646,17 +781,17 @@ open class SuggestionsController(
      * The group's next page, added to it: one load at a time
      */
     private fun continueShortsGroup(group: VideoGroup) {
-        if (mShortsContinueGroup === group && Coroutines.isAnyActionRunning(mShortsContinueAction)) {
+        if (shortsContinueGroup === group && Coroutines.isAnyActionRunning(shortsContinueAction)) {
             return
         }
 
-        Coroutines.disposeActions(mShortsContinueAction)
-        mShortsContinueGroup = group
+        Coroutines.disposeActions(shortsContinueAction)
+        shortsContinueGroup = group
 
         Log.d(TAG, String.format("continueShortsGroup: %s", group.title))
 
-        mShortsContinueAction = hiddenVideoResolver.resolveGroup(
-            mContentService.continueGroupObserve(group.mediaGroup),
+        shortsContinueAction = hiddenVideoResolver.resolveGroup(
+            contentService.continueGroupObserve(group.mediaGroup),
             group.section
         )
             .subscribe(
@@ -671,16 +806,16 @@ open class SuggestionsController(
 
     private fun onShortsPage(group: VideoGroup, page: MediaGroup?) {
         val videoGroup = VideoGroup.from(group, page) // added to the group
-        mBrowseProcessor.process(videoGroup)
-        val video = getVideo()
-        val player = getPlayer()
+        browseProcessor.process(videoGroup)
+        val video = videoProp
+        val player = playerProp
 
         if (player != null && video != null && getShortsGroup(video) === group) {
-            if (video.isSectionPlaylistEnabled(getContext())) {
+            if (video.isSectionPlaylistEnabled(contextValue)) {
                 player.updateSuggestions(videoGroup) // its row (see appendSectionPlaylistIfNeeded)
             }
 
-            player.setNextTitle(getNext())
+            player.updateNextTitle(nextValue)
         }
 
         answerNextShort(group)
@@ -691,12 +826,12 @@ open class SuggestionsController(
      * more Shorts (no next page), or the page didn't load or had none
      */
     private fun answerNextShort(group: VideoGroup) {
-        val callback = mNextShortCallback
-        val video = mNextShortVideo
-        mNextShortCallback = null
-        mNextShortVideo = null
+        val callback = nextShortCallback
+        val video = nextShortVideo
+        nextShortCallback = null
+        nextShortVideo = null
 
-        if (callback == null || video !== getVideo() || getShortsGroup(video) !== group) {
+        if (callback == null || video !== videoProp || getShortsGroup(video) !== group) {
             return
         }
 
@@ -707,25 +842,25 @@ open class SuggestionsController(
 
         val mediaGroup = group.mediaGroup
         val isEnd = mediaGroup == null || mediaGroup.nextPageKey == null
-        MessageHelpers.showMessage(getContext(), if (isEnd) R.string.shorts_no_more else R.string.shorts_not_loaded)
+        MessageHelpers.showMessage(contextValue, if (isEnd) R.string.shorts_no_more else R.string.shorts_not_loaded)
     }
 
     private fun disposeShortsActions() {
-        Coroutines.disposeActions(mShortsContinueAction)
-        mShortsContinueGroup = null
-        mNextShortCallback = null
-        mNextShortVideo = null
+        Coroutines.disposeActions(shortsContinueAction)
+        shortsContinueGroup = null
+        nextShortCallback = null
+        nextShortVideo = null
     }
 
-    open fun getPrevious(): Video? {
-        if (getPlayer() == null || getVideo() == null) {
+    open val previousValue: Video? get() {
+        if (playerProp == null || videoProp == null) {
             return null
         }
 
-        var result = getPreviousFromGroup(getVideo())
+        var result = getPreviousFromGroup(videoProp)
 
         if (result == null) {
-            val previous = Playlist.instance().previous
+            val previous = Playlist.instance.previous
 
             if (previous != null) {
                 previous.fromQueue = true
@@ -762,7 +897,7 @@ open class SuggestionsController(
     }
 
     private fun clearSuggestionsIfNeeded(video: Video?) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
         if (video == null) {
             return
         }
@@ -774,7 +909,7 @@ open class SuggestionsController(
     }
 
     private fun updateSuggestions(mediaItemMetadata: MediaItemMetadata, video: Video) {
-        mSuggestions = mediaItemMetadata.suggestions
+        suggestionsValue = mediaItemMetadata.suggestions
 
         if (!syncCurrentVideo(mediaItemMetadata, video)) {
             return
@@ -787,7 +922,7 @@ open class SuggestionsController(
     }
 
     private fun appendSuggestions(video: Video?, mediaItemMetadata: MediaItemMetadata) {
-        val player = getPlayer()
+        val player = playerProp
         if (video == null || player == null) {
             return
         }
@@ -815,7 +950,7 @@ open class SuggestionsController(
 
         var suggestRows = -1
 
-        if (GeneralDataEntryPoint.from(getContext()).isChildModeEnabled || getPlayerTweaksData().isSuggestionsDisabled) {
+        if (GeneralDataEntryPoint.from(contextValue).isChildModeEnabled || playerTweaksData.isSuggestionsDisabled) {
             suggestRows = if (video.hasPlaylist()) 1 else 0
         }
 
@@ -826,7 +961,7 @@ open class SuggestionsController(
 
         // Held until the channels AiSList hides are known, so their videos never appear (see HiddenVideoResolver).
         // A new video disposes it with the rest.
-        mActions.add(
+        actions.add(
             hiddenVideoResolver.resolveGroups(flowOf(shown), null)
                 .subscribe(
                     { resolved -> appendSuggestionRows(video, resolved) },
@@ -836,7 +971,7 @@ open class SuggestionsController(
     }
 
     private fun appendSuggestionRows(video: Video, suggestions: List<MediaGroup>) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         var groupIndex = -1
 
@@ -844,7 +979,7 @@ open class SuggestionsController(
             groupIndex++
 
             // Remove duplicated playlist
-            if (groupIndex == 0 && video.isSectionPlaylistEnabled(getContext()) && video.belongsToSamePlaylistGroup()) {
+            if (groupIndex == 0 && video.isSectionPlaylistEnabled(contextValue) && video.belongsToSamePlaylistGroup()) {
                 continue
             }
 
@@ -852,14 +987,14 @@ open class SuggestionsController(
                 val videoGroup = VideoGroup.from(group)
 
                 if (TextUtils.isEmpty(videoGroup.title)) {
-                    videoGroup.title = getContext()?.getString(R.string.suggestions)
-                    if (getPlayerTweaksData().isSuggestionsHorizontallyScrolled) {
-                        videoGroup.id = videoGroup.title!!.hashCode() // merge by the id
+                    videoGroup.title = contextValue?.getString(R.string.suggestions)
+                    if (playerTweaksData.isSuggestionsHorizontallyScrolled) {
+                        videoGroup.id = requireNotNull(videoGroup.title).hashCode() // merge by the id
                     }
                 }
 
                 player.updateSuggestions(videoGroup)
-                mBrowseProcessor.process(videoGroup)
+                browseProcessor.process(videoGroup)
 
                 if (groupIndex == 0) {
                     focusAndContinueIfNeeded(videoGroup)
@@ -894,15 +1029,15 @@ open class SuggestionsController(
     }
 
     private fun mergeUserAndRemoteQueue(videoGroup: VideoGroup) {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        val video = getVideo() ?: return
+        val video = videoProp ?: return
         if (videoGroup.isQueue) {
             markAsQueued(videoGroup.videos, video)
-            Playlist.instance().addAll(videoGroup.videos)
-            Playlist.instance().current = video
+            Playlist.instance.addAll(videoGroup.videos)
+            Playlist.instance.current = video
         }
     }
 
@@ -919,16 +1054,16 @@ open class SuggestionsController(
     }
 
     private fun appendPlaybackQueueIfNeeded() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
-        val playlist = Playlist.instance()
+        val playlist = Playlist.instance
 
         if (playlist.hasNext()) {
             val queue = playlist.allAfterCurrent
 
             val videoGroup = VideoGroup.from(queue)
-            videoGroup.title = getContext()?.getString(R.string.action_playback_queue)
-            videoGroup.id = videoGroup.title!!.hashCode()
+            videoGroup.title = contextValue?.getString(R.string.action_playback_queue)
+            videoGroup.id = requireNotNull(videoGroup.title).hashCode()
             videoGroup.type = MediaGroup.TYPE_PLAYBACK_QUEUE
 
             player.updateSuggestions(videoGroup)
@@ -936,21 +1071,21 @@ open class SuggestionsController(
     }
 
     private fun appendRemoteQueueIfNeeded(video: Video, remoteGroup: VideoGroup) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         remoteGroup.removeAllBefore(video)
         remoteGroup.stripPlaylistInfo() // prefer user queue even when a phone disconnected
 
         if (remoteGroup.contains(video)) {
-            val playlist = Playlist.instance()
+            val playlist = Playlist.instance
             playlist.removeAllAfterCurrent()
             markAsQueued(remoteGroup.videos, video)
             playlist.addAll(remoteGroup.videos)
             playlist.current = video
         }
 
-        remoteGroup.title = getContext()?.getString(R.string.action_playback_queue)
-        remoteGroup.id = remoteGroup.title!!.hashCode()
+        remoteGroup.title = contextValue?.getString(R.string.action_playback_queue)
+        remoteGroup.id = requireNotNull(remoteGroup.title).hashCode()
         remoteGroup.type = MediaGroup.TYPE_PLAYBACK_QUEUE
         remoteGroup.isQueue = true
 
@@ -963,51 +1098,51 @@ open class SuggestionsController(
     }
 
     private fun addChapterMarkersIfNeeded() {
-        val player = getPlayer() ?: return
-        val chapters = mChapters ?: return
+        val player = playerProp ?: return
+        val chapters = chaptersValue ?: return
 
-        player.setSeekBarSegments(toSeekBarSegments(chapters))
+        player.updateSeekBarSegments(toSeekBarSegments(chapters))
     }
 
     private fun appendChapterSuggestionsIfNeeded() {
-        val player = getPlayer() ?: return
-        val chapters = mChapters ?: return
+        val player = playerProp ?: return
+        val chapters = chaptersValue ?: return
 
-        val videoGroup = VideoGroup.fromChapters(chapters, getContext()?.getString(R.string.chapters))
+        val videoGroup = VideoGroup.fromChapters(chapters, contextValue?.getString(R.string.chapters))
 
         player.updateSuggestions(videoGroup)
     }
 
     private fun startChapterNotificationServiceIfNeeded() {
-        if (getPlayerTweaksData().isChapterNotificationEnabled) {
-            Utils.postDelayed(mChapterHandler, 1_000) // small delay to give a chance to complete dialog transitions
+        if (playerTweaksData.isChapterNotificationEnabled) {
+            Utils.postDelayed(chapterHandler, 1_000) // small delay to give a chance to complete dialog transitions
         }
     }
 
     private fun startChapterNotificationServiceIfNeededInt() {
         // Posted with a delay: the player may be gone by then
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
-        Utils.removeCallbacks(mChapterHandler)
+        Utils.removeCallbacks(chapterHandler)
 
-        val currentChapter = getCurrentChapter()
+        val currentChapter = currentChapterValue
         showChapterDialog(currentChapter?.first)
 
-        if (mChapters == null) {
+        if (chaptersValue == null) {
             return
         }
 
-        val positionMs = player.getPositionMs()
+        val positionMs = player.positionMsValue
 
-        val chapter = getNextChapter()
+        val chapter = nextChapterValue
 
         if (chapter != null) {
-            Utils.postDelayed(mChapterHandler, ((chapter.startTimeMs - positionMs) * player.getSpeed()).toLong())
+            Utils.postDelayed(chapterHandler, ((chapter.startTimeMs - positionMs) * player.speedValue).toLong())
         }
     }
 
     private fun appendChaptersIfNeeded(mediaItemMetadata: MediaItemMetadata) {
-        mChapters = mediaItemMetadata.chapters
+        chaptersValue = mediaItemMetadata.chapters
 
         addChapterMarkersIfNeeded()
         appendChapterSuggestionsIfNeeded()
@@ -1016,11 +1151,11 @@ open class SuggestionsController(
     }
 
     private fun appendSectionPlaylistIfNeeded(video: Video) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
-        if (!video.isSectionPlaylistEnabled(getContext())) {
+        if (!video.isSectionPlaylistEnabled(contextValue)) {
             // Important fix. Gives priority to playlist or suggestion.
-            mNextSectionVideo = null
+            nextSectionVideo = null
             return
         }
 
@@ -1045,7 +1180,7 @@ open class SuggestionsController(
             return
         }
 
-        val afterCurrent = Playlist.instance().allAfterCurrent
+        val afterCurrent = Playlist.instance.allAfterCurrent
 
         if (afterCurrent.contains(item)) {
             item.fromQueue = true
@@ -1053,7 +1188,7 @@ open class SuggestionsController(
     }
 
     private fun focusCurrentChapter() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
         if (!player.isControlsShown()) {
             return
         }
@@ -1064,16 +1199,16 @@ open class SuggestionsController(
             return
         }
 
-        val currentChapter = getCurrentChapter()
+        val currentChapter = currentChapterValue
 
         if (currentChapter != null) {
             player.focusSuggestedItem(currentChapter.second)
-            player.setSeekPreviewTitle(currentChapter.first.title)
+            player.applySeekPreviewTitle(currentChapter.first.title)
         }
     }
 
     private fun updateSeekPreviewTitle(positionMs: Long) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
         if (!player.isControlsShown()) {
             return
         }
@@ -1081,7 +1216,7 @@ open class SuggestionsController(
         val currentChapter = getCurrentChapter(positionMs)
 
         if (currentChapter != null) {
-            player.setSeekPreviewTitle(currentChapter.first.title)
+            player.applySeekPreviewTitle(currentChapter.first.title)
         }
     }
 
@@ -1090,11 +1225,11 @@ open class SuggestionsController(
             return null
         }
 
-        val player = getPlayer() ?: return null
-        val context = getContext() ?: return null
+        val player = playerProp ?: return null
+        val context = contextValue ?: return null
 
         val result = ArrayList<SeekBarSegment>()
-        val markLengthMs = player.getDurationMs() / 10000
+        val markLengthMs = player.durationMsValue / 10000
 
         for (chapter in chapters) {
             if (chapter.startTimeMs == 0L) {
@@ -1102,8 +1237,8 @@ open class SuggestionsController(
             }
 
             val seekBarSegment = SeekBarSegment()
-            val startRatio = chapter.startTimeMs.toFloat() / player.getDurationMs() // Range: [0, 1]
-            val endRatio = (chapter.startTimeMs + markLengthMs).toFloat() / player.getDurationMs() // Range: [0, 1]
+            val startRatio = chapter.startTimeMs.toFloat() / player.durationMsValue // Range: [0, 1]
+            val endRatio = (chapter.startTimeMs + markLengthMs).toFloat() / player.durationMsValue // Range: [0, 1]
             seekBarSegment.startProgress = startRatio
             seekBarSegment.endProgress = endRatio
             seekBarSegment.color = ContextCompat.getColor(context, R.color.black)
@@ -1117,9 +1252,9 @@ open class SuggestionsController(
      * Most tiny ui has 8 cards in a row or 24 in grid.
      */
     private fun continueGroupIfNeeded(group: VideoGroup) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
-        if (getServiceManager().shouldContinueRowGroup(getContext(), group)) {
+        if (serviceManager.shouldContinueRowGroup(contextValue, group)) {
             continueGroup(group, player.isSuggestionsShown())
         }
     }
@@ -1129,9 +1264,9 @@ open class SuggestionsController(
     }
 
     private fun focusAndContinueIfNeeded(group: VideoGroup?, onDone: Runnable) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
-        val video = getVideo()
+        val video = videoProp
 
         if (group == null || group.isEmpty() || video == null || !video.hasVideo()) {
             return
@@ -1142,19 +1277,19 @@ open class SuggestionsController(
         if (index >= 0) { // continuation group starts with zero index
             Log.d(TAG, String.format("Found current video index: %s", index))
             val found = group.videos[index]
-            if (!found.isMix() || video.isSectionPlaylistEnabled(getContext())) {
+            if (!found.isMix() || video.isSectionPlaylistEnabled(contextValue)) {
                 player.focusSuggestedItem(found)
             }
-            mFocusCount = 0 // Stop the continuation loop
+            focusCount = 0 // Stop the continuation loop
             onDone.run()
-        } else if (mFocusCount > MAX_PLAYLIST_CONTINUATIONS || !video.hasPlaylist()) {
+        } else if (focusCount > MAX_PLAYLIST_CONTINUATIONS || !video.hasPlaylist()) {
             // Stop the continuation loop. Maybe the video isn't there.
-            mFocusCount = 0
+            focusCount = 0
             onDone.run()
         } else {
             // load more and repeat
             continueGroup(group, { newGroup -> focusAndContinueIfNeeded(newGroup, onDone) }, player.isSuggestionsShown())
-            mFocusCount++
+            focusCount++
         }
     }
 
@@ -1169,9 +1304,9 @@ open class SuggestionsController(
     }
 
     private fun findRandomSectionVideo(video: Video) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
-        mNextSectionVideo = null
+        nextSectionVideo = null
 
         val group = video.group
 
@@ -1183,14 +1318,14 @@ open class SuggestionsController(
 
         val nextIdx = Utils.getRandomIndex(currentIdx, group.size)
 
-        mNextSectionVideo = group.get(nextIdx)
-        player.setNextTitle(mNextSectionVideo)
+        nextSectionVideo = group.get(nextIdx)
+        player.updateNextTitle(nextSectionVideo)
     }
 
     private fun findNextSectionVideo(video: Video) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
-        mNextSectionVideo = null
+        nextSectionVideo = null
 
         val group = video.group
 
@@ -1203,9 +1338,9 @@ open class SuggestionsController(
 
         for (current in videos) {
             if (found && current.hasVideo() && !current.isUpcoming && !isSameVideo(current.videoId, video)) {
-                mNextRetryCount = 0
-                mNextSectionVideo = current
-                player.setNextTitle(mNextSectionVideo)
+                nextRetryCount = 0
+                nextSectionVideo = current
+                player.updateNextTitle(nextSectionVideo)
                 return
             }
 
@@ -1214,29 +1349,29 @@ open class SuggestionsController(
             }
         }
 
-        if (mNextRetryCount > 0) {
-            mNextRetryCount = 0
+        if (nextRetryCount > 0) {
+            nextRetryCount = 0
         } else {
             continueGroup(group, { continuation -> findNextSectionVideoIfNeeded(video) }, player.isSuggestionsShown())
-            mNextRetryCount++
+            nextRetryCount++
         }
     }
 
     private fun showChapterDialog(chapter: ChapterItem?) {
-        val dialogPresenter = AppDialogEntryPoint.from(getContext())
+        val dialogPresenter = AppDialogEntryPoint.from(contextValue)
 
         if (dialogPresenter.isDialogShown() && dialogPresenter.id != CHAPTER_NOTIFICATION_ID) {
             // Another dialog is opened. Don't distract a user.
             return
         }
 
-        if (dialogPresenter.isDialogShown() && getPlayer() != null && !getPlayer()!!.isPlaying()) {
+        if (dialogPresenter.isDialogShown() && playerProp != null && !requireNotNull(playerProp).isPlaying()) {
             return
         }
 
         dialogPresenter.closeDialog() // remove previous dialog
 
-        if (chapter == null || getPlayer() == null || getPlayer()!!.isOverlayShown()) {
+        if (chapter == null || playerProp == null || requireNotNull(playerProp).isOverlayShown()) {
             return
         }
 
@@ -1254,15 +1389,15 @@ open class SuggestionsController(
         dialogPresenter.enableTransparent(true)
         dialogPresenter.enableOverlay(true)
         dialogPresenter.enableExpandable(false)
-        dialogPresenter.setId(CHAPTER_NOTIFICATION_ID)
+        dialogPresenter.updateId(CHAPTER_NOTIFICATION_ID)
         dialogPresenter.showDialog()
     }
 
-    private fun getNextChapter(): ChapterItem? {
-        val player = getPlayer() ?: return null
-        val chapters = mChapters ?: return null
+    private val nextChapterValue: ChapterItem? get() {
+        val player = playerProp ?: return null
+        val chapters = chaptersValue ?: return null
 
-        val positionMs = player.getPositionMs()
+        val positionMs = player.positionMsValue
         for (chapter in chapters) {
             if (chapter.startTimeMs > (positionMs + 3_000)) {
                 return chapter
@@ -1272,17 +1407,17 @@ open class SuggestionsController(
         return null
     }
 
-    private fun getCurrentChapter(): Pair<ChapterItem, Int>? {
-        val player = getPlayer() ?: return null
-        if (mChapters == null) {
+    private val currentChapterValue: Pair<ChapterItem, Int>? get() {
+        val player = playerProp ?: return null
+        if (chaptersValue == null) {
             return null
         }
 
-        return getCurrentChapter(player.getPositionMs())
+        return getCurrentChapter(player.positionMsValue)
     }
 
     private fun getCurrentChapter(positionMs: Long): Pair<ChapterItem, Int>? {
-        val chapters = mChapters ?: return null
+        val chapters = chaptersValue ?: return null
 
         var currentChapter: ChapterItem? = null
         var idx = -1
@@ -1299,24 +1434,24 @@ open class SuggestionsController(
     }
 
     private fun callListener(mediaItemMetadata: MediaItemMetadata) {
-        getMainController()?.onMetadata(mediaItemMetadata)
+        mainController?.onMetadata(mediaItemMetadata)
     }
 
     private fun disposeActions() {
-        Coroutines.disposeActions(mActions)
-        Utils.removeCallbacks(mRetryMetadata)
-        mIsMetadataRetryDue = false
+        Coroutines.disposeActions(actions)
+        Utils.removeCallbacks(retryMetadata)
+        isMetadataRetryDue = false
 
         // Dropped: asked again when the next video waits for it (see requestMetadata)
-        if (mIsMetadataLoading) {
-            mIsMetadataLoading = false
+        if (isMetadataLoadingValue) {
+            isMetadataLoadingValue = false
         }
 
-        mChapters = null
-        mNextSectionVideo = null
-        mSuggestions = null
-        if (this::mBrowseProcessor.isInitialized) {
-            mBrowseProcessor.dispose()
+        chaptersValue = null
+        nextSectionVideo = null
+        suggestionsValue = null
+        if ((browseProcessorBacking != null)) {
+            browseProcessor.dispose()
         }
     }
 
@@ -1325,29 +1460,32 @@ open class SuggestionsController(
             return
         }
 
-        if (!getPlayerTweaksData().isLikesCounterEnabled) {
+        if (!playerTweaksData.isLikesCounterEnabled) {
             video.likeCount = null
             video.dislikeCount = null
-            getPlayer()?.setVideo(video)
+            playerProp?.updateVideo(video)
             return
         }
 
-        val dislikeDataObserve = mMediaItemService.getDislikeDataObserve(video.videoId)
+        val dislikeDataObserve = mediaItemService.getDislikeDataObserve(video.videoId)
 
         val dislikeAction = dislikeDataObserve.subscribe(
             { dislikeData ->
                 video.sync(dislikeData)
-                getPlayer()?.setVideo(video)
+                playerProp?.updateVideo(video)
             },
             { Log.e(TAG, "Dislike not working...") }
         )
 
-        mActions.add(dislikeAction)
+        actions.add(dislikeAction)
     }
 
     companion object {
         private val TAG = SuggestionsController::class.java.simpleName
         private const val MAX_PLAYLIST_CONTINUATIONS = 20
+        private const val MAX_EPISODE_PLAYLIST_LOOKUPS = 4
+        private const val MIX_PLAYLIST_PREFIX = "RD"
+        private const val LIKED_PLAYLIST_ID = "LL"
         private const val CHAPTER_NOTIFICATION_ID = 565
 
         /**

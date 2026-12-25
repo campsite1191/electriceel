@@ -28,20 +28,20 @@ import kotlinx.coroutines.Job
 class EndScreenController :
     BasePlayerController(),
     OnDataChange {
-    private var mData: EndScreenData? = null
-    private var mVideoId: String? = null
-    private var mIsSupported = false
+    private var dataValue: EndScreenData? = null
+    private var videoIdValue: String? = null
+    private var isSupported = false
 
     // Of mVideoId, null while not known
-    private var mItems: List<EndScreenItem>? = null
-    private var mIsFetchStarted = false
-    private var mShown: List<EndScreenItem> = emptyList()
-    private var mPollAction: Job? = null
-    private var mFetchAction: Job? = null
+    private var items: List<EndScreenItem>? = null
+    private var isFetchStarted = false
+    private var shown: List<EndScreenItem> = emptyList()
+    private var pollAction: Job? = null
+    private var fetchAction: Job? = null
 
     override fun onInit() {
-        mData = EndScreenDataEntryPoint.from(getContext())
-        mData?.registerOnChange(this)
+        dataValue = EndScreenDataEntryPoint.from(contextValue)
+        dataValue?.registerOnChange(this)
     }
 
     override fun onNewVideo(item: Video?) {
@@ -55,17 +55,17 @@ class EndScreenController :
      * Call before the player opens the video
      */
     fun onFormatInfo(video: Video, formatInfo: MediaItemFormatInfo) {
-        if (!Helpers.equals(mVideoId, video.videoId)) {
+        if (!Helpers.equals(videoIdValue, video.videoId)) {
             reset(video.videoId)
         }
 
-        mIsSupported = !formatInfo.isLive && !video.isLive && !video.isShorts && !video.belongsToShortsGroup()
+        isSupported = !formatInfo.isLive && !video.isLive && !video.isShorts && !video.belongsToShortsGroup()
 
         val items = formatInfo.endScreen
 
         // A reload from a client that doesn't send them keeps the ones asked for
         if (items != null) {
-            mItems = filterCards(items)
+            this.items = filterCards(items)
         }
     }
 
@@ -88,7 +88,7 @@ class EndScreenController :
         }
 
         if (item.type == EndScreenItem.TYPE_LINK) {
-            Utils.openLink(getContext(), item.url)
+            Utils.openLink(contextValue, item.url)
             return
         }
 
@@ -96,21 +96,21 @@ class EndScreenController :
         val video = toVideo(item)
 
         if (video != null) {
-            getMainController()?.onSuggestionItemClicked(video)
+            mainController?.onSuggestionItemClicked(video)
         }
     }
 
     private fun isEnabled(): Boolean {
-        val data = mData ?: return false
-        return mIsSupported && data.isShowEnabled && !getGeneralData().isChildModeEnabled && !isEmbedPlayer()
+        val data = dataValue ?: return false
+        return isSupported && data.isShowEnabled && !generalData.isChildModeEnabled && !isEmbedPlayer()
     }
 
     private fun reset(videoId: String?) {
-        Coroutines.disposeActions(mFetchAction)
-        mVideoId = videoId
-        mItems = null
-        mIsFetchStarted = false
-        mIsSupported = false
+        Coroutines.disposeActions(fetchAction)
+        videoIdValue = videoId
+        items = null
+        isFetchStarted = false
+        isSupported = false
     }
 
     /**
@@ -120,43 +120,43 @@ class EndScreenController :
         stopPolling()
 
         // Not outside the player (e.g. the setting changed with the account): the next video starts it
-        val player = getPlayer()
-        val items = mItems
+        val player = playerProp
+        val items = items
 
-        if (player == null || !player.isEngineInitialized() || !isEnabled() || mVideoId == null ||
+        if (player == null || !player.isEngineInitialized() || !isEnabled() || videoIdValue == null ||
             (items != null && items.isEmpty())
         ) {
             show(emptyList())
             return
         }
 
-        mPollAction = Coroutines.interval(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS)
+        pollAction = Coroutines.interval(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS)
             .subscribe({ update() }, { error -> Log.e(TAG, String.format("Poll error: %s", error.message)) })
         update()
     }
 
     private fun stopPolling() {
-        Coroutines.disposeActions(mPollAction)
+        Coroutines.disposeActions(pollAction)
     }
 
     private fun update() {
-        val player: PlaybackView = getPlayer() ?: return
-        val video: Video = getVideo() ?: return
+        val player: PlaybackView = playerProp ?: return
+        val video: Video = videoProp ?: return
 
         // The player may still play the video before while the next one loads
-        if (!Helpers.equals(video.videoId, mVideoId)) {
+        if (!Helpers.equals(video.videoId, videoIdValue)) {
             return
         }
 
-        val durationMs = player.getDurationMs()
+        val durationMs = player.durationMsValue
 
         if (durationMs <= 0) {
             return
         }
 
-        val positionMs = player.getPositionMs()
+        val positionMs = player.positionMsValue
 
-        val items = mItems
+        val items = items
 
         if (items == null) {
             if (positionMs >= durationMs - FETCH_BEFORE_END_MS) {
@@ -169,22 +169,22 @@ class EndScreenController :
     }
 
     private fun fetch() {
-        if (mIsFetchStarted) {
+        if (isFetchStarted) {
             return
         }
 
-        mIsFetchStarted = true
-        val videoId = mVideoId
+        isFetchStarted = true
+        val videoId = videoIdValue
 
-        mFetchAction = getMediaItemService().getEndScreenObserve(videoId)
+        fetchAction = mediaItemService.getEndScreenObserve(videoId)
             .subscribe(
                 { items ->
-                    if (!Helpers.equals(videoId, mVideoId)) {
+                    if (!Helpers.equals(videoId, videoIdValue)) {
                         return@subscribe
                     }
 
                     val cards = filterCards(items)
-                    mItems = cards
+                    this@EndScreenController.items = cards
                     Log.d(TAG, String.format("%s: %s end screen cards", videoId, cards.size))
 
                     if (cards.isEmpty()) {
@@ -196,8 +196,8 @@ class EndScreenController :
                 { error ->
                     Log.e(TAG, String.format("%s: can't load the end screen: %s", videoId, error.message))
 
-                    if (Helpers.equals(videoId, mVideoId)) {
-                        mItems = emptyList()
+                    if (Helpers.equals(videoId, videoIdValue)) {
+                        items = emptyList()
                         stopPolling()
                     }
                 }
@@ -205,13 +205,13 @@ class EndScreenController :
     }
 
     private fun show(items: List<EndScreenItem>) {
-        if (items == mShown) {
+        if (items == shown) {
             return
         }
 
-        mShown = items
+        shown = items
 
-        getPlayer()?.setEndScreen(if (items.isEmpty()) null else items)
+        playerProp?.updateEndScreen(if (items.isEmpty()) null else items)
     }
 
     companion object {

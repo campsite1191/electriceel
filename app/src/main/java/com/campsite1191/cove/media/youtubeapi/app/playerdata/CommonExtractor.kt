@@ -4,7 +4,7 @@ internal object CommonExtractor {
     /**
      * Used in get_video_info
      */
-    private val mSignatureTimestamp = Regex("signatureTimestamp:(\\d+)")
+    private val signatureTimestamp = Regex("signatureTimestamp:(\\d+)")
 
-    fun extractSignatureTimestamp(jsCode: String): String? = mSignatureTimestamp.find(jsCode)?.groups?.get(1)?.value
+    fun extractSignatureTimestamp(jsCode: String): String? = signatureTimestamp.find(jsCode)?.groups?.get(1)?.value
 }

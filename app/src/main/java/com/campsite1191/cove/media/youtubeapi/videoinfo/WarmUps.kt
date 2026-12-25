@@ -2,6 +2,10 @@ package com.campsite1191.cove.media.youtubeapi.videoinfo
 
 import android.os.SystemClock
 import androidx.annotation.VisibleForTesting
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
+
+private val warmUpsLock = ReentrantLock()
 
 /**
  * The playback warm-ups of this run (see FormatInfoWrapper#warmUp), the last [MAX_RUNS]: when each ran and how each of its steps
@@ -48,28 +52,28 @@ class WarmUps private constructor() {
     /**
      * The warm-up running, till [end]
      */
-    class Recorder internal constructor(private val mRun: MutableRun) {
+    class Recorder internal constructor(private val runValue: MutableRun) {
         /**
          * A step starts, ended by the one returned
          */
         fun beginStep(name: String): StepRecorder {
-            synchronized(WarmUps::class.java) {
-                mRun.steps.add(Step(name, WarmUps.sClock.now(), WarmUps.OPEN, null))
+            (warmUpsLock).withLock {
+                runValue.steps.add(Step(name, WarmUps.clock.now(), WarmUps.OPEN, null))
 
-                return StepRecorder(mRun, mRun.steps.size - 1)
+                return StepRecorder(runValue, runValue.steps.size - 1)
             }
         }
 
         fun end() {
-            synchronized(WarmUps::class.java) {
-                if (mRun.endMs == WarmUps.OPEN) {
-                    mRun.endMs = WarmUps.sClock.now()
+            (warmUpsLock).withLock {
+                if (runValue.endMs == WarmUps.OPEN) {
+                    runValue.endMs = WarmUps.clock.now()
                 }
             }
         }
     }
 
-    class StepRecorder internal constructor(private val mRun: MutableRun, private val mIndex: Int) {
+    class StepRecorder internal constructor(private val runValue: MutableRun, private val index: Int) {
         /**
          * Once: a step ended again is ignored
          */
@@ -81,11 +85,11 @@ class WarmUps private constructor() {
          * @param detail what it ran (see Step#detail)
          */
         fun end(result: String?, detail: String?) {
-            synchronized(WarmUps::class.java) {
-                val step = mRun.steps[mIndex]
+            (warmUpsLock).withLock {
+                val step = runValue.steps[index]
 
                 if (step.isOpen) {
-                    mRun.steps[mIndex] = Step(step.name, step.startMs, WarmUps.sClock.now(), result, detail)
+                    runValue.steps[index] = Step(step.name, step.startMs, WarmUps.clock.now(), result, detail)
                 }
             }
         }
@@ -100,20 +104,20 @@ class WarmUps private constructor() {
         const val OPEN = -1L
 
         @VisibleForTesting
-        var sClock: Clock = Clock { SystemClock.elapsedRealtime() }
+        var clock: Clock = Clock { SystemClock.elapsedRealtime() }
 
-        private val sRuns = ArrayList<MutableRun>()
+        private val runs = ArrayList<MutableRun>()
 
         /**
          * A warm-up starts: the oldest kept is forgotten past [MAX_RUNS]
          */
         fun begin(): Recorder {
-            synchronized(WarmUps::class.java) {
-                val run = MutableRun(WarmUps.sClock.now())
-                sRuns.add(run)
+            (warmUpsLock).withLock {
+                val run = MutableRun(WarmUps.clock.now())
+                runs.add(run)
 
-                while (sRuns.size > WarmUps.MAX_RUNS) {
-                    sRuns.removeAt(0)
+                while (runs.size > WarmUps.MAX_RUNS) {
+                    runs.removeAt(0)
                 }
 
                 return Recorder(run)
@@ -124,10 +128,10 @@ class WarmUps private constructor() {
          * The warm-ups of this run kept, the oldest first, the one going on too
          */
         fun snapshot(): List<Run> {
-            synchronized(WarmUps::class.java) {
+            (warmUpsLock).withLock {
                 val result = ArrayList<Run>()
 
-                for (run in sRuns) {
+                for (run in runs) {
                     result.add(Run(run.startMs, run.endMs, ArrayList(run.steps)))
                 }
 
@@ -137,9 +141,9 @@ class WarmUps private constructor() {
 
         @VisibleForTesting
         fun resetForTesting() {
-            synchronized(WarmUps::class.java) {
-                sRuns.clear()
-                WarmUps.sClock = Clock { SystemClock.elapsedRealtime() }
+            (warmUpsLock).withLock {
+                runs.clear()
+                WarmUps.clock = Clock { SystemClock.elapsedRealtime() }
             }
         }
     }

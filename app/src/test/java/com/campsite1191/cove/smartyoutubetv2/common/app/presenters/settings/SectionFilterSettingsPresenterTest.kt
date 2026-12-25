@@ -134,7 +134,7 @@ class SectionFilterSettingsPresenterTest {
 
         for (row in rows) {
             if (row.type == OptionCategory.TYPE_SINGLE_SWITCH &&
-                app.getString(R.string.quick_toggle) == row.options!![0].getTitle().toString()
+                app.getString(R.string.quick_toggle) == row.options!![0].titleProp.toString()
             ) {
                 quickToggle = row.options!![0]
             }
@@ -143,12 +143,12 @@ class SectionFilterSettingsPresenterTest {
         assertNotNull(quickToggle)
         assertTrue(hides.size > 5)
         assertEquals(marks.size - 1, hides.size) // all but History's
-        assertEquals(hides, quickToggle!!.getRequired()!!.toList())
+        assertEquals(hides, quickToggle!!.required!!.toList())
 
         val colors = find(rows, R.string.aislist_mark_color)!!
 
         for (color in colors.options!!) {
-            assertEquals(marks, color.getRequired()!!.toList())
+            assertEquals(marks, color.required!!.toList())
         }
     }
 
@@ -187,8 +187,8 @@ class SectionFilterSettingsPresenterTest {
 
         for (option in row.options!!) {
             assertEquals(
-                option.getTitle().toString(),
-                app.getString(checkedResId) == option.getTitle().toString(),
+                option.titleProp.toString(),
+                app.getString(checkedResId) == option.titleProp.toString(),
                 option.isSelected()
             )
         }
@@ -208,7 +208,7 @@ class SectionFilterSettingsPresenterTest {
 
     private fun option(row: OptionCategory, titleResId: Int): OptionItem? {
         for (option in row.options!!) {
-            if (app.getString(titleResId) == option.getTitle().toString()) {
+            if (app.getString(titleResId) == option.titleProp.toString()) {
                 return option
             }
         }
@@ -220,7 +220,7 @@ class SectionFilterSettingsPresenterTest {
         val titles = ArrayList<String>()
 
         for (option in row.options!!) {
-            titles.add(option.getTitle().toString())
+            titles.add(option.titleProp.toString())
         }
 
         return titles

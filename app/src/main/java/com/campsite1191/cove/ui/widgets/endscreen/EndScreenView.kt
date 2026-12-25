@@ -23,7 +23,6 @@ import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.core.graphics.drawable.toDrawable
-import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import coil3.dispose
 import coil3.load
@@ -75,7 +74,7 @@ class EndScreenView(context: Context, attrs: AttributeSet?) : FrameLayout(contex
     /**
      * The view the video is drawn in: the cards are placed on it
      */
-    fun setFrameView(frameView: View?) {
+    fun updateFrameView(frameView: View?) {
         this.frameView?.removeOnLayoutChangeListener(frameChanged)
 
         this.frameView = frameView
@@ -85,14 +84,14 @@ class EndScreenView(context: Context, attrs: AttributeSet?) : FrameLayout(contex
         requestLayout()
     }
 
-    fun setListener(listener: Listener?) {
+    fun updateListener(listener: Listener?) {
         cardListener = listener
     }
 
     /**
      * The cards to show now. The ones already shown stay as they are (their images aren't loaded again). Null or empty: none.
      */
-    fun setItems(items: List<EndScreenItem>?) {
+    fun updateItems(items: List<EndScreenItem>?) {
         val newItems = items ?: ArrayList()
         val focus = findFocus()
         val focusedItem = focus?.tag as? EndScreenItem

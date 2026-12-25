@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.res.Resources
 import android.graphics.Rect
 import android.util.DisplayMetrics
-import android.util.Pair
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
@@ -19,10 +18,10 @@ import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.helpers.Helpers
 import java.util.WeakHashMap
 
-object GridFragmentHelper {
+internal object GridFragmentHelper {
     private val cardDimensPx = HashMap<Int, Pair<Int, Int>>()
     private val maxColsNum = HashMap<Int, Float>()
-    private val invalidateAction = Runnable { invalidate() }
+    private val invalidateAction: Runnable = { invalidate() }
     private const val MIN_ADAPTER_SIZE = 6
 
     private fun invalidate() {
@@ -234,20 +233,20 @@ object GridFragmentHelper {
         }
 
         if (numColumns <= 1) {
-            grid.setOnKeyInterceptListener(otherKeys)
+            grid.updateOnKeyInterceptListener(otherKeys)
             return
         }
 
-        grid.setOnKeyInterceptListener { event ->
+        grid.updateOnKeyInterceptListener { event ->
             if (event.keyCode != KeyEvent.KEYCODE_DPAD_DOWN) {
-                return@setOnKeyInterceptListener otherKeys != null && otherKeys.onInterceptKeyEvent(event)
+                return@updateOnKeyInterceptListener otherKeys != null && otherKeys.onInterceptKeyEvent(event)
             }
 
             val adapter: RecyclerView.Adapter<*>? = grid.adapter
             val selected = grid.selectedPosition()
 
             if (adapter == null || selected < 0) {
-                return@setOnKeyInterceptListener false
+                return@updateOnKeyInterceptListener false
             }
 
             val count = adapter.itemCount
@@ -255,7 +254,7 @@ object GridFragmentHelper {
             val isLastRow = selected / numColumns >= (count - 1) / numColumns
 
             if (hasCardBelow || isLastRow) {
-                return@setOnKeyInterceptListener false
+                return@updateOnKeyInterceptListener false
             }
 
             // The key comes down and up: move once, swallow both
@@ -308,7 +307,7 @@ object GridFragmentHelper {
      * Intercepts the keys the grid and its items leave unhandled, before the window takes them. Their own listeners stay:
      * these are added to them.
      */
-    private fun RecyclerView.setOnKeyInterceptListener(listener: OnKeyInterceptListener?) {
+    private fun RecyclerView.updateOnKeyInterceptListener(listener: OnKeyInterceptListener?) {
         keyInterceptors[this] = listener
 
         if (interceptingGrids.containsKey(this)) {
@@ -319,7 +318,7 @@ object GridFragmentHelper {
         addOnUnhandledKeyEventListener { _, event -> keyInterceptors[this]?.onInterceptKeyEvent(event) == true }
         addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
             override fun onChildViewAttachedToWindow(view: View) {
-                view.setOnKeyInterceptListener(this@setOnKeyInterceptListener)
+                view.updateOnKeyInterceptListener(this@updateOnKeyInterceptListener)
             }
 
             override fun onChildViewDetachedFromWindow(view: View) {
@@ -327,11 +326,11 @@ object GridFragmentHelper {
         })
 
         for (i in 0 until childCount) {
-            getChildAt(i).setOnKeyInterceptListener(this)
+            getChildAt(i).updateOnKeyInterceptListener(this)
         }
     }
 
-    private fun View.setOnKeyInterceptListener(grid: RecyclerView) {
+    private fun View.updateOnKeyInterceptListener(grid: RecyclerView) {
         if (interceptingViews.containsKey(this)) {
             return
         }

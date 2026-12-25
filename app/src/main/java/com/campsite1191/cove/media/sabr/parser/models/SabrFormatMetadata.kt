@@ -60,8 +60,8 @@ class SabrFormatMetadata(
                 return null
             }
 
-            for (i in 0 until format.metadata!!.length()) {
-                val entry = format.metadata!!.get(i)
+            for (i in 0 until requireNotNull(format.metadata).length()) {
+                val entry = requireNotNull(format.metadata).get(i)
 
                 if (entry is SabrFormatMetadata) {
                     return entry

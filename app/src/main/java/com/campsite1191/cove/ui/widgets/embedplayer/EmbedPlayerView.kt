@@ -43,8 +43,8 @@ class EmbedPlayerView :
     private var playbackPresenter: PlaybackPresenter? = null
     private var videoItem: Video? = null
     private var isMuted = false
-    private val showViewRunnable = Runnable { showView() }
-    private val stopPlaybackRunnable = Runnable { finish() }
+    private val showViewRunnable: Runnable = { showView() }
+    private val stopPlaybackRunnable: Runnable = { finish() }
     private var previewQuality = 0
     private var percentWatched = 0f
     private var fadeInMs = 0L
@@ -125,27 +125,27 @@ class EmbedPlayerView :
 
     override fun setButtonState(buttonId: Int, buttonState: Int) {}
 
-    override fun setChannelIcons(iconUrls: List<String>?) {}
+    override fun updateChannelIcons(iconUrls: List<String>?) {}
 
-    override fun setSeekPreviewTitle(title: String?) {}
+    override fun applySeekPreviewTitle(title: String?) {}
 
-    override fun setNextTitle(nextVideo: Video?) {}
+    override fun updateNextTitle(nextVideo: Video?) {}
 
     override fun showSubtitles(show: Boolean) {}
 
     override fun loadStoryboard() {}
 
-    override fun setTitle(title: String?) {}
+    override fun updateTitle(title: String?) {}
 
     override fun showProgressBar(show: Boolean) {}
 
-    override fun setSeekBarSegments(segments: List<SeekBarSegment>?) {}
+    override fun updateSeekBarSegments(segments: List<SeekBarSegment>?) {}
 
-    override fun setEndScreen(items: List<EndScreenItem>?) {
+    override fun updateEndScreen(items: List<EndScreenItem>?) {
         // A card's preview: no end screen
     }
 
-    override fun setInfoCard(item: InfoCardItem?) {
+    override fun updateInfoCard(item: InfoCardItem?) {
         // A card's preview: no info cards
     }
 
@@ -153,19 +153,19 @@ class EmbedPlayerView :
 
     override fun updateEndingTime() {}
 
-    override fun setCornerClocksAutoHide(autoHide: Boolean) {
+    override fun updateCornerClocksAutoHide(autoHide: Boolean) {
         // A card's preview: no corner clocks
     }
 
-    override fun setChatReceiver(chatReceiver: ChatReceiver?) {}
+    override fun updateChatReceiver(chatReceiver: ChatReceiver?) {}
 
-    override fun setVideo(item: Video?) {
+    override fun updateVideo(item: Video?) {
         videoItem = item
 
-        exoPlayerController?.setVideo(item)
+        exoPlayerController?.updateVideo(item)
     }
 
-    override fun getVideo(): Video? = videoItem
+    override val videoProp: Video? get() = videoItem
 
     override fun finish() {
         destroyPlayerObjects()
@@ -186,55 +186,55 @@ class EmbedPlayerView :
     override fun isEmbedMuted(): Boolean = isMuted
 
     override fun openSabr(formatInfo: MediaItemFormatInfo) {
-        exoPlayerController!!.openSabr(formatInfo)
+        requireNotNull(exoPlayerController).openSabr(formatInfo)
     }
 
-    override fun refreshSabr(formatInfo: MediaItemFormatInfo): Boolean = exoPlayerController != null && exoPlayerController!!.refreshSabr(formatInfo)
+    override fun refreshSabr(formatInfo: MediaItemFormatInfo): Boolean = exoPlayerController != null && requireNotNull(exoPlayerController).refreshSabr(formatInfo)
 
     override fun openDash(formatInfo: MediaItemFormatInfo) {
-        exoPlayerController!!.openDash(formatInfo)
+        requireNotNull(exoPlayerController).openDash(formatInfo)
     }
 
     override fun openDash(dashManifest: InputStream) {
-        exoPlayerController!!.openDash(dashManifest)
+        requireNotNull(exoPlayerController).openDash(dashManifest)
     }
 
     override fun openDashUrl(dashManifestUrl: String) {
-        exoPlayerController!!.openDashUrl(dashManifestUrl)
+        requireNotNull(exoPlayerController).openDashUrl(dashManifestUrl)
     }
 
     override fun openHlsUrl(hlsPlaylistUrl: String) {
-        exoPlayerController!!.openHlsUrl(hlsPlaylistUrl)
+        requireNotNull(exoPlayerController).openHlsUrl(hlsPlaylistUrl)
     }
 
     override fun openUrlList(urlList: List<String>) {
-        exoPlayerController!!.openUrlList(urlList)
+        requireNotNull(exoPlayerController).openUrlList(urlList)
     }
 
     override fun openMerged(formatInfo: MediaItemFormatInfo, hlsPlaylistUrl: String) {
-        exoPlayerController!!.openMerged(formatInfo, hlsPlaylistUrl)
+        requireNotNull(exoPlayerController).openMerged(formatInfo, hlsPlaylistUrl)
     }
 
     override fun openMerged(dashManifest: InputStream, hlsPlaylistUrl: String) {
-        exoPlayerController!!.openMerged(dashManifest, hlsPlaylistUrl)
+        requireNotNull(exoPlayerController).openMerged(dashManifest, hlsPlaylistUrl)
     }
 
-    override fun getPositionMs(): Long = exoPlayerController!!.getPositionMs()
+    override val positionMsValue: Long get() = requireNotNull(exoPlayerController).positionMsValue
 
-    override fun setPositionMs(positionMs: Long) {
-        exoPlayerController!!.setPositionMs(positionMs)
+    override fun updatePositionMs(positionMs: Long) {
+        requireNotNull(exoPlayerController).updatePositionMs(positionMs)
     }
 
-    override fun setResumePositionMs(positionMs: Long) {
-        exoPlayerController!!.setResumePositionMs(positionMs)
+    override fun updateResumePositionMs(positionMs: Long) {
+        requireNotNull(exoPlayerController).updateResumePositionMs(positionMs)
     }
 
-    override fun isRewindRefused(positionMs: Long): Boolean = exoPlayerController != null && exoPlayerController!!.isRewindRefused(positionMs)
+    override fun isRewindRefused(positionMs: Long): Boolean = exoPlayerController != null && requireNotNull(exoPlayerController).isRewindRefused(positionMs)
 
-    override fun getBufferedPositionMs(): Long = exoPlayerController!!.getBufferedPositionMs()
+    override val bufferedPositionMs: Long get() = requireNotNull(exoPlayerController).bufferedPositionMs
 
-    override fun getDurationMs(): Long {
-        var durationMs = exoPlayerController!!.getDurationMs()
+    override val durationMsValue: Long get() {
+        var durationMs = requireNotNull(exoPlayerController).durationMsValue
 
         val liveDurationMs = videoItem?.liveDurationMs ?: 0L
 
@@ -245,32 +245,32 @@ class EmbedPlayerView :
         return durationMs
     }
 
-    override fun setPlayWhenReady(play: Boolean) {
-        exoPlayerController!!.setPlayWhenReady(play)
+    override fun updatePlayWhenReady(play: Boolean) {
+        requireNotNull(exoPlayerController).updatePlayWhenReady(play)
     }
 
-    override fun getPlayWhenReady(): Boolean = exoPlayerController!!.getPlayWhenReady()
+    override val playWhenReady: Boolean get() = requireNotNull(exoPlayerController).playWhenReady
 
     override fun nextFrame() {
         // NOP: previews don't step frames
     }
 
-    override fun isPlaying(): Boolean = exoPlayerController!!.isPlaying()
+    override fun isPlaying(): Boolean = requireNotNull(exoPlayerController).isPlaying()
 
-    override fun isLoading(): Boolean = exoPlayerController!!.isLoading()
+    override fun isLoading(): Boolean = requireNotNull(exoPlayerController).isLoading()
 
-    override fun getVideoFormats(): List<FormatItem> = exoPlayerController!!.getVideoFormats()
+    override val videoFormats: List<FormatItem> get() = requireNotNull(exoPlayerController).videoFormats
 
     override fun hasHiddenHdrFormats(): Boolean {
         // Made with the player (see initPlayer)
-        return exoPlayerController != null && exoPlayerController!!.hasHiddenHdrFormats()
+        return exoPlayerController != null && requireNotNull(exoPlayerController).hasHiddenHdrFormats()
     }
 
-    override fun getAudioFormats(): List<FormatItem> = exoPlayerController!!.getAudioFormats()
+    override val audioFormats: List<FormatItem> get() = requireNotNull(exoPlayerController).audioFormats
 
-    override fun getSubtitleFormats(): List<FormatItem> = exoPlayerController!!.getSubtitleFormats()
+    override val subtitleFormats: List<FormatItem> get() = requireNotNull(exoPlayerController).subtitleFormats
 
-    override fun setFormat(option: FormatItem) {
+    override fun applyFormat(option: FormatItem) {
         // NOP. Use internal selection
     }
 
@@ -282,11 +282,11 @@ class EmbedPlayerView :
         exoPlayerController?.selectAudioByPolicy()
     }
 
-    override fun getVideoFormat(): FormatItem? = exoPlayerController!!.getVideoFormat()
+    override val videoFormatValue: FormatItem? get() = requireNotNull(exoPlayerController).videoFormatValue
 
-    override fun getAudioFormat(): FormatItem? = exoPlayerController!!.getAudioFormat()
+    override val audioFormat: FormatItem? get() = requireNotNull(exoPlayerController).audioFormat
 
-    override fun getSubtitleFormat(): FormatItem? = exoPlayerController!!.getSubtitleFormat()
+    override val subtitleFormat: FormatItem? get() = requireNotNull(exoPlayerController).subtitleFormat
 
     override fun isEngineInitialized(): Boolean = exoPlayer != null
 
@@ -300,52 +300,57 @@ class EmbedPlayerView :
 
     override fun containsMedia(): Boolean = exoPlayerController?.containsMedia() ?: false
 
-    override fun setSpeed(speed: Float) {
-        exoPlayerController?.setSpeed(speed)
+    override fun updateSpeed(speed: Float) {
+        exoPlayerController?.updateSpeed(speed)
     }
 
-    override fun getSpeed(): Float = exoPlayerController?.getSpeed() ?: 1f
+    override val speedValue: Float get() = exoPlayerController?.speedValue ?: 1f
 
-    override fun setPitch(pitch: Float) {
-        exoPlayerController?.setPitch(pitch)
+    override fun updatePitch(pitch: Float) {
+        exoPlayerController?.updatePitch(pitch)
     }
 
-    override fun getPitch(): Float = exoPlayerController?.getPitch() ?: 1f
+    override val pitchValue: Float get() = exoPlayerController?.pitchValue ?: 1f
 
-    override fun setVolume(volume: Float) {
+    override fun updateVolume(volume: Float) {
         if (!isMuted && exoPlayerController != null) {
-            exoPlayerController!!.setVolume(volume)
+            requireNotNull(exoPlayerController).updateVolume(volume)
         }
     }
 
-    override fun getVolume(): Float = exoPlayerController?.getVolume() ?: 1f
+    override val volumeValue: Float get() = exoPlayerController?.volumeValue ?: 1f
 
-    override fun setMuteRanges(ranges: List<Range>?) {
-        exoPlayerController?.setMuteRanges(ranges)
+    override fun updateMuteRanges(ranges: List<Range>?) {
+        exoPlayerController?.updateMuteRanges(ranges)
     }
 
-    override fun setSecondSubtitles(subtitle: Subtitle?) {
-        exoPlayerController?.setSecondSubtitles(subtitle)
+    override fun updateSecondSubtitles(subtitle: Subtitle?) {
+        exoPlayerController?.updateSecondSubtitles(subtitle)
     }
 
-    override fun setZoomPercents(percents: Int) {}
+    override fun updateZoomPercents(percents: Int) {}
 
-    override fun getResizeMode(): Int = super.getResizeMode()
+    override fun resizeMode(): Int = super.getResizeMode()
 
-    override fun setAspectRatio(ratio: Float) {}
 
-    override fun setRotationAngle(angle: Int) {}
+    override fun updateResizeMode(mode: Int) {
+        super.setResizeMode(mode)
+    }
 
-    override fun setVideoFlipEnabled(enabled: Boolean) {}
+    override fun updateAspectRatio(ratio: Float) {}
 
-    override fun setVideoGravity(gravity: Int) {}
+    override fun updateRotationAngle(angle: Int) {}
+
+    override fun updateVideoFlipEnabled(enabled: Boolean) {}
+
+    override fun updateVideoGravity(gravity: Int) {}
 
     @Suppress("deprecation")
     protected fun finalize() {
         finish()
     }
 
-    fun setQuality(quality: Int) {
+    fun updateQuality(quality: Int) {
         previewQuality = quality
     }
 
@@ -370,19 +375,19 @@ class EmbedPlayerView :
 
     private fun initPlayer() {
         if (isEngineInitialized()) {
-            playbackPresenter!!.view = this
+            requireNotNull(playbackPresenter).view = this
             return
         }
 
         playerInitializer = PlayerFactory(context)
-        playbackPresenter!!.view = this
-        val controller = ExoPlayerController(context, playbackPresenter!!)
+        requireNotNull(playbackPresenter).view = this
+        val controller = ExoPlayerController(context, requireNotNull(playbackPresenter))
         exoPlayerController = controller
-        controller.setEmbed(true)
-        controller.setOnVideoLoaded { onVideoLoaded() }
-        playbackPresenter!!.onViewInitialized() // init all controllers
+        controller.updateEmbed(true)
+        controller.updateOnVideoLoaded { onVideoLoaded() }
+        requireNotNull(playbackPresenter).onViewInitialized() // init all controllers
 
-        setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM) // Fix unfilled borders
+        updateResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM) // Fix unfilled borders
     }
 
     private fun createPlayerObjects() {
@@ -393,29 +398,29 @@ class EmbedPlayerView :
 
         // Use default or pass your bandwidthMeter here: bandwidthMeter = new DefaultBandwidthMeter.Builder(getContext()).build()
         val trackSelector: DefaultTrackSelector = RestoreTrackSelector(context)
-        exoPlayerController!!.setTrackSelector(trackSelector)
+        requireNotNull(exoPlayerController).updateTrackSelector(trackSelector)
 
         val renderersFactory = TvRenderersFactory(context)
-        val player = playerInitializer!!.createPlayer(context, renderersFactory, trackSelector)
+        val player = requireNotNull(playerInitializer).createPlayer(context, renderersFactory, trackSelector)
         exoPlayer = player
         player.setPlayWhenReady(true)
         // mPlayer.setRepeatMode(Player.REPEAT_MODE_ONE);
 
-        exoPlayerController!!.setPlayer(player)
+        requireNotNull(exoPlayerController).updatePlayer(player)
         // Its frames as counted: a tunneled decoder that doesn't report each one isn't a frozen picture (see isRenderedCountKnown)
-        exoPlayerController!!.setVideoRenderer(renderersFactory.getVideoRenderer())
-        exoPlayerController!!.selectFormat(
+        requireNotNull(exoPlayerController).updateVideoRenderer(renderersFactory.videoRendererProp)
+        requireNotNull(exoPlayerController).selectFormat(
             if (previewQuality == QUALITY_LOW) FormatItem.VIDEO_SUB_SD_AVC_30 else FormatItem.VIDEO_SD_AVC_30
         )
         // Don't use subs! Not efficient. High cpu load. Cause input lags.
-        exoPlayerController!!.selectFormat(FormatItem.SUBTITLE_NONE)
+        requireNotNull(exoPlayerController).selectFormat(FormatItem.SUBTITLE_NONE)
         if (isMuted) {
-            exoPlayerController!!.setVolume(0f)
+            requireNotNull(exoPlayerController).updateVolume(0f)
         }
 
         setPlayer(player)
 
-        playbackPresenter!!.onEngineInitialized() // start playback
+        requireNotNull(playbackPresenter).onEngineInitialized() // start playback
     }
 
     private fun destroyPlayerObjects() {
@@ -423,14 +428,14 @@ class EmbedPlayerView :
             Utils.removeCallbacks(showViewRunnable)
             Utils.removeCallbacks(stopPlaybackRunnable)
             // Don't replace main player!
-            val presenter = playbackPresenter!!
+            val presenter = requireNotNull(playbackPresenter)
             if (presenter.view == null || presenter.view === this) {
                 presenter.onEngineReleased()
             }
-            playerInitializer!!.release()
-            exoPlayerController!!.setOnVideoLoaded(null)
+            requireNotNull(playerInitializer).release()
+            requireNotNull(exoPlayerController).updateOnVideoLoaded(null)
             // Fix access calls when player isn't initialized
-            exoPlayerController!!.release()
+            requireNotNull(exoPlayerController).release()
             exoPlayer = null
             setPlayer(null)
             hideView()
@@ -462,10 +467,10 @@ class EmbedPlayerView :
         }
     }
 
-    fun setMute(mute: Boolean) {
+    fun updateMute(mute: Boolean) {
         isMuted = mute
 
-        exoPlayerController?.setVolume(if (mute) 0f else 1f)
+        exoPlayerController?.updateVolume(if (mute) 0f else 1f)
     }
 
     companion object {

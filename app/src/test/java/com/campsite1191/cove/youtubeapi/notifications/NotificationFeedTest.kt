@@ -5,11 +5,11 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.browse.BrowseService
 import com.campsite1191.cove.media.youtubeapi.browse.InstantSubscriptionsApiMock
 import com.campsite1191.cove.media.youtubeapi.browse.TimeWalkingSubscriptionsApi
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.browse.gen.items
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelId
-import com.campsite1191.cove.media.youtubeapi.next.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.channelIdProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.items
 import com.campsite1191.cove.media.youtubeapi.next.mock.MockUtils
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
 import com.campsite1191.cove.util.prefs.GlobalPreferences
@@ -34,13 +34,13 @@ class NotificationFeedTest {
     fun setUp() {
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         mApi = TimeWalkingSubscriptionsApi(FIRST_TIME, DAY_S / 2)
-        NotificationFeed.setBrowseService(BrowseService().apply { setBrowseApi(mApi) })
+        NotificationFeed.updateBrowseService(BrowseService().apply { updateBrowseApi(mApi) })
         forgetFeed()
     }
 
     @After
     fun tearDown() {
-        NotificationFeed.getRefresh()?.get()
+        NotificationFeed.refresh?.get()
         forgetFeed()
     }
 
@@ -109,7 +109,7 @@ class NotificationFeedTest {
         mApi.continuations.set(0)
 
         NotificationFeed.getItems(setOf(getChannelA()))
-        NotificationFeed.getRefresh()!!.get()
+        NotificationFeed.refresh!!.get()
 
         // Only the background read's: none before showing them
         assertEquals("Pages after the first one", FULL_READ_PAGES, mApi.continuations.get())
@@ -131,8 +131,8 @@ class NotificationFeedTest {
 
     private fun getSharedChannelIds(): List<String> {
         val mock = MockUtils.mockWithJson(InstantSubscriptionsApiMock::class.java)
-        val firstPage = mock.getBrowseResultTV(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!.getItems()!!.mapNotNull { it?.getChannelId() }
-        val nextPage = mock.getContinuationResultTV(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!.getItems()!!.mapNotNull { it?.getChannelId() }
+        val firstPage = mock.getBrowseResultTV(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!.items!!.mapNotNull { it?.channelIdProp }
+        val nextPage = mock.getContinuationResultTV(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!.items!!.mapNotNull { it?.channelIdProp }
 
         return firstPage.filter { it in nextPage }.distinct()
     }

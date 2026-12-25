@@ -7,12 +7,9 @@ import android.media.MediaCodecInfo.CodecCapabilities
 import android.media.MediaCodecList
 import android.os.Build
 import android.provider.Settings
-import android.util.TypedValue
 import android.view.KeyEvent
 import android.webkit.CookieManager
-import androidx.annotation.Dimension
 import androidx.annotation.NonNull
-import androidx.core.view.isNotEmpty
 import java.util.Locale
 
 class DeviceHelpers private constructor() {
@@ -95,24 +92,6 @@ class DeviceHelpers private constructor() {
 
             else -> false
         }
-
-        fun dpToPx(
-            @Dimension(unit = Dimension.DP) dp: Int,
-            context: Context
-        ): Int = TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP,
-            dp.toFloat(),
-            context.resources.displayMetrics
-        ).toInt()
-
-        fun spToPx(
-            @Dimension(unit = Dimension.SP) sp: Int,
-            context: Context
-        ): Int = TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_SP,
-            sp.toFloat(),
-            context.resources.displayMetrics
-        ).toInt()
 
         fun isLandscape(context: Context): Boolean = context.resources.displayMetrics.heightPixels < context.resources
             .displayMetrics.widthPixels

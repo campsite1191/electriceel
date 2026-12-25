@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.sabr.parser
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.sabr.parser.ump.UMPPart
 import com.campsite1191.cove.media.sabr.parser.ump.UMPPartId
 import com.campsite1191.cove.media.sabr.protos.videostreaming.MediaHeader
@@ -40,7 +39,7 @@ internal class ResponseDiagnostics {
         initResponseMediaBytes = 0
     }
 
-    fun getInitResponseParts(): String? {
+    val initResponsePartsValue: String? get() {
         val parts = initResponseParts
 
         if (parts == null) {
@@ -124,7 +123,7 @@ internal class ResponseDiagnostics {
         appendPart(part.partId, part.size)
     }
 
-    fun getPartTrail(): String {
+    val partTrail: String get() {
         val trail = StringBuilder()
 
         for (i in Math.max(0, partTrailCount - PART_TRAIL_LENGTH) until partTrailCount) {

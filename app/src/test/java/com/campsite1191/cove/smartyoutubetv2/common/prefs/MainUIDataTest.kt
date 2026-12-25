@@ -35,10 +35,10 @@ private val CARD_MENUS = intArrayOf(
  * The profile was used before (e.g. by a version before this one): it isn't new (each test starts with a new one)
  */
 private fun setUsed() {
-    getPrefs().markNewProfileForTesting(false)
+    prefsValue.markNewProfileForTesting(false)
 }
 
-private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
 private var sData: MainUIData? = null
 
@@ -48,23 +48,23 @@ private var sData: MainUIData? = null
  */
 private fun resetData() {
     sData?.let {
-        getPrefs().removeListener(it)
+        prefsValue.removeListener(it)
         sData = null
     }
 }
 
-private fun getData(): MainUIData {
+private val dataProp: MainUIData get() {
     if (sData == null) {
-        sData = MainUIData(RuntimeEnvironment.getApplication(), getPrefs())
+        sData = MainUIData(RuntimeEnvironment.getApplication(), prefsValue)
     }
 
     return sData!!
 }
 
 private fun clearSaved() {
-    TestAccounts.clearProfiles(getPrefs())
+    TestAccounts.clearProfiles(prefsValue)
     // As at the first start
-    getPrefs().markNewProfileForTesting(true)
+    prefsValue.markNewProfileForTesting(true)
     resetData()
 }
 
@@ -101,7 +101,7 @@ private fun assertMenus(menuItem: Long, vararg menus: Int) {
         assertEquals(
             "menu $menu item $menuItem",
             contains(menus, menu),
-            getData().getMenuItemsOrdered(menu).contains(menuItem)
+            dataProp.getMenuItemsOrdered(menu).contains(menuItem)
         )
     }
 }
@@ -157,16 +157,16 @@ private fun contains(ids: IntArray, id: Int): Boolean {
 class MainUIDataTest {
     @Before
     fun setUp() {
-        getPrefs().onAccountChanged(null) // the anonymous account
-        getPrefs().resetSharedSettingsProfileForTesting()
+        prefsValue.onAccountChanged(null) // the anonymous account
+        prefsValue.resetSharedSettingsProfileForTesting()
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
-        getPrefs().resetSharedSettingsProfileForTesting()
+        prefsValue.onAccountChanged(null)
+        prefsValue.resetSharedSettingsProfileForTesting()
         clearSaved()
     }
 
@@ -175,8 +175,8 @@ class MainUIDataTest {
      */
     @Test
     fun addedAccountStartsFromTheDefaultColorScheme() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
         val defaultId = data.colorScheme.id
 
         prefs.setData(DATA_KEY, sharedSettings(getOtherScheme(data, defaultId)))
@@ -191,8 +191,8 @@ class MainUIDataTest {
     @Test
     fun accountTheSharedSettingsWereMadeWithKeepsThem() {
         setUsed() // None too, by a version before this one: it has no settings of this version to give the account
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
         val defaultId = data.colorScheme.id
         val picked = getOtherScheme(data, defaultId)
 
@@ -220,8 +220,8 @@ class MainUIDataTest {
      */
     @Test
     fun sharedSettingsInUseStayWithEachAccount() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
         val defaultId = data.colorScheme.id
         val picked = getOtherScheme(data, defaultId)
         val stale = sharedSettings(getOtherScheme(data, defaultId, picked.id))
@@ -244,8 +244,8 @@ class MainUIDataTest {
 
     @Test
     fun eachAccountHasItsOwnColorScheme() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
         val defaultId = data.colorScheme.id
         val picked = getOtherScheme(data, defaultId)
 
@@ -270,7 +270,7 @@ class MainUIDataTest {
         setUsed()
         resetData()
 
-        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, getData().colorScheme.id)
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, dataProp.colorScheme.id)
     }
 
     /**
@@ -280,10 +280,10 @@ class MainUIDataTest {
     fun colorSchemeSavedStays() {
         val data = arrayOfNulls<Any>(33)
         data[3] = MainUIData.COLOR_SCHEME_ELECTRIC_BLUE
-        getPrefs().setProfileData(DATA_KEY, Helpers.mergeData(*data))
+        prefsValue.setProfileData(DATA_KEY, Helpers.mergeData(*data))
         resetData()
 
-        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, getData().colorScheme.id)
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, dataProp.colorScheme.id)
     }
 
     /**
@@ -291,11 +291,11 @@ class MainUIDataTest {
      */
     @Test
     fun menuPickedIsKept() {
-        getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED)
+        dataProp.setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED)
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED))
+        assertFalse(dataProp.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED))
     }
 
     /**
@@ -303,10 +303,10 @@ class MainUIDataTest {
      */
     @Test
     fun addToPlaylistSortingIsByTitleInSettingsSavedBefore() {
-        getPrefs().setProfileData(DATA_KEY, sharedSettings(getData().colorSchemes[0]))
+        prefsValue.setProfileData(DATA_KEY, sharedSettings(dataProp.colorSchemes[0]))
         resetData()
 
-        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_NAME, getData().addToPlaylistSorting)
+        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_NAME, dataProp.addToPlaylistSorting)
     }
 
     /**
@@ -314,11 +314,11 @@ class MainUIDataTest {
      */
     @Test
     fun addToPlaylistSortingPickedIsKept() {
-        getData().addToPlaylistSorting = MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED
+        dataProp.addToPlaylistSorting = MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, getData().addToPlaylistSorting)
+        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, dataProp.addToPlaylistSorting)
     }
 
     /**
@@ -326,10 +326,10 @@ class MainUIDataTest {
      */
     @Test
     fun playlistsSortingIsByTitleInSettingsSavedBefore() {
-        getPrefs().setProfileData(DATA_KEY, sharedSettings(getData().colorSchemes[0]))
+        prefsValue.setProfileData(DATA_KEY, sharedSettings(dataProp.colorSchemes[0]))
         resetData()
 
-        assertEquals(MainUIData.PLAYLISTS_SORTING_NAME, getData().playlistsSorting)
+        assertEquals(MainUIData.PLAYLISTS_SORTING_NAME, dataProp.playlistsSorting)
     }
 
     /**
@@ -337,19 +337,19 @@ class MainUIDataTest {
      */
     @Test
     fun playlistsSortingPickedIsKept() {
-        getData().addToPlaylistSorting = MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED
-        getData().playlistsSorting = MainUIData.PLAYLISTS_SORTING_LAST_EDITED
+        dataProp.addToPlaylistSorting = MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED
+        dataProp.playlistsSorting = MainUIData.PLAYLISTS_SORTING_LAST_EDITED
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertEquals(MainUIData.PLAYLISTS_SORTING_LAST_EDITED, getData().playlistsSorting)
-        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, getData().addToPlaylistSorting)
+        assertEquals(MainUIData.PLAYLISTS_SORTING_LAST_EDITED, dataProp.playlistsSorting)
+        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, dataProp.addToPlaylistSorting)
     }
 
     @Test
     fun copiedSettingsReplaceTheAccountsOwn() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
         val defaultId = data.colorScheme.id
         val picked = getOtherScheme(data, defaultId)
         val other = getOtherScheme(data, defaultId, picked.id)
@@ -376,8 +376,8 @@ class MainUIDataTest {
 
     @Test
     fun copiedFromAccountWithoutItsOwnGivesTheDefaults() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
         val defaultId = data.colorScheme.id
 
         prefs.onAccountChanged(SECOND_ACCOUNT)
@@ -393,8 +393,8 @@ class MainUIDataTest {
     @Test
     fun copiedFromTheAccountTheSharedSettingsWereMadeWith() {
         setUsed() // None too, by a version before this one: it has no settings of this version to give the account
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
         val picked = getOtherScheme(data, data.colorScheme.id)
 
         prefs.setData(DATA_KEY, sharedSettings(picked))
@@ -414,8 +414,8 @@ class MainUIDataTest {
     @Test
     fun copiedIntoTheAccountTheSharedSettingsWereMadeWith() {
         setUsed() // None too, by a version before this one: it has no settings of this version to give the account
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
         val defaultId = data.colorScheme.id
         val picked = getOtherScheme(data, defaultId)
 
@@ -433,26 +433,26 @@ class MainUIDataTest {
 
     @Test
     fun markAsWatchedIsNotInTheMenuByDefault() {
-        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED))
+        assertFalse(dataProp.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED))
     }
 
     @Test
     fun markAsWatchedTurnedOnStaysOn() {
-        getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED)
+        dataProp.setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED)
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED))
+        assertTrue(dataProp.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED))
     }
 
     @Test
     fun likeIsNotInTheMenuByDefault() {
-        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_LIKE))
+        assertFalse(dataProp.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_LIKE))
     }
 
     @Test
     fun likeComesAfterWatchLater() {
-        val data = getData()
+        val data = dataProp
 
         assertEquals(
             data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_ADD_TO_WATCH_LATER) + 1,
@@ -462,11 +462,11 @@ class MainUIDataTest {
 
     @Test
     fun likeTurnedOnStaysOn() {
-        getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_LIKE)
+        dataProp.setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_LIKE)
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_LIKE))
+        assertTrue(dataProp.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_LIKE))
     }
 
     /**
@@ -474,7 +474,7 @@ class MainUIDataTest {
      */
     @Test
     fun playAsRegularVideoIsInEveryCardMenuOffByDefault() {
-        val data = getData()
+        val data = dataProp
 
         for (menu in CARD_MENUS) {
             assertFalse("menu $menu", data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO))
@@ -485,7 +485,7 @@ class MainUIDataTest {
 
     @Test
     fun playAsRegularVideoComesAfterPlayFromStart() {
-        val data = getData()
+        val data = dataProp
 
         for (menu in CARD_MENUS) {
             assertEquals(
@@ -510,7 +510,7 @@ class MainUIDataTest {
 
         saved.save()
 
-        val data = getData()
+        val data = dataProp
 
         for (menu in CARD_MENUS) {
             assertFalse("menu $menu", data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO))
@@ -524,12 +524,12 @@ class MainUIDataTest {
 
     @Test
     fun playAsRegularVideoTurnedOnStaysOn() {
-        getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO)
+        dataProp.setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO)
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO))
-        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO))
+        assertTrue(dataProp.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO))
+        assertFalse(dataProp.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO))
     }
 
     /**
@@ -537,7 +537,7 @@ class MainUIDataTest {
      */
     @Test
     fun excludeChannelFromHidingIsOffInEveryCardMenuByDefault() {
-        val data = getData()
+        val data = dataProp
 
         for (menu in CARD_MENUS) {
             assertFalse("menu $menu", data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING))
@@ -548,7 +548,7 @@ class MainUIDataTest {
 
     @Test
     fun excludeChannelFromHidingComesAfterHideKeywords() {
-        val data = getData()
+        val data = dataProp
 
         assertEquals(
             data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_HIDE_KEYWORDS) + 1,
@@ -558,11 +558,11 @@ class MainUIDataTest {
 
     @Test
     fun excludeChannelFromHidingTurnedOnStaysOn() {
-        getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING)
+        dataProp.setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING)
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING))
+        assertTrue(dataProp.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING))
     }
 
     /**
@@ -570,7 +570,7 @@ class MainUIDataTest {
      */
     @Test
     fun refreshSectionIsInEveryCardMenuByDefault() {
-        val data = getData()
+        val data = dataProp
 
         for (menu in CARD_MENUS) {
             assertTrue("menu $menu", data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_REFRESH_SECTION))
@@ -581,7 +581,7 @@ class MainUIDataTest {
 
     @Test
     fun refreshSectionIsTheSecondItemOfEveryCardMenu() {
-        val data = getData()
+        val data = dataProp
 
         for (menu in CARD_MENUS) {
             assertEquals("menu $menu", 0, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_VIDEO))
@@ -607,7 +607,7 @@ class MainUIDataTest {
         videos.add(0, MainUIData.MENU_ITEM_OPEN_DESCRIPTION)
         saved.save()
 
-        val data = getData()
+        val data = dataProp
 
         for (menu in CARD_MENUS) {
             assertTrue("menu $menu", data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_REFRESH_SECTION))
@@ -620,12 +620,12 @@ class MainUIDataTest {
 
     @Test
     fun refreshSectionTurnedOffStaysOff() {
-        getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_REFRESH_SECTION)
+        dataProp.setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_REFRESH_SECTION)
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_REFRESH_SECTION))
-        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_REFRESH_SECTION))
+        assertFalse(dataProp.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_REFRESH_SECTION))
+        assertTrue(dataProp.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_REFRESH_SECTION))
     }
 
     /**
@@ -633,13 +633,13 @@ class MainUIDataTest {
      */
     @Test
     fun mergePlaylistIsNotInThePlaylistsMenuByDefault() {
-        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST))
+        assertFalse(dataProp.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST))
         assertMenus(MainUIData.MENU_ITEM_MERGE_PLAYLIST, MainUIData.MENU_PLAYLISTS)
     }
 
     @Test
     fun mergePlaylistComesAfterCopyToYouTube() {
-        val data = getData()
+        val data = dataProp
 
         assertEquals(
             data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE) + 1,
@@ -657,7 +657,7 @@ class MainUIDataTest {
         saved.items[MainUIData.MENU_PLAYLISTS] = saved.items[MainUIData.MENU_PLAYLISTS] and MainUIData.MENU_ITEM_MERGE_PLAYLIST.inv()
         saved.save()
 
-        val data = getData()
+        val data = dataProp
 
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST))
         assertEquals(
@@ -668,11 +668,11 @@ class MainUIDataTest {
 
     @Test
     fun mergePlaylistTurnedOnStaysOn() {
-        getData().setMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST)
+        dataProp.setMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST)
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST))
+        assertTrue(dataProp.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST))
     }
 
     /**
@@ -681,7 +681,7 @@ class MainUIDataTest {
      */
     @Test
     fun searchPlaylistIsInTheCardMenusAfterOpenPlaylist() {
-        val data = getData()
+        val data = dataProp
 
         assertMenus(
             MainUIData.MENU_ITEM_SEARCH_PLAYLIST,
@@ -717,7 +717,7 @@ class MainUIDataTest {
 
         saved.save()
 
-        val data = getData()
+        val data = dataProp
 
         for (menu in intArrayOf(MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS)) {
             assertTrue("menu $menu", data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST))
@@ -731,12 +731,12 @@ class MainUIDataTest {
 
     @Test
     fun searchPlaylistTurnedOffStaysOff() {
-        getData().setMenuItemDisabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST)
+        dataProp.setMenuItemDisabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST)
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST))
-        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST))
+        assertFalse(dataProp.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST))
+        assertTrue(dataProp.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST))
     }
 
     /**
@@ -744,7 +744,7 @@ class MainUIDataTest {
      */
     @Test
     fun searchHistoryIsInTheHistoryMenuAfterSearchPlaylist() {
-        val data = getData()
+        val data = dataProp
 
         assertMenus(MainUIData.MENU_ITEM_SEARCH_HISTORY, MainUIData.MENU_HISTORY)
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY))
@@ -768,7 +768,7 @@ class MainUIDataTest {
 
         saved.save()
 
-        val data = getData()
+        val data = dataProp
 
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY))
         assertEquals(
@@ -779,11 +779,11 @@ class MainUIDataTest {
 
     @Test
     fun searchHistoryTurnedOffStaysOff() {
-        getData().setMenuItemDisabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY)
+        dataProp.setMenuItemDisabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY)
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY))
+        assertFalse(dataProp.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY))
     }
 
     /**
@@ -792,7 +792,7 @@ class MainUIDataTest {
      */
     @Test
     fun searchSubscriptionsIsOffInTheSubscriptionsMenuByDefault() {
-        val data = getData()
+        val data = dataProp
 
         assertMenus(MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS, MainUIData.MENU_SUBSCRIPTIONS)
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS))
@@ -816,7 +816,7 @@ class MainUIDataTest {
 
         saved.save()
 
-        val data = getData()
+        val data = dataProp
 
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS))
         assertEquals(
@@ -827,11 +827,11 @@ class MainUIDataTest {
 
     @Test
     fun searchSubscriptionsTurnedOnStaysOn() {
-        getData().setMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS)
+        dataProp.setMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS)
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS))
+        assertTrue(dataProp.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS))
     }
 
     /**
@@ -840,7 +840,7 @@ class MainUIDataTest {
      */
     @Test
     fun searchMyVideosIsOffInTheVideosMenuByDefault() {
-        val data = getData()
+        val data = dataProp
 
         assertMenus(MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS, MainUIData.MENU_VIDEOS)
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS))
@@ -864,7 +864,7 @@ class MainUIDataTest {
 
         saved.save()
 
-        val data = getData()
+        val data = dataProp
 
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS))
         assertEquals(
@@ -875,16 +875,16 @@ class MainUIDataTest {
 
     @Test
     fun searchMyVideosTurnedOnStaysOn() {
-        getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS)
+        dataProp.setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS)
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS))
+        assertTrue(dataProp.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS))
     }
 
     @Test
     fun subscriptionGroupIsTheItemOfItsProvider() {
-        for (provider in ContextMenuManager(RuntimeEnvironment.getApplication()).getProviders()) {
+        for (provider in ContextMenuManager(RuntimeEnvironment.getApplication()).providersValue) {
             if (provider is ChannelGroupMenuProvider) {
                 assertEquals(MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP, provider.id)
                 return
@@ -896,7 +896,7 @@ class MainUIDataTest {
 
     @Test
     fun subscriptionGroupIsOffAboveTheSidebarOneInEveryCardMenuByDefault() {
-        val data = getData()
+        val data = dataProp
 
         for (menu in CARD_MENUS) {
             assertFalse("menu $menu", data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP))
@@ -915,7 +915,7 @@ class MainUIDataTest {
         videos.add(0, MainUIData.MENU_ITEM_PIN_TO_SIDEBAR)
         saved.save()
 
-        val data = getData()
+        val data = dataProp
 
         for (menu in CARD_MENUS) {
             assertTrue("menu $menu", data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP))
@@ -937,7 +937,7 @@ class MainUIDataTest {
         history.add(0, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP)
         saved.save()
 
-        val data = getData()
+        val data = dataProp
 
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP))
         assertEquals(
@@ -956,7 +956,7 @@ class MainUIDataTest {
     @Test
     fun subscriptionGroupIsMovedOnce() {
         SavedMenus.oldDefaults().save()
-        var data = getData()
+        var data = dataProp
         val order = ArrayList(data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS))
         order.remove(MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP)
 
@@ -965,7 +965,7 @@ class MainUIDataTest {
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        data = getData()
+        data = dataProp
 
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP))
         assertEquals(
@@ -981,17 +981,17 @@ class MainUIDataTest {
     fun subscriptionGroupLastAndOffInTheSettingsOfAllMenusIsMoved() {
         val order = ArrayList<Long>()
         for (menu in 0 until MainUIData.MENU_COUNT) {
-            for (menuItem in getData().getMenuItemsOrdered(menu)) {
+            for (menuItem in dataProp.getMenuItemsOrdered(menu)) {
                 if (!order.contains(menuItem) && menuItem != MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP) {
                     order.add(menuItem)
                 }
             }
         }
         order.add(MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP)
-        getPrefs().setProfileData(DATA_KEY, oldMenuSettings(MainUIData.MENU_ITEM_DEFAULT and MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP.inv(), order))
+        prefsValue.setProfileData(DATA_KEY, oldMenuSettings(MainUIData.MENU_ITEM_DEFAULT and MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP.inv(), order))
         resetData()
 
-        val data = getData()
+        val data = dataProp
 
         for (menu in CARD_MENUS) {
             assertTrue("menu $menu", data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP))
@@ -1001,7 +1001,7 @@ class MainUIDataTest {
 
     @Test
     fun saveRemovePlaylistIsBelowItsNeighbourByDefault() {
-        val data = getData()
+        val data = dataProp
 
         for (menu in CARD_MENUS) {
             assertBelowItsNeighbour(data, menu)
@@ -1019,7 +1019,7 @@ class MainUIDataTest {
         }
         saved.save()
 
-        val data = getData()
+        val data = dataProp
 
         for (menu in CARD_MENUS) {
             assertBelowItsNeighbour(data, menu)
@@ -1038,7 +1038,7 @@ class MainUIDataTest {
         putBelowHomeScreen(saved.orders[MainUIData.MENU_PLAYLISTS])
         saved.save()
 
-        val data = getData()
+        val data = dataProp
 
         assertEquals(0, data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST))
         assertBelowItsNeighbour(data, MainUIData.MENU_PLAYLISTS)
@@ -1052,7 +1052,7 @@ class MainUIDataTest {
         val saved = SavedMenus.oldDefaults()
         putBelowHomeScreen(saved.orders[MainUIData.MENU_PLAYLISTS])
         saved.save()
-        var data = getData()
+        var data = dataProp
         assertBelowItsNeighbour(data, MainUIData.MENU_PLAYLISTS)
         val order = ArrayList(data.getMenuItemsOrdered(MainUIData.MENU_PLAYLISTS))
         order.remove(MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST)
@@ -1061,7 +1061,7 @@ class MainUIDataTest {
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        data = getData()
+        data = dataProp
 
         assertEquals(
             data.getMenuItemsOrdered(MainUIData.MENU_PLAYLISTS).size - 1,
@@ -1074,7 +1074,7 @@ class MainUIDataTest {
      */
     @Test
     fun menuItemsOrderPutsTheOthersAfterThem() {
-        val data = getData()
+        val data = dataProp
         val rest = ArrayList(data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS))
         val order = listOf(MainUIData.MENU_ITEM_LIKE, MainUIData.MENU_ITEM_PIN_TO_SIDEBAR)
         rest.removeAll(order)
@@ -1090,16 +1090,16 @@ class MainUIDataTest {
     fun menuItemsOrderStaysAfterReload() {
         val order = listOf(MainUIData.MENU_ITEM_LIKE, MainUIData.MENU_ITEM_PIN_TO_SIDEBAR)
 
-        getData().setMenuItemsOrder(MainUIData.MENU_VIDEOS, order)
+        dataProp.setMenuItemsOrder(MainUIData.MENU_VIDEOS, order)
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertEquals(order, getData().getMenuItemsOrdered(MainUIData.MENU_VIDEOS).subList(0, order.size))
+        assertEquals(order, dataProp.getMenuItemsOrdered(MainUIData.MENU_VIDEOS).subList(0, order.size))
     }
 
     @Test
     fun menuItemsOrderWithAnUnknownItemIsIgnored() {
-        val data = getData()
+        val data = dataProp
         val before = ArrayList(data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS))
 
         data.setMenuItemsOrder(MainUIData.MENU_VIDEOS, listOf(MainUIData.MENU_ITEM_LIKE, 0L)) // no item has it
@@ -1109,7 +1109,7 @@ class MainUIDataTest {
 
     @Test
     fun menuItemsOrderWithAnItemTwiceIsIgnored() {
-        val data = getData()
+        val data = dataProp
         val before = ArrayList(data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS))
 
         data.setMenuItemsOrder(MainUIData.MENU_VIDEOS, listOf(MainUIData.MENU_ITEM_LIKE, MainUIData.MENU_ITEM_LIKE))
@@ -1119,7 +1119,7 @@ class MainUIDataTest {
 
     @Test
     fun menuItemsOrderWithAnItemOfAnotherMenuIsIgnored() {
-        val data = getData()
+        val data = dataProp
         val before = ArrayList(data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS))
 
         data.setMenuItemsOrder(MainUIData.MENU_VIDEOS, listOf(MainUIData.MENU_ITEM_LIKE, MainUIData.MENU_ITEM_MOVE_SECTION_UP))
@@ -1129,7 +1129,7 @@ class MainUIDataTest {
 
     @Test
     fun eachMenuHasItsOwnItemsOn() {
-        val data = getData()
+        val data = dataProp
 
         data.setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_OPEN_PLAYLIST)
 
@@ -1141,7 +1141,7 @@ class MainUIDataTest {
 
     @Test
     fun eachMenuHasItsOwnOrder() {
-        val data = getData()
+        val data = dataProp
         val before = ArrayList(data.getMenuItemsOrdered(MainUIData.MENU_HISTORY))
         val order = listOf(MainUIData.MENU_ITEM_LIKE, MainUIData.MENU_ITEM_PIN_TO_SIDEBAR)
 
@@ -1156,7 +1156,7 @@ class MainUIDataTest {
      */
     @Test
     fun notInterestedIsOffInSubscriptionsByDefault() {
-        val data = getData()
+        val data = dataProp
 
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_NOT_INTERESTED))
         assertTrue(data.getMenuItemsOrdered(MainUIData.MENU_SUBSCRIPTIONS).contains(MainUIData.MENU_ITEM_NOT_INTERESTED))
@@ -1165,11 +1165,11 @@ class MainUIDataTest {
 
     @Test
     fun notInterestedTurnedOnInSubscriptionsStaysOn() {
-        getData().setMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_NOT_INTERESTED)
+        dataProp.setMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_NOT_INTERESTED)
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_NOT_INTERESTED))
+        assertTrue(dataProp.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_NOT_INTERESTED))
     }
 
     /**
@@ -1218,7 +1218,7 @@ class MainUIDataTest {
         saved.orders[MainUIData.MENU_SUBSCRIPTIONS].add(MainUIData.MENU_ITEM_HIDE)
         saved.save()
 
-        val data = getData()
+        val data = dataProp
 
         for (menu in intArrayOf(MainUIData.MENU_VIDEOS, MainUIData.MENU_HISTORY)) {
             assertTrue("menu $menu", data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_HIDE))
@@ -1245,7 +1245,7 @@ class MainUIDataTest {
         saved.items[MainUIData.MENU_PLAYLISTS] = saved.items[MainUIData.MENU_PLAYLISTS] or MainUIData.MENU_ITEM_HIDE
         saved.save()
 
-        val data = getData()
+        val data = dataProp
 
         assertFalse(data.getMenuItemsOrdered(MainUIData.MENU_PLAYLISTS).contains(MainUIData.MENU_ITEM_HIDE))
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_HIDE))
@@ -1255,8 +1255,8 @@ class MainUIDataTest {
 
     @Test
     fun providersAreInTheMenusOfTheirType() {
-        for (provider in ContextMenuManager(RuntimeEnvironment.getApplication()).getProviders()) {
-            if (provider.getMenuType() == ContextMenuProvider.MENU_TYPE_SECTION) {
+        for (provider in ContextMenuManager(RuntimeEnvironment.getApplication()).providersValue) {
+            if (provider.menuType == ContextMenuProvider.MENU_TYPE_SECTION) {
                 assertMenus(provider.id, MainUIData.MENU_SIDEBAR)
             } else {
                 assertMenus(
@@ -1272,7 +1272,7 @@ class MainUIDataTest {
 
     @Test
     fun anItemOfAnotherMenuIsNotTurnedOn() {
-        val data = getData()
+        val data = dataProp
 
         data.setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_REMOVE_FROM_HISTORY)
 
@@ -1284,7 +1284,7 @@ class MainUIDataTest {
      */
     @Test
     fun sidebarMenuStartsInItsOldOrder() {
-        val order = getData().getMenuItemsOrdered(MainUIData.MENU_SIDEBAR)
+        val order = dataProp.getMenuItemsOrdered(MainUIData.MENU_SIDEBAR)
 
         assertEquals(
             listOf(
@@ -1308,16 +1308,16 @@ class MainUIDataTest {
         val order = ArrayList<Long>()
         order.add(MainUIData.MENU_ITEM_OPEN_DESCRIPTION)
         for (menu in 0 until MainUIData.MENU_COUNT) {
-            for (menuItem in getData().getMenuItemsOrdered(menu)) {
+            for (menuItem in dataProp.getMenuItemsOrdered(menu)) {
                 if (!order.contains(menuItem)) {
                     order.add(menuItem)
                 }
             }
         }
-        getPrefs().setProfileData(DATA_KEY, oldMenuSettings(menuItems, order))
+        prefsValue.setProfileData(DATA_KEY, oldMenuSettings(menuItems, order))
         resetData()
 
-        val data = getData()
+        val data = dataProp
 
         for (menu in intArrayOf(MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS)) {
             assertTrue("menu $menu", data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_LIKE))
@@ -1339,7 +1339,7 @@ class MainUIDataTest {
      */
     @Test
     fun allMenusAtOnce() {
-        val data = getData()
+        val data = dataProp
 
         data.setAllMenuItemsDisabled()
         data.enableMenuItems(MainUIData.MENU_ITEM_PLAY_NEXT)
@@ -1391,7 +1391,7 @@ class MainUIDataTest {
                 data[26 + menu] = Helpers.mergeList(orders[menu])
             }
 
-            getPrefs().setProfileData(DATA_KEY, Helpers.mergeData(*data))
+            prefsValue.setProfileData(DATA_KEY, Helpers.mergeData(*data))
             resetData()
         }
 
@@ -1400,7 +1400,7 @@ class MainUIDataTest {
              * The defaults then: the subscription group item last and off in each card menu
              */
             fun oldDefaults(): SavedMenus {
-                val data = getData()
+                val data = dataProp
                 val result = SavedMenus()
 
                 for (menu in 0 until MainUIData.MENU_COUNT) {

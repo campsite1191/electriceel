@@ -28,7 +28,7 @@ class ConstantsServiceTest {
 
     @Test
     fun testThatConstantsNotEmpty() {
-        val constants = RetrofitHelper.get(mService.getConstants())
+        val constants = RetrofitHelper.get(mService.constants())
 
         Assert.assertNotNull("Has clientId", constants?.clientId)
         Assert.assertNotNull("Has clientSecret", constants?.clientSecret)

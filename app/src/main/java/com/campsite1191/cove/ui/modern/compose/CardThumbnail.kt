@@ -70,7 +70,7 @@ internal fun CardThumbnail(
 
     val context = LocalContext.current
     val urls = remember(imageUrl, video.cardImageUrl, video.videoId) {
-        CardImages.getImageUrls().get(imageUrl, video.cardImageUrl, video.videoId)
+        CardImages.imageUrlsValue.get(video.altCardImageUrl, imageUrl, video.cardImageUrl, video.videoId)
     }
     var index by remember(imageUrl, video.cardImageUrl, video.videoId) { mutableStateOf(0) }
     var reloadToken by remember(imageUrl, video.cardImageUrl, video.videoId) { mutableStateOf(0) }
@@ -159,7 +159,7 @@ internal fun CardThumbnail(
             is AsyncImagePainter.State.Error -> {
                 val model = current.result.request.data
                 if (model is String && CardImages.isNotFound(current.result.throwable)) {
-                    CardImages.getImageUrls().markMissing(model)
+                    CardImages.imageUrlsValue.markMissing(model)
                 }
                 if (index < urls.lastIndex) {
                     index++

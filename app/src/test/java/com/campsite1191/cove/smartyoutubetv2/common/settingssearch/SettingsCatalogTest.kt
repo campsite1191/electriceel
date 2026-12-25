@@ -55,7 +55,7 @@ class SettingsCatalogTest {
         loaded.add(app.getString(R.string.home_screen_channels))
         val missing = ArrayList<String>()
 
-        checkCards(app, AppDataSourceManager.instance().getSettingItems(app), loaded, missing)
+        checkCards(app, AppDataSourceManager.instance.getSettingItems(app), loaded, missing)
 
         assertTrue(missing.toString(), missing.isEmpty())
     }

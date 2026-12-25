@@ -27,7 +27,7 @@ class AppServiceTest {
     @Before
     fun setUp() {
         GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().context)
-        mAppService = AppService.instance()
+        mAppService = AppService.instance
     }
 
     /**
@@ -85,7 +85,7 @@ class AppServiceTest {
 
     @Test
     fun testPlaybackNonce() {
-        val playbackNonce = mAppService.getClientPlaybackNonce()
+        val playbackNonce = mAppService.clientPlaybackNonce
 
         assertTrue("Playback nonce not empty", playbackNonce != null && !playbackNonce.isEmpty())
     }

@@ -42,26 +42,26 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 @Singleton
 class SubscriptionsManager @Inject constructor(@ApplicationContext context: Context) {
-    private var mLoader: Loader = Loader {
-        YouTubeServiceManager.instance().getContentService().getSubscribedChannelsWithIdsObserve()
+    private var loader: Loader = Loader {
+        YouTubeServiceManager.instance.contentService.subscribedChannelsWithIdsObserve
             .map { toChannels(it) }
     }
-    private var mAccountSource: AccountSource = AccountSource {
-        WatchLaterManager.getAccountKey(MediaServiceEntryPoint.from(context).getSelectedAccount())
+    private var accountSource: AccountSource = AccountSource {
+        WatchLaterManager.getAccountKey(MediaServiceEntryPoint.from(context).selectedAccountValue)
     }
-    private val mChannelsFile: File = File(FileHelpers.getFilesDir(context), CHANNELS_FILE)
+    private val channelsFile: File = File(FileHelpers.getFilesDir(context), CHANNELS_FILE)
 
     @Volatile
-    private var mSnapshot: Snapshot? = null // null while no list is known
-    private val mRunningLoads = ConcurrentHashMap<String, Flow<Boolean>>() // by account
-    private val mLoadStartTimes = ConcurrentHashMap<String, Long>() // by account
-    private var mFailedAccount: String? = null
-    private var mFailedTimeMs: Long = 0
+    private var snapshot: Snapshot? = null // null while no list is known
+    private val runningLoads = ConcurrentHashMap<String, Flow<Boolean>>() // by account
+    private val loadStartTimes = ConcurrentHashMap<String, Long>() // by account
+    private var failedAccount: String? = null
+    private var failedTimeMs: Long = 0
 
     // The list saved on disk is known
-    private val mRestored = MutableSharedFlow<Boolean>(replay = 1)
-    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val mSaveChannels = Runnable { Coroutines.runAsync { saveChannels() } }
+    private val restoredSignal = MutableSharedFlow<Boolean>(replay = 1)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val saveChannels: Runnable = { Coroutines.runAsync { saveChannels() } }
 
     init {
         Coroutines.runAsync { restoreChannels() }
@@ -71,14 +71,14 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
         /**
          * @return the name of each subscribed channel (or null) by its id, an error when they can't be read
          */
-        fun getChannels(): Flow<Map<String, String?>>
+        fun channelsValue(): Flow<Map<String, String?>>
     }
 
     fun interface AccountSource {
         /**
          * @return the signed-in account or null
          */
-        fun getAccount(): String?
+        fun accountValue(): String?
     }
 
     /**
@@ -113,7 +113,7 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
      * The signed-in account is subscribed to the channel, as far as it's known: by the id when the card has one, otherwise by the name
      */
     fun contains(channelId: String?, name: String?): Boolean {
-        val snapshot = getSnapshot() ?: return false
+        val snapshot = snapshotValue ?: return false
 
         return if (channelId != null) snapshot.namesById.containsKey(channelId) else name != null && snapshot.idsByName.containsKey(name)
     }
@@ -122,7 +122,7 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
      * The name of the subscribed channel, null when it isn't known
      */
     fun getName(channelId: String?): String? {
-        val snapshot = getSnapshot()
+        val snapshot = snapshotValue
 
         return if (snapshot != null && channelId != null) snapshot.namesById[channelId] else null
     }
@@ -131,7 +131,7 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
      * The ids of the subscribed channels of the name, as far as they're known
      */
     fun getChannelIds(name: String?): Collection<String> {
-        val snapshot = getSnapshot()
+        val snapshot = snapshotValue
         val ids = if (snapshot != null && name != null) snapshot.idsByName[name] else null
 
         return ids ?: emptySet()
@@ -140,10 +140,10 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
     /**
      * The list of the signed-in account
      */
-    private fun getSnapshot(): Snapshot? {
-        val snapshot = mSnapshot
+    private val snapshotValue: Snapshot? get() {
+        val snapshot = snapshot
 
-        return if (snapshot != null && snapshot.account == mAccountSource.getAccount()) snapshot else null
+        return if (snapshot != null && snapshot.account == accountSource.accountValue()) snapshot else null
     }
 
     /**
@@ -152,17 +152,17 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
      * Completes once the list is known, can't be read, or [MAX_HOLD_MS] after the read started: the read goes on, and applies
      * to the cards after.
      */
-    fun resolve(): Flow<Boolean> = mRestored.take(1).flatMapConcat { resolveNow() }
+    fun resolve(): Flow<Boolean> = restoredSignal.take(1).flatMapConcat { resolveNow() }
 
     private fun resolveNow(): Flow<Boolean> {
-        val account = mAccountSource.getAccount()
+        val account = accountSource.accountValue()
 
         // Signed out: subscribed to nothing
         if (account == null) {
             return flowOf(true)
         }
 
-        val snapshot = mSnapshot
+        val snapshot = snapshot
         val now = System.currentTimeMillis()
 
         if (snapshot != null && account == snapshot.account) {
@@ -179,7 +179,7 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
         }
 
         val loadObservable = load(account)
-        val startTimeMs = mLoadStartTimes[account]
+        val startTimeMs = loadStartTimes[account]
         // The same end for every group that waits
         val leftMs = if (startTimeMs != null) MAX_HOLD_MS - (System.currentTimeMillis() - startTimeMs) else MAX_HOLD_MS
 
@@ -194,41 +194,41 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
         }
     }
 
-    private fun isRetryPending(account: String, now: Long): Boolean = account == mFailedAccount && now - mFailedTimeMs < RETRY_PERIOD_MS
+    private fun isRetryPending(account: String, now: Long): Boolean = account == failedAccount && now - failedTimeMs < RETRY_PERIOD_MS
 
     /**
      * One load per account at a time, shared by the groups that need it. It ends even when nobody waits for it anymore (cache).
      */
-    private fun load(account: String): Flow<Boolean> = mRunningLoads.computeIfAbsent(account) {
-        mLoadStartTimes[account] = System.currentTimeMillis()
+    private fun load(account: String): Flow<Boolean> = runningLoads.computeIfAbsent(account) {
+        loadStartTimes[account] = System.currentTimeMillis()
 
-        mLoader.getChannels()
+        loader.channelsValue()
             .map { channels ->
                 apply(account, channels)
                 true
             }
             .catch { error ->
                 Log.e(TAG, String.format("Can't read the subscriptions: %s", error.message))
-                mFailedAccount = account
-                mFailedTimeMs = System.currentTimeMillis()
+                failedAccount = account
+                failedTimeMs = System.currentTimeMillis()
                 emit(true)
             }
             .onCompletion {
-                mRunningLoads.remove(account)
-                mLoadStartTimes.remove(account)
+                runningLoads.remove(account)
+                loadStartTimes.remove(account)
             }
-            .cacheIn(mScope)
+            .cacheIn(scope)
     }
 
     private fun apply(account: String, channels: Map<String, String?>) {
         // Another account was picked while it loaded
-        if (account != mAccountSource.getAccount()) {
+        if (account != accountSource.accountValue()) {
             return
         }
 
-        mSnapshot = Snapshot(account, HashMap(channels), System.currentTimeMillis())
-        mFailedAccount = null
-        Utils.postDelayed(mSaveChannels, SAVE_DELAY_MS)
+        snapshot = Snapshot(account, HashMap(channels), System.currentTimeMillis())
+        failedAccount = null
+        Utils.postDelayed(saveChannels, SAVE_DELAY_MS)
     }
 
     /**
@@ -237,26 +237,26 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
      * @param name the channel's name or null. A collaboration's "X and Y" isn't one (see CollaborationManager).
      */
     fun onSubscriptionChanged(channelId: String?, name: String?, isSubscribed: Boolean) {
-        val snapshot = getSnapshot()
+        val currentSnapshot = snapshotValue
         var channelName = name
 
         if (CollaborationManager.isCandidate(channelName)) {
             channelName = null
         }
 
-        if (channelId == null || snapshot == null) {
+        if (channelId == null || currentSnapshot == null) {
             return
         }
 
-        val isKnown = snapshot.namesById.containsKey(channelId)
+        val isKnown = currentSnapshot.namesById.containsKey(channelId)
         // The name it has now, when the card knows it
-        val isRenamed = channelName != null && channelName != snapshot.namesById[channelId]
+        val isRenamed = channelName != null && channelName != currentSnapshot.namesById[channelId]
 
         if (if (isSubscribed) isKnown && !isRenamed else !isKnown) {
             return
         }
 
-        val channels = HashMap(snapshot.namesById)
+        val channels = HashMap(currentSnapshot.namesById)
 
         if (isSubscribed) {
             channels[channelId] = channelName ?: channels[channelId]
@@ -264,8 +264,8 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
             channels.remove(channelId)
         }
 
-        mSnapshot = Snapshot(snapshot.account, channels, snapshot.loadedTimeMs)
-        Utils.postDelayed(mSaveChannels, SAVE_DELAY_MS)
+        snapshot = Snapshot(currentSnapshot.account, channels, currentSnapshot.loadedTimeMs)
+        Utils.postDelayed(saveChannels, SAVE_DELAY_MS)
     }
 
     /**
@@ -273,31 +273,31 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
      */
     @VisibleForTesting
     fun resetForTesting(loader: Loader, accountSource: AccountSource) {
-        mLoader = loader
-        mAccountSource = accountSource
-        mSnapshot = null
-        mRunningLoads.clear()
-        mLoadStartTimes.clear()
-        mFailedAccount = null
-        mFailedTimeMs = 0
-        mRestored.tryEmit(true)
+        this.loader = loader
+        this.accountSource = accountSource
+        snapshot = null
+        runningLoads.clear()
+        loadStartTimes.clear()
+        failedAccount = null
+        failedTimeMs = 0
+        restoredSignal.tryEmit(true)
     }
 
     /**
      * Makes the list look read the given time ago
      */
     @VisibleForTesting
-    fun setLoadedTimeForTesting(agoMs: Long) {
-        val snapshot = mSnapshot
+    fun updateLoadedTimeForTesting(agoMs: Long) {
+        val currentSnapshot = snapshot
 
-        if (snapshot != null) {
-            mSnapshot = Snapshot(snapshot.account, HashMap(snapshot.namesById), System.currentTimeMillis() - agoMs)
+        if (currentSnapshot != null) {
+            snapshot = Snapshot(currentSnapshot.account, HashMap(currentSnapshot.namesById), System.currentTimeMillis() - agoMs)
         }
     }
 
     @VisibleForTesting
-    fun setFailedTimeForTesting(agoMs: Long) {
-        mFailedTimeMs = System.currentTimeMillis() - agoMs
+    fun updateFailedTimeForTesting(agoMs: Long) {
+        failedTimeMs = System.currentTimeMillis() - agoMs
     }
 
     /**
@@ -305,9 +305,9 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
      */
     @VisibleForTesting
     fun restoreForTesting() {
-        Utils.mainHandler.removeCallbacks(mSaveChannels)
+        Utils.mainHandler.removeCallbacks(saveChannels)
         saveChannels()
-        mSnapshot = null
+        snapshot = null
         restoreChannels()
     }
 
@@ -317,7 +317,7 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
         try {
             restored = readChannels()
         } catch (e: RuntimeException) {
-            Log.e(TAG, String.format("Can't read %s: %s", mChannelsFile, e.message))
+            Log.e(TAG, String.format("Can't read %s: %s", channelsFile, e.message))
         }
 
         val result = restored
@@ -325,11 +325,11 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
         // Changed on the main thread only. Always emitted: the cards wait for it.
         Utils.post {
             // A list read from the network meanwhile is newer
-            if (mSnapshot == null && result != null) {
-                mSnapshot = result
+            if (snapshot == null && result != null) {
+                snapshot = result
             }
 
-            mRestored.tryEmit(true)
+            restoredSignal.tryEmit(true)
         }
     }
 
@@ -337,7 +337,7 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
      * The file: the account, the time the list was read, then a channel per line: its id, a tab and its name (none when unknown)
      */
     private fun readChannels(): Snapshot? {
-        val content = FileHelpers.getFileContents(mChannelsFile)
+        val content = FileHelpers.getFileContents(channelsFile)
         val lines = content?.split("\n")?.dropLastWhile { it.isEmpty() } ?: emptyList()
 
         if (lines.size < 2 || lines[0].isEmpty()) {
@@ -360,7 +360,7 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
     }
 
     private fun saveChannels() {
-        val snapshot = mSnapshot
+        val snapshot = snapshot
 
         if (snapshot == null || snapshot.account.contains("\n")) {
             return
@@ -375,10 +375,10 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
             content.append(id).append('\t').append(if (name != null && name.indexOf('\n') == -1) name else "").append('\n')
         }
 
-        val parent = mChannelsFile.parentFile
+        val parent = channelsFile.parentFile
 
         if (parent != null && (parent.exists() || parent.mkdirs())) {
-            FileHelpers.stringToFile(content.toString(), mChannelsFile)
+            FileHelpers.stringToFile(content.toString(), channelsFile)
         }
     }
 

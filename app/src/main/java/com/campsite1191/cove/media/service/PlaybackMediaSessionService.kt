@@ -8,6 +8,8 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
 import com.campsite1191.cove.R
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * The player's media session, held by a service instead of the playback fragment: system media
@@ -23,20 +25,20 @@ class PlaybackMediaSessionService : MediaSessionService() {
     override fun onCreate() {
         super.onCreate()
 
-        synchronized(LOCK) {
+        (LOCK).withLock {
             instance = this
             sessionHolder.callback = pendingCallback
             pendingCallback = null
 
             pendingPlayer?.let { player ->
-                setPlayerInternal(player)
+                updatePlayerInternal(player)
                 pendingPlayer = null
             }
         }
     }
 
     override fun onDestroy() {
-        synchronized(LOCK) {
+        (LOCK).withLock {
             if (instance === this) {
                 instance = null
             }
@@ -52,8 +54,8 @@ class PlaybackMediaSessionService : MediaSessionService() {
     internal val session: MediaSession?
         get() = sessionHolder.session
 
-    private fun setPlayerInternal(player: Player) {
-        sessionHolder.setPlayer(player)
+    private fun updatePlayerInternal(player: Player) {
+        sessionHolder.updatePlayer(player)
     }
 
     companion object {
@@ -64,16 +66,16 @@ class PlaybackMediaSessionService : MediaSessionService() {
 
         val COMMAND_PREVIOUS = SessionCommand(ACTION_PREVIOUS, Bundle.EMPTY)
 
-        private val LOCK = Any()
+        private val LOCK = ReentrantLock()
 
         private var instance: PlaybackMediaSessionService? = null
         private var pendingCallback: MediaSession.Callback? = null
         private var pendingPlayer: Player? = null
 
-        fun getSessionInstance(): MediaSession? = synchronized(LOCK) { instance?.session }
+        val sessionInstance: MediaSession? get() = (LOCK).withLock { instance?.session }
 
-        fun setCallback(callback: MediaSession.Callback?) {
-            synchronized(LOCK) {
+        fun updateCallback(callback: MediaSession.Callback?) {
+            (LOCK).withLock {
                 val service = instance
 
                 if (service != null) {
@@ -85,7 +87,7 @@ class PlaybackMediaSessionService : MediaSessionService() {
         }
 
         fun clearCallback(callback: MediaSession.Callback?) {
-            synchronized(LOCK) {
+            (LOCK).withLock {
                 if (pendingCallback === callback) {
                     pendingCallback = null
                 }
@@ -98,12 +100,12 @@ class PlaybackMediaSessionService : MediaSessionService() {
             }
         }
 
-        fun setPlayer(player: Player) {
-            synchronized(LOCK) {
+        fun updatePlayer(player: Player) {
+            (LOCK).withLock {
                 val service = instance
 
                 if (service != null) {
-                    service.setPlayerInternal(player)
+                    service.updatePlayerInternal(player)
                 } else {
                     pendingPlayer = player
                 }
@@ -116,7 +118,7 @@ class PlaybackMediaSessionService : MediaSessionService() {
          */
         @VisibleForTesting
         internal fun resetForTests() {
-            synchronized(LOCK) {
+            (LOCK).withLock {
                 instance?.sessionHolder?.release()
                 instance = null
                 pendingPlayer = null

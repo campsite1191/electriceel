@@ -25,13 +25,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapConcat
+import kotlin.properties.Delegates
 
 class SponsorBlockController : BasePlayerController() {
-    private lateinit var mMediaItemService: MediaItemService
-    private var mActiveSegments: MutableList<SponsorSegment>? = null
-    private var mLastSkipPosMs = 0L
-    private var mSegmentsAction: Job? = null
-    private var mVideoId: String? = null
+    @get:JvmName("mediaItemServiceField")
+    override var mediaItemService: MediaItemService by Delegates.notNull()
+    private var activeSegments: MutableList<SponsorSegment>? = null
+    private var lastSkipPosMs = 0L
+    private var segmentsAction: Job? = null
+    private var videoIdValue: String? = null
 
     class SegmentAction {
         var segmentCategory: String? = null
@@ -69,18 +71,18 @@ class SponsorBlockController : BasePlayerController() {
     }
 
     override fun onInit() {
-        val service = YouTubeServiceManager.instance()
-        mMediaItemService = service.getMediaItemService()
+        val service = YouTubeServiceManager.instance
+        mediaItemService = service.mediaItemService
     }
 
     override fun onNewVideo(item: Video?) {
-        getPlayer()?.setSeekBarSegments(null) // reset colors
+        playerProp?.updateSeekBarSegments(null) // reset colors
     }
 
     override fun onVideoLoaded(item: Video?) {
         disposeActions()
 
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
@@ -92,16 +94,16 @@ class SponsorBlockController : BasePlayerController() {
     }
 
     private fun updateSponsorSegmentsAndWatch(item: Video?) {
-        if (item == null || item.videoId == null || item.isLive || getSponsorBlockData().enabledCategories.isEmpty()) {
-            mActiveSegments = null
+        if (item == null || item.videoId == null || item.isLive || sponsorBlockData.enabledCategories.isEmpty()) {
+            activeSegments = null
             return
         }
 
-        mVideoId = item.videoId
+        videoIdValue = item.videoId
 
         // NOTE: SponsorBlock (when happened java.net.SocketTimeoutException) could block whole application with Dispatchers.IO
         // Because Dispatchers.IO reuses blocked threads: https://github.com/ReactiveX/RxJava/issues/6542
-        mSegmentsAction = mMediaItemService.getSponsorSegmentsObserve(item.videoId, getSponsorBlockData().enabledCategories)
+        segmentsAction = mediaItemService.getSponsorSegmentsObserve(item.videoId, sponsorBlockData.enabledCategories)
             .flatMapConcat { startSponsorWatcher(it) }
             .subscribe(
                 { skipSegment(it) },
@@ -110,17 +112,17 @@ class SponsorBlockController : BasePlayerController() {
     }
 
     private fun startSponsorWatcher(segments: List<SponsorSegment>?): Flow<Long> {
-        if (getPlayer() == null || segments == null || segments.isEmpty()) {
-            mActiveSegments = null
+        if (playerProp == null || segments == null || segments.isEmpty()) {
+            activeSegments = null
             return emptyFlow()
         }
 
-        mActiveSegments = ArrayList(segments)
+        activeSegments = ArrayList(segments)
 
-        if (getSponsorBlockData().isColorMarkersEnabled) {
-            getPlayer()?.setSeekBarSegments(toSeekBarSegments(segments))
+        if (sponsorBlockData.isColorMarkersEnabled) {
+            playerProp?.updateSeekBarSegments(toSeekBarSegments(segments))
         }
-        return if (getSponsorBlockData().isActionsEnabled) {
+        return if (sponsorBlockData.isActionsEnabled) {
             // A skip to the end may end the video sooner: when the next one's formats are fetched (see #getSkipToEndStartMs). Once the
             // watch below runs.
             Utils.post { onSkipsChanged() }
@@ -136,18 +138,18 @@ class SponsorBlockController : BasePlayerController() {
      * Where a skip the app makes by itself (SKIP_ONLY, SKIP_WITH_TOAST) that runs to the video's end begins: the video ends there for what
      * plays next (see VideoLoaderController#prefetchNextIfNeeded). -1 for none, and when the segments aren't watched.
      */
-    fun getSkipToEndStartMs(): Long {
-        val segments = mActiveSegments
-        val player = getPlayer()
-        val video = getVideo()
+    val skipToEndStartMs: Long get() {
+        val segments = activeSegments
+        val player = playerProp
+        val video = videoProp
 
-        if (segments == null || player == null || video == null || !Helpers.equals(mVideoId, video.videoId) ||
-            !Coroutines.isAnyActionRunning(mSegmentsAction)
+        if (segments == null || player == null || video == null || !Helpers.equals(videoIdValue, video.videoId) ||
+            !Coroutines.isAnyActionRunning(segmentsAction)
         ) {
             return -1
         }
 
-        val durationMs = player.getDurationMs()
+        val durationMs = player.durationMsValue
 
         if (durationMs <= 0) {
             return -1
@@ -158,7 +160,7 @@ class SponsorBlockController : BasePlayerController() {
 
         for (segment in all) {
             if (isAutoSkip(segment) && segment.endMs >= durationMs - SKIP_TO_END_SLACK_MS &&
-                (first == null || segment.startMs < first!!.startMs)
+                (first == null || segment.startMs < requireNotNull(first).startMs)
             ) {
                 first = segment
             }
@@ -189,7 +191,7 @@ class SponsorBlockController : BasePlayerController() {
      * The app skips the segment by itself (SKIP_ONLY, SKIP_WITH_TOAST)
      */
     private fun isAutoSkip(segment: SponsorSegment): Boolean {
-        val action = getSponsorBlockData().getAction(segment.category)
+        val action = sponsorBlockData.getAction(segment.category)
 
         return action == SponsorBlockData.ACTION_SKIP_ONLY || action == SponsorBlockData.ACTION_SKIP_WITH_TOAST
     }
@@ -199,39 +201,39 @@ class SponsorBlockController : BasePlayerController() {
     }
 
     private fun disposeActions() {
-        Coroutines.disposeActions(mSegmentsAction)
+        Coroutines.disposeActions(segmentsAction)
 
         // Note, removes all segments at once
         // getPlayer().setSeekBarSegments(null); // reset colors
 
         // Reset previously found segment (fix no dialog popup)
-        mLastSkipPosMs = 0
+        lastSkipPosMs = 0
     }
 
     private fun skipSegment(interval: Long) {
-        val segments = mActiveSegments
-        val video = getVideo()
+        val segments = activeSegments
+        val video = videoProp
 
-        if (segments == null || segments.isEmpty() || video == null || !Helpers.equals(mVideoId, video.videoId)) {
+        if (segments == null || segments.isEmpty() || video == null || !Helpers.equals(videoIdValue, video.videoId)) {
             disposeActions()
             return
         }
 
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         // Fix looping messages at the end of the video (playback mode: pause at the end of the video)
         if (!player.isPlaying()) {
             return
         }
 
-        val positionMs = player.getPositionMs()
+        val positionMs = player.positionMsValue
 
         val foundSegments = findMatchedSegments(positionMs, segments)
 
         applyActions(foundSegments)
 
         // Skip each segment only once
-        if (foundSegments != null && getSponsorBlockData().isDontSkipSegmentAgainEnabled()) {
+        if (foundSegments != null && sponsorBlockData.isDontSkipSegmentAgainEnabled()) {
             segments.removeAll(foundSegments)
         }
     }
@@ -241,44 +243,44 @@ class SponsorBlockController : BasePlayerController() {
         // int seekShift = 1_000;
         // return positionMs >= (segment.getStartMs() - seekShift) && positionMs <= (segment.getEndMs() + seekShift);
 
-        val speed = getPlayer()?.getSpeed() ?: return false
+        val speed = playerProp?.speedValue ?: return false
         val windowSizeMs = (2_000 * speed).toLong()
         return positionMs >= segment.startMs && positionMs <= Math.min(segment.startMs + windowSizeMs, segment.endMs)
     }
 
     private fun simpleSkip(skipPosMs: Long) {
-        if (mLastSkipPosMs == skipPosMs) {
+        if (lastSkipPosMs == skipPosMs) {
             return
         }
 
-        setPositionMs(skipPosMs)
+        updatePositionMs(skipPosMs)
         closeTransparentDialog()
     }
 
     private fun messageSkip(skipPosMs: Long, category: String?) {
-        if (mLastSkipPosMs == skipPosMs) {
+        if (lastSkipPosMs == skipPosMs) {
             return
         }
 
         MessageHelpers.showMessage(
-            getContext(),
+            contextValue,
             String.format(
                 "%s: %s",
-                getContext()?.getString(R.string.content_block_provider),
-                getContext()?.getString(R.string.msg_skipping_segment, category)
+                contextValue?.getString(R.string.content_block_provider),
+                contextValue?.getString(R.string.msg_skipping_segment, category)
             )
         )
-        setPositionMs(skipPosMs)
+        updatePositionMs(skipPosMs)
         closeTransparentDialog()
     }
 
     private fun confirmSkip(skipPosMs: Long, category: String?) {
-        if (mLastSkipPosMs == skipPosMs) {
+        if (lastSkipPosMs == skipPosMs) {
             return
         }
 
-        val context = getContext() ?: return
-        val player = getPlayer() ?: return
+        val context = contextValue ?: return
+        val player = playerProp ?: return
         val dialogPresenter = AppDialogEntryPoint.from(context)
 
         if (dialogPresenter.isDialogShown() || player.isSuggestionsShown()) {
@@ -293,16 +295,16 @@ class SponsorBlockController : BasePlayerController() {
         ) {
             // return to previous dialog or close if no other dialogs in stack
             dialogPresenter.goBack()
-            setPositionMs(skipPosMs)
+            updatePositionMs(skipPosMs)
         }
 
         dialogPresenter.appendSingleButton(acceptOption)
-        dialogPresenter.setCloseTimeoutMs(((skipPosMs - player.getPositionMs()) * player.getSpeed()).toLong())
+        dialogPresenter.updateCloseTimeoutMs(((skipPosMs - player.positionMsValue) * player.speedValue).toLong())
 
         dialogPresenter.enableTransparent(true)
         dialogPresenter.enableOverlay(true)
         dialogPresenter.enableExpandable(false)
-        dialogPresenter.setId(CONTENT_BLOCK_ID)
+        dialogPresenter.updateId(CONTENT_BLOCK_ID)
         dialogPresenter.showDialog(context.getString(R.string.content_block_provider))
     }
 
@@ -312,12 +314,12 @@ class SponsorBlockController : BasePlayerController() {
         }
 
         val result = ArrayList<SeekBarSegment>()
-        val player = getPlayer() ?: return null
-        val context = getContext() ?: return null
-        val durationMs = player.getDurationMs()
+        val player = playerProp ?: return null
+        val context = contextValue ?: return null
+        val durationMs = player.durationMsValue
 
         for (sponsorSegment in segments) {
-            if (!getSponsorBlockData().isColorMarkerEnabled(sponsorSegment.category)) {
+            if (!sponsorBlockData.isColorMarkerEnabled(sponsorSegment.category)) {
                 continue
             }
 
@@ -326,7 +328,7 @@ class SponsorBlockController : BasePlayerController() {
             val endRatio = sponsorSegment.endMs.toFloat() / durationMs // Range: [0, 1]
             seekBarSegment.startProgress = startRatio
             seekBarSegment.endProgress = endRatio
-            seekBarSegment.color = ContextCompat.getColor(context, getSponsorBlockData().getColorRes(sponsorSegment.category))
+            seekBarSegment.color = ContextCompat.getColor(context, sponsorBlockData.getColorRes(sponsorSegment.category))
             result.add(seekBarSegment)
         }
 
@@ -336,11 +338,11 @@ class SponsorBlockController : BasePlayerController() {
     /**
      * Sponsor block fix. Position may exceed real media length.
      */
-    private fun setPositionMs(positionMs: Long) {
-        val durationMs = getPlayer()?.getDurationMs() ?: return
+    private fun updatePositionMs(positionMs: Long) {
+        val durationMs = playerProp?.durationMsValue ?: return
 
         // Sponsor block fix. Position may exceed real media length.
-        getPlayer()?.setPositionMs(Math.min(positionMs, durationMs))
+        playerProp?.updatePositionMs(Math.min(positionMs, durationMs))
     }
 
     /**
@@ -354,7 +356,7 @@ class SponsorBlockController : BasePlayerController() {
         var foundSegment: MutableList<SponsorSegment>? = null
 
         for (segment in segments) {
-            val action = getSponsorBlockData().getAction(segment.category)
+            val action = sponsorBlockData.getAction(segment.category)
             val isSkipAction = action == SponsorBlockData.ACTION_SKIP_ONLY ||
                 action == SponsorBlockData.ACTION_SKIP_WITH_TOAST
             if (foundSegment == null) {
@@ -379,25 +381,25 @@ class SponsorBlockController : BasePlayerController() {
     }
 
     private fun applyActions(foundSegments: List<SponsorSegment>?) {
-        val player = getPlayer()
+        val player = playerProp
 
         if (player == null || foundSegments == null) {
-            mLastSkipPosMs = 0
+            lastSkipPosMs = 0
             return
         }
 
         val lastSegment = foundSegments[foundSegments.size - 1]
 
-        val resId = getSponsorBlockData().getLocalizedRes(lastSegment.category)
-        val skipMessage = if (resId != null) getContext()?.getString(resId) else lastSegment.category
+        val resId = sponsorBlockData.getLocalizedRes(lastSegment.category)
+        val skipMessage = if (resId != null) contextValue?.getString(resId) else lastSegment.category
 
-        val type = getSponsorBlockData().getAction(lastSegment.category)
+        val type = sponsorBlockData.getAction(lastSegment.category)
 
         val skipPosMs = lastSegment.endMs
         // Fix infinite skip loop by ignoring short segments. TextureView has a seek bug.
-        val skipDurationMs = Math.min(skipPosMs, player.getDurationMs()) - player.getPositionMs()
-        val isDurationIgnored = (skipDurationMs < 10_000 && getPlayerTweaksData().isTextureViewEnabled) ||
-            (skipDurationMs < getSponsorBlockData().ignoredDurationMs)
+        val skipDurationMs = Math.min(skipPosMs, player.durationMsValue) - player.positionMsValue
+        val isDurationIgnored = (skipDurationMs < 10_000 && playerTweaksData.isTextureViewEnabled) ||
+            (skipDurationMs < sponsorBlockData.ignoredDurationMs)
 
         if (!isDurationIgnored) {
             if (type == SponsorBlockData.ACTION_SKIP_ONLY || isEmbedPlayer()) {
@@ -409,11 +411,11 @@ class SponsorBlockController : BasePlayerController() {
             }
         }
 
-        mLastSkipPosMs = skipPosMs
+        lastSkipPosMs = skipPosMs
     }
 
     private fun closeTransparentDialog() {
-        val dialogPresenter = AppDialogEntryPoint.from(getContext())
+        val dialogPresenter = AppDialogEntryPoint.from(contextValue)
 
         if (dialogPresenter.isDialogShown() && dialogPresenter.id == CONTENT_BLOCK_ID) {
             dialogPresenter.closeDialog()

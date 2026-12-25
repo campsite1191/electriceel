@@ -10,8 +10,8 @@ interface SignInService {
     }
 
     fun isSigned(): Boolean
-    fun getAccounts(): List<Account>
-    fun getSelectedAccount(): Account?
+    val accountsProp: List<Account>
+    val selectedAccountValue: Account?
     fun addOnAccountChange(listener: OnAccountChange?)
     fun selectAccount(account: Account?)
     fun removeAccount(account: Account?)

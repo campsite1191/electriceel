@@ -8,7 +8,6 @@ import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.ui.actions.PlaybackAction
 import com.campsite1191.cove.playback.ui.glue.Action
-import com.campsite1191.cove.playback.ui.glue.ArrayObjectAdapter
 import com.campsite1191.cove.playback.ui.glue.PlaybackControlsRow
 import com.campsite1191.cove.playback.ui.glue.PlaybackRowPresenter
 import com.campsite1191.cove.playback.ui.glue.PlayerAdapter
@@ -45,9 +44,9 @@ class ModernVideoPlayerGlue(
         val presenter = super.onCreateRowPresenter()
 
         if (presenter is PlaybackTransportRowPresenter) {
-            presenter.setLayout(R.layout.playback_transport_row)
-            presenter.setProgressColor(ColorScheme.accent(context))
-            presenter.setSecondaryProgressColor(ContextCompat.getColor(context, R.color.white_30))
+            presenter.updateLayout(R.layout.playback_transport_row)
+            presenter.updateProgressColor(ColorScheme.accent(context))
+            presenter.updateSecondaryProgressColor(ContextCompat.getColor(context, R.color.white_30))
         }
 
         return presenter
@@ -63,17 +62,11 @@ class ModernVideoPlayerGlue(
         return true
     }
 
-    fun isActionActive(actionId: Int): Boolean = (getPlaybackAction(actionId)?.getIndex() ?: 0) > 0
+    fun isActionActive(actionId: Int): Boolean = (getPlaybackAction(actionId)?.indexProp ?: 0) > 0
 
-    override fun onCreatePrimaryActions(adapter: ArrayObjectAdapter) {
+    override fun onCreatePrimaryActions(adapter: MutableList<Any>) {
         super.onCreatePrimaryActions(adapter)
-
-        for (i in adapter.size() - 1 downTo 0) {
-            val action = adapter.get(i) as Action
-            if (!isTransport(action)) {
-                adapter.removeItems(i, 1)
-            }
-        }
+        adapter.removeAll { it !is Action || !isTransport(it) }
     }
 
     /** The three Leanback transport actions: play/pause, previous and next. */
@@ -81,7 +74,7 @@ class ModernVideoPlayerGlue(
         action is PlaybackControlsRow.SkipNextAction ||
         action is PlaybackControlsRow.SkipPreviousAction
 
-    override fun onCreateSecondaryActions(adapter: ArrayObjectAdapter) {
+    override fun onCreateSecondaryActions(adapter: MutableList<Any>) {
         // The app-owned actions are what the Compose pills show: the Leanback action bar is not bound
         modernActions = getShownPlaybackActions(PlayerButtons.PLAYER_MODERN)
         publishPills()
@@ -118,14 +111,14 @@ class ModernVideoPlayerGlue(
         publishPills()
     }
 
-    override fun setQualityInfo(info: String?) {
-        super.setQualityInfo(info)
+    override fun updateQualityInfo(info: String?) {
+        super.updateQualityInfo(info)
         qualityInfo = info
         transportState?.quality = info ?: ""
     }
 
-    override fun setSeekBarSegments(segments: List<SeekBarSegment>?) {
-        super.setSeekBarSegments(segments)
+    override fun updateSeekBarSegments(segments: List<SeekBarSegment>?) {
+        super.updateSeekBarSegments(segments)
         seekSegments = segments.orEmpty()
         transportState?.segments = seekSegments
     }

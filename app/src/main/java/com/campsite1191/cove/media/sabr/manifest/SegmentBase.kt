@@ -39,7 +39,7 @@ open class SegmentBase(
     /**
      * Returns the presentation time offset, in microseconds.
      */
-    open fun getPresentationTimeOffsetUs(): Long = Util.scaleLargeTimestamp(presentationTimeOffset, C.MICROS_PER_SECOND, timescale)
+    open val presentationTimeOffsetUs: Long get() = Util.scaleLargeTimestamp(presentationTimeOffset, C.MICROS_PER_SECOND, timescale)
 
     /**
      * A [SegmentBase] that defines a single segment.
@@ -53,7 +53,7 @@ open class SegmentBase(
     ) : SegmentBase(initialization, timescale, presentationTimeOffset) {
         constructor() : this(null, 1, 0, 0, 0)
 
-        fun getIndex(): RangedUri? = if (indexLength <= 0) null else RangedUri(null, indexStart, indexLength)
+        val indexProp: RangedUri? get() = if (indexLength <= 0) null else RangedUri(null, indexStart, indexLength)
     }
 
     /**
@@ -69,7 +69,7 @@ open class SegmentBase(
     ) : SegmentBase(initialization, timescale, presentationTimeOffset) {
         /** @see SabrSegmentIndex.getSegmentNum */
         open fun getSegmentNum(timeUs: Long, periodDurationUs: Long): Long {
-            val firstSegmentNum = getFirstSegmentNum()
+            val firstSegmentNum = firstSegmentNumValue
             val segmentCount = getSegmentCount(periodDurationUs).toLong()
 
             if (segmentCount == 0L) {
@@ -118,7 +118,7 @@ open class SegmentBase(
             } else {
                 val segmentCount = getSegmentCount(periodDurationUs)
                 return if (segmentCount != SabrSegmentIndex.INDEX_UNBOUNDED &&
-                    sequenceNumber == getFirstSegmentNum() + segmentCount - 1
+                    sequenceNumber == firstSegmentNumValue + segmentCount - 1
                 ) {
                     periodDurationUs - getSegmentTimeUs(sequenceNumber)
                 } else {
@@ -151,7 +151,7 @@ open class SegmentBase(
         abstract fun getSegmentUrl(representation: Representation, index: Long): RangedUri
 
         /** @see SabrSegmentIndex.getFirstSegmentNum */
-        open fun getFirstSegmentNum(): Long = startNumber
+        open val firstSegmentNumValue: Long get() = startNumber
 
         /**
          * @see SabrSegmentIndex.getSegmentCount

@@ -16,20 +16,20 @@ class DashInfoBaseTest {
     fun startSegmentTimeIsTheHeadsLessTheSegmentsAfterIt() {
         val info: DashInfo = Head(longHeadSegment, longHeadTimeMs)
 
-        val expectedUs = longHeadTimeMs * 1_000 - (longHeadSegment - info.getStartSegmentNum()).toLong() * info.getSegmentDurationUs()
-        assertEquals(expectedUs, info.getStartSegmentTimeUs())
+        val expectedUs = longHeadTimeMs * 1_000 - (longHeadSegment - info.startSegmentNumProp).toLong() * info.segmentDurationUsProp
+        assertEquals(expectedUs, info.startSegmentTimeUs)
     }
 
     @Test
     fun startSegmentTimeOfALongStreamIsCloseToItsMediaTime() {
         val info: DashInfo = Head(longHeadSegment, longHeadTimeMs)
         val trueDurationUs = longHeadTimeMs * 1_000.0 / longHeadSegment
-        val mediaTimeUs = info.getStartSegmentNum() * trueDurationUs
+        val mediaTimeUs = info.startSegmentNumProp * trueDurationUs
 
         // A day of segments (24 h cap) past the start: the duration rounded to the microsecond is off by < 1 µs a segment
-        assertTrue("from the head", Math.abs(info.getStartSegmentTimeUs() - mediaTimeUs) < 100_000)
+        assertTrue("from the head", Math.abs(info.startSegmentTimeUs - mediaTimeUs) < 100_000)
         // What the number × the duration gave: seconds off
-        val productUs = info.getStartSegmentNum().toDouble() * info.getSegmentDurationUs()
+        val productUs = info.startSegmentNumProp.toDouble() * info.segmentDurationUsProp
         assertTrue("number × duration", Math.abs(productUs - mediaTimeUs) > 1_000_000)
     }
 
@@ -38,9 +38,9 @@ class DashInfoBaseTest {
         // 50 min of segments: the start segment is the first one
         val info: DashInfo = Head(3_000, 3_000_150L)
 
-        assertEquals(0, info.getStartSegmentNum())
-        assertTrue(info.getStartSegmentTimeUs() >= 0)
-        assertTrue(info.getStartSegmentTimeUs() < 100_000)
+        assertEquals(0, info.startSegmentNumProp)
+        assertTrue(info.startSegmentTimeUs >= 0)
+        assertTrue(info.startSegmentTimeUs < 100_000)
     }
 
     /**
@@ -51,9 +51,9 @@ class DashInfoBaseTest {
     fun aZeroSegmentDurationHasNoStartSegment() {
         val info: DashInfo = Head(1_000, 0)
 
-        assertEquals(0, info.getSegmentDurationUs())
-        assertEquals(-1, info.getStartSegmentNum())
-        info.getStartSegmentTimeUs() // doesn't throw
+        assertEquals(0, info.segmentDurationUsProp)
+        assertEquals(-1, info.startSegmentNumProp)
+        info.startSegmentTimeUs // doesn't throw
     }
 
     /**
@@ -63,8 +63,8 @@ class DashInfoBaseTest {
     fun aNegativeSegmentDurationHasNoStartSegment() {
         val info: DashInfo = Head(-5, 10_000)
 
-        assertTrue(info.getSegmentDurationUs() < 0)
-        assertEquals(-1, info.getStartSegmentNum())
+        assertTrue(info.segmentDurationUsProp < 0)
+        assertEquals(-1, info.startSegmentNumProp)
     }
 
     /**
@@ -76,18 +76,18 @@ class DashInfoBaseTest {
 
         videoInfo.sync(Head(1_000, 0))
 
-        assertEquals(0, videoInfo.getSegmentDurationUs())
-        assertEquals(0, videoInfo.getStartTimeMs())
-        assertEquals(0, videoInfo.getStartSegmentNum())
-        assertEquals(-1L, videoInfo.getStartSegmentTimeUs())
+        assertEquals(0, videoInfo.segmentDurationUsProp)
+        assertEquals(0, videoInfo.startTimeMsValue)
+        assertEquals(0, videoInfo.startSegmentNumProp)
+        assertEquals(-1L, videoInfo.startSegmentTimeUs)
         assertFalse(videoInfo.isStreamSeekable())
     }
 
     private class Head(private val headSegment: Int, private val headTimeMs: Long) : DashInfoBase() {
-        override fun getLastSegmentNum(): Int = headSegment
+        override val lastSegmentNum: Int get() = headSegment
 
-        override fun getLastSegmentTimeMs(): Long = 0L
+        override val lastSegmentTimeMs: Long get() = 0L
 
-        override fun getStreamDurationMs(): Long = headTimeMs
+        override val streamDurationMs: Long get() = headTimeMs
     }
 }

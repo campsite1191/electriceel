@@ -24,13 +24,13 @@ class SponsorBlockApiTest {
 
     @Test
     fun testThatSegmentResultNotEmpty() {
-        checkSegments(SponsorBlockService.instance().getSegmentList(VIDEO_ID))
+        checkSegments(SponsorBlockService.instance.getSegmentList(VIDEO_ID))
     }
 
     @Test
     fun testThatSegmentByCategoryResultNotEmpty() {
         checkSegments(
-            SponsorBlockService.instance().getSegmentList(
+            SponsorBlockService.instance.getSegmentList(
                 VIDEO_ID,
                 hashSetOf(
                     SponsorSegment.CATEGORY_SPONSOR,
@@ -47,16 +47,16 @@ class SponsorBlockApiTest {
     private fun checkSegments(segmentList: SegmentList?) {
         assertNotNull("Segment list not empty", segmentList)
 
-        val segments = segmentList!!.getSegments()
+        val segments = segmentList!!.segmentsProp
 
         assertNotNull("Segments not empty", segments)
 
         val firstSegment: Segment = segments!![0]
 
-        assertNotNull("Category not empty", firstSegment.getCategory())
-        assertTrue("Start not empty", firstSegment.getStart() > 0)
-        assertTrue("End not empty", firstSegment.getEnd() > 0)
-        assertNotNull("UUID not empty", firstSegment.getUuid())
+        assertNotNull("Category not empty", firstSegment.categoryProp)
+        assertTrue("Start not empty", firstSegment.startValue > 0)
+        assertTrue("End not empty", firstSegment.endValue > 0)
+        assertNotNull("UUID not empty", firstSegment.uuidValue)
     }
 
     companion object {

@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder
 
-import androidx.core.view.isNotEmpty
 import androidx.test.platform.app.InstrumentationRegistry
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
@@ -25,7 +24,7 @@ class YouTubeMPDBuilderTest {
         Thread.sleep(3_000)
 
         GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().context)
-        mService = YouTubeServiceManager.instance()
+        mService = YouTubeServiceManager.instance
         mService.invalidateCache()
     }
 
@@ -41,7 +40,7 @@ class YouTubeMPDBuilderTest {
 
     @Test
     fun testThatSignedCipheredFormatValid() {
-        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
+        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
 
         testVideoFormatUrl(TestHelpers.VIDEO_ID_MUSIC_2)
     }
@@ -53,7 +52,7 @@ class YouTubeMPDBuilderTest {
 
     @Test
     fun testThatMpdNotEmpty() {
-        val mediaItemDetails = mService.getMediaItemService().getFormatInfo(TestHelpers.VIDEO_ID_CAPTIONS)!!
+        val mediaItemDetails = mService.mediaItemService.getFormatInfo(TestHelpers.VIDEO_ID_CAPTIONS)!!
 
         assertTrue("Is dash/sabr", mediaItemDetails.containsDashFormats() || mediaItemDetails.containsSabrFormats())
 
@@ -65,7 +64,7 @@ class YouTubeMPDBuilderTest {
     }
 
     private fun getMediaItemDetails(): MediaItemFormatInfo {
-        val homeGroups = mService.getContentService().getHome()!!
+        val homeGroups = mService.contentService.homeValue!!
 
         val mediaItems = homeGroups[0].mediaItems
 
@@ -73,11 +72,11 @@ class YouTubeMPDBuilderTest {
 
         val mediaItem = mediaItems!![0]!!
 
-        return mService.getMediaItemService().getFormatInfo(mediaItem)!!
+        return mService.mediaItemService.getFormatInfo(mediaItem)!!
     }
 
     private fun testVideoFormatUrl(videoId: String) {
-        val mediaItemDetails = mService.getMediaItemService().getFormatInfo(videoId)!!
+        val mediaItemDetails = mService.mediaItemService.getFormatInfo(videoId)!!
 
         assertNotNull("Format info not empty", mediaItemDetails)
         assertTrue("Format list not empty", mediaItemDetails.adaptiveFormats!!.isNotEmpty())

@@ -4,10 +4,11 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.core.content.edit
-import androidx.core.view.isNotEmpty
 import androidx.preference.PreferenceManager
 import com.campsite1191.cove.util.helpers.FileHelpers
 import java.io.File
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 open class SharedPreferencesBase(
     context: Context?,
@@ -20,6 +21,7 @@ open class SharedPreferencesBase(
 
     // Guarded by itself: some data is written off the main thread
     private val dataHashes: MutableMap<String?, Int> = HashMap()
+    private val dataHashesLock = ReentrantLock()
 
     init {
         val ctx = context ?: error("$TAG: no context")
@@ -208,7 +210,7 @@ open class SharedPreferencesBase(
         // Outside the lock: a big string takes a while to hash
         val newHashCode = data?.hashCode() ?: -1
 
-        synchronized(dataHashes) {
+        (dataHashesLock).withLock {
             val oldHashCode = dataHashes[key]
 
             if (oldHashCode != null && oldHashCode == newHashCode) {

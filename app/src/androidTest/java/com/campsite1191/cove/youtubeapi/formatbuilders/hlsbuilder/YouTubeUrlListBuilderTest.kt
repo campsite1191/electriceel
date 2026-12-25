@@ -19,7 +19,7 @@ class YouTubeUrlListBuilderTest {
         Thread.sleep(3_000)
 
         GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().context)
-        mService = YouTubeServiceManager.instance()
+        mService = YouTubeServiceManager.instance
         mService.invalidateCache()
     }
 
@@ -34,7 +34,7 @@ class YouTubeUrlListBuilderTest {
     }
 
     private fun testUrlList(videoId: String) {
-        val mediaItemDetails = mService.getMediaItemService().getFormatInfo(videoId)!!
+        val mediaItemDetails = mService.mediaItemService.getFormatInfo(videoId)!!
 
         val urlList = mediaItemDetails.createUrlList()
 

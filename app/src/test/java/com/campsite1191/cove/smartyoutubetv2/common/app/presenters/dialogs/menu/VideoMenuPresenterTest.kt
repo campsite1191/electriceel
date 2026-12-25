@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
 class VideoMenuPresenterTest {
-    private lateinit var mContext: Context
+    private lateinit var context: Context
     private lateinit var mHiddenVideosData: HiddenVideosData
 
     // A card has a weak reference to its group: held until the test is done
@@ -40,10 +40,10 @@ class VideoMenuPresenterTest {
 
     @Before
     fun setUp() {
-        mContext = RuntimeEnvironment.getApplication()
+        context = RuntimeEnvironment.getApplication()
         // Reaches this test application's graph: the legacy static helpers keep its context.
-        GlobalPreferencesEntryPoint.from(mContext)
-        mHiddenVideosData = HiddenVideosEntryPoint.from(mContext)
+        GlobalPreferencesEntryPoint.from(context)
+        mHiddenVideosData = HiddenVideosEntryPoint.from(context)
     }
 
     @After
@@ -122,8 +122,8 @@ class VideoMenuPresenterTest {
         val grid = createGroupGridVideo("Climbing")
         val row = createRowVideo(Row.channelGroup("group", "Cooking"))
 
-        assertTrue(VideoMenuPresenter.hideFromSubscriptionGroups(mContext, grid))
-        assertTrue(VideoMenuPresenter.hideFromSubscriptionGroups(mContext, row))
+        assertTrue(VideoMenuPresenter.hideFromSubscriptionGroups(context, grid))
+        assertTrue(VideoMenuPresenter.hideFromSubscriptionGroups(context, row))
 
         assertTrue(mHiddenVideosData.isHidden(SectionFilterData.SECTION_CHANNEL_GROUPS, grid.videoId!!))
         assertTrue(mHiddenVideosData.isHidden(SectionFilterData.SECTION_CHANNEL_GROUPS, row.videoId!!))
@@ -138,11 +138,11 @@ class VideoMenuPresenterTest {
         val subscriptionsRow = createRowVideo(Row.subscriptions())
         val home = createVideo(MediaGroup.TYPE_HOME)
 
-        assertFalse(VideoMenuPresenter.hideFromSubscriptionGroups(mContext, subscriptions))
-        assertFalse(VideoMenuPresenter.hideFromSubscriptionGroups(mContext, subscriptionsRow))
-        assertFalse(VideoMenuPresenter.hideFromSubscriptionGroups(mContext, home))
-        assertFalse(VideoMenuPresenter.hideFromSubscriptionGroups(mContext, Video()))
-        assertFalse(VideoMenuPresenter.hideFromSubscriptionGroups(mContext, null))
+        assertFalse(VideoMenuPresenter.hideFromSubscriptionGroups(context, subscriptions))
+        assertFalse(VideoMenuPresenter.hideFromSubscriptionGroups(context, subscriptionsRow))
+        assertFalse(VideoMenuPresenter.hideFromSubscriptionGroups(context, home))
+        assertFalse(VideoMenuPresenter.hideFromSubscriptionGroups(context, Video()))
+        assertFalse(VideoMenuPresenter.hideFromSubscriptionGroups(context, null))
 
         for (video in arrayOf(subscriptions, subscriptionsRow, home)) {
             assertFalse(mHiddenVideosData.isHidden(SectionFilterData.SECTION_CHANNEL_GROUPS, video.videoId!!))
@@ -281,9 +281,9 @@ class VideoMenuPresenterTest {
     /**
      * A feed of the given type: the cards are added after
      */
-    private class EmptyMediaGroup(private val mType: Int) : MediaGroup {
+    private class EmptyMediaGroup(private val groupType: Int) : MediaGroup {
         override val type: Int
-            get() = mType
+            get() = groupType
 
         override val mediaItems: List<MediaItem?>?
             get() = ArrayList()

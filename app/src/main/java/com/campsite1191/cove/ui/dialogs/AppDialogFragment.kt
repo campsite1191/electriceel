@@ -37,13 +37,14 @@ import com.campsite1191.cove.util.ViewUtil
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.view.AppDialogView
 import java.lang.ref.WeakReference
+import kotlin.properties.Delegates
 
 @Suppress("DEPRECATION")
 class AppDialogFragment :
     DialogPanelFragment(),
     AppDialogView {
-    private lateinit var presenter: AppDialogPresenter
-    private lateinit var manager: AppPreferenceManager
+    private var presenter: AppDialogPresenter by Delegates.notNull()
+    private var manager: AppPreferenceManager by Delegates.notNull()
 
     /**
      * The lists built (the one shown and the ones Back goes to): their states follow a settings change (see refreshStates)
@@ -126,10 +127,10 @@ class AppDialogFragment :
 
     private fun buildPreferenceFragment(categories: List<OptionCategory>?, title: CharSequence?): AppPreferenceFragment {
         val fragment = AppPreferenceFragment()
-        fragment.setCategories(categories)
-        fragment.setTitle(title)
+        fragment.updateCategories(categories)
+        fragment.updateTitle(title)
         fragment.enableTransparent(isTransparent)
-        fragment.setFocusedItem(presenter.focusedItem)
+        fragment.updateFocusedItem(presenter.focusedItem)
         builtLists.add(WeakReference(fragment))
         return fragment
     }
@@ -161,11 +162,11 @@ class AppDialogFragment :
         this.id = id
 
         if (isSingleCategory) {
-            val category = categories!![0]
+            val category = requireNotNull(categories)[0]
             if (category.options != null) {
                 // The row focused, of the list opened right away (e.g. a setting the settings search opens)
                 val focused = presenter.focusedItem
-                focusedValue = if (focused != null && category.options!!.contains(focused)) focused.toString() else null
+                focusedValue = if (focused != null && requireNotNull(category.options).contains(focused)) focused.toString() else null
                 manager.createPreference(category)?.let { showPreference(null, it) }
                 focusedValue = null
             }
@@ -236,7 +237,7 @@ class AppDialogFragment :
             val f = ReorderListPreferenceDialogFragment.newInstance(pref.key)
             f.enableTransparent(isTransparent)
             f.setTargetFragment(caller, 0)
-            f.setPreference(pref)
+            f.updatePreference(pref)
             startPreferenceFragment(f)
             baseTitles.add(baseTitle)
 
@@ -245,17 +246,17 @@ class AppDialogFragment :
             val f = StringListPreferenceDialogFragment.newInstanceStringList(pref.key)
             f.enableTransparent(isTransparent)
             f.setTargetFragment(caller, 0)
-            f.setPreference(pref)
+            f.updatePreference(pref)
             startPreferenceFragment(f)
             baseTitles.add(baseTitle)
 
             return true
         } else if (pref is ListPreference) {
             val f = RadioListPreferenceDialogFragment.newInstanceSingle(pref.key)
-            f.setFocusedValue(focusedValue)
+            f.updateFocusedValue(focusedValue)
             f.enableTransparent(isTransparent)
             f.setTargetFragment(caller, 0)
-            f.setPreference(pref)
+            f.updatePreference(pref)
             startPreferenceFragment(f)
             baseTitles.add(baseTitle)
 
@@ -264,7 +265,7 @@ class AppDialogFragment :
             val f = ChatPreferenceDialogFragment.newInstance(pref.chatReceiver, pref.key)
             f.enableTransparent(isTransparent)
             f.setTargetFragment(caller, 0)
-            f.setPreference(pref)
+            f.updatePreference(pref)
             startPreferenceFragment(f)
             baseTitles.add(baseTitle)
 
@@ -274,16 +275,16 @@ class AppDialogFragment :
             val f = CommentsPreferenceDialogFragment.newInstance(pref.commentsReceiver, pref.key)
             f.enableTransparent(isTransparent)
             f.setTargetFragment(caller, 0)
-            f.setPreference(pref)
+            f.updatePreference(pref)
             startPreferenceFragment(f)
             baseTitles.add(baseTitle)
 
             return true
         } else if (pref is MultiSelectListPreference) {
             val f = LeanbackListPreferenceDialogFragment.newInstanceMulti(pref.key)
-            f.setFocusedValue(focusedValue)
+            f.updateFocusedValue(focusedValue)
             f.setTargetFragment(caller, 0)
-            f.setPreference(pref)
+            f.updatePreference(pref)
             startPreferenceFragment(f)
             baseTitles.add(baseTitle)
         } else {
@@ -409,7 +410,7 @@ class AppDialogFragment :
 
     class AppPreferenceFragment : DialogPanelPreferenceFragment() {
         private var categories: List<OptionCategory>? = null
-        private lateinit var extractedContext: Context
+        private var extractedContext: Context by Delegates.notNull()
         private var manager: AppPreferenceManager? = null
         private var titleText: CharSequence? = null
         private var isTransparent = false
@@ -456,7 +457,7 @@ class AppDialogFragment :
                 for (category in categories) {
                     val items = category.options
                     if (items != null) {
-                        val preference = manager!!.createPreference(category) ?: continue
+                        val preference = requireNotNull(manager).createPreference(category) ?: continue
                         screen.addPreference(preference)
 
                         val focusedItem = focusedItem
@@ -486,12 +487,12 @@ class AppDialogFragment :
 
         override fun onPreferenceTreeClick(preference: Preference): Boolean = super.onPreferenceTreeClick(preference)
 
-        fun setCategories(categories: List<OptionCategory>?) {
+        fun updateCategories(categories: List<OptionCategory>?) {
             this.categories = categories
         }
 
-        override fun setTitle(title: CharSequence?) {
-            super.setTitle(title)
+        override fun updateTitle(title: CharSequence?) {
+            super.updateTitle(title)
 
             titleText = title
         }
@@ -503,7 +504,7 @@ class AppDialogFragment :
         /**
          * The row that has the focus when the list opens, null for the first one
          */
-        fun setFocusedItem(item: OptionItem?) {
+        fun updateFocusedItem(item: OptionItem?) {
             focusedItem = item
         }
     }

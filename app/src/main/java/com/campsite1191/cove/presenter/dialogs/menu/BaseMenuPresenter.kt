@@ -36,7 +36,6 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 
 abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context) {
-    private val serviceManager: MediaServiceManager = getServiceManager()
     private var isPinToSidebarEnabled = false
     private var isSaveRemovePlaylistEnabled = false
     private var isCreatePlaylistEnabled = false
@@ -54,21 +53,21 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
         updateEnabledMenuItems()
     }
 
-    protected abstract fun getVideo(): Video?
+    protected abstract val videoProp: Video?
 
-    protected open fun getSection(): BrowseSection? = null
+    protected open val sectionValue: BrowseSection? get() = null
 
     /**
      * The menu whose items are shown (see MainUIData.MENU_VIDEOS...)
      */
-    protected open fun getMenu(): Int = MainUIData.MENU_VIDEOS
+    protected open val menuValue: Int get() = MainUIData.MENU_VIDEOS
 
-    protected abstract fun getDialogPresenter(): AppDialogPresenter
+    protected abstract val dialogPresenterValue: AppDialogPresenter
 
-    protected abstract fun getCallback(): VideoMenuCallback?
+    protected abstract val callbackValue: VideoMenuCallback?
 
     fun closeDialog() {
-        getDialogPresenter().closeDialog()
+        dialogPresenterValue.closeDialog()
         MessageHelpers.cancelToasts()
     }
 
@@ -77,7 +76,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val original = getVideo() ?: return
+        val original = videoProp ?: return
 
         if (!original.hasPlaylist() && !original.hasVideo() && !original.hasReloadPageKey() && !original.hasChannel()) {
             return
@@ -85,7 +84,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
         val isPlaylist = original.hasPlaylist() || original.isPlaylistAsChannel() ||
             (original.hasNestedItems() && original.belongsToUserPlaylists())
-        getDialogPresenter().appendSingleButton(
+        dialogPresenterValue.appendSingleButton(
             UiOptionItem.from(
                 requireContext().getString(if (isPlaylist) R.string.pin_playlist else R.string.pin_channel)
             ) {
@@ -102,7 +101,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
         // A video of a playlist (e.g. of the Playlists section): its channel too. Not a card of a whole playlist or a mix: its
         // video is the first one, whose channel isn't the playlist's.
         if (original.hasPlaylist() && original.hasVideo() && original.itemType != MediaItem.TYPE_PLAYLIST) {
-            getDialogPresenter().appendSingleButton(
+            dialogPresenterValue.appendSingleButton(
                 UiOptionItem.from(requireContext().getString(R.string.pin_channel)) { pinChannelOfVideo(original) }
             )
         }
@@ -155,7 +154,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val original = getVideo() ?: return
+        val original = videoProp ?: return
 
         if (original.isChapter || original.isPlaylistAsChannel() || original.channelGroupId != null ||
             (!original.hasVideo() && !original.isChannel())
@@ -170,7 +169,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
         // It does what it says: a card that doesn't name its channel adds it, the channel is known once it's pressed
         val isAdded = data.isChannelAdded(rowChannelId ?: original.channelId)
 
-        getDialogPresenter().appendSingleButton(
+        dialogPresenterValue.appendSingleButton(
             UiOptionItem.from(
                 requireContext().getString(if (isAdded) R.string.remove_channel_from_home else R.string.add_channel_to_home)
             ) {
@@ -209,8 +208,8 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val section = getSection() ?: return
-        val channel = getVideo()
+        val section = sectionValue ?: return
+        val channel = videoProp
         val data = HomeRowsDataEntryPoint.from(context)
         val isAdded: Boolean
 
@@ -222,7 +221,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        getDialogPresenter().appendSingleButton(
+        dialogPresenterValue.appendSingleButton(
             UiOptionItem.from(
                 requireContext().getString(if (isAdded) R.string.remove_from_home_rows else R.string.add_to_home_rows)
             ) {
@@ -267,13 +266,13 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val video = getVideo() ?: return
+        val video = videoProp ?: return
 
         if (!video.hasPlaylist() && !video.hasReloadPageKey() && !video.hasChannel()) {
             return
         }
 
-        getDialogPresenter().appendSingleButton(
+        dialogPresenterValue.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.unpin_from_sidebar)) {
                 togglePinToSidebar(video)
                 closeDialog()
@@ -286,13 +285,13 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val section = getSection()
+        val section = sectionValue
 
-        if (section == null || section.id == MediaGroup.TYPE_SETTINGS || getVideo() != null) {
+        if (section == null || section.id == MediaGroup.TYPE_SETTINGS || videoProp != null) {
             return
         }
 
-        getDialogPresenter().appendSingleButton(
+        dialogPresenterValue.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.unpin_from_sidebar)) {
                 BrowseEntryPoint.from(context).enableSection(section.id, false)
                 closeDialog()
@@ -305,7 +304,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        getDialogPresenter().appendSingleButton(
+        dialogPresenterValue.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.dialog_account_list)) {
                 AccountSelectionEntryPoint.from(requireContext()).show(true)
             }
@@ -317,7 +316,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val original = getVideo() ?: return
+        val original = videoProp ?: return
 
         if (!original.hasPlaylist() && !original.isPlaylistAsChannel() && !original.belongsToUserPlaylists()) {
             return
@@ -327,7 +326,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        getDialogPresenter().appendSingleButton(
+        dialogPresenterValue.appendSingleButton(
             UiOptionItem.from(
                 requireContext().getString(if (original.belongsToUserPlaylists()) R.string.delete_playlist else R.string.save_playlist)
             ) {
@@ -418,13 +417,13 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
     }
 
     private fun removePlaylist(video: Video) {
-        val manager = YouTubeMediaItemService.instance()
+        val manager = YouTubeMediaItemService.instance
         val action = manager.removePlaylistObserve(video.playlistId)
         Coroutines.execute(
             action,
             { error: Throwable? -> MessageHelpers.showMessage(context, ErrorMessages.describe(error)) },
             {
-                getVideo()?.let { getCallback()?.onItemAction(it, VideoMenuCallback.ACTION_REMOVE) }
+                videoProp?.let { callbackValue?.onItemAction(it, VideoMenuCallback.ACTION_REMOVE) }
                 GeneralDataEntryPoint.from(context).setPlaylistOrder(video.playlistId, -1)
                 MessageHelpers.showMessage(context, context?.getString(R.string.removed_from_playlists))
             }
@@ -432,7 +431,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
     }
 
     private fun savePlaylist(video: Video) {
-        val manager = YouTubeMediaItemService.instance()
+        val manager = YouTubeMediaItemService.instance
         val mediaItem = video.mediaItem
         val action =
             if (mediaItem != null && mediaItem.playlistId != null) {
@@ -458,7 +457,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val original = getVideo() ?: Video()
+        val original = videoProp ?: Video()
 
         val presenter = BrowseEntryPoint.from(context)
 
@@ -466,7 +465,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        getDialogPresenter().appendSingleButton(
+        dialogPresenterValue.appendSingleButton(
             createPlaylistButton(R.string.create_playlist) { showCreatePlaylistDialog(original) }
         )
     }
@@ -479,7 +478,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val original = getVideo() ?: Video()
+        val original = videoProp ?: Video()
 
         val presenter = BrowseEntryPoint.from(context)
 
@@ -487,7 +486,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        getDialogPresenter().appendSingleButton(
+        dialogPresenterValue.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.create_local_playlist)) {
                 showCreateLocalPlaylistDialog()
             }
@@ -504,7 +503,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             null
         ) { newValue ->
             Coroutines.execute(
-                YouTubeMediaItemService.instance().createLocalPlaylistObserve(newValue),
+                YouTubeMediaItemService.instance.createLocalPlaylistObserve(newValue),
                 { error: Throwable? -> MessageHelpers.showMessage(context, error?.localizedMessage) },
                 { BrowseEntryPoint.from(context).refresh() }
             )
@@ -517,13 +516,13 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val original = getVideo() ?: Video()
+        val original = videoProp ?: Video()
 
         if (!original.hasVideo()) {
             return
         }
 
-        getDialogPresenter().appendSingleButton(
+        dialogPresenterValue.appendSingleButton(
             createPlaylistButton(R.string.add_video_to_new_playlist) { showCreatePlaylistDialog(original) }
         )
     }
@@ -533,7 +532,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
      * to create the playlist then. Signed out, the playlist is kept on this device.
      */
     private fun createPlaylistButton(titleResId: Int, callback: OptionCallback): OptionItem {
-        val account = if (getSignInService().isSigned()) getSignInService().getSelectedAccount() else null
+        val account = if (signInService.isSigned()) signInService.selectedAccountValue else null
         val hasChannel = account == null || account.hasChannel()
 
         val button = UiOptionItem.from(
@@ -541,7 +540,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             if (hasChannel) null else requireContext().getString(R.string.create_playlist_requires_channel),
             callback
         )
-        button.setEnabled(hasChannel)
+        button.updateEnabled(hasChannel)
 
         return button
     }
@@ -554,10 +553,10 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             context,
             title,
             // Signed out, the playlist is kept on this device only
-            if (getSignInService().isSigned()) title else context.getString(R.string.create_playlist_note),
+            if (signInService.isSigned()) title else context.getString(R.string.create_playlist_note),
             null
         ) { newValue ->
-            val manager = YouTubeMediaItemService.instance()
+            val manager = YouTubeMediaItemService.instance
             var mediaItem: MediaItem? = null
             if (video.hasVideo()) {
                 mediaItem = video.mediaItem ?: SimpleMediaItem.from(video)
@@ -593,17 +592,17 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val original = getVideo() ?: return
+        val original = videoProp ?: return
 
         val presenter = BrowseEntryPoint.from(context)
 
         if (!(presenter.isPlaylistsSection() && presenter.inForeground()) ||
-            !YouTubeMediaItemService.instance().isLocalPlaylist(original.playlistId)
+            !YouTubeMediaItemService.instance.isLocalPlaylist(original.playlistId)
         ) {
             return
         }
 
-        getDialogPresenter().appendSingleButton(
+        dialogPresenterValue.appendSingleButton(
             createPlaylistButton(R.string.copy_playlist_to_youtube) { copyPlaylistToYouTube(original) }
         )
     }
@@ -611,7 +610,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
     private fun copyPlaylistToYouTube(video: Video) {
         closeDialog()
         Coroutines.execute(
-            YouTubeMediaItemService.instance().copyPlaylistToYouTubeObserve(video.playlistId),
+            YouTubeMediaItemService.instance.copyPlaylistToYouTubeObserve(video.playlistId),
             { error: Throwable? -> MessageHelpers.showMessage(context, ErrorMessages.describe(error)) },
             {
                 MessageHelpers.showMessage(context, R.string.copied_to_youtube)
@@ -629,17 +628,17 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val original = getVideo() ?: return
+        val original = videoProp ?: return
 
         val presenter = BrowseEntryPoint.from(context)
 
         if (!(presenter.isPlaylistsSection() && presenter.inForeground()) ||
-            !YouTubeMediaItemService.instance().isLocalPlaylist(original.playlistId)
+            !YouTubeMediaItemService.instance.isLocalPlaylist(original.playlistId)
         ) {
             return
         }
 
-        getDialogPresenter().appendSingleButton(
+        dialogPresenterValue.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.merge_playlist)) { loadMergeTargets(original) }
         )
     }
@@ -647,7 +646,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
     private fun loadMergeTargets(video: Video) {
         MessageHelpers.showMessage(context, R.string.wait_data_loading)
         Coroutines.execute(
-            YouTubeMediaItemService.instance().getPlaylistsInfoObserve(null),
+            YouTubeMediaItemService.instance.getPlaylistsInfoObserve(null),
             { playlistInfos -> showMergePlaylistDialog(video, playlistInfos) },
             { error: Throwable? -> MessageHelpers.showMessage(context, ErrorMessages.describe(error)) }
         )
@@ -659,7 +658,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
      */
     private fun showMergePlaylistDialog(video: Video, playlistInfosParam: List<PlaylistInfo>?) {
         var playlistInfos = playlistInfosParam
-        val itemService = YouTubeMediaItemService.instance()
+        val itemService = YouTubeMediaItemService.instance
         val options = ArrayList<OptionItem>()
 
         if (playlistInfos != null) {
@@ -706,17 +705,17 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
         // One request a video: a big playlist takes a while
         MessageHelpers.showLongMessage(context, context.getString(R.string.merging_playlist, target.title))
         Coroutines.execute(
-            YouTubeMediaItemService.instance().mergePlaylistToYouTubeObserve(video.playlistId, target.playlistId),
+            YouTubeMediaItemService.instance.mergePlaylistToYouTubeObserve(video.playlistId, target.playlistId),
             { result ->
                 val mergeResult = checkNotNull(result)
                 // Into Watch later: its videos count in the app right away, as when added one by one (see AppDialogUtil)
-                for (videoId in mergeResult.getAddedVideoIds()) {
+                for (videoId in mergeResult.addedVideoIds) {
                     WatchLaterEntryPoint.from(context).onPlaylistEdited(target.playlistId, Video.from(videoId), true)
                 }
 
                 MessageHelpers.showLongMessage(context, getMergeMessage(video, target, mergeResult))
 
-                if (mergeResult.getAddedCount() > 0) {
+                if (mergeResult.addedCount > 0) {
                     BrowseEntryPoint.from(context).refresh()
                 }
             },
@@ -725,9 +724,9 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
     }
 
     private fun getMergeMessage(video: Video, target: PlaylistInfo, result: PlaylistMergeResult): String {
-        val added = result.getAddedCount()
-        val existing = result.getExistingCount()
-        val failed = result.getFailedCount()
+        val added = result.addedCount
+        val existing = result.existingCount
+        val failed = result.failedCount
         val context = requireContext()
 
         if (added == 0 && existing == 0 && failed == 0) {
@@ -762,7 +761,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val original = getVideo() ?: return
+        val original = videoProp ?: return
 
         val presenter = BrowseEntryPoint.from(context)
 
@@ -770,7 +769,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        getDialogPresenter().appendSingleButton(
+        dialogPresenterValue.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.rename_playlist)) {
                 showRenamePlaylistDialog(original)
             }
@@ -814,7 +813,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             context.getString(R.string.rename_playlist),
             video.title
         ) { newValue ->
-            val manager = YouTubeMediaItemService.instance()
+            val manager = YouTubeMediaItemService.instance
             val action = manager.renamePlaylistObserve(video.playlistId, newValue)
             Coroutines.execute(
                 action,
@@ -833,13 +832,13 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val original = getVideo()
+        val original = videoProp
 
         if (original != null && original.isChapter) {
             return
         }
 
-        val section = getSection()
+        val section = sectionValue
         if (section != null && section.id != MediaGroup.TYPE_HISTORY) {
             return
         }
@@ -863,10 +862,10 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
     }
 
     private fun appendHistoryStateButton(titleResId: Int, historyState: Int) {
-        getDialogPresenter().appendSingleButton(
+        dialogPresenterValue.appendSingleButton(
             UiOptionItem.from(requireContext().getString(titleResId)) {
                 serviceManager.applyHistoryState(context, historyState)
-                getDialogPresenter().closeDialog()
+                dialogPresenterValue.closeDialog()
             }
         )
     }
@@ -882,14 +881,14 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        getDialogPresenter().appendSingleButton(
+        dialogPresenterValue.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.clear_history)) {
                 AppDialogUtil.showConfirmationDialog(
                     requireContext(),
                     requireContext().getString(R.string.clear_history)
                 ) {
                     serviceManager.clearHistory(context) {
-                        getDialogPresenter().closeDialog()
+                        dialogPresenterValue.closeDialog()
                         presenter.refresh()
                     }
                 }
@@ -899,7 +898,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
     protected open fun updateEnabledMenuItems() {
         val mainUIData = MainUIDataEntryPoint.from(context)
-        val menu = getMenu()
+        val menu = menuValue
 
         isPinToSidebarEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_PIN_TO_SIDEBAR)
         isSaveRemovePlaylistEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST)

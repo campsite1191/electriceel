@@ -145,7 +145,7 @@ internal class SabrMediaPeriod(
 
     // SequenceableLoader.Callback implementation.
     override fun onContinueLoadingRequested(source: ChunkSampleStream<SabrChunkSource>) {
-        callback!!.onContinueLoadingRequested(this)
+        requireNotNull(callback).onContinueLoadingRequested(this)
     }
 
     override fun onSampleStreamReleased(stream: ChunkSampleStream<SabrChunkSource>) {
@@ -164,7 +164,7 @@ internal class SabrMediaPeriod(
         for (sampleStream in sampleStreams) {
             sampleStream.chunkSource.updateManifest(manifest, periodIndex)
         }
-        callback!!.onContinueLoadingRequested(this)
+        requireNotNull(callback).onContinueLoadingRequested(this)
     }
 
     fun release() {
@@ -216,7 +216,7 @@ internal class SabrMediaPeriod(
         val streamIndexToTrackGroupIndex = IntArray(selections.size)
         for (i in selections.indices) {
             streamIndexToTrackGroupIndex[i] = if (selections[i] != null) {
-                trackGroups.indexOf(selections[i]!!.trackGroup)
+                trackGroups.indexOf(requireNotNull(selections[i]).trackGroup)
             } else {
                 C.INDEX_UNSET
             }

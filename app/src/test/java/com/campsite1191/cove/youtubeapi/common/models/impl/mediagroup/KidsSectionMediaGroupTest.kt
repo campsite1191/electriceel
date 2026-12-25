@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultKids
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getSections
+import com.campsite1191.cove.media.youtubeapi.browse.gen.sections
 import com.campsite1191.cove.media.youtubeapi.panel.PanelApiHelper
 import com.campsite1191.cove.util.TestHelpers
 import org.junit.Assert.assertEquals
@@ -44,7 +44,7 @@ class KidsSectionMediaGroupTest {
     }
 
     private fun section(index: Int) = KidsSectionMediaGroup(
-        APP_JSON.decodeFromString<BrowseResultKids>(TestHelpers.readResource(KIDS_HOME)).getSections()!![index]!!,
+        APP_JSON.decodeFromString<BrowseResultKids>(TestHelpers.readResource(KIDS_HOME)).sections!![index]!!,
         MediaGroupOptions.create(MediaGroup.TYPE_KIDS_HOME)
     )
 

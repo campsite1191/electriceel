@@ -61,13 +61,13 @@ open class SabrProtocolError : SabrStreamError {
     /**
      * E.g. "init, video 248:xtags, audio 251, selected none, session 2", null when not known
      */
-    fun getRequest(): String? = request
+    val requestValue: String? get() = request
 
     /**
      * How long before it the stream's session was refreshed (the player response fetched again, see SabrManifest#refreshSession),
      * UNSET for the session the stream started with. A refused fresh one says the client is refused, not a stale player response.
      */
-    fun getSessionAgeMs(): Long = sessionAgeMs
+    val sessionAgeMsValue: Long get() = sessionAgeMs
 
     companion object {
         const val UNSET = -1

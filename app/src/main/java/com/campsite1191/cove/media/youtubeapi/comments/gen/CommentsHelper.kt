@@ -1,21 +1,21 @@
 package com.campsite1191.cove.media.youtubeapi.comments.gen
 
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getAccessibilityLabel
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getContinuations
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getDefaultParams
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getToggleParams
-import com.campsite1191.cove.media.youtubeapi.next.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.accessibilityLabel
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.continuations
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.defaultParams
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.toggleParams
+import com.campsite1191.cove.media.youtubeapi.next.gen.continuationToken
 
-internal fun CommentsResult.getComments(): List<CommentItemWrapper?>? = continuationContents?.itemSectionContinuation?.contents
-internal fun CommentsResult.getContinuationKey(): String? = continuationContents?.itemSectionContinuation?.continuations
-    ?.getContinuationToken()
-internal fun CommentsResult.getActiveCommentItem(): CommentRenderer? = getComments()?.getOrNull(0)?.commentRenderer
+internal val CommentsResult.comments: List<CommentItemWrapper?>? get() = continuationContents?.itemSectionContinuation?.contents
+internal val CommentsResult.continuationKey: String? get() = continuationContents?.itemSectionContinuation?.continuations
+    ?.continuationToken
+internal val CommentsResult.activeCommentItem: CommentRenderer? get() = comments?.getOrNull(0)?.commentRenderer
 
-internal fun CommentItemWrapper.getCommentItem() = commentThreadRenderer?.comment?.commentRenderer
+internal val CommentItemWrapper.commentItem get() = commentThreadRenderer?.comment?.commentRenderer
 
-internal fun CommentRenderer.getContinuationKey() = detailViewEndpoint?.getContinuations()?.getContinuationToken()
-internal fun CommentRenderer.getContinuationLabel() = repliesCount?.getAccessibilityLabel()
-internal fun CommentRenderer.getLikeParams() = actionButtons?.commentActionButtonsRenderer?.likeButton?.toggleButtonRenderer?.getDefaultParams()
-internal fun CommentRenderer.getUnLikeParams() = actionButtons?.commentActionButtonsRenderer?.likeButton?.toggleButtonRenderer?.getToggleParams()
-internal fun CommentRenderer.getDislikeParams() = actionButtons?.commentActionButtonsRenderer?.dislikeButton?.toggleButtonRenderer?.getDefaultParams()
-internal fun CommentRenderer.getUnDislikeParams() = actionButtons?.commentActionButtonsRenderer?.dislikeButton?.toggleButtonRenderer?.getToggleParams()
+internal val CommentRenderer.continuationKey get() = detailViewEndpoint?.continuations?.continuationToken
+internal val CommentRenderer.continuationLabel get() = repliesCount?.accessibilityLabel
+internal val CommentRenderer.likeParams get() = actionButtons?.commentActionButtonsRenderer?.likeButton?.toggleButtonRenderer?.defaultParams
+internal val CommentRenderer.unLikeParams get() = actionButtons?.commentActionButtonsRenderer?.likeButton?.toggleButtonRenderer?.toggleParams
+internal val CommentRenderer.dislikeParams get() = actionButtons?.commentActionButtonsRenderer?.dislikeButton?.toggleButtonRenderer?.defaultParams
+internal val CommentRenderer.unDislikeParams get() = actionButtons?.commentActionButtonsRenderer?.dislikeButton?.toggleButtonRenderer?.toggleParams

@@ -7,6 +7,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.ProgressBar
 import com.campsite1191.cove.R
+import kotlin.properties.Delegates
 
 class PreviewCardView(
     context: Context,
@@ -17,11 +18,12 @@ class PreviewCardView(
 
     constructor(context: Context) : this(context, null, 0)
 
-    private lateinit var mainContainer: FrameLayout
-    private lateinit var videoView: LoopingVideoView
-    private lateinit var imageView: ImageView
-    private lateinit var overlayView: View
-    private lateinit var progressCard: ProgressBar
+    private var mainContainer: FrameLayout by Delegates.notNull()
+    private var videoView: LoopingVideoView by Delegates.notNull()
+    @get:JvmName("imageViewField")
+    private var imageView: ImageView by Delegates.notNull()
+    private var overlayView: View by Delegates.notNull()
+    private var progressCard: ProgressBar by Delegates.notNull()
     private var videoUrl: String? = null
 
     init {
@@ -38,18 +40,18 @@ class PreviewCardView(
         progressCard = view.findViewById(R.id.progress_card)
     }
 
-    fun setVideoUrl(videoUrl: String?) {
+    fun updateVideoUrl(videoUrl: String?) {
         this.videoUrl = videoUrl
     }
 
-    fun getImageView(): ImageView = imageView
+    val imageViewValue: ImageView get() = imageView
 
     fun setLoading() {
         overlayView.visibility = View.VISIBLE
         progressCard.visibility = View.VISIBLE
         videoView.visibility = View.VISIBLE
         videoView.setupMediaPlayer(
-            videoUrl!!,
+            requireNotNull(videoUrl),
             LoopingVideoView.OnVideoReadyListener {
                 overlayView.visibility = View.INVISIBLE
                 progressCard.visibility = View.INVISIBLE

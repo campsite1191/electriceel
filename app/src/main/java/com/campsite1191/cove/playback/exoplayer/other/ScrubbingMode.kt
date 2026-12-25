@@ -10,7 +10,7 @@ import androidx.media3.exoplayer.ScrubbingModeParameters
  * Media3's scrubbing mode, on only while a seek gesture lasts: the decoder steps through seeks
  * faster, at a lower accuracy, and returns to normal playback after.
  */
-object ScrubbingMode {
+internal object ScrubbingMode {
     private const val TAG = "ScrubbingMode"
 
     fun configure(player: ExoPlayer) {
@@ -24,7 +24,7 @@ object ScrubbingMode {
         )
     }
 
-    fun setEnabled(player: Player?, enabled: Boolean) {
+    fun updateEnabled(player: Player?, enabled: Boolean) {
         val exoPlayer = player as? ExoPlayer ?: return
 
         if (exoPlayer.isScrubbingModeEnabled == enabled) {

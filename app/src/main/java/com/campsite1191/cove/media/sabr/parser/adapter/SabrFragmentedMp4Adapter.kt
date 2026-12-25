@@ -31,13 +31,13 @@ class SabrFragmentedMp4Adapter(private val sabrStream: SabrStream) : FragmentedM
             // encountered"), and fail the playback. The chunk ends with the media it has instead: the next request
             // gets the segment again, and SabrSampleDeduplicator drops what is already queued.
             Log.e(TAG, String.format("Mp4Adapter: the response broke off: %s", e.message))
-            sabrStream.setResponseError(connectionError)
+            sabrStream.updateResponseError(connectionError)
         } catch (e: IllegalStateException) {
             val connectionError = SabrStream.getConnectionError(e)
                 ?: throw e
 
             Log.e(TAG, String.format("Mp4Adapter: the response broke off: %s", e.message))
-            sabrStream.setResponseError(connectionError)
+            sabrStream.updateResponseError(connectionError)
         } finally {
             if (result != RESULT_CONTINUE) {
                 Log.d(TAG, String.format("Mp4Adapter: disposing, result=%s", result))

@@ -45,31 +45,31 @@ class DashInfoApiTest : BaseVideoInfoApiTest() {
     @Test
     fun testDashInfoUrlNotEmpty() {
         val videoInfo = getVideoInfo(AppClient.WEB, TestHelpers.VIDEO_ID_LIVE)
-        val dashInfoWrapper = mDashService.getDashInfoUrl(videoInfo.getDashManifestUrl())
+        val dashInfoWrapper = mDashService.getDashInfoUrl(videoInfo.dashManifestUrlProp)
 
         val dashInfo = dashInfoWrapper.execute().body()!!
 
-        assertTrue("start segment not null", dashInfo.getStartSegmentNum() > 0)
-        assertTrue("segment duration not null", dashInfo.getSegmentDurationUs() > 0)
-        assertTrue("start time not null", dashInfo.getStartTimeMs() > 0)
+        assertTrue("start segment not null", dashInfo.startSegmentNumProp > 0)
+        assertTrue("segment duration not null", dashInfo.segmentDurationUsProp > 0)
+        assertTrue("start time not null", dashInfo.startTimeMsValue > 0)
     }
 
     @Ignore("Don't work anymore. Why?")
     @Test
     fun testDashInfoContentNotEmpty() {
         val videoInfo = getVideoInfo(TestHelpers.VIDEO_ID_LIVE)!!
-        val dashInfoWrapper = mDashService.getDashInfoContent(getSmallestAudio(videoInfo).getUrl())
+        val dashInfoWrapper = mDashService.getDashInfoContent(getSmallestAudio(videoInfo).urlProp)
 
         val dashInfo = dashInfoWrapper.execute().body()!!
 
-        assertTrue("start segment not null", dashInfo.getStartSegmentNum() > 0)
-        assertTrue("start segment time not null", dashInfo.getStartTimeMs() > 0)
+        assertTrue("start segment not null", dashInfo.startSegmentNumProp > 0)
+        assertTrue("start segment time not null", dashInfo.startTimeMsValue > 0)
     }
 
     @Test
     fun testDashInfoHeadersNotEmpty() {
         val videoInfo = getVideoInfo(TestHelpers.VIDEO_ID_LIVE)!!
-        val headersWrapper = mFileService.getHeaders(getSmallestAudio(videoInfo).getUrl())
+        val headersWrapper = mFileService.getHeaders(getSmallestAudio(videoInfo).urlProp)
 
         val headers = headersWrapper!!.execute().headers()
         val lastSegmentNum = Integer.parseInt(headers.get(SEQ_NUM))

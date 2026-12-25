@@ -14,5 +14,5 @@ class TextureViewWrapper(context: Context, root: ViewGroup) : SurfaceWrapper {
         false
     ) as TextureView
 
-    override fun getSurfaceView(): View = videoSurface
+    override val surfaceView: View get() = videoSurface
 }

@@ -2,7 +2,6 @@ package com.campsite1191.cove.media.googlecommon.common.helpers
 
 import android.os.SystemClock
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.InetAddress
@@ -29,7 +28,7 @@ import okhttp3.ResponseBody
  * video, while /player answered at once on the same host, client and account token. Its report had only "HTTP 403
  * (www.youtube.com)": not whether the server held the request or a 401 and a new token came first, nor what the answer said.
  */
-object NextExchanges {
+internal object NextExchanges {
     /**
      * What a /next was made for (see withPurpose): a video's metadata, which says what plays next (see WatchNextService#getMetadata)
      */
@@ -220,7 +219,7 @@ object NextExchanges {
     /**
      * Null for none
      */
-    fun setListener(listener: Listener?) {
+    fun updateListener(listener: Listener?) {
         this.listener = listener
     }
 

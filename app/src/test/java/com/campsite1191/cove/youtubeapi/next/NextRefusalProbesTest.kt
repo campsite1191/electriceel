@@ -53,7 +53,7 @@ class NextRefusalProbesTest {
     @Before
     fun setUp() {
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        NextExchanges.setListener { told.add(it) }
+        NextExchanges.updateListener { told.add(it) }
         NextExchanges.begin()
         NextRefusalProbes.resetForTesting()
         NextRefusalProbes.runner = { it.run() }
@@ -78,7 +78,7 @@ class NextRefusalProbesTest {
 
     @After
     fun tearDown() {
-        NextExchanges.setListener(null)
+        NextExchanges.updateListener(null)
         NextExchanges.begin()
         NextRefusalProbes.runner = defaultRunner
         NextRefusalProbes.resetForTesting()

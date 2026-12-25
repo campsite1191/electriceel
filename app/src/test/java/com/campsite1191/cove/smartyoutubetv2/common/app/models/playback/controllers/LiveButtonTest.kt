@@ -37,13 +37,13 @@ class LiveButtonTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getStateService().clear()
+        stateService.clear()
         isRememberLivePositionEnabled = getTweaksData().isRememberPositionOfLiveVideosEnabled
     }
 
     @After
     fun tearDown() {
-        getStateService().clear()
+        stateService.clear()
         getTweaksData().isBufferOnStreamsDisabled = false
         getTweaksData().isRememberPositionOfLiveVideosEnabled = isRememberLivePositionEnabled
         Utils.mainHandler.removeCallbacksAndMessages(null)
@@ -66,7 +66,7 @@ class LiveButtonTest {
     fun aStreamOpenedWhereItWasLeftGoesToItsLivePosition() {
         getTweaksData().isRememberPositionOfLiveVideosEnabled = true
         val live = live()
-        getStateService().save(VideoStateService.State(live, DURATION_MS - 600_000, DURATION_MS))
+        stateService.save(VideoStateService.State(live, DURATION_MS - 600_000, DURATION_MS))
         val controller = TestStateController()
         controller.open(live)
         assertEquals(DURATION_MS - 600_000, controller.player.positionMs)
@@ -129,7 +129,7 @@ class LiveButtonTest {
         isLive = true
     }
 
-    private fun getStateService(): VideoStateService = VideoStateServiceEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val stateService: VideoStateService get() = VideoStateServiceEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private fun getTweaksData(): PlayerTweaksData = PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
@@ -138,12 +138,12 @@ class LiveButtonTest {
         private var video: Video? = null
 
         init {
-            setAltContext(RuntimeEnvironment.getApplication())
+            updateAltContext(RuntimeEnvironment.getApplication())
         }
 
-        override fun getPlayer(): PlaybackView? = player.view
+        override val playerProp: PlaybackView? get() = player.view
 
-        override fun getVideo(): Video? = video
+        override val videoProp: Video? get() = video
 
         /**
          * The player's calls when a video is opened: the new video, its source, then the loaded stream
@@ -170,15 +170,15 @@ class LiveButtonTest {
             arrayOf(PlaybackView::class.java)
         ) { _, method, args ->
             when (method.name) {
-                "setPositionMs", "setResumePositionMs" -> { // a resume (see ExoPlayerController#setResumePositionMs)
+                "updatePositionMs", "updateResumePositionMs" -> { // a resume (see ExoPlayerController#setResumePositionMs)
                     positionMs = args?.get(0) as Long
                     seeks++
                     null
                 }
 
-                "getPositionMs" -> positionMs
+                "getPositionMsValue" -> positionMs
 
-                "getDurationMs" -> DURATION_MS
+                "getDurationMsValue" -> DURATION_MS
 
                 else -> when (method.returnType) {
                     Boolean::class.javaPrimitiveType -> false

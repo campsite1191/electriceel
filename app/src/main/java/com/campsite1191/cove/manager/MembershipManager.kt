@@ -35,46 +35,46 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 @Singleton
 class MembershipManager @Inject constructor(
-    @ApplicationContext private val mContext: Context,
+    @ApplicationContext private val context: Context,
     // Lazy: the app preferences reach the media service manager, which needs this manager's consumer, HiddenVideoResolver,
     // and the members' data reads the app preferences
-    private val mMembersData: Lazy<MembersData>
+    private val membersData: Lazy<MembersData>
 ) {
-    private var mLoader: Loader = Loader {
-        YouTubeServiceManager.instance().getContentService().getMembershipChannelIdsObserve()
+    private var loader: Loader = Loader {
+        YouTubeServiceManager.instance.contentService.membershipChannelIdsObserve
     }
-    private var mAccountSource: AccountSource = AccountSource {
+    private var accountSource: AccountSource = AccountSource {
         // An entry point: MediaServiceManager holds this manager's consumer, HiddenVideoResolver, so injecting it would cycle
-        WatchLaterManager.getAccountKey(MediaServiceEntryPoint.from(mContext).getSelectedAccount())
+        WatchLaterManager.getAccountKey(MediaServiceEntryPoint.from(context).selectedAccountValue)
     }
-    private val mReadAccounts: MutableSet<String> = ConcurrentHashMap.newKeySet<String>()
-    private val mRunningReads = ConcurrentHashMap<String, Flow<Boolean>>() // by account
-    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val mReadStartTimes = ConcurrentHashMap<String, Long>() // by account
-    private var mFailedAccount: String? = null
-    private var mFailedTimeMs: Long = 0
+    private val readAccounts: MutableSet<String> = ConcurrentHashMap.newKeySet<String>()
+    private val runningReads = ConcurrentHashMap<String, Flow<Boolean>>() // by account
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val readStartTimes = ConcurrentHashMap<String, Long>() // by account
+    private var failedAccount: String? = null
+    private var failedTimeMs: Long = 0
 
     fun interface Loader {
         /**
          * @return the ids of the channels the account is a member of, empty for none, an error when they can't be read
          */
-        fun getChannelIds(): Flow<List<String>>
+        fun channelIdsValue(): Flow<List<String>>
     }
 
     fun interface AccountSource {
         /**
          * @return the signed-in account or null
          */
-        fun getAccount(): String?
+        fun accountValue(): String?
     }
 
-    private fun getData(): MembersData = mMembersData.get()
+    private val dataProp: MembersData get() = membersData.get()
 
     /**
      * The cards of the groups wait for the read (see [resolve]): one only the channel's members watch is among them, and the
      * setting hides them
      */
-    fun isNeededFor(mediaGroups: List<MediaGroup?>): Boolean = hasMembersVideo(mediaGroups) && getData().mode == SectionFilterData.MODE_HIDE
+    fun isNeededFor(mediaGroups: List<MediaGroup?>): Boolean = hasMembersVideo(mediaGroups) && dataProp.mode == SectionFilterData.MODE_HIDE
 
     private fun hasMembersVideo(mediaGroups: List<MediaGroup?>): Boolean {
         for (mediaGroup in mediaGroups) {
@@ -96,21 +96,21 @@ class MembershipManager @Inject constructor(
      * cards after.
      */
     fun resolve(): Flow<Boolean> {
-        val account = mAccountSource.getAccount()
+        val account = accountSource.accountValue()
         val now = System.currentTimeMillis()
 
         // Signed out: a member of nothing. Shown already, or not hidden: nothing to change.
-        if (account == null || mReadAccounts.contains(account) || getData().mode != SectionFilterData.MODE_HIDE) {
+        if (account == null || readAccounts.contains(account) || dataProp.mode != SectionFilterData.MODE_HIDE) {
             return flowOf(true)
         }
 
         // Show the cards rather than wait again for a read that just failed
-        if (account == mFailedAccount && now - mFailedTimeMs < RETRY_PERIOD_MS) {
+        if (account == failedAccount && now - failedTimeMs < RETRY_PERIOD_MS) {
             return flowOf(true)
         }
 
         val read = read(account)
-        val startTimeMs = mReadStartTimes[account]
+        val startTimeMs = readStartTimes[account]
         // Not now: a read started just above started after it
         val leftMs = if (startTimeMs != null) MAX_HOLD_MS - (System.currentTimeMillis() - startTimeMs) else MAX_HOLD_MS
 
@@ -127,36 +127,36 @@ class MembershipManager @Inject constructor(
     /**
      * One read per account at a time, shared by the groups that wait for it. It ends even when nobody waits for it anymore (cache).
      */
-    private fun read(account: String): Flow<Boolean> = mRunningReads.computeIfAbsent(account) {
-        mReadStartTimes[account] = System.currentTimeMillis()
+    private fun read(account: String): Flow<Boolean> = runningReads.computeIfAbsent(account) {
+        readStartTimes[account] = System.currentTimeMillis()
 
-        mLoader.getChannelIds()
+        loader.channelIdsValue()
             .map { channelIds ->
                 apply(account, channelIds)
                 true
             }
             .catch { error ->
                 Log.e(TAG, String.format("Can't read the memberships: %s", error.message))
-                mFailedAccount = account
-                mFailedTimeMs = System.currentTimeMillis()
+                failedAccount = account
+                failedTimeMs = System.currentTimeMillis()
                 emit(true)
             }
             .onCompletion {
-                mRunningReads.remove(account)
-                mReadStartTimes.remove(account)
+                runningReads.remove(account)
+                readStartTimes.remove(account)
             }
-            .cacheIn(mScope)
+            .cacheIn(scope)
     }
 
     private fun apply(account: String, channelIds: List<String>) {
         // Another account was picked while they were read: the setting is that one's now
-        if (account != mAccountSource.getAccount()) {
+        if (account != accountSource.accountValue()) {
             return
         }
 
-        mReadAccounts.add(account)
+        readAccounts.add(account)
 
-        if (getData().onMembershipsRead(channelIds)) {
+        if (dataProp.onMembershipsRead(channelIds)) {
             Log.d(TAG, String.format("A member of %s channels: member videos are shown", channelIds.size))
         }
     }
@@ -166,18 +166,18 @@ class MembershipManager @Inject constructor(
      */
     @VisibleForTesting
     fun resetForTesting(loader: Loader, accountSource: AccountSource) {
-        mLoader = loader
-        mAccountSource = accountSource
-        mReadAccounts.clear()
-        mRunningReads.clear()
-        mReadStartTimes.clear()
-        mFailedAccount = null
-        mFailedTimeMs = 0
+        this.loader = loader
+        this.accountSource = accountSource
+        readAccounts.clear()
+        runningReads.clear()
+        readStartTimes.clear()
+        failedAccount = null
+        failedTimeMs = 0
     }
 
     @VisibleForTesting
-    fun setFailedTimeForTesting(agoMs: Long) {
-        mFailedTimeMs = System.currentTimeMillis() - agoMs
+    fun updateFailedTimeForTesting(agoMs: Long) {
+        failedTimeMs = System.currentTimeMillis() - agoMs
     }
 
     companion object {

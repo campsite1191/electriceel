@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder
 
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.util.okhttp.OkHttpManager
 import java.io.BufferedReader
 import java.io.IOException
@@ -15,9 +14,9 @@ class YouTubeOtfSegmentParser(cached: Boolean) {
         private val DIGIT_PATTERN = Regex("\\d+")
     }
 
-    private val mCached: Boolean = cached
-    private var mCachedSegments: List<OtfSegment>? = null
-    private var mAlreadyParsed: Boolean = false
+    private val cachedValue: Boolean = cached
+    private var cachedSegments: List<OtfSegment>? = null
+    private var alreadyParsed: Boolean = false
 
     fun parse(url: String?): List<OtfSegment>? = parseInt(Callable { parseInt(url) })
 
@@ -27,13 +26,13 @@ class YouTubeOtfSegmentParser(cached: Boolean) {
         val result: List<OtfSegment>?
 
         try {
-            if (mCached) {
-                if (mCachedSegments == null && !mAlreadyParsed) {
-                    mCachedSegments = callable.call()
-                    mAlreadyParsed = true
+            if (cachedValue) {
+                if (cachedSegments == null && !alreadyParsed) {
+                    cachedSegments = callable.call()
+                    alreadyParsed = true
                 }
 
-                result = mCachedSegments
+                result = cachedSegments
             } else {
                 result = callable.call()
             }
@@ -50,7 +49,7 @@ class YouTubeOtfSegmentParser(cached: Boolean) {
         var result: List<OtfSegment>? = null
 
         if (url != null) {
-            OkHttpManager.instance().doGetRequest(url).use { response ->
+            OkHttpManager.instance.doGetRequest(url).use { response ->
                 val body = response.body
 
                 if (body != null) {
@@ -106,11 +105,11 @@ class YouTubeOtfSegmentParser(cached: Boolean) {
 
                 // example pattern: 5120(r=192)
                 if (matches.isNotEmpty()) { // 5120
-                    segment.setDuration(matches[0].value)
+                    segment.applyDuration(matches[0].value)
                     list.add(segment) // at least duration should be present
                 }
                 if (matches.size > 1) { // 192
-                    segment.setRepeatCount(matches[1].value)
+                    segment.updateRepeatCount(matches[1].value)
                 }
             }
         }
@@ -119,19 +118,19 @@ class YouTubeOtfSegmentParser(cached: Boolean) {
     }
 
     class OtfSegment {
-        private var mDuration: String? = null
-        private var mRepeatCount: String = "0"
+        private var durationValue: String? = null
+        private var repeatCountValue: String = "0"
 
-        fun getDuration(): String? = mDuration
+        val duration: String? get() = durationValue
 
-        fun getRepeatCount(): String = mRepeatCount
+        val repeatCount: String get() = repeatCountValue
 
-        fun setDuration(duration: String?) {
-            mDuration = duration
+        fun applyDuration(duration: String?) {
+            durationValue = duration
         }
 
-        fun setRepeatCount(repeatCount: String?) {
-            mRepeatCount = repeatCount ?: "0"
+        fun updateRepeatCount(repeatCount: String?) {
+            repeatCountValue = repeatCount ?: "0"
         }
     }
 }

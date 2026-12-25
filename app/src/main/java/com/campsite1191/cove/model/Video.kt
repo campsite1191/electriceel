@@ -4,10 +4,7 @@ import android.content.Context
 import android.text.TextUtils
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
-import androidx.core.view.isNotEmpty
-import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.di.BlockedChannelDataEntryPoint
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
@@ -787,20 +784,7 @@ class Video {
             if (suggestions != null && suggestions.size > 1) {
                 val mediaItems = suggestions[1]?.mediaItems
                 val blockedChannelData = BlockedChannelDataEntryPoint.from(GlobalPreferencesEntryPoint.context())
-                val aiSListManager = AiSListEntryPoint.from(GlobalPreferencesEntryPoint.context())
                 nextVideo = mediaItems?.firstOrNull { item ->
-                    // TV cards carry only the channel name: its handle was looked up with the suggestions (see HiddenVideoResolver)
-                    val handle = item?.channelHandle ?: item?.let { Video.from(it) }?.let { video ->
-                        aiSListManager.getCachedHandle(
-                            AiSListManager.getLookupKey(video),
-                            AiSListFilterData.SECTION_SUGGESTIONS
-                        )
-                    }
-
-                    if (aiSListManager.isHidden(handle, AiSListFilterData.SECTION_SUGGESTIONS)) {
-                        return@firstOrNull false
-                    }
-
                     if (blockedChannelData.isEmpty) {
                         return@firstOrNull item?.videoId != null
                     }

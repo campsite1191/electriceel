@@ -26,7 +26,7 @@ class RadioListPreference(context: Context) : ListPreference(context) {
      */
     override fun getSummary(): CharSequence? = summaryText
 
-    fun setDisabled(entryValue: String) {
+    fun updateDisabled(entryValue: String) {
         disabled.add(entryValue)
     }
 
@@ -35,7 +35,7 @@ class RadioListPreference(context: Context) : ListPreference(context) {
     /**
      * Only a line of text: it has no radio button and can't be focused or chosen (e.g. why the HDR formats are missing)
      */
-    fun setNote(entryValue: String) {
+    fun updateNote(entryValue: String) {
         notes.add(entryValue)
     }
 
@@ -45,7 +45,7 @@ class RadioListPreference(context: Context) : ListPreference(context) {
      * A spinner at the end of the entry's row while the state is busy, e.g. "Subtitles disabled" while subtitles are looked for
      * (see OptionItem#getBusyState). Its room is kept while it isn't.
      */
-    fun setBusyState(entryValue: String, state: BusyState) {
+    fun updateBusyState(entryValue: String, state: BusyState) {
         busyStates[entryValue] = state
     }
 

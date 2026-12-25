@@ -37,7 +37,7 @@ class SearchColumns(root: View, private val endColumn: List<View>) {
             resources.getDimensionPixelSize(R.dimen.settings_title_text_x) -
             resources.getDimensionPixelSize(R.dimen.settings_search_history_button_size) -
             resources.getDimensionPixelSize(R.dimen.settings_search_history_button_gap)
-        setWide(false)
+        updateWide(false)
 
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             root.post { follow() }
@@ -64,10 +64,10 @@ class SearchColumns(root: View, private val endColumn: List<View>) {
         val insets = ViewCompat.getRootWindowInsets(field)
         val isKeyboardShown = insets != null && insets.isVisible(WindowInsetsCompat.Type.ime())
         val isListShown = results.isVisible || empty.isVisible
-        setWide((field.hasFocus() && isKeyboardShown) || isListShown)
+        updateWide((field.hasFocus() && isKeyboardShown) || isListShown)
     }
 
-    private fun setWide(wide: Boolean) {
+    private fun updateWide(wide: Boolean) {
         val width = if (wide) this.wide else narrow
         fitHint(width)
 

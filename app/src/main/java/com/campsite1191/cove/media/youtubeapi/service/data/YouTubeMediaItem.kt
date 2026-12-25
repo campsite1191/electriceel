@@ -15,200 +15,200 @@ import com.campsite1191.cove.media.youtubeapi.common.models.items.VideoItem
 import com.campsite1191.cove.util.helpers.Helpers
 
 class YouTubeMediaItem : MediaItem {
-    private var mId: Int = 0
-    private var mTitle: String? = null
-    private var mSecondTitle: CharSequence? = null
-    private var mVideoId: String? = null
-    private var mChannelId: String? = null
-    private var mChannelHandle: String? = null
-    private var mPlaylistId: String? = null
-    private var mCardImageUrl: String? = null
-    private var mBackgroundImageUrl: String? = null
-    private var mContentType: String? = null
-    private var mIsLive: Boolean = false
-    private var mIsShorts: Boolean = false
-    private var mHasPortraitThumbnail: Boolean = false
-    private var mIsUpcoming: Boolean = false
-    private var mLengthText: String? = null
-    private var mBadgeText: String? = null
-    private var mProductionDate: String? = null
-    private var mWidth: Int = 0
-    private var mHeight: Int = 0
-    private var mAudioChannelConfig: String? = null
-    private var mPurchasePrice: String? = null
-    private var mRentalPrice: String? = null
-    private var mRatingStyle: Int = 0
-    private var mRatingScore: Double = 0.0
-    private var mMediaItemType: Int = 0
-    private var mPercentWatched: Int = -1
-    private var mStartTimeSeconds: Int = 0
-    private var mAuthor: String? = null
-    private var mVideoPreviewUrl: String? = null
-    private var mPlaylistIndex: Int = 0
-    private var mReloadPageKey: String? = null
-    private var mHasNewContent: Boolean = false
-    private var mFeedbackToken: String? = null
-    private var mParams: String? = null
-    private var mClickTrackingParams: String? = null
-    private var mIsMovie: Boolean = false
-    private var mIsShow: Boolean = false
-    private var mContentFlags: Int = 0
-    private var mMembersLabel: String? = null
-    private var mPublishedDate: Long = 0
-    private var mUpdatedDate: Long = 0
-    private var mDescription: String? = null
-    private var mViewCount: Int = 0
+    private var idValue: Int = 0
+    private var titleValue: String? = null
+    private var secondTitleValue: CharSequence? = null
+    private var videoIdValue: String? = null
+    private var channelIdValue: String? = null
+    private var channelHandleValue: String? = null
+    private var playlistIdValue: String? = null
+    private var cardImageUrlValue: String? = null
+    private var backgroundImageUrlValue: String? = null
+    private var contentTypeValue: String? = null
+    private var isLiveValue: Boolean = false
+    private var isShortsValue: Boolean = false
+    private var hasPortraitThumbnailValue: Boolean = false
+    private var isUpcomingValue: Boolean = false
+    private var lengthText: String? = null
+    private var badgeTextValue: String? = null
+    private var productionDateValue: String? = null
+    private var widthValue: Int = 0
+    private var heightValue: Int = 0
+    private var audioChannelConfigValue: String? = null
+    private var purchasePriceValue: String? = null
+    private var rentalPriceValue: String? = null
+    private var ratingStyleValue: Int = 0
+    private var ratingScoreValue: Double = 0.0
+    private var mediaItemType: Int = 0
+    private var percentWatchedValue: Int = -1
+    private var startTimeSecondsValue: Int = 0
+    private var authorValue: String? = null
+    private var videoPreviewUrlValue: String? = null
+    private var playlistIndexValue: Int = 0
+    private var reloadPageKeyValue: String? = null
+    private var hasNewContentValue: Boolean = false
+    private var feedbackTokenValue: String? = null
+    private var paramsValue: String? = null
+    private var clickTrackingParamsValue: String? = null
+    private var isMovieValue: Boolean = false
+    private var isShowValue: Boolean = false
+    private var contentFlagsValue: Int = 0
+    private var membersLabelValue: String? = null
+    private var publishedDateValue: Long = 0
+    private var updatedDateValue: Long = 0
+    private var descriptionValue: String? = null
+    private var viewCountValue: Int = 0
 
     override val id: Int get() {
-        if (mId == 0) {
-            mId = hashCode()
+        if (idValue == 0) {
+            idValue = hashCode()
         }
 
-        return mId
+        return idValue
     }
 
-    override val title: String? get() = mTitle
+    override val title: String? get() = titleValue
 
-    fun setTitle(title: String?) {
-        mTitle = title
+    fun updateTitle(title: String?) {
+        titleValue = title
     }
 
-    override val secondTitle: CharSequence? get() = mSecondTitle
+    override val secondTitle: CharSequence? get() = secondTitleValue
 
-    fun setSecondTitle(secondTitle: CharSequence?) {
-        mSecondTitle = secondTitle
+    fun updateSecondTitle(secondTitle: CharSequence?) {
+        secondTitleValue = secondTitle
     }
 
-    override val type: Int get() = mMediaItemType
+    override val type: Int get() = mediaItemType
 
-    override val cardImageUrl: String? get() = mCardImageUrl
+    override val cardImageUrl: String? get() = cardImageUrlValue
 
-    fun setCardImageUrl(cardImageUrl: String?) {
-        mCardImageUrl = cardImageUrl
+    fun updateCardImageUrl(cardImageUrl: String?) {
+        cardImageUrlValue = cardImageUrl
     }
 
-    override val backgroundImageUrl: String? get() = mBackgroundImageUrl
+    override val backgroundImageUrl: String? get() = backgroundImageUrlValue
 
-    override val videoId: String? get() = mVideoId
+    override val videoId: String? get() = videoIdValue
 
-    fun setVideoId(videoId: String?) {
-        mVideoId = videoId
+    fun updateVideoId(videoId: String?) {
+        videoIdValue = videoId
     }
 
-    override val contentType: String? get() = mContentType
+    override val contentType: String? get() = contentTypeValue
 
-    override val isLive: Boolean get() = mIsLive
+    override val isLive: Boolean get() = isLiveValue
 
-    fun setLive(isLive: Boolean) {
-        mIsLive = isLive
+    fun updateLive(isLive: Boolean) {
+        isLiveValue = isLive
     }
 
-    override val isUpcoming: Boolean get() = mIsUpcoming
+    override val isUpcoming: Boolean get() = isUpcomingValue
 
-    fun setUpcoming(isUpcoming: Boolean) {
-        mIsUpcoming = isUpcoming
+    fun updateUpcoming(isUpcoming: Boolean) {
+        isUpcomingValue = isUpcoming
     }
 
-    override val isShorts: Boolean get() = mIsShorts
+    override val isShorts: Boolean get() = isShortsValue
 
-    override val contentFlags: Int get() = mContentFlags
+    override val contentFlags: Int get() = contentFlagsValue
 
     /**
      * What the Hide content filters of its row found it to be (see YouTubeHelper.filterIfNeeded)
      */
-    fun setContentFlags(flags: Int) {
-        mContentFlags = flags
+    fun updateContentFlags(flags: Int) {
+        contentFlagsValue = flags
     }
 
-    override fun hasPortraitThumbnail(): Boolean = mHasPortraitThumbnail
+    override fun hasPortraitThumbnail(): Boolean = hasPortraitThumbnailValue
 
     override val isDateMissing: Boolean get() = false
 
-    override val isMovie: Boolean get() = mIsMovie
+    override val isMovie: Boolean get() = isMovieValue
 
-    override val isShow: Boolean get() = mIsShow
+    override val isShow: Boolean get() = isShowValue
 
-    override val membersLabel: String? get() = mMembersLabel
+    override val membersLabel: String? get() = membersLabelValue
 
-    override val width: Int get() = mWidth
+    override val width: Int get() = widthValue
 
-    override val height: Int get() = mHeight
+    override val height: Int get() = heightValue
 
-    override val audioChannelConfig: String get() = mAudioChannelConfig ?: ""
+    override val audioChannelConfig: String get() = audioChannelConfigValue ?: ""
 
-    override val purchasePrice: String get() = mPurchasePrice ?: ""
+    override val purchasePrice: String get() = purchasePriceValue ?: ""
 
-    override val rentalPrice: String get() = mRentalPrice ?: ""
+    override val rentalPrice: String get() = rentalPriceValue ?: ""
 
-    override val ratingStyle: Int get() = mRatingStyle
+    override val ratingStyle: Int get() = ratingStyleValue
 
-    override val ratingScore: Double get() = mRatingScore
+    override val ratingScore: Double get() = ratingScoreValue
 
-    override val productionDate: String? get() = mProductionDate
+    override val productionDate: String? get() = productionDateValue
 
-    override val durationMs: Long get() = ServiceHelper.timeTextToMillis(mLengthText)
+    override val durationMs: Long get() = ServiceHelper.timeTextToMillis(lengthText)
 
-    override val channelId: String? get() = mChannelId
+    override val channelId: String? get() = channelIdValue
 
-    fun setChannelId(channelId: String?) {
-        mChannelId = channelId
+    fun updateChannelId(channelId: String?) {
+        channelIdValue = channelId
     }
 
-    override val channelHandle: String? get() = mChannelHandle
+    override val channelHandle: String? get() = channelHandleValue
 
-    override val playlistId: String? get() = mPlaylistId
+    override val playlistId: String? get() = playlistIdValue
 
-    fun setPlaylistId(playlistId: String?) {
-        mPlaylistId = playlistId
+    fun updatePlaylistId(playlistId: String?) {
+        playlistIdValue = playlistId
     }
 
-    override val params: String? get() = mParams
+    override val params: String? get() = paramsValue
 
-    fun setParams(params: String?) {
+    fun updateParams(params: String?) {
         if (params != null) {
-            mParams = params
+            paramsValue = params
         }
     }
 
-    override val percentWatched: Int get() = mPercentWatched
+    override val percentWatched: Int get() = percentWatchedValue
 
-    fun setPercentWatched(percentWatched: Int) {
-        mPercentWatched = percentWatched
+    fun updatePercentWatched(percentWatched: Int) {
+        percentWatchedValue = percentWatched
     }
 
-    override val startTimeSeconds: Int get() = mStartTimeSeconds
+    override val startTimeSeconds: Int get() = startTimeSecondsValue
 
-    override val author: String? get() = mAuthor
+    override val author: String? get() = authorValue
 
-    fun setAuthor(author: String?) {
-        mAuthor = author
+    fun updateAuthor(author: String?) {
+        authorValue = author
     }
 
-    override val badgeText: String? get() = mBadgeText
+    override val badgeText: String? get() = badgeTextValue
 
-    fun setBadgeText(badgeText: String?) {
-        mBadgeText = badgeText
+    fun updateBadgeText(badgeText: String?) {
+        badgeTextValue = badgeText
     }
 
-    override fun hasNewContent(): Boolean = mHasNewContent
+    override fun hasNewContent(): Boolean = hasNewContentValue
 
-    override val videoPreviewUrl: String? get() = mVideoPreviewUrl
+    override val videoPreviewUrl: String? get() = videoPreviewUrlValue
 
-    fun setVideoPreviewUrl(videoPreviewUrl: String?) {
-        mVideoPreviewUrl = videoPreviewUrl
+    fun updateVideoPreviewUrl(videoPreviewUrl: String?) {
+        videoPreviewUrlValue = videoPreviewUrl
     }
 
-    override val playlistIndex: Int get() = mPlaylistIndex
+    override val playlistIndex: Int get() = playlistIndexValue
 
-    override val feedbackToken: String? get() = mFeedbackToken
+    override val feedbackToken: String? get() = feedbackTokenValue
 
     override val feedbackToken2: String? get() = null
 
     override val feedbackEndpoint: FeedbackEndpoint? get() = null
 
-    override fun hasUploads(): Boolean = mReloadPageKey != null
+    override fun hasUploads(): Boolean = reloadPageKeyValue != null
 
-    override val clickTrackingParams: String? get() = mClickTrackingParams
+    override val clickTrackingParams: String? get() = clickTrackingParamsValue
 
     override val searchQuery: String? get() = null
 
@@ -217,43 +217,43 @@ class YouTubeMediaItem : MediaItem {
             return
         }
 
-        mTitle = metadata.title
-        mSecondTitle = metadata.secondTitle
-        mChannelId = metadata.channelId
-        mParams = metadata.params
+        titleValue = metadata.title
+        secondTitleValue = metadata.secondTitle
+        channelIdValue = metadata.channelId
+        paramsValue = metadata.params
     }
 
-    override val reloadPageKey: String? get() = mReloadPageKey
+    override val reloadPageKey: String? get() = reloadPageKeyValue
 
-    fun setReloadPageKey(reloadPageKey: String?) {
-        mReloadPageKey = reloadPageKey
+    fun updateReloadPageKey(reloadPageKey: String?) {
+        reloadPageKeyValue = reloadPageKey
     }
 
     override fun toString(): String = String.format(
-        "%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s", mReloadPageKey, mTitle, mSecondTitle, mCardImageUrl, mVideoId,
-        mPlaylistId, mChannelId, mMediaItemType
+        "%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s", reloadPageKeyValue, titleValue, secondTitleValue, cardImageUrlValue, videoIdValue,
+        playlistIdValue, channelIdValue, mediaItemType
     )
 
     override fun equals(obj: Any?): Boolean {
         if (obj is YouTubeMediaItem) {
-            val videoId = mVideoId
+            val videoId = videoIdValue
             if (videoId != null) {
-                return videoId == obj.mVideoId
+                return videoId == obj.videoIdValue
             }
 
-            val playlistId = mPlaylistId
+            val playlistId = playlistIdValue
             if (playlistId != null) {
-                return playlistId == obj.mPlaylistId
+                return playlistId == obj.playlistIdValue
             }
 
-            val channelId = mChannelId
+            val channelId = channelIdValue
             if (channelId != null) {
-                return channelId == obj.mChannelId
+                return channelId == obj.channelIdValue
             }
 
-            val reloadPageKey = mReloadPageKey
+            val reloadPageKey = reloadPageKeyValue
             if (reloadPageKey != null) {
-                return reloadPageKey == obj.mReloadPageKey
+                return reloadPageKey == obj.reloadPageKeyValue
             }
         }
 
@@ -266,28 +266,28 @@ class YouTubeMediaItem : MediaItem {
         return if (hashCodeAny != -1) hashCodeAny else super.hashCode()
     }
 
-    override val publishedDate: Long get() = mPublishedDate
+    override val publishedDate: Long get() = publishedDateValue
 
-    fun setPublishedDate(publishedDate: Long) {
-        mPublishedDate = publishedDate
+    fun updatePublishedDate(publishedDate: Long) {
+        publishedDateValue = publishedDate
     }
 
-    fun getUpdatedDate(): Long = mUpdatedDate
+    val updatedDate: Long get() = updatedDateValue
 
-    fun setUpdatedDate(updatedDate: Long) {
-        mUpdatedDate = updatedDate
+    fun updateUpdatedDate(updatedDate: Long) {
+        updatedDateValue = updatedDate
     }
 
-    fun getDescription(): String? = mDescription
+    val description: String? get() = descriptionValue
 
-    fun setDescription(description: String?) {
-        mDescription = description
+    fun updateDescription(description: String?) {
+        descriptionValue = description
     }
 
-    fun getViewCount(): Int = mViewCount
+    val viewCountProp: Int get() = viewCountValue
 
-    fun setViewCount(views: Int) {
-        mViewCount = views
+    fun updateViewCount(views: Int) {
+        viewCountValue = views
     }
 
     companion object {
@@ -295,26 +295,26 @@ class YouTubeMediaItem : MediaItem {
             val mediaItem = from(item)
 
             // In case can't find a position of item inside browse playlist query. So using position inside group instead.
-            if (mediaItem != null && mediaItem.mPlaylistIndex == -1 && mediaItem.mPlaylistId != null) {
-                mediaItem.mPlaylistIndex = position
+            if (mediaItem != null && mediaItem.playlistIndexValue == -1 && mediaItem.playlistIdValue != null) {
+                mediaItem.playlistIndexValue = position
             }
 
             return mediaItem
         }
 
         fun from(item: ItemWrapper): YouTubeMediaItem? {
-            if (item.getVideoItem() != null) {
-                return from(item.getVideoItem()!!)
-            } else if (item.getMusicItem() != null) {
-                return from(item.getMusicItem()!!)
-            } else if (item.getChannelItem() != null) {
-                return from(item.getChannelItem()!!)
-            } else if (item.getPlaylistItem() != null) {
-                return from(item.getPlaylistItem()!!)
-            } else if (item.getRadioItem() != null) {
-                return from(item.getRadioItem()!!)
-            } else if (item.getTileItem() != null) {
-                return from(item.getTileItem()!!)
+            if (item.videoItem != null) {
+                return from(requireNotNull(item.videoItem))
+            } else if (item.musicItem != null) {
+                return from(requireNotNull(item.musicItem))
+            } else if (item.channelItem != null) {
+                return from(requireNotNull(item.channelItem))
+            } else if (item.playlistItem != null) {
+                return from(requireNotNull(item.playlistItem))
+            } else if (item.radioItem != null) {
+                return from(requireNotNull(item.radioItem))
+            } else if (item.tileItem != null) {
+                return from(requireNotNull(item.tileItem))
             }
 
             return null
@@ -323,45 +323,45 @@ class YouTubeMediaItem : MediaItem {
         fun from(item: TileItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
-            when (item.getContentType() ?: "") {
-                TileItem.CONTENT_TYPE_PLAYLIST -> video.mMediaItemType = MediaItem.TYPE_PLAYLIST
-                TileItem.CONTENT_TYPE_CHANNEL -> video.mMediaItemType = MediaItem.TYPE_CHANNEL
-                TileItem.CONTENT_TYPE_VIDEO -> video.mMediaItemType = MediaItem.TYPE_VIDEO
-                else -> video.mMediaItemType = MediaItem.TYPE_UNDEFINED
+            when (item.contentTypeProp ?: "") {
+                TileItem.CONTENT_TYPE_PLAYLIST -> video.mediaItemType = MediaItem.TYPE_PLAYLIST
+                TileItem.CONTENT_TYPE_CHANNEL -> video.mediaItemType = MediaItem.TYPE_CHANNEL
+                TileItem.CONTENT_TYPE_VIDEO -> video.mediaItemType = MediaItem.TYPE_VIDEO
+                else -> video.mediaItemType = MediaItem.TYPE_UNDEFINED
             }
 
-            video.mTitle = item.getTitle()
-            video.mSecondTitle = YouTubeHelper.createInfo(
-                item.getDescBadgeText(), // Mostly it's a 4K label
-                item.getUserName(),
-                item.getPublishedTime(),
-                item.getViewCountText(),
-                item.getUpcomingEventText()
+            video.titleValue = item.titleProp
+            video.secondTitleValue = YouTubeHelper.createInfo(
+                item.descBadgeText, // Mostly it's a 4K label
+                item.userName,
+                item.publishedTime,
+                item.viewCountTextProp,
+                item.upcomingEventTextProp
             )
-            video.mCardImageUrl = YouTubeHelper.findOptimalResThumbnailUrl(item.getThumbnails())
-            video.mBackgroundImageUrl = YouTubeHelper.findHighResThumbnailUrl(item.getThumbnails())
-            video.mProductionDate = item.getPublishedTime()
-            video.mVideoId = item.getVideoId()
-            video.mPlaylistId = item.getPlaylistId()
-            video.mParams = item.getPlaylistParams()
-            video.mPlaylistIndex = item.getPlaylistIndex()
-            video.mChannelId = item.getChannelId()
+            video.cardImageUrlValue = YouTubeHelper.findOptimalResThumbnailUrl(item.thumbnailsProp)
+            video.backgroundImageUrlValue = YouTubeHelper.findHighResThumbnailUrl(item.thumbnailsProp)
+            video.productionDateValue = item.publishedTime
+            video.videoIdValue = item.videoIdProp
+            video.playlistIdValue = item.playlistIdProp
+            video.paramsValue = item.playlistParams
+            video.playlistIndexValue = item.playlistIndex
+            video.channelIdValue = item.channelIdProp
             // TODO: time conversion doesn't take into account locale's specific delimiters
-            video.mLengthText = item.getBadgeText()
-            video.mBadgeText = item.getBadgeText()
-            video.mPercentWatched = item.getPercentWatched()
-            video.mStartTimeSeconds = item.getStartTimeSeconds()
-            video.mAuthor = item.getUserName()
-            video.mVideoPreviewUrl = item.getRichThumbnailUrl()
-            video.mIsLive = item.isLive()
-            video.mIsShorts = item.isShorts()
-            video.mHasPortraitThumbnail = YouTubeHelper.isPortrait(item.getThumbnails())
-            video.mIsUpcoming = item.isUpcoming()
-            video.mFeedbackToken = item.getFeedbackToken()
-            video.mClickTrackingParams = item.getClickTrackingParams()
-            video.mIsMovie = item.isMovie()
-            video.mIsShow = item.isShow()
-            video.mMembersLabel = item.getMembersLabel()
+            video.lengthText = item.badgeText
+            video.badgeTextValue = item.badgeText
+            video.percentWatchedValue = item.percentWatched
+            video.startTimeSecondsValue = item.startTimeSecondsProp
+            video.authorValue = item.userName
+            video.videoPreviewUrlValue = item.richThumbnailUrl
+            video.isLiveValue = item.isLive()
+            video.isShortsValue = item.isShorts()
+            video.hasPortraitThumbnailValue = YouTubeHelper.isPortrait(item.thumbnailsProp)
+            video.isUpcomingValue = item.isUpcoming()
+            video.feedbackTokenValue = item.feedbackTokenProp
+            video.clickTrackingParamsValue = item.clickTrackingParamsProp
+            video.isMovieValue = item.isMovie()
+            video.isShowValue = item.isShow()
+            video.membersLabelValue = item.membersLabelValue
 
             addCommonProps(video)
 
@@ -371,36 +371,36 @@ class YouTubeMediaItem : MediaItem {
         fun from(item: VideoItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
-            video.mMediaItemType = MediaItem.TYPE_VIDEO
-            video.mTitle = item.getTitle()
-            video.mSecondTitle = YouTubeHelper.createInfo(
-                item.getDescBadgeText(), // Mostly it's a 4K label
-                item.getUserName(),
-                item.getPublishedDate(),
-                item.getShortViewCountText() ?: item.getViewCountText(),
-                item.getUpcomingEventText()
+            video.mediaItemType = MediaItem.TYPE_VIDEO
+            video.titleValue = item.titleProp
+            video.secondTitleValue = YouTubeHelper.createInfo(
+                item.descBadgeText, // Mostly it's a 4K label
+                item.userName,
+                item.publishedDate,
+                item.shortViewCountTextProp ?: item.viewCountTextProp,
+                item.upcomingEventTextProp
             )
-            video.mCardImageUrl = YouTubeHelper.findOptimalResThumbnailUrl(item.getThumbnails())
-            video.mBackgroundImageUrl = YouTubeHelper.findHighResThumbnailUrl(item.getThumbnails())
-            video.mProductionDate = item.getPublishedDate()
-            video.mVideoId = item.getVideoId()
-            video.mPlaylistId = item.getPlaylistId()
-            video.mPlaylistIndex = item.getPlaylistIndex()
-            video.mChannelId = item.getChannelId()
-            video.mChannelHandle = ServiceHelper.extractChannelHandle(item.getCanonicalChannelUrl())
+            video.cardImageUrlValue = YouTubeHelper.findOptimalResThumbnailUrl(item.thumbnailsProp)
+            video.backgroundImageUrlValue = YouTubeHelper.findHighResThumbnailUrl(item.thumbnailsProp)
+            video.productionDateValue = item.publishedDate
+            video.videoIdValue = item.videoIdProp
+            video.playlistIdValue = item.playlistIdProp
+            video.playlistIndexValue = item.playlistIndex
+            video.channelIdValue = item.channelIdProp
+            video.channelHandleValue = ServiceHelper.extractChannelHandle(item.canonicalChannelUrl)
             // TODO: time conversion doesn't take into account locale specific delimiters
-            video.mLengthText = item.getLengthText() ?: item.getBadgeText()
-            video.mBadgeText = item.getBadgeText() ?: item.getLengthText()
-            video.mPercentWatched = item.getPercentWatched()
-            video.mStartTimeSeconds = item.getStartTimeSeconds()
-            video.mAuthor = Helpers.toString(item.getUserName())
-            video.mVideoPreviewUrl = item.getRichThumbnailUrl()
-            video.mIsLive = item.isLive()
-            video.mHasPortraitThumbnail = YouTubeHelper.isPortrait(item.getThumbnails())
-            video.mIsUpcoming = item.isUpcoming()
-            video.mFeedbackToken = item.getFeedbackToken()
-            video.mClickTrackingParams = item.getClickTrackingParams()
-            video.mMembersLabel = item.getMembersLabel()
+            video.lengthText = item.lengthTextProp ?: item.badgeText
+            video.badgeTextValue = item.badgeText ?: item.lengthTextProp
+            video.percentWatchedValue = item.percentWatched
+            video.startTimeSecondsValue = item.startTimeSecondsProp
+            video.authorValue = Helpers.toString(item.userName)
+            video.videoPreviewUrlValue = item.richThumbnailUrl
+            video.isLiveValue = item.isLive()
+            video.hasPortraitThumbnailValue = YouTubeHelper.isPortrait(item.thumbnailsProp)
+            video.isUpcomingValue = item.isUpcoming()
+            video.feedbackTokenValue = item.feedbackTokenProp
+            video.clickTrackingParamsValue = item.clickTrackingParamsProp
+            video.membersLabelValue = item.membersLabelValue
 
             addCommonProps(video)
 
@@ -410,25 +410,25 @@ class YouTubeMediaItem : MediaItem {
         fun from(item: MusicItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
-            video.mMediaItemType = MediaItem.TYPE_MUSIC
-            video.mTitle = item.getTitle()
-            video.mSecondTitle = YouTubeHelper.createInfo(
-                item.getUserName(),
-                item.getViewsAndPublished()
+            video.mediaItemType = MediaItem.TYPE_MUSIC
+            video.titleValue = item.titleProp
+            video.secondTitleValue = YouTubeHelper.createInfo(
+                item.userName,
+                item.viewsAndPublishedProp
             )
-            video.mCardImageUrl = YouTubeHelper.findOptimalResThumbnailUrl(item.getThumbnails())
-            video.mBackgroundImageUrl = YouTubeHelper.findHighResThumbnailUrl(item.getThumbnails())
-            video.mProductionDate = item.getViewsAndPublished()
-            video.mVideoId = item.getVideoId()
-            video.mPlaylistId = item.getPlaylistId()
-            video.mPlaylistIndex = item.getPlaylistIndex()
-            video.mChannelId = item.getChannelId()
+            video.cardImageUrlValue = YouTubeHelper.findOptimalResThumbnailUrl(item.thumbnailsProp)
+            video.backgroundImageUrlValue = YouTubeHelper.findHighResThumbnailUrl(item.thumbnailsProp)
+            video.productionDateValue = item.viewsAndPublishedProp
+            video.videoIdValue = item.videoIdProp
+            video.playlistIdValue = item.playlistIdProp
+            video.playlistIndexValue = item.playlistIndex
+            video.channelIdValue = item.channelIdProp
             // TODO: time conversion doesn't take into account locale specific delimiters
-            video.mLengthText = item.getLengthText()
-            video.mBadgeText = item.getLengthText()
-            video.mPercentWatched = item.getPercentWatched()
-            video.mAuthor = item.getUserName()
-            video.mVideoPreviewUrl = item.getRichThumbnailUrl()
+            video.lengthText = item.lengthTextProp
+            video.badgeTextValue = item.lengthTextProp
+            video.percentWatchedValue = item.percentWatched
+            video.authorValue = item.userName
+            video.videoPreviewUrlValue = item.richThumbnailUrl
 
             addCommonProps(video)
 
@@ -438,12 +438,12 @@ class YouTubeMediaItem : MediaItem {
         fun from(item: ChannelItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
-            video.mMediaItemType = MediaItem.TYPE_CHANNEL
-            video.mTitle = item.getTitle()
-            video.mSecondTitle = YouTubeHelper.createInfo(item.getSubscriberCountText())
-            video.mCardImageUrl = YouTubeHelper.findOptimalResThumbnailUrl(item.getThumbnails())
-            video.mBackgroundImageUrl = YouTubeHelper.findHighResThumbnailUrl(item.getThumbnails())
-            video.mChannelId = item.getChannelId()
+            video.mediaItemType = MediaItem.TYPE_CHANNEL
+            video.titleValue = item.titleProp
+            video.secondTitleValue = YouTubeHelper.createInfo(item.subscriberCountTextProp)
+            video.cardImageUrlValue = YouTubeHelper.findOptimalResThumbnailUrl(item.thumbnailsProp)
+            video.backgroundImageUrlValue = YouTubeHelper.findHighResThumbnailUrl(item.thumbnailsProp)
+            video.channelIdValue = item.channelIdProp
 
             addCommonProps(video)
 
@@ -453,13 +453,13 @@ class YouTubeMediaItem : MediaItem {
         fun from(item: RadioItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
-            video.mMediaItemType = MediaItem.TYPE_PLAYLIST
-            video.mTitle = item.getTitle()
-            video.mSecondTitle = YouTubeHelper.createInfo(item.getVideoCountText())
-            video.mCardImageUrl = YouTubeHelper.findOptimalResThumbnailUrl(item.getThumbnails())
-            video.mBackgroundImageUrl = YouTubeHelper.findHighResThumbnailUrl(item.getThumbnails())
-            video.mPlaylistId = item.getPlaylistId()
-            video.mVideoId = item.getVideoId()
+            video.mediaItemType = MediaItem.TYPE_PLAYLIST
+            video.titleValue = item.titleProp
+            video.secondTitleValue = YouTubeHelper.createInfo(item.videoCountTextProp)
+            video.cardImageUrlValue = YouTubeHelper.findOptimalResThumbnailUrl(item.thumbnailsProp)
+            video.backgroundImageUrlValue = YouTubeHelper.findHighResThumbnailUrl(item.thumbnailsProp)
+            video.playlistIdValue = item.playlistIdProp
+            video.videoIdValue = item.videoIdProp
 
             addCommonProps(video)
 
@@ -469,13 +469,13 @@ class YouTubeMediaItem : MediaItem {
         fun from(item: PlaylistItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
-            video.mMediaItemType = MediaItem.TYPE_PLAYLIST
-            video.mTitle = item.getTitle()
-            video.mSecondTitle = YouTubeHelper.createInfo(item.getVideoCountText())
-            video.mCardImageUrl = YouTubeHelper.findOptimalResThumbnailUrl(item.getThumbnails())
-            video.mBackgroundImageUrl = YouTubeHelper.findHighResThumbnailUrl(item.getThumbnails())
-            video.mPlaylistId = item.getPlaylistId()
-            video.mVideoId = item.getVideoId()
+            video.mediaItemType = MediaItem.TYPE_PLAYLIST
+            video.titleValue = item.titleProp
+            video.secondTitleValue = YouTubeHelper.createInfo(item.videoCountTextProp)
+            video.cardImageUrlValue = YouTubeHelper.findOptimalResThumbnailUrl(item.thumbnailsProp)
+            video.backgroundImageUrlValue = YouTubeHelper.findHighResThumbnailUrl(item.thumbnailsProp)
+            video.playlistIdValue = item.playlistIdProp
+            video.videoIdValue = item.videoIdProp
 
             addCommonProps(video)
 
@@ -484,14 +484,14 @@ class YouTubeMediaItem : MediaItem {
 
         private fun addCommonProps(video: YouTubeMediaItem) {
             // video.mId = createId(video);
-            video.mContentType = "video/mp4"
-            video.mWidth = 1280
-            video.mHeight = 720
-            video.mAudioChannelConfig = "2.0"
-            video.mPurchasePrice = "\$5.99"
-            video.mRentalPrice = "\$4.99"
-            video.mRatingStyle = 5
-            video.mRatingScore = 4.0
+            video.contentTypeValue = "video/mp4"
+            video.widthValue = 1280
+            video.heightValue = 720
+            video.audioChannelConfigValue = "2.0"
+            video.purchasePriceValue = "\$5.99"
+            video.rentalPriceValue = "\$4.99"
+            video.ratingStyleValue = 5
+            video.ratingScoreValue = 4.0
         }
 
         fun fromString(spec: String?): MediaItem? {
@@ -512,14 +512,14 @@ class YouTubeMediaItem : MediaItem {
 
             val mediaItem = YouTubeMediaItem()
 
-            mediaItem.mReloadPageKey = Helpers.parseStr(split[0])
-            mediaItem.mTitle = Helpers.parseStr(split[1])
-            mediaItem.mSecondTitle = Helpers.parseStr(split[2])
-            mediaItem.mCardImageUrl = Helpers.parseStr(split[3])
-            mediaItem.mVideoId = Helpers.parseStr(split[4])
-            mediaItem.mPlaylistId = Helpers.parseStr(split[5])
-            mediaItem.mChannelId = Helpers.parseStr(split[6])
-            mediaItem.mMediaItemType = Helpers.parseInt(split[7])
+            mediaItem.reloadPageKeyValue = Helpers.parseStr(split[0])
+            mediaItem.titleValue = Helpers.parseStr(split[1])
+            mediaItem.secondTitleValue = Helpers.parseStr(split[2])
+            mediaItem.cardImageUrlValue = Helpers.parseStr(split[3])
+            mediaItem.videoIdValue = Helpers.parseStr(split[4])
+            mediaItem.playlistIdValue = Helpers.parseStr(split[5])
+            mediaItem.channelIdValue = Helpers.parseStr(split[6])
+            mediaItem.mediaItemType = Helpers.parseInt(split[7])
 
             return mediaItem
         }

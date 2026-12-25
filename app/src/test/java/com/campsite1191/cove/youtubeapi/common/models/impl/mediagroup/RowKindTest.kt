@@ -3,11 +3,11 @@ package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultTV
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getShelves
+import com.campsite1191.cove.media.youtubeapi.browse.gen.shelves
 import com.campsite1191.cove.media.youtubeapi.next.gen.ShelfRenderer
 import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResultContinuation
-import com.campsite1191.cove.media.youtubeapi.next.gen.getRowKind
-import com.campsite1191.cove.media.youtubeapi.next.gen.getShelves
+import com.campsite1191.cove.media.youtubeapi.next.gen.rowKind
+import com.campsite1191.cove.media.youtubeapi.next.gen.shelves
 import com.campsite1191.cove.util.TestHelpers
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -130,7 +130,7 @@ class RowKindTest {
 
     @Test
     fun emptyShelfHasNoKind() {
-        assertEquals(MediaGroup.ROW_KIND_NONE, ShelfRenderer(null, null, null, null, null, null).getRowKind())
+        assertEquals(MediaGroup.ROW_KIND_NONE, ShelfRenderer(null, null, null, null, null, null).rowKind)
     }
 
     private fun rows(json: JsonObject): JsonArray = json["contents"]!!.jsonObject["tvBrowseRenderer"]!!.jsonObject["content"]!!.jsonObject["tvSurfaceContentRenderer"]!!
@@ -163,11 +163,11 @@ class RowKindTest {
 
     private fun homeRows(path: String) = homeRows(path, isPath = true)
 
-    private fun homeRows(source: String, isPath: Boolean) = APP_JSON.decodeFromString<BrowseResultTV>(if (isPath) TestHelpers.readResource(source) else source).getShelves()!!
+    private fun homeRows(source: String, isPath: Boolean) = APP_JSON.decodeFromString<BrowseResultTV>(if (isPath) TestHelpers.readResource(source) else source).shelves!!
         .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
     private fun continuationRows(path: String) = APP_JSON.decodeFromString<WatchNextResultContinuation>(TestHelpers.readResource(path))
-        .getShelves()!!.filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
+        .shelves!!.filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
     private companion object {
         // Signed in TV responses. The rows of the pages of Home of one load, 4 tiles each, without their menus.

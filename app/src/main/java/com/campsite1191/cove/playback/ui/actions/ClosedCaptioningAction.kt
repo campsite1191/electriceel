@@ -18,6 +18,6 @@ class ClosedCaptioningAction(context: Context) :
         // Note, labels denote the action taken when clicked
         labels[TwoStateAction.INDEX_OFF] = context.getString(com.campsite1191.cove.R.string.lb_playback_controls_closed_captioning_enable)
         labels[TwoStateAction.INDEX_ON] = context.getString(com.campsite1191.cove.R.string.lb_playback_controls_closed_captioning_disable)
-        setLabels(labels)
+        updateLabels(labels)
     }
 }

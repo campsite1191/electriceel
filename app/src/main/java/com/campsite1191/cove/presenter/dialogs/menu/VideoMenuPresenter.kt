@@ -2,7 +2,6 @@ package com.campsite1191.cove.presenter.dialogs.menu
 
 import android.content.Context
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -66,14 +65,14 @@ import kotlinx.coroutines.flow.Flow
 @Singleton
 class VideoMenuPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mediaItemService: MediaItemService,
+    override val mediaItemService: MediaItemService,
     private val dialogPresenter: AppDialogPresenter,
     private val notInterestedManager: NotInterestedManager,
     private val playlistOrderKeeper: PlaylistOrderKeeper,
-    private val serviceManager: MediaServiceManager,
+    override val serviceManager: MediaServiceManager,
     private val aiSListReportPresenter: AiSListReportPresenter,
     private val collaboratorsPresenter: CollaboratorsPresenter,
-    private val generalData: GeneralData,
+    override val generalData: GeneralData,
     private val hiddenVideosData: HiddenVideosData,
     private val blockedChannelData: BlockedChannelData,
     private val videoStateService: VideoStateService,
@@ -176,13 +175,13 @@ class VideoMenuPresenter @Inject constructor(
         initMenuMapping()
     }
 
-    override fun getVideo(): Video? = video
+    override val videoProp: Video? get() = video
 
-    override fun getMenu(): Int = menu
+    override val menuValue: Int get() = menu
 
-    override fun getDialogPresenter(): AppDialogPresenter = dialogPresenter
+    override val dialogPresenterValue: AppDialogPresenter get() = dialogPresenter
 
-    override fun getCallback(): VideoMenuCallback? = callback
+    override val callbackValue: VideoMenuCallback? get() = callback
 
     fun showMenu(video: Video?, callback: VideoMenuCallback?) {
         this.callback = callback
@@ -207,7 +206,7 @@ class VideoMenuPresenter @Inject constructor(
         updateEnabledMenuItems()
         addContextMenuProviders()
 
-        getServiceManager().authCheck(
+        serviceManager.authCheck(
             { bootstrapPrepareAndShowDialogSigned() },
             { prepareAndShowDialogUnsigned() }
         )
@@ -288,7 +287,7 @@ class VideoMenuPresenter @Inject constructor(
                 if (isInWatchLater && isWatchLaterPlaylist && callback != null) {
                     callback?.onItemAction(video, VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST)
                 }
-                getServiceManager().addRemoveFromWatchLaterPlaylist(
+                serviceManager.addRemoveFromWatchLaterPlaylist(
                     video,
                     !isInWatchLater
                 ) { error: Throwable? -> MessageHelpers.showLongMessage(context, ErrorMessages.describe(error)) }
@@ -326,7 +325,7 @@ class VideoMenuPresenter @Inject constructor(
         Coroutines.disposeActions(likeAction)
 
         likeAction = Coroutines.execute(
-            if (isLiked) mediaItemService.removeLikeObserve(item) else mediaItemService.setLikeObserve(item),
+            if (isLiked) mediaItemService.removeLikeObserve(item) else mediaItemService.updateLikeObserve(item),
             { error: Throwable? -> MessageHelpers.showLongMessage(context, ErrorMessages.describe(error)) },
             { MessageHelpers.showMessage(context, if (isLiked) R.string.action_like_unset else R.string.action_like) }
         )
@@ -429,14 +428,14 @@ class VideoMenuPresenter @Inject constructor(
 
         // Check view to allow open playlist in grid
         if (!video.hasPlaylist() ||
-            (getViewManager().topView == ChannelUploadsView::class.java && video.belongsToSamePlaylistGroup())
+            (viewManager.topView == ChannelUploadsView::class.java && video.belongsToSamePlaylistGroup())
         ) {
             return
         }
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.open_playlist)) {
-                ChannelUploadsEntryPoint.from(context!!).openChannel(video)
+                ChannelUploadsEntryPoint.from(requireNotNull(context)).openChannel(video)
             }
         )
     }
@@ -466,10 +465,10 @@ class VideoMenuPresenter @Inject constructor(
             return
         }
 
-        val uploads = ChannelUploadsEntryPoint.from(context!!)
+        val uploads = ChannelUploadsEntryPoint.from(requireNotNull(context))
         // The query of the results of its playlist shown, to change it. Not by the top view: this menu is on top.
         val query =
-            if (PlaylistSearch.getSearchablePlaylistId(video) == PlaylistSearch.getSearchablePlaylistId(uploads.getChannel())) {
+            if (PlaylistSearch.getSearchablePlaylistId(video) == PlaylistSearch.getSearchablePlaylistId(uploads.channelProp)) {
                 uploads.searchQuery
             } else {
                 null
@@ -525,7 +524,7 @@ class VideoMenuPresenter @Inject constructor(
         }
 
         // The query of the results shown, to change it
-        val query = browse.getSectionSearchQuery()
+        val query = browse.sectionSearchQuery
         val title = requireContext().getString(titleResId)
 
         dialogPresenter.appendSingleButton(
@@ -548,14 +547,14 @@ class VideoMenuPresenter @Inject constructor(
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.open_channel_uploads)) {
-                ChannelUploadsEntryPoint.from(context!!).openChannel(video)
+                ChannelUploadsEntryPoint.from(requireNotNull(context)).openChannel(video)
             }
         )
     }
 
     private fun appendNotInterestedButton() {
         val video = video ?: return
-        val feedbackEndpoint = getFeedbackEndpoint()
+        val feedbackEndpoint = feedbackEndpointValue
 
         val isSubscriptionsFeed = isSubscriptionsFeedCard()
 
@@ -649,7 +648,7 @@ class VideoMenuPresenter @Inject constructor(
      * subscription groups, which are of the channels' playlists.
      * Not the playlists: their video id is the first video's, so the feedback would be about it.
      */
-    private fun getFeedbackEndpoint(): FeedbackEndpoint? {
+    private val feedbackEndpointValue: FeedbackEndpoint? get() {
         val video = video ?: return null
         val mediaItem = video.mediaItem ?: return null
 
@@ -683,7 +682,7 @@ class VideoMenuPresenter @Inject constructor(
 
     private fun appendNotRecommendChannelButton() {
         val video = video ?: return
-        val feedbackEndpoint = getFeedbackEndpoint()
+        val feedbackEndpoint = feedbackEndpointValue
         val mediaItem = video.mediaItem ?: return
 
         if (mediaItem.feedbackToken2 == null && feedbackEndpoint == null) {
@@ -906,7 +905,7 @@ class VideoMenuPresenter @Inject constructor(
         val group = video.group
         // A section is loaded again, for the videos to show or go. Search and the channel pages have them on their next load.
         val onChanged = if (group != null && group.section != null) {
-            Runnable { BrowseEntryPoint.from(context).refresh(false) }
+            { BrowseEntryPoint.from(context).refresh(false) }
         } else {
             null
         }
@@ -1026,10 +1025,10 @@ class VideoMenuPresenter @Inject constructor(
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.mark_as_watched)) {
-                getServiceManager().updateHistory(video, video.durationMs)
+                serviceManager.updateHistory(video, video.durationMs)
                 video.markFullyViewed()
                 videoStateService.save(State(video, video.durationMs))
-                Playlist.instance().sync(video)
+                Playlist.instance.sync(video)
                 dialogPresenter.closeDialog()
             }
         )
@@ -1091,7 +1090,7 @@ class VideoMenuPresenter @Inject constructor(
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.play_video)) {
-                PlaybackEntryPoint.from(context!!).openVideo(video)
+                PlaybackEntryPoint.from(requireNotNull(context)).openVideo(video)
                 dialogPresenter.closeDialog()
             }
         )
@@ -1130,7 +1129,7 @@ class VideoMenuPresenter @Inject constructor(
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.play_video_incognito)) {
                 video.incognito = true
-                PlaybackEntryPoint.from(context!!).openVideo(video)
+                PlaybackEntryPoint.from(requireNotNull(context)).openVideo(video)
                 dialogPresenter.closeDialog()
             }
         )
@@ -1149,7 +1148,7 @@ class VideoMenuPresenter @Inject constructor(
                 // The saved position isn't enough: a live stream drops it and opens at the live edge,
                 // and the video already in the player saves its own position over it on open.
                 video.pendingPosMs = VideoStateController.START_POSITION_MS
-                PlaybackEntryPoint.from(context!!).openVideo(video)
+                PlaybackEntryPoint.from(requireNotNull(context)).openVideo(video)
                 dialogPresenter.closeDialog()
             }
         )
@@ -1168,7 +1167,7 @@ class VideoMenuPresenter @Inject constructor(
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.play_as_regular_video)) {
-                PlaybackEntryPoint.from(context!!).openVideo(asRegularVideo(video))
+                PlaybackEntryPoint.from(requireNotNull(context)).openVideo(asRegularVideo(video))
                 dialogPresenter.closeDialog()
             }
         )
@@ -1200,7 +1199,7 @@ class VideoMenuPresenter @Inject constructor(
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(
                 requireContext().getString(
-                    if (video.isSynced || video.isSubscribed || (!getSignInService().isSigned() && video.channelId != null)) {
+                    if (video.isSynced || video.isSubscribed || (!signInService.isSigned() && video.channelId != null)) {
                         if (video.isSubscribed) R.string.unsubscribe_from_channel else R.string.subscribe_to_channel
                     } else {
                         R.string.subscribe_unsubscribe_from_channel
@@ -1211,14 +1210,14 @@ class VideoMenuPresenter @Inject constructor(
     }
 
     private fun appendReturnToBackgroundVideoButton() {
-        if (!isReturnToBackgroundVideoEnabled || !PlaybackEntryPoint.from(context!!).isRunningInBackground()) {
+        if (!isReturnToBackgroundVideoEnabled || !PlaybackEntryPoint.from(requireNotNull(context)).isRunningInBackground()) {
             return
         }
 
         dialogPresenter.appendSingleButton(
             // Assume that the Playback view already blocked and remembered.
             UiOptionItem.from(requireContext().getString(R.string.return_to_background_video)) {
-                getViewManager().startView(PlaybackView::class.java)
+                viewManager.startView(PlaybackView::class.java)
             }
         )
     }
@@ -1234,7 +1233,7 @@ class VideoMenuPresenter @Inject constructor(
             return
         }
 
-        val playlist = Playlist.instance()
+        val playlist = Playlist.instance
 
         // Remain ability to reorder already added video (e.g. move to the top)
         val all = playlist.all
@@ -1273,7 +1272,7 @@ class VideoMenuPresenter @Inject constructor(
             return
         }
 
-        val playlist = Playlist.instance()
+        val playlist = Playlist.instance
 
         if (!playlist.contains(video)) {
             return
@@ -1310,7 +1309,7 @@ class VideoMenuPresenter @Inject constructor(
             return
         }
 
-        val playlist = Playlist.instance()
+        val playlist = Playlist.instance
 
         if (Helpers.equals(playlist.next, video)) {
             return
@@ -1349,7 +1348,7 @@ class VideoMenuPresenter @Inject constructor(
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.action_playback_queue)) {
-                AppDialogUtil.showPlaybackQueueDialog(requireContext()) { video -> PlaybackEntryPoint.from(context!!).openVideo(video) }
+                AppDialogUtil.showPlaybackQueueDialog(requireContext()) { video -> PlaybackEntryPoint.from(requireNotNull(context)).openVideo(video) }
             }
         )
     }
@@ -1420,7 +1419,7 @@ class VideoMenuPresenter @Inject constructor(
         // Exclusion: channel item (can't be synced)
         // Note, regular items (from subscribed section etc) aren't contain channel id
         if (video.isSynced || video.isSubscribed || video.isChannel() ||
-            (!getSignInService().isSigned() && video.channelId != null)
+            (!signInService.isSigned() && video.channelId != null)
         ) {
             toggleSubscribe(video)
         } else {
@@ -1556,8 +1555,8 @@ class VideoMenuPresenter @Inject constructor(
         }
         areContextMenuProvidersAdded = true
 
-        for (provider in ContextMenuManager(requireContext()).getProviders()) {
-            if (provider.getMenuType() != ContextMenuProvider.MENU_TYPE_VIDEO) {
+        for (provider in ContextMenuManager(requireContext()).providersValue) {
+            if (provider.menuType != ContextMenuProvider.MENU_TYPE_VIDEO) {
                 continue
             }
             menuMapping[provider.id] = MenuAction({ appendContextMenuItem(provider) }, false)
@@ -1566,11 +1565,11 @@ class VideoMenuPresenter @Inject constructor(
 
     private fun appendContextMenuItem(provider: ContextMenuProvider) {
         val mainUIData = MainUIDataEntryPoint.from(requireContext())
-        val video = getVideo()
+        val video = videoProp
         if (mainUIData.isMenuItemEnabled(menu, provider.id) && provider.isEnabled(video)) {
             dialogPresenter.appendSingleButton(
-                UiOptionItem.from(requireContext().getString(provider.getTitleResId())) {
-                    provider.onClicked(checkNotNull(video), getCallback())
+                UiOptionItem.from(requireContext().getString(provider.titleResId)) {
+                    provider.onClicked(checkNotNull(video), callbackValue)
                 }
             )
         }

@@ -97,7 +97,7 @@ class SentenceSubtitles(context: Context) :
     /**
      * The player the renderer was built for: a change of the setting shows on its video at once
      */
-    fun setPlayer(player: ExoPlayer?) {
+    fun updatePlayer(player: ExoPlayer?) {
         this.player = player
     }
 
@@ -145,7 +145,7 @@ class SentenceSubtitles(context: Context) :
      * from the player. Null for none. The first's subtitles off show neither.<br></br>
      * Called on the main thread.
      */
-    fun setSecond(subtitle: Subtitle?) {
+    fun updateSecond(subtitle: Subtitle?) {
         // A sentencer of its own: the translations of a file into two languages have the same times (see Sentencer)
         val result = if (subtitle != null) Switch(subtitle, Sentencer()) else null
         secondSent = result
@@ -232,7 +232,7 @@ class SentenceSubtitles(context: Context) :
             if (second != null) {
                 val withSecond = ArrayList(cues)
 
-                for (cue in second.getCurrent().getCues(timeUs)) {
+                for (cue in second.current.getCues(timeUs)) {
                     withSecond.add(SecondSubtitles.secondCopy(cue))
                 }
 
@@ -244,7 +244,7 @@ class SentenceSubtitles(context: Context) :
             if (second == null) {
                 cues = first.getCues(timeUs)
             } else {
-                val secondSubtitle = second.getCurrent()
+                val secondSubtitle = second.current
 
                 val merged = merged
                 if (merged == null || mergedFirst !== first || mergedSecond !== secondSubtitle) {
@@ -469,7 +469,7 @@ class SentenceSubtitles(context: Context) :
             }
         }
 
-        fun getCurrent(): Subtitle {
+        val current: Subtitle get() {
             if (!source.isEnabled()) {
                 return original
             }
@@ -481,13 +481,13 @@ class SentenceSubtitles(context: Context) :
             return sentences ?: original
         }
 
-        override fun getNextEventTimeIndex(timeUs: Long): Int = getCurrent().getNextEventTimeIndex(timeUs)
+        override fun getNextEventTimeIndex(timeUs: Long): Int = current.getNextEventTimeIndex(timeUs)
 
-        override fun getEventTimeCount(): Int = getCurrent().eventTimeCount
+        override fun getEventTimeCount(): Int = current.eventTimeCount
 
-        override fun getEventTime(index: Int): Long = getCurrent().getEventTime(index)
+        override fun getEventTime(index: Int): Long = current.getEventTime(index)
 
-        override fun getCues(timeUs: Long): List<Cue> = getCurrent().getCues(timeUs)
+        override fun getCues(timeUs: Long): List<Cue> = current.getCues(timeUs)
     }
 
     private companion object {

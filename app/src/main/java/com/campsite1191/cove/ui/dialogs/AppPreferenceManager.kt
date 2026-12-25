@@ -117,7 +117,7 @@ class AppPreferenceManager constructor(
             return
         }
 
-        val required = categoryOptions[0].getRequired()
+        val required = categoryOptions[0].required
 
         if (required == null || required.isEmpty() || required[0] == null) {
             return
@@ -169,13 +169,13 @@ class AppPreferenceManager constructor(
 
         initDialogPreference(category, pref)
 
-        val categoryOptions = category.options!!
+        val categoryOptions = requireNotNull(category.options)
         val size = categoryOptions.size
         val titles = arrayOfNulls<CharSequence>(size)
         val values = arrayOfNulls<CharSequence>(size)
 
         for (i in 0 until size) {
-            titles[i] = categoryOptions[i].getTitle()
+            titles[i] = categoryOptions[i].titleProp
             values[i] = i.toString()
         }
 
@@ -211,7 +211,7 @@ class AppPreferenceManager constructor(
     private fun createLongTextPreference(category: OptionCategory): Preference {
         val pref = StringListPreference(context)
 
-        pref.dialogMessage = category.options!![0].getTitle()
+        pref.dialogMessage = requireNotNull(category.options)[0].titleProp
         pref.isLinkified = category.isLinkified
 
         initMultiSelectListPreference(category, pref)
@@ -222,8 +222,8 @@ class AppPreferenceManager constructor(
     private fun createChatPreference(category: OptionCategory): Preference {
         val pref = ChatPreference(context)
 
-        val optionItem = category.options!![0]
-        pref.chatReceiver = optionItem.getChatReceiver()
+        val optionItem = requireNotNull(category.options)[0]
+        pref.chatReceiver = optionItem.chatReceiver
 
         initDialogPreference(category, pref)
 
@@ -233,8 +233,8 @@ class AppPreferenceManager constructor(
     private fun createCommentsPreference(category: OptionCategory): Preference {
         val pref = CommentsPreference(context)
 
-        val optionItem = category.options!![0]
-        pref.commentsReceiver = optionItem.getCommentsReceiver()
+        val optionItem = requireNotNull(category.options)[0]
+        pref.commentsReceiver = optionItem.commentsReceiver
 
         initDialogPreference(category, pref)
         // The line under the title (see CommentsPreferenceDialogFragment)
@@ -251,15 +251,15 @@ class AppPreferenceManager constructor(
             val item = categoryOptions[0]
             val preference = ButtonPreference(context)
             preference.isPersistent = false
-            preference.title = item.getTitle()
+            preference.title = item.titleProp
             // A second line in a smaller font, e.g. why the button is greyed out
-            preference.summary = item.getDescription()
+            preference.summary = item.description
             // E.g. a channel's avatar
-            item.getIconUrl()?.let { preference.setAvatarUrl(it) }
+            item.iconUrl?.let { preference.updateAvatarUrl(it) }
             // Changed while it's shown, e.g. a check's results as they come: the row's bound again, in place
-            item.setOnDescriptionChange { preference.summary = item.getDescription() }
+            item.updateOnDescriptionChange { preference.summary = item.description }
             // Its work running (e.g. Check for updates): a spinner at the end of the row
-            item.getBusyState()?.let { preference.setBusyState(it) }
+            item.busyState?.let { preference.updateBusyState(it) }
             preference.isEnabled = item.isEnabled()
             // A line of text (e.g. a server's address): in the colours of a row, but it can't be focused or pressed
             preference.isSelectable = !item.isNote()
@@ -281,17 +281,17 @@ class AppPreferenceManager constructor(
         if (categoryOptions != null && categoryOptions.size == 1) {
             val item = categoryOptions[0]
             // A description in a fixed number of lines: the rows below don't move when it changes
-            val preference: Preference = if (item.getSummaryLines() > 0) {
-                FixedLinesSwitchPreference(context, item.getSummaryLines())
+            val preference: Preference = if (item.summaryLines > 0) {
+                FixedLinesSwitchPreference(context, item.summaryLines)
             } else {
                 SwitchPreference(context)
             }
             preference.isPersistent = false
-            preference.title = item.getTitle()
+            preference.title = item.titleProp
             // A second line in a smaller font, as on a button
-            preference.summary = item.getDescription()
+            preference.summary = item.description
             // Changed while it's shown (e.g. a status): the row's bound again, in place, as a button's
-            item.setOnDescriptionChange { preference.summary = item.getDescription() }
+            item.updateOnDescriptionChange { preference.summary = item.description }
             preference.setDefaultValue(item.isSelected())
             preference.setOnPreferenceChangeListener { _, newValue ->
                 item.onSelect(newValue as Boolean)
@@ -312,23 +312,23 @@ class AppPreferenceManager constructor(
 
         initSingleSelectListPreference(category, pref)
 
-        for (item in category.options!!) {
+        for (item in requireNotNull(category.options)) {
             if (!item.isEnabled()) {
-                pref.setDisabled(item.toString())
+                pref.updateDisabled(item.toString())
             }
 
             if (item.isNote()) {
-                pref.setNote(item.toString())
+                pref.updateNote(item.toString())
             }
 
-            item.getBusyState()?.let { pref.setBusyState(item.toString(), it) }
+            item.busyState?.let { pref.updateBusyState(item.toString(), it) }
         }
 
         return pref
     }
 
     fun createCheckedListPreference(category: OptionCategory): Preference {
-        val categoryOptions = category.options!!
+        val categoryOptions = requireNotNull(category.options)
         val pref: MultiSelectListPreference = if (hasDependentItems(category)) {
             DependentListPreference(context)
         } else {
@@ -339,34 +339,34 @@ class AppPreferenceManager constructor(
 
         if (pref is DependentListPreference) {
             for (item in categoryOptions) {
-                item.getDisabledBy()?.let { pref.setDisabledBy(item.toString(), it.toString()) }
+                item.disabledBy?.let { pref.updateDisabledBy(item.toString(), it.toString()) }
 
                 if (!item.isEnabled()) {
-                    pref.setDisabled(item.toString())
+                    pref.updateDisabled(item.toString())
                 }
 
                 if (item.isNote()) {
-                    pref.setNote(item.toString())
+                    pref.updateNote(item.toString())
                 }
 
                 if (item.isSeparator()) {
-                    pref.setSeparator(item.toString())
+                    pref.updateSeparator(item.toString())
                 }
 
                 if (item.isLabel()) {
-                    pref.setLabel(item.toString())
+                    pref.updateLabel(item.toString())
                 }
 
                 if (item.isMenu()) {
                     // Stays unchecked, the list tells a change by the checked state
-                    pref.setMenu(item.toString()) { item.onSelect(false) }
+                    pref.updateMenu(item.toString()) { item.onSelect(false) }
                 }
 
                 if (item.isToggle()) {
-                    pref.setToggle(item.toString())
+                    pref.updateToggle(item.toString())
                 }
 
-                val radio = item.getRadio()
+                val radio = item.radio
 
                 if (radio != null) {
                     val radioValues = HashSet<String>()
@@ -378,7 +378,7 @@ class AppPreferenceManager constructor(
                     pref.setRadio(item.toString(), radioValues)
                 }
 
-                val selectAll = item.getSelectAll()
+                val selectAll = item.selectAll
 
                 if (selectAll != null) {
                     val allValues = HashSet<String>()
@@ -398,7 +398,7 @@ class AppPreferenceManager constructor(
     private fun initSingleSelectListPreference(category: OptionCategory, pref: ListPreference) {
         initDialogPreference(category, pref)
 
-        val categoryOptions = category.options!!
+        val categoryOptions = requireNotNull(category.options)
         val prefData = createListPreferenceData(categoryOptions)
 
         pref.entries = prefData.entries
@@ -411,7 +411,7 @@ class AppPreferenceManager constructor(
             for (optionItem in categoryOptions) {
                 if (newValue == optionItem.toString()) {
                     optionItem.onSelect(true)
-                    showValue(preference, optionItem.getTitle())
+                    showValue(preference, optionItem.titleProp)
                     break
                 }
             }
@@ -425,7 +425,7 @@ class AppPreferenceManager constructor(
     private fun initMultiSelectListPreference(category: OptionCategory, pref: MultiSelectListPreference) {
         initDialogPreference(category, pref)
 
-        val categoryOptions = category.options!!
+        val categoryOptions = requireNotNull(category.options)
         val prefData = createListPreferenceData(categoryOptions)
 
         pref.entries = prefData.entries
@@ -462,17 +462,17 @@ class AppPreferenceManager constructor(
 
                     if (item.isSelected() != isSelected) {
                         if (isSelected) {
-                            val requiredItems = item.getRequired()
+                            val requiredItems = item.required
 
                             if (requiredItems != null) {
                                 for (requiredItem in requiredItems) {
                                     if (!requiredItem.isSelected()) {
-                                        MessageHelpers.showMessage(context, context.getString(com.campsite1191.cove.R.string.require_checked, requiredItem.getTitle()))
+                                        MessageHelpers.showMessage(context, context.getString(com.campsite1191.cove.R.string.require_checked, requiredItem.titleProp))
                                     }
                                 }
                             }
 
-                            val radioItems = item.getRadio()
+                            val radioItems = item.radio
 
                             if (radioItems != null) {
                                 for (radioItem in radioItems) {
@@ -513,7 +513,7 @@ class AppPreferenceManager constructor(
 
         for (item in items) {
             if (item.isSelected()) {
-                titles.add(item.getTitle()!!)
+                titles.add(requireNotNull(item.titleProp))
             }
         }
 
@@ -529,11 +529,11 @@ class AppPreferenceManager constructor(
         for (i in items.indices) {
             val optionItem = items[i]
 
-            var title = optionItem.getTitle()
+            var title = optionItem.titleProp
             val value = optionItem.toString()
 
             // Note, multi lists don't have individual (per item) descriptions. So, append description to title.
-            val description = optionItem.getDescription()
+            val description = optionItem.description
             if (description != null) {
                 title = TextUtils.concat(title, "\n", Utils.italic(description))
             }
@@ -575,9 +575,9 @@ class AppPreferenceManager constructor(
         }
 
         private fun hasDependentItems(category: OptionCategory): Boolean {
-            for (item in category.options!!) {
-                if (item.getDisabledBy() != null || !item.isEnabled() || item.isNote() || item.isSeparator() || item.isLabel() || item.isMenu() || item.isToggle() ||
-                    item.getRadio() != null || item.getSelectAll() != null
+            for (item in requireNotNull(category.options)) {
+                if (item.disabledBy != null || !item.isEnabled() || item.isNote() || item.isSeparator() || item.isLabel() || item.isMenu() || item.isToggle() ||
+                    item.radio != null || item.selectAll != null
                 ) {
                     return true
                 }
@@ -588,7 +588,7 @@ class AppPreferenceManager constructor(
 
         private fun hasSelectAllItem(items: List<OptionItem>): Boolean {
             for (item in items) {
-                if (item.getSelectAll() != null) {
+                if (item.selectAll != null) {
                     return true
                 }
             }
@@ -599,7 +599,7 @@ class AppPreferenceManager constructor(
         private fun titleOf(items: List<OptionItem>, value: String): CharSequence? {
             for (item in items) {
                 if (value == item.toString()) {
-                    return item.getTitle()
+                    return item.titleProp
                 }
             }
 

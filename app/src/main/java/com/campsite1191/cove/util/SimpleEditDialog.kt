@@ -14,6 +14,7 @@ import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import com.campsite1191.cove.R
 import com.campsite1191.cove.util.helpers.KeyHelpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
@@ -318,7 +319,7 @@ class SimpleEditDialog private constructor() {
          * Puts the clipboard's text in place of the selection, or at the cursor
          */
         private fun paste(context: Context?, editField: EditText, lineSeparator: String) {
-            val clipboard = context?.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            val clipboard = context?.let { ContextCompat.getSystemService(it, ClipboardManager::class.java) }
             val clip: ClipData? = clipboard?.primaryClip
             val text: CharSequence? = if (clip != null && clip.itemCount > 0) clip.getItemAt(0).coerceToText(context) else null
             val pasted = toOneLine(text, lineSeparator)

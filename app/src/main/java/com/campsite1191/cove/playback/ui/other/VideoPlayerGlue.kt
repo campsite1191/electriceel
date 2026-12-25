@@ -46,7 +46,6 @@ import com.campsite1191.cove.playback.ui.actions.VideoInfoAction
 import com.campsite1191.cove.playback.ui.actions.VideoLinksAction
 import com.campsite1191.cove.playback.ui.actions.VideoSpeedAction
 import com.campsite1191.cove.playback.ui.glue.Action
-import com.campsite1191.cove.playback.ui.glue.ArrayObjectAdapter
 import com.campsite1191.cove.playback.ui.glue.PlaybackControlsRow
 import com.campsite1191.cove.playback.ui.glue.PlaybackGlueHost
 import com.campsite1191.cove.playback.ui.glue.PlayerAdapter
@@ -98,8 +97,8 @@ open class VideoPlayerGlue(
     init {
         val thumbsUpAction = ThumbsUpAction(context)
         val thumbsDownAction = ThumbsDownAction(context)
-        thumbsUpAction.setBoundAction(thumbsDownAction)
-        thumbsDownAction.setBoundAction(thumbsUpAction)
+        thumbsUpAction.updateBoundAction(thumbsDownAction)
+        thumbsDownAction.updateBoundAction(thumbsUpAction)
         putAction(thumbsUpAction)
         putAction(thumbsDownAction)
 
@@ -124,7 +123,7 @@ open class VideoPlayerGlue(
         putAction(ClocksAction(context))
     }
 
-    override fun onCreatePrimaryActions(adapter: ArrayObjectAdapter) {
+    override fun onCreatePrimaryActions(adapter: MutableList<Any>) {
         val shownActions = getShownActions(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_TOP_ROW)
 
         // Order matters, super.onCreatePrimaryActions() will create the play / pause action.
@@ -153,14 +152,14 @@ open class VideoPlayerGlue(
         }
 
         // The others of the row, in their order
-        adapter.addAll(adapter.size(), shownActions)
+        adapter.addAll(adapter.size, shownActions)
     }
 
-    override fun onCreateSecondaryActions(adapter: ArrayObjectAdapter) {
+    override fun onCreateSecondaryActions(adapter: MutableList<Any>) {
         // Does nothing
         super.onCreateSecondaryActions(adapter)
 
-        adapter.addAll(adapter.size(), getShownActions(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_BOTTOM_ROW))
+        adapter.addAll(adapter.size, getShownActions(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_BOTTOM_ROW))
     }
 
     /**
@@ -296,7 +295,7 @@ open class VideoPlayerGlue(
         }
     }
 
-    fun getButtonState(buttonId: Int): Int = actions[buttonId]?.getIndex() ?: 0
+    fun getButtonState(buttonId: Int): Int = actions[buttonId]?.indexProp ?: 0
 
     /** The app-owned action with that id, shown or not (the shorts panel acts by id). */
     protected fun getPlaybackAction(actionId: Int): PlaybackAction? = actions[actionId]
@@ -306,15 +305,15 @@ open class VideoPlayerGlue(
 
         if (buttonState == -1) { // button disabled
             disablePlaybackAction(action)
-        } else if (action.getActionCount() > 0) {
+        } else if (action.actionCount > 0) {
             action.enabled = true
-            action.setIndex(buttonState)
+            action.updateIndex(buttonState)
             invalidatePlaybackAction(action)
 
             // TwoStateAction.setIndex(ON) turns its bound action OFF (like/dislike), so redraw that one too.
             // Without it a key remap (e.g. Channel Up/Down -> Like/Dislike) leaves both buttons drawn as on.
             if (action is TwoStateAction) {
-                invalidatePlaybackAction(action.getBoundAction())
+                invalidatePlaybackAction(action.boundActionValue)
             }
         }
     }
@@ -322,7 +321,7 @@ open class VideoPlayerGlue(
     /**
      * A collaboration's first two channels as a group, of the size of one avatar (see ChannelAvatars)
      */
-    fun setChannelIcons(iconUrls: List<String>?) {
+    fun updateChannelIcons(iconUrls: List<String>?) {
         val channelAction = actions[com.campsite1191.cove.R.id.action_channel] as ChannelAction?
 
         if (channelAction == null) {
@@ -337,7 +336,7 @@ open class VideoPlayerGlue(
             return
         }
 
-        val originIcon = channelAction.icon!!
+        val originIcon = requireNotNull(channelAction.icon)
 
         if (iconUrls.size > 1) {
             ChannelAvatars.loadGroup(
@@ -376,18 +375,17 @@ open class VideoPlayerGlue(
         invalidatePlaybackAction(channelAction)
     }
 
-    fun setNextTitle(title: CharSequence?) {
+    fun updateNextTitle(title: CharSequence?) {
         skipNextAction.label1 = title ?: context.getString(com.campsite1191.cove.R.string.lb_playback_controls_skip_next)
-        invalidateUi(skipNextAction)
     }
 
-    override fun setVideo(video: Video?) {
-        super.setVideo(video)
+    override fun updateVideo(video: Video?) {
+        super.updateVideo(video)
 
         // The comment count on the label of the comments button (shown on focus with the button tooltips)
         val chatAction = actions[com.campsite1191.cove.R.id.action_chat] as ChatAction?
 
-        if (video != null && chatAction != null && chatAction.setCount(video.commentCount)) {
+        if (video != null && chatAction != null && chatAction.updateCount(video.commentCount)) {
             invalidatePlaybackAction(chatAction)
         }
     }
@@ -445,7 +443,7 @@ open class VideoPlayerGlue(
                 invalidatePlaybackAction(playbackAction)
 
                 if (playbackAction is TwoStateAction) {
-                    invalidatePlaybackAction(playbackAction.getBoundAction())
+                    invalidatePlaybackAction(playbackAction.boundActionValue)
                 }
             }
 
@@ -463,10 +461,6 @@ open class VideoPlayerGlue(
             handled = true
         }
 
-        if (handled) {
-            invalidateUi(action)
-        }
-
         return handled
     }
 
@@ -475,7 +469,7 @@ open class VideoPlayerGlue(
             return false
         }
 
-        actionListener.onAction(action.id, action.getIndex())
+        actionListener.onAction(action.id, action.indexProp)
         return true
     }
 
@@ -499,52 +493,20 @@ open class VideoPlayerGlue(
             return false
         }
 
-        actionListener.onLongAction(action.id, action.getIndex())
+        actionListener.onLongAction(action.id, action.indexProp)
         return true
-    }
-
-    /**
-     * Properly handle ui changes of multi-action buttons
-     */
-    private fun invalidateUi(action: Action?) {
-        if (action != null) {
-            // Notify adapter of action changes to handle primary actions, such as, play/pause.
-            notifyActionChanged(
-                action,
-                getControlsRow().primaryActionsAdapter
-            )
-
-            // Notify adapter of action changes to handle secondary actions, such as, thumbs up/down and repeat.
-            notifyActionChanged(
-                action,
-                getControlsRow().secondaryActionsAdapter
-            )
-        }
     }
 
     /** Mirrors the app-owned action into the classic row's bridge, then redraws it. */
     protected open fun invalidatePlaybackAction(action: PlaybackAction?) {
         if (action != null) {
-            val leanbackAction = leanbackActions[action.id]
-            if (leanbackAction != null) {
-                leanbackAction.sync()
-                invalidateUi(leanbackAction)
-            }
-        }
-    }
-
-    private fun notifyActionChanged(action: Action, adapter: ArrayObjectAdapter?) {
-        if (adapter != null) {
-            val index = adapter.indexOf(action)
-            if (index >= 0) {
-                adapter.notifyArrayItemRangeChanged(index, 1)
-            }
+            leanbackActions[action.id]?.sync()
         }
     }
 
     private fun findAction(keyCode: Int): Action? {
         var action: Action? = null
-        val controlsRow = getControlsRow()
+        val controlsRow = controlsRowProp
 
         action = controlsRow.getActionForKeyCode(controlsRow.primaryActionsAdapter, keyCode)
             ?: controlsRow.getActionForKeyCode(controlsRow.secondaryActionsAdapter, keyCode)

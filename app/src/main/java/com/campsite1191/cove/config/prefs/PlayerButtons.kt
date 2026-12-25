@@ -8,7 +8,7 @@ import com.campsite1191.cove.R
  * [PlayerTweaksData.getPlayerButtonsOrder]). Not previous, play/pause and next: they're in no row, each player puts them
  * in the same place always.
  */
-object PlayerButtons {
+internal object PlayerButtons {
     /**
      * The player of the classic skin: two rows of buttons, under the progress bar
      */

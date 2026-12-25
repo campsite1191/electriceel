@@ -1,7 +1,5 @@
 package com.campsite1191.cove.playback.exoplayer.other
-
 import android.text.Spanned
-import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.text.Cue
 import androidx.media3.common.util.Util
@@ -13,6 +11,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
+
 /**
  * Subtitles one sentence at a time (see SentenceSubtitles): the sentences of a whole subtitle file, each shown in full from when
  * it starts to be said until the next one starts, or a little after it's said when a pause follows.<br></br>
@@ -23,7 +22,7 @@ import kotlin.math.min
  * Automatic captions without punctuation have no sentences to go by: they're cut at the pauses instead. A sentence too long to
  * read at a glance is cut too, at a pause, a comma or near its middle.
  */
-object Sentences {
+internal object Sentences {
     // About three lines at the default size (a line holds about 44 characters)
     private const val MAX_CHARS = 120
 

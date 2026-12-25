@@ -9,7 +9,7 @@ class ChatReceiverImpl : ChatReceiver {
         callback?.onChatItem(chatItem)
     }
 
-    override fun setCallback(callback: ChatReceiver.Callback?) {
+    override fun updateCallback(callback: ChatReceiver.Callback?) {
         this.callback = callback
     }
 }

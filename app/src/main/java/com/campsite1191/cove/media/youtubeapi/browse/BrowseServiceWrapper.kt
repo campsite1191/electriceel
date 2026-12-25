@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.browse
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
@@ -18,12 +17,12 @@ import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItem
 import java.text.Collator
 
 internal object BrowseServiceWrapper : BrowseService() {
-    override fun getSubscriptions(): MediaGroup? {
-        val subscriptions = super.getSubscriptions()
+    override val subscriptionsValue: MediaGroup? get() {
+        val subscriptions = super.subscriptionsValue
 
         // The channels kept on the device are the selected account's: not another's (see YouTubeSignInService.callAs)
-        if ((subscriptions == null || subscriptions.isEmpty()) && YouTubeSignInService.instance().isSelectedAccountCall) {
-            val channelIds = ChannelGroupServiceImpl.getSubscribedChannelIds()
+        if ((subscriptions == null || subscriptions.isEmpty()) && YouTubeSignInService.instance.isSelectedAccountCall) {
+            val channelIds = ChannelGroupServiceImpl.subscribedChannelIds
 
             return channelIds?.let { ChannelFeedService.getFeed(it.toList(), MediaGroup.TYPE_SUBSCRIPTIONS) }
         }
@@ -31,8 +30,8 @@ internal object BrowseServiceWrapper : BrowseService() {
         return subscriptions
     }
 
-    override fun getSubscribedChannelIds(): List<String>? {
-        val channelIds = if (YouTubeSignInService.instance().isSigned()) super.getSubscribedChannelIds() else null
+    override val subscribedChannelIds: List<String>? get() {
+        val channelIds = if (YouTubeSignInService.instance.isSigned()) super.subscribedChannelIds else null
 
         if (channelIds != null) {
             return channelIds
@@ -40,34 +39,34 @@ internal object BrowseServiceWrapper : BrowseService() {
 
         // Signed out, all of them are kept on the device. Signed in, the ones seen in the player (see WatchNextService.getMetadata).
         // Only the selected account's (see getSubscriptions).
-        return if (YouTubeSignInService.instance().isSelectedAccountCall) {
-            ChannelGroupServiceImpl.getSubscribedChannelIds()?.toList() ?: emptyList()
+        return if (YouTubeSignInService.instance.isSelectedAccountCall) {
+            ChannelGroupServiceImpl.subscribedChannelIds?.toList() ?: emptyList()
         } else {
             null
         }
     }
 
-    override fun getSubscribedChannels(): MediaGroup? {
+    override val subscribedChannels: MediaGroup? get() {
         // Backup channels ones
         // Add each channel on subscribe
-        return getCachedChannels(super.getSubscribedChannels())
+        return getCachedChannels(super.subscribedChannels)
     }
 
-    override fun getSubscribedChannelsByName(): MediaGroup? {
+    override val subscribedChannelsByName: MediaGroup? get() {
         // Backup channels ones
         // Add each channel on subscribe
-        return getCachedChannels(super.getSubscribedChannelsByName(), byName = true)
+        return getCachedChannels(super.subscribedChannelsByName, byName = true)
     }
 
-    override fun getSubscribedChannelsWithIds(): MediaGroup? {
+    override val subscribedChannelsWithIds: MediaGroup? get() {
         // The channels kept on the device have their ids
-        return getCachedChannels(super.getSubscribedChannelsWithIds())
+        return getCachedChannels(super.subscribedChannelsWithIds)
     }
 
-    override fun getSubscribedChannelsByNewContent(): MediaGroup? {
+    override val subscribedChannelsByNewContent: MediaGroup? get() {
         // Backup channels ones
         // Add each channel on subscribe
-        return getCachedChannels(super.getSubscribedChannelsByNewContent())
+        return getCachedChannels(super.subscribedChannelsByNewContent)
     }
 
     /**
@@ -76,7 +75,7 @@ internal object BrowseServiceWrapper : BrowseService() {
      */
     internal fun getCachedChannels(subscribedChannels: MediaGroup?, byName: Boolean = false): MediaGroup? {
         if (subscribedChannels == null || subscribedChannels.isEmpty()) {
-            val channelGroup = ChannelGroupServiceImpl.getSubscribedChannelGroup()
+            val channelGroup = ChannelGroupServiceImpl.subscribedChannelGroup
 
             return if (channelGroup.isEmpty()) {
                 null
@@ -91,14 +90,14 @@ internal object BrowseServiceWrapper : BrowseService() {
                     }
 
                     YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL_UPLOADS).apply {
-                        setMediaItems(
+                        updateMediaItems(
                             items?.map {
                                 YouTubeMediaItem().apply {
-                                    setTitle(it.title)
-                                    setSecondTitle(it.subtitle)
-                                    setChannelId(it.channelId)
-                                    setCardImageUrl(it.iconUrl)
-                                    setBadgeText(it.badge)
+                                    updateTitle(it.title)
+                                    updateSecondTitle(it.subtitle)
+                                    updateChannelId(it.channelId)
+                                    updateCardImageUrl(it.iconUrl)
+                                    updateBadgeText(it.badge)
                                 }
                             }
                         )
@@ -113,9 +112,9 @@ internal object BrowseServiceWrapper : BrowseService() {
         return subscribedChannels
     }
 
-    override fun getMyPlaylists(): MediaGroup? = getCachedPlaylists(super.getMyPlaylists())
+    override val myPlaylists: MediaGroup? get() = getCachedPlaylists(super.myPlaylists)
 
-    override fun getMyPlaylistsByLastEdited(): MediaGroup? = getCachedPlaylists(super.getMyPlaylistsByLastEdited(), byTitle = false)
+    override val myPlaylistsByLastEdited: MediaGroup? get() = getCachedPlaylists(super.myPlaylistsByLastEdited, byTitle = false)
 
     /**
      * YouTube's playlists and the ones kept on this device, separate playlists also when one of each has one title. Watch later and
@@ -123,37 +122,37 @@ internal object BrowseServiceWrapper : BrowseService() {
      * video was added to in the app first of all (see PlaylistOrder).
      */
     internal fun getCachedPlaylists(myPlaylists: MediaGroup?, byTitle: Boolean = true): MediaGroup? {
-        val playlistGroups = PlaylistGroupServiceImpl.getPlaylistGroups()
+        val playlistGroups = PlaylistGroupServiceImpl.playlistGroups
         if (playlistGroups.isNotEmpty()) {
             val result: MutableList<MediaItem> = myPlaylists?.mediaItems?.filterNotNull()?.toMutableList() ?: mutableListOf()
 
             playlistGroups.forEach { group ->
                 result.add(
                     YouTubeMediaItem().apply {
-                        setTitle(group.title)
-                        setCardImageUrl(group.items?.firstOrNull()?.iconUrl ?: group.iconUrl)
-                        setPlaylistId(group.id)
-                        setChannelId(group.id)
+                        updateTitle(group.title)
+                        updateCardImageUrl(group.items?.firstOrNull()?.iconUrl ?: group.iconUrl)
+                        updatePlaylistId(group.id)
+                        updateChannelId(group.id)
                         // reloadPageKey = group.getId()
-                        setBadgeText(group.badge ?: "${group.items.size} videos")
+                        updateBadgeText(group.badge ?: "${group.items.size} videos")
                     }
                 )
             }
 
             return YouTubeMediaGroup(myPlaylists?.type ?: MediaGroup.TYPE_USER_PLAYLISTS).apply {
-                setMediaItems(if (byTitle) PlaylistOrder.sort(result) else sortByEdit(result, playlistGroups))
+                updateMediaItems(if (byTitle) PlaylistOrder.sort(result) else sortByEdit(result, playlistGroups))
             }
         }
 
         // YouTube's alone: its first page, the next ones as YouTube gives them (see BaseMediaGroup)
         if (!byTitle && myPlaylists is BaseMediaGroup) {
-            myPlaylists.setMediaItems(sortByEdit(myPlaylists.mediaItems?.filterNotNull().orEmpty(), playlistGroups))
+            myPlaylists.updateMediaItems(sortByEdit(myPlaylists.mediaItems?.filterNotNull().orEmpty(), playlistGroups))
         }
 
         return myPlaylists
     }
 
-    private fun sortByEdit(playlists: List<MediaItem>, playlistGroups: List<ItemGroup>): List<MediaItem> = PlaylistOrder.sortByEdit(playlists, PlaylistServiceWrapper.instance().lastAdded, playlistGroups.mapTo(HashSet()) { it.id })
+    private fun sortByEdit(playlists: List<MediaItem>, playlistGroups: List<ItemGroup>): List<MediaItem> = PlaylistOrder.sortByEdit(playlists, PlaylistServiceWrapper.instance.lastAdded, playlistGroups.mapTo(HashSet()) { it.id })
 
     override fun getGroup(reloadPageKey: String, type: Int, title: String?): MediaGroup? = super.getGroup(reloadPageKey, type, title) ?: getCachedGroup(reloadPageKey, type)
 
@@ -162,9 +161,9 @@ internal object BrowseServiceWrapper : BrowseService() {
 
         // Signed out, the page is a visitor's, never subscribed: the subscriptions are the channels kept on the device
         // (see ActionsServiceWrapper.subscribe)
-        if (channelId != null && !YouTubeSignInService.instance().isSigned()) {
-            val isSubscribed = ChannelGroupServiceImpl.getSubscribedChannelIds()?.contains(channelId) == true
-            channel?.first?.forEach { (it as? BaseMediaGroup)?.setChannelSubscribed(isSubscribed) }
+        if (channelId != null && !YouTubeSignInService.instance.isSigned()) {
+            val isSubscribed = ChannelGroupServiceImpl.subscribedChannelIds?.contains(channelId) == true
+            channel?.first?.forEach { (it as? BaseMediaGroup)?.updateChannelSubscribed(isSubscribed) }
         }
 
         return channel
@@ -180,7 +179,7 @@ internal object BrowseServiceWrapper : BrowseService() {
         if (PlaylistServiceWrapper.isCachedPlaylist(playlistId)) {
             // An empty one has no group (see getCachedGroup): it has nothing to find, it didn't fail
             return getCachedGroup(playlistId, MediaGroup.TYPE_CHANNEL_UPLOADS, isRefreshed = false)
-                ?: YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL_UPLOADS).apply { setMediaItems(emptyList()) }
+                ?: YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL_UPLOADS).apply { updateMediaItems(emptyList()) }
         }
 
         return super.getPlaylistVideos(playlistId) ?: getCachedGroup(playlistId, MediaGroup.TYPE_CHANNEL_UPLOADS, isRefreshed = false)
@@ -200,24 +199,24 @@ internal object BrowseServiceWrapper : BrowseService() {
             val nowMs = System.currentTimeMillis()
 
             return YouTubeMediaGroup(type).apply {
-                setTitle(group.title)
+                updateTitle(group.title)
                 isKeptOnDevice = true
-                setMediaItems(
+                updateMediaItems(
                     group.items?.map {
                         val itemDetails = it.videoId?.let { id -> details[id] }
 
                         YouTubeMediaItem().apply {
-                            setTitle(it.title)
-                            setSecondTitle(PlaylistItemInfo.getSecondTitle(it, itemDetails, nowMs))
+                            updateTitle(it.title)
+                            updateSecondTitle(PlaylistItemInfo.getSecondTitle(it, itemDetails, nowMs))
                             // The channel by itself, not read from the second line: that one may be the text it was saved with
                             // (e.g. "260 views • 2 minutes ago"), without it
-                            setAuthor(PlaylistItemInfo.getAuthor(it, itemDetails))
-                            setCardImageUrl(it.iconUrl)
-                            setVideoId(it.videoId)
-                            setChannelId(it.channelId)
+                            updateAuthor(PlaylistItemInfo.getAuthor(it, itemDetails))
+                            updateCardImageUrl(it.iconUrl)
+                            updateVideoId(it.videoId)
+                            updateChannelId(it.channelId)
                             // Its id now: an edit of the playlist is kept here (see PlaylistServiceWrapper.isCachedPlaylist)
-                            setPlaylistId(group.id)
-                            setBadgeText(it.badge)
+                            updatePlaylistId(group.id)
+                            updateBadgeText(it.badge)
                         }
                     }
                 )

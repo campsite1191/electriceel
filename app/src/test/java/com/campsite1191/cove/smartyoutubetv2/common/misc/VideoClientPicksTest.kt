@@ -23,20 +23,20 @@ class VideoClientPicksTest {
 
     @Before
     fun setUp() {
-        VideoClientPicks.resetForTesting(getContext(), VideoClientPicks.Clock { mNow.get() })
+        VideoClientPicks.resetForTesting(contextValue, VideoClientPicks.Clock { mNow.get() })
     }
 
     @After
     fun tearDown() {
-        VideoClientPicks.resetForTesting(getContext(), null)
+        VideoClientPicks.resetForTesting(contextValue, null)
     }
 
     @Test
     fun aVideoMovedIsAskedOfItsClient() {
-        VideoClientPicks.remember(getContext(), "t4P-Axqv6GA", "TV_SAMSUNG")
+        VideoClientPicks.remember(contextValue, "t4P-Axqv6GA", "TV_SAMSUNG")
 
-        assertEquals("TV_SAMSUNG", VideoClientPicks.get(getContext(), "t4P-Axqv6GA"))
-        assertNull(VideoClientPicks.get(getContext(), "another"))
+        assertEquals("TV_SAMSUNG", VideoClientPicks.get(contextValue, "t4P-Axqv6GA"))
+        assertNull(VideoClientPicks.get(contextValue, "another"))
     }
 
     /**
@@ -44,37 +44,37 @@ class VideoClientPicksTest {
      */
     @Test
     fun aClientThatFailedItIsForgotten() {
-        VideoClientPicks.remember(getContext(), "Hf-CqpBeDs0", "TV_SAMSUNG")
-        VideoClientPicks.remember(getContext(), "another", "VISIONOS")
+        VideoClientPicks.remember(contextValue, "Hf-CqpBeDs0", "TV_SAMSUNG")
+        VideoClientPicks.remember(contextValue, "another", "VISIONOS")
 
-        VideoClientPicks.forget(getContext(), "Hf-CqpBeDs0")
+        VideoClientPicks.forget(contextValue, "Hf-CqpBeDs0")
 
-        assertNull(VideoClientPicks.get(getContext(), "Hf-CqpBeDs0"))
-        assertEquals("VISIONOS", VideoClientPicks.get(getContext(), "another"))
+        assertNull(VideoClientPicks.get(contextValue, "Hf-CqpBeDs0"))
+        assertEquals("VISIONOS", VideoClientPicks.get(contextValue, "another"))
     }
 
     @Test
     fun aWeekOnItsForgotten() {
-        VideoClientPicks.remember(getContext(), "t4P-Axqv6GA", "TV_SAMSUNG")
+        VideoClientPicks.remember(contextValue, "t4P-Axqv6GA", "TV_SAMSUNG")
 
         mNow.addAndGet(VideoClientPicks.KEEP_MS + 1)
 
-        assertNull(VideoClientPicks.get(getContext(), "t4P-Axqv6GA"))
+        assertNull(VideoClientPicks.get(contextValue, "t4P-Axqv6GA"))
     }
 
     @Test
     fun theOldestIsLeftOut() {
         for (i in 0 until VideoClientPicks.MAX_VIDEOS) {
-            VideoClientPicks.remember(getContext(), "video$i", "TV_SAMSUNG")
+            VideoClientPicks.remember(contextValue, "video$i", "TV_SAMSUNG")
             mNow.incrementAndGet()
         }
 
-        VideoClientPicks.remember(getContext(), "newest", "VISIONOS")
+        VideoClientPicks.remember(contextValue, "newest", "VISIONOS")
 
-        assertNull(VideoClientPicks.get(getContext(), "video0"))
-        assertEquals("TV_SAMSUNG", VideoClientPicks.get(getContext(), "video1"))
-        assertEquals("VISIONOS", VideoClientPicks.get(getContext(), "newest"))
+        assertNull(VideoClientPicks.get(contextValue, "video0"))
+        assertEquals("TV_SAMSUNG", VideoClientPicks.get(contextValue, "video1"))
+        assertEquals("VISIONOS", VideoClientPicks.get(contextValue, "newest"))
     }
 
-    private fun getContext(): Context = RuntimeEnvironment.getApplication()
+    private val contextValue: Context get() = RuntimeEnvironment.getApplication()
 }

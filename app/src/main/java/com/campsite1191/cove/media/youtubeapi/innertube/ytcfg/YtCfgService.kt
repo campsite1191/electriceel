@@ -27,7 +27,7 @@ internal object YtCfgService {
      * For the X-Goog-Visitor-Id of an embedded client's request (see cachedEmbedVisitorData). Null before the flags are got, or when
      * their page named none.
      */
-    fun getCachedEmbedVisitorData(): String? = cachedEmbedVisitorData
+    val cachedEmbedVisitorDataValue: String? get() = cachedEmbedVisitorData
 
     /**
      * Kept, with the visitor of their page (see cachedEmbedVisitorData)
@@ -61,7 +61,7 @@ internal object YtCfgService {
         val ytCfgStr = RetrofitHelper.get(wrapper)
 
         // A page without a ytcfg is not an empty config
-        return Json.parseToJsonElement(ytCfgStr?.ytCfg!!).jsonObject
+        return Json.parseToJsonElement(requireNotNull(ytCfgStr?.ytCfg)).jsonObject
     }
 
     /**

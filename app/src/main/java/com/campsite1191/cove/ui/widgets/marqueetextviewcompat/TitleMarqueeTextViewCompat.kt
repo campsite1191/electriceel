@@ -18,7 +18,7 @@ class TitleMarqueeTextViewCompat(
     constructor(context: Context, attrs: AttributeSet?) : this(context, attrs, 0)
 
     constructor(context: Context) : this(context, null, 0)
-    private val updateMarqueeRunnable = Runnable { super.updateMarquee() }
+    private val updateMarqueeRunnable: Runnable = { super.updateMarquee() }
 
     init {
         init()

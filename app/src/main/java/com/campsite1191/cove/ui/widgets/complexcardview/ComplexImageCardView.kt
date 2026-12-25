@@ -1,5 +1,4 @@
 package com.campsite1191.cove.ui.widgets.complexcardview
-
 import android.animation.ObjectAnimator
 import android.content.Context
 import android.graphics.Canvas
@@ -20,6 +19,8 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.ViewUtil
 import kotlin.math.max
+import kotlin.properties.Delegates
+
 
 /**
  * The classic video card: the image (and its badge, progress and preview), the info area under it
@@ -29,15 +30,16 @@ import kotlin.math.max
  * image on top, the info area under it (shown with the card activated), both stacked vertically.
  */
 open class ComplexImageCardView : FrameLayout {
-    private lateinit var complexImageView: ComplexImageView
-    private lateinit var mainImageView: ImageView
-    private lateinit var infoField: RelativeLayout
-    private lateinit var titleView: TextView
-    private lateinit var contentView: TextView
+    private var complexImageView: ComplexImageView by Delegates.notNull()
+    @get:JvmName("mainImageViewField")
+    private var mainImageView: ImageView by Delegates.notNull()
+    private var infoField: RelativeLayout by Delegates.notNull()
+    private var titleView: TextView by Delegates.notNull()
+    private var contentView: TextView by Delegates.notNull()
     private var badgeImageView: ImageView? = null
     private var fadeInAnimator: ObjectAnimator? = null
     private var attachedToWindow = false
-    private val mainHandler = Handler(Looper.getMainLooper())
+    private val mainHandler = Handler.createAsync(Looper.getMainLooper())
     private var isCardTextAutoScrollEnabled = false
     private var isBadgeEnabled = false
     private var contentIsHidden = false
@@ -114,7 +116,7 @@ open class ComplexImageCardView : FrameLayout {
 
     private fun enableTextAnimation(view: TextView, enable: Boolean) {
         if (enable) {
-            val enableMarquee = Runnable { ViewUtil.enableMarquee(view) }
+            val enableMarquee: Runnable = { ViewUtil.enableMarquee(view) }
 
             mainHandler.postDelayed(enableMarquee, 1_000)
 
@@ -133,21 +135,21 @@ open class ComplexImageCardView : FrameLayout {
     /**
      * Sets the badge text.
      */
-    fun setBadgeText(text: String?) {
+    fun updateBadgeText(text: String?) {
         if (isBadgeEnabled) {
-            complexImageView.setBadgeText(text)
+            complexImageView.updateBadgeText(text)
         }
     }
 
-    fun setBadgeColor(color: Int) {
-        complexImageView.setBadgeColor(color)
+    fun updateBadgeColor(color: Int) {
+        complexImageView.updateBadgeColor(color)
     }
 
     /**
      * Sets the progress.
      */
-    fun setProgress(percent: Int) {
-        complexImageView.setProgress(percent)
+    fun changeProgress(percent: Int) {
+        complexImageView.changeProgress(percent)
     }
 
     override fun setSelected(selected: Boolean) {
@@ -192,15 +194,15 @@ open class ComplexImageCardView : FrameLayout {
         }
     }
 
-    fun setPreview(video: Video) {
-        complexImageView.setPreview(video)
+    fun updatePreview(video: Video) {
+        complexImageView.updatePreview(video)
     }
 
-    fun setMute(muted: Boolean) {
-        complexImageView.setMute(muted)
+    fun updateMute(muted: Boolean) {
+        complexImageView.updateMute(muted)
     }
 
-    fun setTitleLinesNum(lines: Int) {
+    fun updateTitleLinesNum(lines: Int) {
         if (lines <= 0) {
             return
         }
@@ -209,7 +211,7 @@ open class ComplexImageCardView : FrameLayout {
         titleView.setLines(lines)
     }
 
-    fun setContentLinesNum(lines: Int) {
+    fun updateContentLinesNum(lines: Int) {
         if (lines <= 0) {
             return
         }
@@ -226,9 +228,9 @@ open class ComplexImageCardView : FrameLayout {
         isCardTextAutoScrollEnabled = enabled
     }
 
-    fun setTextScrollSpeed(speed: Float) {
-        ViewUtil.setTextScrollSpeed(titleView, speed)
-        ViewUtil.setTextScrollSpeed(contentView, speed)
+    fun updateTextScrollSpeed(speed: Float) {
+        ViewUtil.updateTextScrollSpeed(titleView, speed)
+        ViewUtil.updateTextScrollSpeed(contentView, speed)
     }
 
     fun enableTitle(enabled: Boolean) {
@@ -242,22 +244,22 @@ open class ComplexImageCardView : FrameLayout {
     /**
      * The image the card shows (the one inside its image wrapper).
      */
-    fun getMainImageView(): ImageView = mainImageView
+    val mainImageViewValue: ImageView get() = mainImageView
 
     /**
      * Enables or disables adjustment of view bounds on the main image.
      */
-    fun setMainImageAdjustViewBounds(adjustViewBounds: Boolean) {
+    fun updateMainImageAdjustViewBounds(adjustViewBounds: Boolean) {
         mainImageView.adjustViewBounds = adjustViewBounds
-        complexImageView.setMainImageAdjustViewBounds(adjustViewBounds)
+        complexImageView.updateMainImageAdjustViewBounds(adjustViewBounds)
     }
 
     /**
      * Sets the ScaleType of the main image.
      */
-    fun setMainImageScaleType(scaleType: ScaleType) {
+    fun updateMainImageScaleType(scaleType: ScaleType) {
         mainImageView.scaleType = scaleType
-        complexImageView.setMainImageScaleType(scaleType)
+        complexImageView.updateMainImageScaleType(scaleType)
     }
 
     /**
@@ -272,11 +274,11 @@ open class ComplexImageCardView : FrameLayout {
         complexImageView.setMainImageDimensions(width, height)
     }
 
-    fun setMainImage(drawable: Drawable?) {
-        setMainImage(drawable, true)
+    fun updateMainImage(drawable: Drawable?) {
+        updateMainImage(drawable, true)
     }
 
-    fun setMainImage(drawable: Drawable?, fade: Boolean) {
+    fun updateMainImage(drawable: Drawable?, fade: Boolean) {
         mainImageView.setImageDrawable(drawable)
 
         if (drawable == null) {
@@ -296,40 +298,40 @@ open class ComplexImageCardView : FrameLayout {
         }
     }
 
-    fun getMainImage(): Drawable? = mainImageView.drawable
+    val mainImage: Drawable? get() = mainImageView.drawable
 
-    fun getInfoAreaBackground(): Drawable? = infoField.background
+    val infoAreaBackground: Drawable? get() = infoField.background
 
-    fun setInfoAreaBackground(drawable: Drawable?) {
+    fun updateInfoAreaBackground(drawable: Drawable?) {
         infoField.background = drawable
     }
 
-    fun setInfoAreaBackgroundColor(color: Int) {
+    fun updateInfoAreaBackgroundColor(color: Int) {
         infoField.setBackgroundColor(color)
     }
 
-    fun setTitleText(titleText: CharSequence?) {
+    fun updateTitleText(titleText: CharSequence?) {
         titleView.text = titleText
     }
 
-    fun getTitleText(): CharSequence? = titleView.text
+    val titleText: CharSequence? get() = titleView.text
 
-    fun setContentText(contentText: CharSequence?) {
+    fun updateContentText(contentText: CharSequence?) {
         contentView.text = contentText
     }
 
-    fun getContentText(): CharSequence? = contentView.text
+    val contentText: CharSequence? get() = contentView.text
 
-    fun setBadgeImage(drawable: Drawable?) {
+    fun updateBadgeImage(drawable: Drawable?) {
         val badge = badgeImageView ?: return
 
         badge.setImageDrawable(drawable)
         badge.visibility = if (drawable != null) View.VISIBLE else View.GONE
     }
 
-    fun getBadgeImage(): Drawable? = badgeImageView?.drawable
+    val badgeImage: Drawable? get() = badgeImageView?.drawable
 
-    fun setCardType(cardType: Int) {
+    fun updateCardType(cardType: Int) {
         if (cardType == this.cardType) {
             return
         }
@@ -338,7 +340,7 @@ open class ComplexImageCardView : FrameLayout {
         requestLayout()
     }
 
-    fun getCardType(): Int = cardType
+    val cardTypeValue: Int get() = cardType
 
     private fun fadeIn() {
         mainImageView.alpha = 0f
@@ -372,7 +374,7 @@ open class ComplexImageCardView : FrameLayout {
      * Draws nothing while hidden (e.g. till its image is in), keeping its place and its focus.
      * Not with the alpha, which the grid's item animations set (e.g. the fade in of the cards added).
      */
-    fun setContentHidden(hidden: Boolean) {
+    fun updateContentHidden(hidden: Boolean) {
         if (contentIsHidden == hidden) {
             return
         }

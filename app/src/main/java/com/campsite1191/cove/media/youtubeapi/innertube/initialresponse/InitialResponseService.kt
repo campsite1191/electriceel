@@ -46,7 +46,7 @@ internal object InitialResponseService {
         url: String,
         auth: Boolean
     ): String? {
-        val response = OkHttpManager.instance().doGetRequest(
+        val response = OkHttpManager.instance.doGetRequest(
             url,
             if (auth) RetrofitOkHttpHelper.authHeaders else null
         )

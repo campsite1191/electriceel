@@ -12,5 +12,5 @@ open class VideoSelector : FormatSelector {
     constructor(displayName: String, discardMedia: Boolean, vararg selectedFormats: Format?) :
         super(displayName, discardMedia, *selectedFormats)
 
-    override fun getMimePrefix(): String = "video"
+    override val mimePrefix: String get() = "video"
 }

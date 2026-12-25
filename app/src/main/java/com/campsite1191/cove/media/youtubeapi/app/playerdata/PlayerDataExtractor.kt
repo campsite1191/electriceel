@@ -5,8 +5,8 @@ internal interface PlayerDataExtractor {
     fun extractSig(sParams: List<String?>): List<String?>?
     fun bulkSigExtract(nParams: List<String?>?, sParams: List<String?>?): Pair<List<String?>?, List<String?>?>
     fun createClientPlaybackNonce(): String?
-    fun getSignatureTimestamp(): String?
-    fun setSignatureTimestamp(timestamp: String)
+    val signatureTimestampProp: String?
+    fun updateSignatureTimestamp(timestamp: String)
     fun validate(): Boolean
 
     /**

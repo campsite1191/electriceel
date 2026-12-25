@@ -29,15 +29,15 @@ abstract class MediaTrack(var rendererIndex: Int) {
 
     fun isEmpty(): Boolean = groupIndex == -1 && trackIndex == -1
 
-    fun getWidth(): Int = format?.width ?: -1
+    val widthProp: Int get() = format?.width ?: -1
 
-    fun getHeight(): Int = format?.height ?: -1
+    val heightProp: Int get() = format?.height ?: -1
 
-    fun isVP9Codec(): Boolean = format != null && isVP9Codec(format!!.codecs)
+    fun isVP9Codec(): Boolean = format != null && isVP9Codec(requireNotNull(format).codecs)
 
-    fun isAV1Codec(): Boolean = format != null && isAV1Codec(format!!.codecs)
+    fun isAV1Codec(): Boolean = format != null && isAV1Codec(requireNotNull(format).codecs)
 
-    fun isMP4ACodec(): Boolean = format != null && isMP4ACodec(format!!.codecs)
+    fun isMP4ACodec(): Boolean = format != null && isMP4ACodec(requireNotNull(format).codecs)
 
     companion object {
         private const val BITRATE_DIFF_PERCENTS = 7
@@ -145,7 +145,7 @@ abstract class MediaTrack(var rendererIndex: Int) {
                 return 0
             }
 
-            return getCodecWeight(track.format!!.codecs)
+            return getCodecWeight(requireNotNull(track.format).codecs)
         }
 
         fun getCodecWeight(codec: String?): Int = if (isVP9Codec(codec)) {

@@ -1,10 +1,10 @@
 @file:OptIn(
     androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    androidx.tv.material3.ExperimentalTvMaterial3Api::class
 )
 
 package com.campsite1191.cove.ui.modern.search
-
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,6 +59,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.tv.material3.Button as TvButton
+import androidx.tv.material3.ButtonDefaults as TvButtonDefaults
+import androidx.tv.material3.FilterChip as TvFilterChip
+import androidx.tv.material3.FilterChipDefaults
+import androidx.tv.material3.Icon as TvIcon
+import androidx.tv.material3.Text as TvText
 import com.campsite1191.cove.R
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SearchOptions
 import com.campsite1191.cove.model.search.SearchFilterSelection
@@ -336,76 +343,37 @@ private fun FilterChip(
     onFocused: ((Boolean) -> Unit)? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val motionScheme = MaterialTheme.motionScheme
-    var focused by remember { mutableStateOf(false) }
-
-    val container by animateColorAsState(
-        targetValue = when {
-            focused -> colorScheme.inverseSurface
-            selected -> colorScheme.primaryContainer
-            else -> colorScheme.surfaceContainerHigh
-        },
-        animationSpec = motionScheme.defaultEffectsSpec(),
-        label = "filterChipContainer"
-    )
-    val content by animateColorAsState(
-        targetValue = when {
-            focused -> colorScheme.inverseOnSurface
-            selected -> colorScheme.onPrimaryContainer
-            else -> colorScheme.onSurfaceVariant
-        },
-        animationSpec = motionScheme.defaultEffectsSpec(),
-        label = "filterChipContent"
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (focused) 1.04f else 1f,
-        animationSpec = motionScheme.fastSpatialSpec(),
-        label = "filterChipScale"
-    )
-
-    Surface(
+    TvFilterChip(
+        selected = selected,
+        onClick = onClick,
         modifier = Modifier
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
-            .onFocusChanged {
-                focused = it.isFocused
-                onFocused?.invoke(it.isFocused)
-            }
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick
-            ),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = container,
-        contentColor = content
-    ) {
-        Row(
-            modifier = Modifier
-                .heightIn(min = 34.dp)
-                .padding(horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            if (selected) {
-                Icon(
+            .onFocusChanged { onFocused?.invoke(it.isFocused) },
+        leadingIcon = if (selected) {
+            {
+                TvIcon(
                     painter = painterResource(R.drawable.ic_check),
                     contentDescription = null,
-                    tint = content,
                     modifier = Modifier.size(16.dp)
                 )
             }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLargeEmphasized,
-                color = content,
-                maxLines = 1
-            )
-        }
-    }
+        } else {
+            null
+        },
+        shape = FilterChipDefaults.shape(shape = MaterialTheme.shapes.extraLarge),
+        colors = FilterChipDefaults.colors(
+            containerColor = colorScheme.surfaceContainerHigh,
+            contentColor = colorScheme.onSurfaceVariant,
+            focusedContainerColor = colorScheme.inverseSurface,
+            focusedContentColor = colorScheme.inverseOnSurface,
+            selectedContainerColor = colorScheme.primaryContainer,
+            selectedContentColor = colorScheme.onPrimaryContainer,
+            focusedSelectedContainerColor = colorScheme.inverseSurface,
+            focusedSelectedContentColor = colorScheme.inverseOnSurface
+        ),
+        scale = FilterChipDefaults.scale(focusedScale = 1.04f, focusedSelectedScale = 1.04f),
+        content = { TvText(text = label, maxLines = 1) }
+    )
 }
 
 @Composable
@@ -414,33 +382,11 @@ private fun DialogActionButton(
     onClick: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val motionScheme = MaterialTheme.motionScheme
     val focusManager = LocalFocusManager.current
-    var focused by remember { mutableStateOf(false) }
-
-    val container by animateColorAsState(
-        targetValue = if (focused) colorScheme.inverseSurface else colorScheme.primary,
-        animationSpec = motionScheme.defaultEffectsSpec(),
-        label = "filterDoneContainer"
-    )
-    val content by animateColorAsState(
-        targetValue = if (focused) colorScheme.inverseOnSurface else colorScheme.onPrimary,
-        animationSpec = motionScheme.defaultEffectsSpec(),
-        label = "filterDoneContent"
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (focused) 1.05f else 1f,
-        animationSpec = motionScheme.fastSpatialSpec(),
-        label = "filterDoneScale"
-    )
-
-    Surface(
+    TvButton(
+        onClick = onClick,
         modifier = Modifier
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .onFocusChanged { focused = it.isFocused }
+            .heightIn(min = 38.dp)
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) {
                     focusManager.moveFocus(FocusDirection.Up)
@@ -448,28 +394,16 @@ private fun DialogActionButton(
                 } else {
                     false
                 }
-            }
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick
-            ),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = container,
-        contentColor = content
+            },
+        shape = TvButtonDefaults.shape(shape = MaterialTheme.shapes.extraLarge),
+        colors = TvButtonDefaults.colors(
+            containerColor = colorScheme.primary,
+            contentColor = colorScheme.onPrimary,
+            focusedContainerColor = colorScheme.inverseSurface,
+            focusedContentColor = colorScheme.inverseOnSurface
+        ),
+        contentPadding = PaddingValues(horizontal = 24.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .heightIn(min = 38.dp)
-                .padding(horizontal = 24.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(labelRes),
-                style = MaterialTheme.typography.labelLargeEmphasized,
-                color = content,
-                maxLines = 1
-            )
-        }
+        TvText(text = stringResource(labelRes), maxLines = 1)
     }
 }

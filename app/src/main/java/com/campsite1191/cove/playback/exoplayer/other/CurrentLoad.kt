@@ -8,14 +8,14 @@ import androidx.media3.exoplayer.upstream.Loader
  * mostly unset (the diagnostics that name a load by it degrade to unnamed), but the app's own
  * hedged threads still propagate what was captured, and tests set it explicitly.
  */
-object CurrentLoad {
+internal object CurrentLoad {
 
     private val loadable = ThreadLocal<Loader.Loadable>()
     private val thread = ThreadLocal<Thread>()
 
-    fun getCurrentLoadable(): Loader.Loadable? = loadable.get()
+    val currentLoadable: Loader.Loadable? get() = loadable.get()
 
-    fun getCurrentLoadThread(): Thread? = thread.get()
+    val currentLoadThread: Thread? get() = thread.get()
 
     fun setCurrentLoad(loadable: Loader.Loadable?, thread: Thread?) {
         if (loadable == null && thread == null) {

@@ -53,35 +53,35 @@ import kotlinx.coroutines.flow.map
 class MediaServiceManager @Inject constructor(
     @ApplicationContext context: Context,
     // Lazy: AppPrefs asks for this manager while being built, and WatchLaterData reads AppPrefs
-    private val mWatchLaterManager: dagger.Lazy<WatchLaterManager>,
-    private val mHiddenVideoResolver: HiddenVideoResolver,
-    private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
-    private val mGroupFiller: GroupFiller,
+    private val watchLaterManager: dagger.Lazy<WatchLaterManager>,
+    private val hiddenVideoResolver: HiddenVideoResolver,
+    private val playlistOrderKeeper: PlaylistOrderKeeper,
+    private val groupFiller: GroupFiller,
     // Lazy: AppPrefs asks for this manager while being built, and GeneralData reads AppPrefs
-    private val mGeneralData: Lazy<GeneralData>,
+    private val generalData: Lazy<GeneralData>,
     // Lazy: the state service reads AppPrefs, which asks for this manager while being built
-    private val mVideoStateService: Lazy<VideoStateService>
+    private val videoStateService: Lazy<VideoStateService>
 ) : OnAccountChange {
-    private val mItemService: MediaItemService
-    private val mContentService: ContentService
-    private val mSignInService: SignInService
-    private val mNotificationsService: NotificationsService
-    private var mMetadataAction: Job? = null
-    private var mUploadsAction: Job? = null
-    private var mRowsAction: Job? = null
-    private var mSubscribedChannelsAction: Job? = null
-    private var mFormatInfoAction: Job? = null
-    private var mPlaylistGroupAction: Job? = null
-    private var mPlaylistInfosAction: Job? = null
-    private var mHistoryAction: Job? = null
-    private val mAccountListeners: MutableList<AccountChangeListener> = CopyOnWriteArrayList()
-    private var mIsPlaybackWarmedUp = false
+    private val itemService: MediaItemService
+    private val contentService: ContentService
+    private val signInService: SignInService
+    private val notificationsService: NotificationsService
+    private var metadataAction: Job? = null
+    private var uploadsAction: Job? = null
+    private var rowsAction: Job? = null
+    private var subscribedChannelsAction: Job? = null
+    private var formatInfoAction: Job? = null
+    private var playlistGroupAction: Job? = null
+    private var playlistInfosAction: Job? = null
+    private var historyAction: Job? = null
+    private val accountListeners: MutableList<AccountChangeListener> = CopyOnWriteArrayList()
+    private var isPlaybackWarmedUp = false
 
     /**
      * By the first section's load, before its videos were shown (see #warmUpPlaybackOnLoad)
      */
-    private var mIsPlaybackWarmUpStarted = false
-    private var mWarmUpTimeMs: Long = 0
+    private var isPlaybackWarmUpStarted = false
+    private var warmUpTimeMs: Long = 0
 
     fun interface OnMetadata {
         fun onMetadata(metadata: MediaItemMetadata)
@@ -120,13 +120,13 @@ class MediaServiceManager @Inject constructor(
     }
 
     init {
-        val service = YouTubeServiceManager.instance()
-        mItemService = service.getMediaItemService()
-        mContentService = service.getContentService()
-        mSignInService = service.getSignInService()
-        mNotificationsService = service.getNotificationsService()
+        val service = YouTubeServiceManager.instance
+        itemService = service.mediaItemService
+        contentService = service.contentService
+        signInService = service.signInService
+        notificationsService = service.notificationsService
 
-        mSignInService.addOnAccountChange(this)
+        signInService.addOnAccountChange(this)
     }
 
     fun loadMetadata(mediaItem: MediaItem?, onMetadata: OnMetadata) {
@@ -149,7 +149,7 @@ class MediaServiceManager @Inject constructor(
             return
         }
 
-        Coroutines.disposeActions(mMetadataAction)
+        Coroutines.disposeActions(metadataAction)
 
         val observable: Flow<MediaItemMetadata>
 
@@ -157,13 +157,13 @@ class MediaServiceManager @Inject constructor(
         // Video might be loaded from Channels section (has playlistParams)
         if (video.mediaItem != null) {
             // Use additional data like playlist id
-            observable = mItemService.getMetadataObserve(video.mediaItem)
+            observable = itemService.getMetadataObserve(video.mediaItem)
         } else {
             // Simply load
-            observable = mItemService.getMetadataObserve(video.videoId, video.resolvedPlaylistId(), video.playlistIndex, video.playlistParams)
+            observable = itemService.getMetadataObserve(video.videoId, video.resolvedPlaylistId(), video.playlistIndex, video.playlistParams)
         }
 
-        mMetadataAction = observable
+        metadataAction = observable
             .subscribe(
                 { metadata -> onMetadata.onMetadata(metadata) },
                 { error ->
@@ -187,11 +187,11 @@ class MediaServiceManager @Inject constructor(
             return
         }
 
-        Coroutines.disposeActions(mUploadsAction)
+        Coroutines.disposeActions(uploadsAction)
 
-        val observable = mContentService.getGroupObserve(item)
+        val observable = contentService.getGroupObserve(item)
 
-        mUploadsAction = observable
+        uploadsAction = observable
             .subscribe(
                 { group -> onMediaGroup.onMediaGroup(group) },
                 { error ->
@@ -202,11 +202,11 @@ class MediaServiceManager @Inject constructor(
     }
 
     fun loadSubscribedChannels(onMediaGroup: OnMediaGroup) {
-        Coroutines.disposeActions(mSubscribedChannelsAction)
+        Coroutines.disposeActions(subscribedChannelsAction)
 
-        val observable = mContentService.getSubscribedChannelsByNewContentObserve()
+        val observable = contentService.subscribedChannelsByNewContentObserve
 
-        mSubscribedChannelsAction = observable
+        subscribedChannelsAction = observable
             .subscribe(
                 { group -> onMediaGroup.onMediaGroup(group) },
                 { error -> Log.e(TAG, String.format("loadSubscribedChannels error: %s", error.message)) }
@@ -222,15 +222,15 @@ class MediaServiceManager @Inject constructor(
             return
         }
 
-        Coroutines.disposeActions(mRowsAction)
+        Coroutines.disposeActions(rowsAction)
 
         val channel = if (item.mediaItem != null) {
-            mContentService.getChannelObserve(item.mediaItem)
+            contentService.getChannelObserve(item.mediaItem)
         } else {
-            mContentService.getChannelObserve(item.channelId)
+            contentService.getChannelObserve(item.channelId)
         }
         // A playlist opened as a channel, e.g. a card of the Playlists section
-        var observable = mPlaylistOrderKeeper.beforeLoad(item.findPlaylistId(), channel)
+        var observable = playlistOrderKeeper.beforeLoad(item.findPlaylistId(), channel)
 
         // A playlist with the Videos/Shorts toggle: its page tells its shorts as its next pages do (see ChannelUploadsPresenter.markShorts)
         if (isShown && PlaylistSearch.getSearchablePlaylistId(item) != null) {
@@ -238,13 +238,13 @@ class MediaServiceManager @Inject constructor(
                 if (groups.isEmpty() || groups.get(0) == null) {
                     flowOf(groups)
                 } else {
-                    mContentService.markShortsObserve(groups.get(0)).map { groups }
+                    contentService.markShortsObserve(groups.get(0)).map { groups }
                 }
             }
         }
 
         // The rows are built without sidebar section (see ChannelPresenter, ChannelUploadsPresenter)
-        mRowsAction = mHiddenVideoResolver.resolveGroups(observable, null)
+        rowsAction = hiddenVideoResolver.resolveGroups(observable, null)
             .subscribe(
                 { groups -> onMediaGroupList.onMediaGroupList(groups) },
                 { error ->
@@ -272,13 +272,13 @@ class MediaServiceManager @Inject constructor(
      * that subtitles translate to (see #warmUpPlaybackIfNeeded).
      */
     fun warmUpPlaybackOnLoad() {
-        if (mIsPlaybackWarmUpStarted || mIsPlaybackWarmedUp) {
+        if (isPlaybackWarmUpStarted || isPlaybackWarmedUp) {
             return
         }
 
-        mIsPlaybackWarmUpStarted = true
-        mWarmUpTimeMs = SystemClock.elapsedRealtime()
-        YouTubeServiceManager.instance().warmUpPlayback(null)
+        isPlaybackWarmUpStarted = true
+        warmUpTimeMs = SystemClock.elapsedRealtime()
+        YouTubeServiceManager.instance.warmUpPlayback(null)
     }
 
     /**
@@ -288,13 +288,13 @@ class MediaServiceManager @Inject constructor(
      * made at the click, behind a player screen that took up to 5 s to come.
      */
     fun warmUpPlaybackForLink(videoId: String?) {
-        if (mIsPlaybackWarmUpStarted || mIsPlaybackWarmedUp) {
+        if (isPlaybackWarmUpStarted || isPlaybackWarmedUp) {
             return
         }
 
-        mIsPlaybackWarmUpStarted = true
-        mWarmUpTimeMs = SystemClock.elapsedRealtime()
-        YouTubeServiceManager.instance().warmUpPlayback(videoId)
+        isPlaybackWarmUpStarted = true
+        warmUpTimeMs = SystemClock.elapsedRealtime()
+        YouTubeServiceManager.instance.warmUpPlayback(videoId)
     }
 
     /**
@@ -303,7 +303,7 @@ class MediaServiceManager @Inject constructor(
      * subtitle languages are checked.
      */
     fun warmUpPlaybackIfNeeded(group: VideoGroup?) {
-        if (mIsPlaybackWarmedUp || group == null || group.isEmpty()) {
+        if (isPlaybackWarmedUp || group == null || group.isEmpty()) {
             return
         }
 
@@ -314,9 +314,9 @@ class MediaServiceManager @Inject constructor(
             return
         }
 
-        mIsPlaybackWarmedUp = true
-        mWarmUpTimeMs = SystemClock.elapsedRealtime()
-        YouTubeServiceManager.instance().warmUpPlayback(video.videoId)
+        isPlaybackWarmedUp = true
+        warmUpTimeMs = SystemClock.elapsedRealtime()
+        YouTubeServiceManager.instance.warmUpPlayback(video.videoId)
     }
 
     /**
@@ -327,9 +327,9 @@ class MediaServiceManager @Inject constructor(
      */
     fun warmUpPlaybackIfExpired() {
         val nowMs = SystemClock.elapsedRealtime()
-        val service = YouTubeServiceManager.instance()
+        val service = YouTubeServiceManager.instance
 
-        if ((!mIsPlaybackWarmedUp && !mIsPlaybackWarmUpStarted) || nowMs - mWarmUpTimeMs < WARM_UP_AGAIN_MS ||
+        if ((!isPlaybackWarmedUp && !isPlaybackWarmUpStarted) || nowMs - warmUpTimeMs < WARM_UP_AGAIN_MS ||
             (!service.isPoTokenToMake() && !service.isPlayerDataToRefresh())
         ) {
             // No warm-up now: one that expires soon (or BotGuard's cooldown is up) is made again in the background, as after a fetch (see
@@ -338,8 +338,8 @@ class MediaServiceManager @Inject constructor(
             return
         }
 
-        mWarmUpTimeMs = nowMs
-        YouTubeServiceManager.instance().warmUpPlayback(null)
+        warmUpTimeMs = nowMs
+        YouTubeServiceManager.instance.warmUpPlayback(null)
     }
 
     fun loadFormatInfo(item: Video?, onFormatInfo: OnFormatInfo) {
@@ -347,11 +347,11 @@ class MediaServiceManager @Inject constructor(
             return
         }
 
-        Coroutines.disposeActions(mFormatInfoAction)
+        Coroutines.disposeActions(formatInfoAction)
 
         val observable = getFormatInfoObserve(item.videoId)
 
-        mFormatInfoAction = observable
+        formatInfoAction = observable
             .subscribe(
                 { formatInfo -> onFormatInfo.onFormatInfo(formatInfo) },
                 { error -> Log.e(TAG, String.format("loadFormatInfo error: %s", error.message)) }
@@ -363,11 +363,11 @@ class MediaServiceManager @Inject constructor(
             return
         }
 
-        Coroutines.disposeActions(mPlaylistGroupAction)
+        Coroutines.disposeActions(playlistGroupAction)
 
-        val observable = mContentService.getPlaylistsObserve()
+        val observable = contentService.playlistsObserve
 
-        mPlaylistGroupAction = observable
+        playlistGroupAction = observable
             .subscribe(
                 { group -> onPlaylistGroup.onMediaGroup(group) },
                 { error -> Log.e(TAG, String.format("loadPlaylists error: %s", error.message)) }
@@ -375,11 +375,11 @@ class MediaServiceManager @Inject constructor(
     }
 
     fun getPlaylistInfos(onPlaylistInfos: OnPlaylistInfos) {
-        Coroutines.disposeActions(mPlaylistInfosAction)
+        Coroutines.disposeActions(playlistInfosAction)
 
-        val observable = mItemService.getPlaylistsInfoObserve(null)
+        val observable = itemService.getPlaylistsInfoObserve(null)
 
-        mPlaylistInfosAction = observable
+        playlistInfosAction = observable
             .subscribe(
                 { playlistInfos -> onPlaylistInfos.onPlaylistInfos(playlistInfos) },
                 { error -> Log.e(TAG, String.format("getPlaylistInfos error: %s", error.message)) }
@@ -387,7 +387,7 @@ class MediaServiceManager @Inject constructor(
     }
 
     fun loadAccounts(onAccountList: OnAccountList) {
-        onAccountList.onAccountList(mSignInService.getAccounts())
+        onAccountList.onAccountList(signInService.accountsProp)
     }
 
     fun authCheck(onSuccess: Runnable?, onError: Runnable?) {
@@ -395,7 +395,7 @@ class MediaServiceManager @Inject constructor(
             return
         }
 
-        if (mSignInService.isSigned()) {
+        if (signInService.isSigned()) {
             onSuccess?.run()
         } else {
             onError?.run()
@@ -403,7 +403,7 @@ class MediaServiceManager @Inject constructor(
     }
 
     fun disposeActions() {
-        Coroutines.disposeActions(mMetadataAction, mUploadsAction, mRowsAction, mSubscribedChannelsAction)
+        Coroutines.disposeActions(metadataAction, uploadsAction, rowsAction, subscribedChannelsAction)
     }
 
     /**
@@ -416,67 +416,67 @@ class MediaServiceManager @Inject constructor(
     /**
      * Most tiny ui has 8 cards in a row or 24 in grid.
      */
-    fun shouldContinueTheGroup(context: Context?, group: VideoGroup?, isGrid: Boolean): Boolean = mGroupFiller.shouldContinue(group, getMinGroupSize(context, isGrid))
+    fun shouldContinueTheGroup(context: Context?, group: VideoGroup?, isGrid: Boolean): Boolean = groupFiller.shouldContinue(group, getMinGroupSize(context, isGrid))
 
     /**
      * Emits the rows once the short ones have their next pages, so they are shown complete
      */
-    fun fillRowGroups(context: Context?, groups: List<VideoGroup>, continuation: GroupFiller.Continuation): Flow<List<VideoGroup>> = mGroupFiller.fill(groups, getMinGroupSize(context, false), continuation)
+    fun fillRowGroups(context: Context?, groups: List<VideoGroup>, continuation: GroupFiller.Continuation): Flow<List<VideoGroup>> = groupFiller.fill(groups, getMinGroupSize(context, false), continuation)
 
     /**
      * The only place the account's history is resumed or paused: when the user picks it, never on launch or an account switch
      */
     fun applyHistoryState(context: Context?, historyState: Int) {
-        mGeneralData.get().historyState = historyState
+        generalData.get().historyState = historyState
 
         if (historyState == GeneralData.HISTORY_ENABLED || historyState == GeneralData.HISTORY_PAUSED) {
-            Coroutines.runAsyncUser { mContentService.enableHistory(historyState == GeneralData.HISTORY_ENABLED) }
+            Coroutines.runAsyncUser { contentService.enableHistory(historyState == GeneralData.HISTORY_ENABLED) }
         }
     }
 
     fun clearHistory(context: Context?, onFinish: Runnable?) {
-        Coroutines.runAsyncUser(Runnable { mContentService.clearHistory() }, onFinish)
-        mVideoStateService.get().clear() // even for the logged users this needed too
+        Coroutines.runAsyncUser({ contentService.clearHistory() }, onFinish)
+        videoStateService.get().clear() // even for the logged users this needed too
     }
 
     fun clearSearchHistory() {
-        Coroutines.runAsyncUser { mContentService.clearSearchHistory() }
+        Coroutines.runAsyncUser { contentService.clearSearchHistory() }
     }
 
     fun removeSearchTag(tag: String?) {
-        Coroutines.runAsyncUser { mContentService.removeSearchTag(tag) }
+        Coroutines.runAsyncUser { contentService.removeSearchTag(tag) }
     }
 
     fun updateHistory(video: Video?, positionMs: Long) {
-        if (video == null || Coroutines.isAnyActionRunning(mHistoryAction)) {
+        if (video == null || Coroutines.isAnyActionRunning(historyAction)) {
             return
         }
 
-        Coroutines.disposeActions(mHistoryAction)
+        Coroutines.disposeActions(historyAction)
 
         val historyObservable: Flow<Unit>
 
         if (video.mediaItem != null) {
-            historyObservable = mItemService.updateHistoryPositionObserve(video.mediaItem, positionMs / 1_000f)
+            historyObservable = itemService.updateHistoryPositionObserve(video.mediaItem, positionMs / 1_000f)
         } else { // video launched form ATV channels
-            historyObservable = mItemService.updateHistoryPositionObserve(video.videoId, positionMs / 1_000f)
+            historyObservable = itemService.updateHistoryPositionObserve(video.videoId, positionMs / 1_000f)
         }
 
-        mHistoryAction = Coroutines.execute(
+        historyAction = Coroutines.execute(
             historyObservable,
-            onError = { _ -> setHistoryBroken(true) },
-            onFinish = { setHistoryBroken(false) }
+            onError = { _ -> updateHistoryBroken(true) },
+            onFinish = { updateHistoryBroken(false) }
         )
     }
 
     fun hideNotification(item: Video?) {
         if (item != null && item.belongsToNotifications()) {
-            Coroutines.execute(mNotificationsService.hideNotificationObserve(item.mediaItem))
+            Coroutines.execute(notificationsService.hideNotificationObserve(item.mediaItem))
         }
     }
 
-    fun setNotificationState(state: NotificationState?, onError: OnError) {
-        Coroutines.execute(mNotificationsService.setNotificationStateObserve(state), onError = { error -> onError.onError(error) })
+    fun updateNotificationState(state: NotificationState?, onError: OnError) {
+        Coroutines.execute(notificationsService.updateNotificationStateObserve(state), onError = { error -> onError.onError(error) })
     }
 
     fun addToWatchLaterPlaylist(video: Video?) {
@@ -488,14 +488,14 @@ class MediaServiceManager @Inject constructor(
      */
     fun removeWatchedFromWatchLater(onSuccess: Runnable, onError: OnError) {
         Coroutines.execute(
-            mItemService.removeWatchedFromWatchLaterObserve(),
+            itemService.removeWatchedFromWatchLaterObserve(),
             onError = { error ->
                 // YouTube might have removed them all the same, e.g. from a long list after the request timed out
-                mWatchLaterManager.get().reload()
+                watchLaterManager.get().reload()
                 onError.onError(error)
             },
             onFinish = {
-                mWatchLaterManager.get().reload()
+                watchLaterManager.get().reload()
                 onSuccess.run()
             }
         )
@@ -505,11 +505,11 @@ class MediaServiceManager @Inject constructor(
      * @param onError the playlists or the edit failed (also logged)
      */
     fun addRemoveFromWatchLaterPlaylist(video: Video?, isAdd: Boolean, onError: OnError) {
-        if (video == null || !mSignInService.isSigned()) {
+        if (video == null || !signInService.isSigned()) {
             return
         }
 
-        mItemService.getPlaylistsInfoObserve(video.videoId)
+        itemService.getPlaylistsInfoObserve(video.videoId)
             .subscribe(
                 { videoPlaylistInfos ->
                     // The playlists are by title, so Watch later isn't the first one
@@ -528,9 +528,9 @@ class MediaServiceManager @Inject constructor(
                     // }
 
                     val editObserve: Flow<Unit> = if (isAdd) {
-                        mItemService.addToPlaylistObserve(watchLater.playlistId, video.videoId)
+                        itemService.addToPlaylistObserve(watchLater.playlistId, video.videoId)
                     } else {
-                        mItemService.removeFromPlaylistObserve(watchLater.playlistId, video.videoId)
+                        itemService.removeFromPlaylistObserve(watchLater.playlistId, video.videoId)
                     }
 
                     Coroutines.execute(
@@ -540,8 +540,8 @@ class MediaServiceManager @Inject constructor(
                             onError.onError(error)
                         },
                         onFinish = {
-                            mWatchLaterManager.get().onPlaylistEdited(watchLater.playlistId, video, isAdd)
-                            mPlaylistOrderKeeper.onPlaylistEdited(watchLater.playlistId, isAdd)
+                            watchLaterManager.get().onPlaylistEdited(watchLater.playlistId, video, isAdd)
+                            playlistOrderKeeper.onPlaylistEdited(watchLater.playlistId, isAdd)
                         }
                     )
                 },
@@ -553,32 +553,32 @@ class MediaServiceManager @Inject constructor(
     }
 
     fun addAccountListener(listener: AccountChangeListener) {
-        if (!mAccountListeners.contains(listener)) {
+        if (!accountListeners.contains(listener)) {
             if (listener is AccountsData ||
                 listener is AppPrefs
             ) {
-                mAccountListeners.add(0, listener) // data classes should be called before regular listeners
+                accountListeners.add(0, listener) // data classes should be called before regular listeners
             } else {
-                mAccountListeners.add(listener)
+                accountListeners.add(listener)
             }
         }
     }
 
     fun removeAccountListener(listener: AccountChangeListener) {
-        mAccountListeners.remove(listener)
+        accountListeners.remove(listener)
     }
 
-    fun getSelectedAccount(): Account? = mSignInService.getSelectedAccount()
+    val selectedAccountValue: Account? get() = signInService.selectedAccountValue
 
-    fun getAccounts(): List<Account> = mSignInService.getAccounts()
+    val accountsProp: List<Account> get() = signInService.accountsProp
 
-    fun printAccountDebugInfo(): String = mSignInService.printDebugInfo()
+    fun printAccountDebugInfo(): String = signInService.printDebugInfo()
 
     override fun onAccountChanged(account: Account?) {
         // Its poToken was reset with the account: made again when the account's videos are shown, not by the first one opened
         resetPlaybackWarmUp()
 
-        for (listener in mAccountListeners) {
+        for (listener in accountListeners) {
             listener.onAccountChanged(account)
         }
     }
@@ -594,12 +594,12 @@ class MediaServiceManager @Inject constructor(
     }
 
     private fun resetPlaybackWarmUp() {
-        mIsPlaybackWarmedUp = false
-        mIsPlaybackWarmUpStarted = false
+        isPlaybackWarmedUp = false
+        isPlaybackWarmUpStarted = false
     }
 
-    private fun setHistoryBroken(isBroken: Boolean) {
-        mVideoStateService.get().setHistoryBroken(isBroken)
+    private fun updateHistoryBroken(isBroken: Boolean) {
+        videoStateService.get().updateHistoryBroken(isBroken)
     }
 
     companion object {
@@ -615,12 +615,12 @@ class MediaServiceManager @Inject constructor(
          * (18+) isn't played (see ServiceManager#allowRestrictedVideos).
          */
         fun getFormatInfoObserve(videoId: String?): Flow<MediaItemFormatInfo> {
-            val service = YouTubeServiceManager.instance()
+            val service = YouTubeServiceManager.instance
             val context = GlobalPreferencesEntryPoint.context()
 
             service.allowRestrictedVideos(context == null || !GeneralDataEntryPoint.from(context).isChildModeEnabled)
 
-            return service.getMediaItemService().getFormatInfoObserve(videoId)
+            return service.mediaItemService.getFormatInfoObserve(videoId)
         }
 
         /**
@@ -628,11 +628,11 @@ class MediaServiceManager @Inject constructor(
          * the pool (see Coroutines#fromCallableNow). Disposed, the fetch gives up once it gets the lock, not fetching (see FormatInfoWrapper).
          */
         fun getFormatInfoObserveNow(videoId: String?): Flow<MediaItemFormatInfo> {
-            val service = YouTubeServiceManager.instance()
+            val service = YouTubeServiceManager.instance
             val context = GlobalPreferencesEntryPoint.context()
 
             service.allowRestrictedVideos(context == null || !GeneralDataEntryPoint.from(context).isChildModeEnabled)
-            val itemService = service.getMediaItemService()
+            val itemService = service.mediaItemService
 
             return Coroutines.fromCallableNow { itemService.getFormatInfo(videoId) }
         }
@@ -668,18 +668,18 @@ class MediaServiceManager @Inject constructor(
 
                 if (type == MediaGroup.TYPE_CHANNEL_UPLOADS) {
                     if (atomicIndex.incrementAndGet() == 0) {
-                        ChannelUploadsEntryPoint.from(context!!).clear()
-                        ChannelUploadsEntryPoint.from(context!!).setChannel(item)
+                        ChannelUploadsEntryPoint.from(requireNotNull(context)).clear()
+                        ChannelUploadsEntryPoint.from(requireNotNull(context)).updateChannel(item)
                     }
                     // NOTE: Crashes RecycleView IndexOutOfBoundsException when doing add immediately after clear
-                    Utils.postDelayed(Runnable { ChannelUploadsEntryPoint.from(context!!).update(firstGroup) }, 100L)
+                    Utils.postDelayed({ ChannelUploadsEntryPoint.from(requireNotNull(context)).update(firstGroup) }, 100L)
                 } else if (type == MediaGroup.TYPE_CHANNEL) {
                     if (atomicIndex.incrementAndGet() == 0) {
                         ChannelEntryPoint.from(context).clear()
-                        ChannelEntryPoint.from(context).setChannel(item)
+                        ChannelEntryPoint.from(context).updateChannel(item)
                     }
                     // NOTE: Crashes RecycleView IndexOutOfBoundsException when doing add immediately after clear
-                    Utils.postDelayed(Runnable { ChannelEntryPoint.from(context).updateRows(groups) }, 100L)
+                    Utils.postDelayed({ ChannelEntryPoint.from(context).updateRows(groups) }, 100L)
                 } else {
                     MessageHelpers.showMessage(context, "Unknown type of channel")
                 }

@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.browse
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
@@ -14,16 +13,16 @@ import com.campsite1191.cove.media.youtubeapi.browse.mock.HomeApiMock
 import com.campsite1191.cove.media.youtubeapi.browse.mock.HomeApiMock2
 import com.campsite1191.cove.media.youtubeapi.browse.mock.SubscriptionsApiMock
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackEndpoint
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken2
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.feedbackEndpointValue
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.feedbackTokenProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.feedbackToken2
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.KidsSectionMediaGroup
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.MediaGroupOptions
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.ShelfSectionMediaGroup
 import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResultContinuation
-import com.campsite1191.cove.media.youtubeapi.next.gen.getContinuationToken
-import com.campsite1191.cove.media.youtubeapi.next.gen.getItems
-import com.campsite1191.cove.media.youtubeapi.next.gen.getShelves
+import com.campsite1191.cove.media.youtubeapi.next.gen.continuationToken
+import com.campsite1191.cove.media.youtubeapi.next.gen.items
+import com.campsite1191.cove.media.youtubeapi.next.gen.shelves
 import com.campsite1191.cove.media.youtubeapi.next.mock.MockUtils
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -54,75 +53,75 @@ class BrowseApiSignedTest {
         mHomeMockService = MockUtils.mockWithJson(HomeApiMock::class.java)
         mHomeMockService2 = MockUtils.mockWithJson(HomeApiMock2::class.java)
         mSubscriptionsMockService = MockUtils.mockWithJson(SubscriptionsApiMock::class.java)
-        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
+        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
         RetrofitOkHttpHelper.disableCompression = true
     }
 
     @Test
     fun testThatSubsNotEmpty() {
-        val subs = getSubscriptions()
+        val subs = subscriptionsValue
 
-        assertNotNull("Contains videos", subs?.getItems()?.getOrNull(0))
+        assertNotNull("Contains videos", subs?.items?.getOrNull(0))
     }
 
     @Test
     fun testThatSubsContainShorts() {
-        val subs = getSubscriptions()
+        val subs = subscriptionsValue
 
-        assertNotNull("Contains videos", subs?.getShortItems()?.getOrNull(0))
+        assertNotNull("Contains videos", subs?.shortItems?.getOrNull(0))
     }
 
     @Test
     fun testThatSubContainsFeedbackToken() {
-        val subs = getSubscriptions()
+        val subs = subscriptionsValue
 
-        assertNotNull("Contains feedback token", subs?.getItems()?.getOrNull(0)?.getFeedbackToken())
+        assertNotNull("Contains feedback token", subs?.items?.getOrNull(0)?.feedbackTokenProp)
     }
 
     @Test
     fun testThatSubsCanBeContinued() {
-        val subs = getSubscriptions()
+        val subs = subscriptionsValue
 
-        assertNotNull("Contains continuation token", subs?.getContinuationToken())
+        assertNotNull("Contains continuation token", subs?.continuationToken)
 
-        checkContinuationTV(subs?.getContinuationToken())
+        checkContinuationTV(subs?.continuationToken)
     }
 
     @Test
     fun testThatSubsMockContainsMoreThan3ItemsAndContinuation() {
         val subs = getSubscriptionsMock()
 
-        assertTrue("Contains more than 3 items", (subs?.getItems()?.size ?: 0) > 3)
-        assertNotNull("Contains continuation token", subs?.getContinuationToken())
+        assertTrue("Contains more than 3 items", (subs?.items?.size ?: 0) > 3)
+        assertNotNull("Contains continuation token", subs?.continuationToken)
     }
 
     @Test
     fun testThatSubsMockContinuationContainsMoreThan3Items() {
         val continuation = getSubscriptionsMockContinuation()
 
-        assertTrue("Contains more than 3 items", (continuation?.getItems()?.size ?: 0) > 3)
-        assertNotNull("Contains continuation token", continuation?.getContinuationToken())
+        assertTrue("Contains more than 3 items", (continuation?.items?.size ?: 0) > 3)
+        assertNotNull("Contains continuation token", continuation?.continuationToken)
     }
 
     @Test
     fun testThatSubsMockContainsShorts() {
         val subs = getSubscriptionsMock()
 
-        assertTrue("Contains shorts", (subs?.getShortItems()?.size ?: 0) > 3)
+        assertTrue("Contains shorts", (subs?.shortItems?.size ?: 0) > 3)
     }
 
     @Test
     fun testThatTVHomeMockNotEmpty() {
         val home = getHomeMock()
 
-        assertNotNull("Home not empty", home?.getShelves()?.get(3)?.getItems()?.get(2))
+        assertNotNull("Home not empty", home?.shelves?.get(3)?.items?.get(2))
     }
 
     @Test
     fun testThatTVHome2MockNotEmpty() {
         val home = getHome2Mock()
 
-        assertNotNull("Home not empty", home?.getShelves()?.get(2)?.getItems()?.get(1))
+        assertNotNull("Home not empty", home?.shelves?.get(2)?.items?.get(1))
     }
 
     @Test
@@ -131,7 +130,7 @@ class BrowseApiSignedTest {
 
         val rowsOptions = createOptions(MediaGroup.TYPE_HOME)
 
-        home?.getShelves()?.forEachIndexed { index, element ->
+        home?.shelves?.forEachIndexed { index, element ->
             val group = ShelfSectionMediaGroup(element!!, rowsOptions)
             assertTrue("Group $index not empty", !YouTubeHelper.isEmpty(group.mediaItems?.last()))
             if (index == 0) {
@@ -144,7 +143,7 @@ class BrowseApiSignedTest {
     fun testThatTVHomeContinuationMockNotEmpty() {
         val home = getHomeContinuationMock()
 
-        assertNotNull("Home not empty", home?.getShelves()?.get(3)?.getItems()?.get(2))
+        assertNotNull("Home not empty", home?.shelves?.get(3)?.items?.get(2))
     }
 
     @Test
@@ -153,7 +152,7 @@ class BrowseApiSignedTest {
 
         val rowsOptions = createOptions(MediaGroup.TYPE_HOME)
 
-        home?.getShelves()?.forEachIndexed { index, element ->
+        home?.shelves?.forEachIndexed { index, element ->
             val group = ShelfSectionMediaGroup(element!!, rowsOptions)
             assertTrue("Group $index not empty", !YouTubeHelper.isEmpty(group.mediaItems?.last()))
             if (index == 2) {
@@ -166,73 +165,73 @@ class BrowseApiSignedTest {
     fun testThatTVHome2ContinuationHasAllContent() {
         val home = getHome2ContinuationMock()
 
-        assertNotNull("Home not empty", home?.getShelves()?.get(3)?.getItems()?.get(1))
+        assertNotNull("Home not empty", home?.shelves?.get(3)?.items?.get(1))
     }
 
     @Test
     fun testThatHomeNotEmpty() {
-        val home = getHome()
+        val home = homeValue
 
-        assertNotNull("Contains videos", home?.getItems()?.getOrNull(0))
+        assertNotNull("Contains videos", home?.items?.getOrNull(0))
     }
 
     @Test
     fun testThatHomeCanBeContinued() {
-        val home = getHome()
+        val home = homeValue
 
-        assertNotNull("Contains continuation token", home?.getContinuationToken())
+        assertNotNull("Contains continuation token", home?.continuationToken)
 
-        checkContinuationTV(home?.getContinuationToken())
+        checkContinuationTV(home?.continuationToken)
     }
 
     @Test
     fun testThatHomeContainsAllTokens() {
-        val home = getHome()
+        val home = homeValue
 
-        val item = home?.getItems()?.firstOrNull { it?.getFeedbackToken() != null || it?.getFeedbackEndpoint() != null }
+        val item = home?.items?.firstOrNull { it?.feedbackTokenProp != null || it?.feedbackEndpointValue != null }
 
-        if (item?.getFeedbackEndpoint() == null) {
-            assertNotNull("Home contains feedback token 1", item?.getFeedbackToken())
-            assertNotNull("Home contains feedback token 2", item?.getFeedbackToken2())
+        if (item?.feedbackEndpointValue == null) {
+            assertNotNull("Home contains feedback token 1", item?.feedbackTokenProp)
+            assertNotNull("Home contains feedback token 2", item?.feedbackToken2)
         }
     }
 
     @Test
     fun testThatHomeContainsSections() {
-        val home = getHome()
+        val home = homeValue
 
-        val sections = home?.getShelves()
+        val sections = home?.shelves
 
         val section = sections?.firstOrNull()
 
-        assertNotNull("Section contains title", section?.getTitle())
-        assertNotNull("Section contains items", section?.getItems()?.firstOrNull())
+        assertNotNull("Section contains title", section?.titleProp)
+        assertNotNull("Section contains items", section?.items?.firstOrNull())
     }
 
     @Test
     fun testThatKidsHomeNotEmpty() {
-        val kidsHome = getKidsHome()
+        val kidsHome = kidsHome
 
-        assertNotNull("Contains sections", kidsHome?.getSections())
+        assertNotNull("Contains sections", kidsHome?.sections)
     }
 
     @Test
     fun testThatKidsHomeCanBeContinued() {
-        val kidsHome = getKidsHome()
+        val kidsHome = kidsHome
 
-        kidsHome?.getSections()?.forEach {
-            if (it?.getItems() == null) {
-                val home = getKidsHome(it?.getParams())
-                assertNotNull("Section not empty", home?.getRootSection()?.getItems())
+        kidsHome?.sections?.forEach {
+            if (it?.items == null) {
+                val home = getKidsHome(it?.paramsProp)
+                assertNotNull("Section not empty", home?.rootSection?.items)
             }
         }
     }
 
     @Test
     fun testKidsMediaItemConversion() {
-        val kidsHome = getKidsHome()
+        val kidsHome = kidsHome
 
-        val mediaGroup = KidsSectionMediaGroup(kidsHome?.getRootSection()!!, createOptions(MediaGroup.TYPE_KIDS_HOME))
+        val mediaGroup = KidsSectionMediaGroup(kidsHome?.rootSection!!, createOptions(MediaGroup.TYPE_KIDS_HOME))
 
         BrowseTestHelper.checkMediaItem(mediaGroup.mediaItems?.getOrNull(0)!!)
     }
@@ -240,9 +239,9 @@ class BrowseApiSignedTest {
     @Ignore("This row absent on some accounts")
     @Test
     fun testLikedMusicNotEmpty() {
-        val likedMusic = getLikedMusic()
+        val likedMusic = likedMusic
 
-        assertNotNull("List not empty", likedMusic?.getItems())
+        assertNotNull("List not empty", likedMusic?.items)
     }
 
     @Test
@@ -252,7 +251,7 @@ class BrowseApiSignedTest {
 
         val result = RetrofitHelper.get(browse)
 
-        assertNotNull("Has playlist", result?.getItems())
+        assertNotNull("Has playlist", result?.items)
     }
 
     @Ignore("Doesn't work with tv")
@@ -260,9 +259,9 @@ class BrowseApiSignedTest {
     fun testThatGuideNotEmpty() {
         val guide = getGuide()
 
-        assertNotNull("Guide contains suggest token", guide?.getSuggestToken())
-        assertTrue("Guide contains channels", guide?.getFirstSubs()?.isNotEmpty() == true)
-        assertTrue("Guide collapse contains channels", (guide?.getCollapsibleSubs()?.size ?: 0) > 20)
+        assertNotNull("Guide contains suggest token", guide?.suggestToken)
+        assertTrue("Guide contains channels", guide?.firstSubs?.isNotEmpty() == true)
+        assertTrue("Guide collapse contains channels", (guide?.collapsibleSubs?.size ?: 0) > 20)
     }
 
     private fun getGuide(): GuideResult? {
@@ -276,14 +275,14 @@ class BrowseApiSignedTest {
 
         val continuation = RetrofitHelper.get(continuationResult)
 
-        assertNotNull("Contains items", (continuation?.getItems() ?: continuation?.getShelves()?.get(0)?.getItems())?.getOrNull(0))
+        assertNotNull("Contains items", (continuation?.items ?: continuation?.shelves?.get(0)?.items)?.getOrNull(0))
 
         if (checkNextToken) {
-            assertNotNull("Contains next token", continuation?.getContinuationToken())
+            assertNotNull("Contains next token", continuation?.continuationToken)
         }
     }
 
-    private fun getSubscriptions(): BrowseResultTV? {
+    private val subscriptionsValue: BrowseResultTV? get() {
         val subsResult = mBrowseService.getBrowseResultTV(BrowseApiHelper.getSubscriptionsQuery(AppClient.TV))
 
         return RetrofitHelper.get(subsResult)
@@ -301,7 +300,7 @@ class BrowseApiSignedTest {
         return RetrofitHelper.get(subsResult)
     }
 
-    private fun getHome(): BrowseResultTV? {
+    private val homeValue: BrowseResultTV? get() {
         val homeResult = mBrowseService.getBrowseResultTV(BrowseApiHelper.getHomeQuery(AppClient.TV))
 
         return RetrofitHelper.get(homeResult)
@@ -331,8 +330,8 @@ class BrowseApiSignedTest {
         return RetrofitHelper.get(homeResult)
     }
 
-    private fun getKidsHome(): BrowseResultKids? {
-        val kidsResult = mBrowseService.getBrowseResultKids(BrowseApiHelper.getKidsHomeQuery())
+    private val kidsHome: BrowseResultKids? get() {
+        val kidsResult = mBrowseService.getBrowseResultKids(BrowseApiHelper.kidsHomeQuery)
 
         return RetrofitHelper.get(kidsResult)
     }
@@ -343,7 +342,7 @@ class BrowseApiSignedTest {
         return RetrofitHelper.get(kidsResult)
     }
 
-    private fun getLikedMusic(): WatchNextResultContinuation? {
+    private val likedMusic: WatchNextResultContinuation? get() {
         val result = mBrowseService.getContinuationResultTV(BrowseApiHelper.getLikedMusicContinuation(AppClient.TV))
 
         return RetrofitHelper.get(result)

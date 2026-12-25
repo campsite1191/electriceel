@@ -8,166 +8,166 @@ import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.VideoForm
 import com.campsite1191.cove.util.helpers.Helpers
 
 class YouTubeMediaFormat : MediaFormat {
-    private var mIndex: String? = null
-    private var mIndexRange: String? = null
-    private var mUrl: String? = null
-    private var mMimeType: String? = null
-    private var mITag: String? = null
-    private var mIsDrc: Boolean = false
-    private var mIsVb: Boolean = false
-    private var mClen: String? = null
-    private var mBitrate: String? = null
-    private var mProjectionType: String? = null
-    private var mXtags: String? = null
-    private var mAudioTrackId: String? = null
-    private var mWidth: Int = 0
-    private var mHeight: Int = 0
-    private var mInit: String? = null
-    private var mFps: String? = null
-    private var mLmt: String? = null
-    private var mQualityLabel: String? = null
-    private var mFormat: String? = null
-    private var mIsOtf: Boolean = false
-    private var mOtfInitUrl: String? = null
-    private var mOtfTemplateUrl: String? = null
-    private var mSourceUrl: String? = null
-    private var mSegmentUrlList: List<String>? = null
-    private var mGlobalSegmentList: List<String>? = null
-    private var mAudioQuality: String? = null
-    private var mFormatType: Int = 0
-    private var mLanguage: String? = null
-    private var mTargetDurationSec: Int = 0
-    private var mMaxDvrDurationSec: Int = 0
-    private var mApproxDurationMs: Int = 0
-    private var mCaptionName: String? = null
-    private var mCaptionVssId: String? = null
+    private var indexValue: String? = null
+    private var indexRangeValue: String? = null
+    private var urlValue: String? = null
+    private var mimeTypeValue: String? = null
+    private var iTagValue: String? = null
+    private var isDrcValue: Boolean = false
+    private var isVbValue: Boolean = false
+    private var clenValue: String? = null
+    private var bitrateValue: String? = null
+    private var projectionTypeValue: String? = null
+    private var xtagsValue: String? = null
+    private var audioTrackIdValue: String? = null
+    private var widthValue: Int = 0
+    private var heightValue: Int = 0
+    private var initValue: String? = null
+    private var fpsValue: String? = null
+    private var lmtValue: String? = null
+    private var qualityLabelValue: String? = null
+    private var formatValue: String? = null
+    private var isOtfValue: Boolean = false
+    private var otfInitUrlValue: String? = null
+    private var otfTemplateUrlValue: String? = null
+    private var sourceUrlValue: String? = null
+    private var segmentUrlListValue: List<String>? = null
+    private var globalSegmentListValue: List<String>? = null
+    private var audioQualityValue: String? = null
+    private var formatTypeValue: Int = 0
+    private var languageValue: String? = null
+    private var targetDurationSecValue: Int = 0
+    private var maxDvrDurationSecValue: Int = 0
+    private var approxDurationMsValue: Int = 0
+    private var captionNameValue: String? = null
+    private var captionVssIdValue: String? = null
 
-    override val url: String? get() = mUrl
+    override val url: String? get() = urlValue
 
-    fun setUrl(url: String?) {
-        mUrl = url
+    fun updateUrl(url: String?) {
+        urlValue = url
     }
 
-    override val mimeType: String? get() = mMimeType
+    override val mimeType: String? get() = mimeTypeValue
 
-    fun setMimeType(mimeType: String?) {
-        mMimeType = mimeType
+    fun updateMimeType(mimeType: String?) {
+        mimeTypeValue = mimeType
     }
 
-    override val iTag: String get() = mITag ?: ""
+    override val iTag: String get() = iTagValue ?: ""
 
-    fun setITag(itag: String?) {
-        mITag = itag
+    fun updateITag(itag: String?) {
+        iTagValue = itag
     }
 
-    override val isDrc: Boolean get() = mIsDrc
+    override val isDrc: Boolean get() = isDrcValue
 
-    override val isVb: Boolean get() = mIsVb
+    override val isVb: Boolean get() = isVbValue
 
-    override val clen: String? get() = mClen
+    override val clen: String? get() = clenValue
 
-    fun setClen(clen: String?) {
-        mClen = clen
+    fun updateClen(clen: String?) {
+        clenValue = clen
     }
 
-    override val bitrate: String get() = mBitrate ?: ""
+    override val bitrate: String get() = bitrateValue ?: ""
 
-    fun setBitrate(bitrate: String?) {
-        mBitrate = bitrate
+    fun updateBitrate(bitrate: String?) {
+        bitrateValue = bitrate
     }
 
-    override val projectionType: String? get() = mProjectionType
+    override val projectionType: String? get() = projectionTypeValue
 
-    override val xtags: String? get() = mXtags
+    override val xtags: String? get() = xtagsValue
 
-    override val audioTrackId: String? get() = mAudioTrackId
+    override val audioTrackId: String? get() = audioTrackIdValue
 
-    override val width: Int get() = mWidth
+    override val width: Int get() = widthValue
 
-    fun setWidth(width: Int) {
-        mWidth = width
+    fun updateWidth(width: Int) {
+        widthValue = width
     }
 
-    override val height: Int get() = mHeight
+    override val height: Int get() = heightValue
 
-    fun setHeight(height: Int) {
-        mHeight = height
+    fun updateHeight(height: Int) {
+        heightValue = height
     }
 
-    override val index: String? get() = mIndex
+    override val index: String? get() = indexValue
 
-    fun setIndex(index: String?) {
-        mIndex = index
+    fun updateIndex(index: String?) {
+        indexValue = index
     }
 
-    override val init: String? get() = mInit
+    override val init: String? get() = initValue
 
-    fun setInit(init: String?) {
-        mInit = init
+    fun updateInit(init: String?) {
+        initValue = init
     }
 
-    override val fps: String get() = mFps ?: ""
+    override val fps: String get() = fpsValue ?: ""
 
-    fun setFps(fps: String?) {
-        mFps = fps
+    fun updateFps(fps: String?) {
+        fpsValue = fps
     }
 
-    override val lmt: String? get() = mLmt
+    override val lmt: String? get() = lmtValue
 
-    override val qualityLabel: String? get() = mQualityLabel
+    override val qualityLabel: String? get() = qualityLabelValue
 
-    override val format: String? get() = mFormat
+    override val format: String? get() = formatValue
 
-    override val isOtf: Boolean get() = mIsOtf
+    override val isOtf: Boolean get() = isOtfValue
 
-    override val otfInitUrl: String? get() = mOtfInitUrl
+    override val otfInitUrl: String? get() = otfInitUrlValue
 
-    override val otfTemplateUrl: String? get() = mOtfTemplateUrl
+    override val otfTemplateUrl: String? get() = otfTemplateUrlValue
 
     override val quality: String? get() = null
 
     override val signature: String? get() = null
 
-    fun setAudioSamplingRate(audioSamplingRate: String?) {
+    fun updateAudioSamplingRate(audioSamplingRate: String?) {
         // Not used: the audio sampling rate comes from the itag (see ITagUtils.getAudioRateByTag)
     }
 
     override val audioSamplingRate: String? get() = null
 
-    fun setSourceUrl(sourceUrl: String?) {
-        mSourceUrl = sourceUrl
+    fun updateSourceUrl(sourceUrl: String?) {
+        sourceUrlValue = sourceUrl
     }
 
-    override val sourceUrl: String? get() = mSourceUrl
+    override val sourceUrl: String? get() = sourceUrlValue
 
-    override val segmentUrlList: List<String>? get() = mSegmentUrlList
+    override val segmentUrlList: List<String>? get() = segmentUrlListValue
 
-    fun setSegmentUrlList(urls: List<String>?) {
-        mSegmentUrlList = urls
+    fun updateSegmentUrlList(urls: List<String>?) {
+        segmentUrlListValue = urls
     }
 
-    override val globalSegmentList: List<String>? get() = mGlobalSegmentList
+    override val globalSegmentList: List<String>? get() = globalSegmentListValue
 
-    fun setGlobalSegmentList(segments: List<String>?) {
-        mGlobalSegmentList = segments
+    fun updateGlobalSegmentList(segments: List<String>?) {
+        globalSegmentListValue = segments
     }
 
-    override val language: String? get() = mLanguage
+    override val language: String? get() = languageValue
 
-    override val targetDurationSec: Int get() = mTargetDurationSec
+    override val targetDurationSec: Int get() = targetDurationSecValue
 
-    override val maxDvrDurationSec: Int get() = mMaxDvrDurationSec
+    override val maxDvrDurationSec: Int get() = maxDvrDurationSecValue
 
-    override val approxDurationMs: Int get() = mApproxDurationMs
+    override val approxDurationMs: Int get() = approxDurationMsValue
 
-    override val captionName: String? get() = mCaptionName
+    override val captionName: String? get() = captionNameValue
 
-    override val captionVssId: String? get() = mCaptionVssId
+    override val captionVssId: String? get() = captionVssIdValue
 
-    fun getIndexRange(): String? = mIndexRange
+    val indexRangeProp: String? get() = indexRangeValue
 
-    fun setIndexRange(indexRange: String?) {
-        mIndexRange = indexRange
+    fun updateIndexRange(indexRange: String?) {
+        indexRangeValue = indexRange
     }
 
     override fun compareTo(other: MediaFormat): Int = ITagUtils.compare(iTag, other.iTag)
@@ -183,25 +183,25 @@ class YouTubeMediaFormat : MediaFormat {
         iTag
     )
 
-    fun getAudioQuality(): String? = mAudioQuality
+    val audioQualityProp: String? get() = audioQualityValue
 
-    override val formatType: Int get() = mFormatType
+    override val formatType: Int get() = formatTypeValue
 
     companion object {
         fun from(format: AdaptiveVideoFormat): MediaFormat {
             val mediaFormat = createBaseFormat(format)
 
-            mediaFormat.mFormatType = if (format.isBroken()) MediaFormat.FORMAT_TYPE_SABR else MediaFormat.FORMAT_TYPE_DASH
+            mediaFormat.formatTypeValue = if (format.isBroken()) MediaFormat.FORMAT_TYPE_SABR else MediaFormat.FORMAT_TYPE_DASH
 
-            mediaFormat.mIndex = format.getIndex()
+            mediaFormat.indexValue = format.indexProp
 
-            val indexRange = format.getIndexRange()
+            val indexRange = format.indexRangeProp
 
             if (indexRange != null) {
-                mediaFormat.mIndexRange = indexRange.toString()
+                mediaFormat.indexRangeValue = indexRange.toString()
             }
 
-            mediaFormat.mInit = format.getInit()
+            mediaFormat.initValue = format.init
 
             return mediaFormat
         }
@@ -209,9 +209,9 @@ class YouTubeMediaFormat : MediaFormat {
         fun from(format: RegularVideoFormat): MediaFormat {
             val mediaFormat = createBaseFormat(format)
 
-            mediaFormat.mFormatType = MediaFormat.FORMAT_TYPE_REGULAR
+            mediaFormat.formatTypeValue = MediaFormat.FORMAT_TYPE_REGULAR
 
-            mediaFormat.mAudioQuality = format.getAudioQuality()
+            mediaFormat.audioQualityValue = format.audioQualityProp
 
             return mediaFormat
         }
@@ -219,36 +219,36 @@ class YouTubeMediaFormat : MediaFormat {
         private fun createBaseFormat(format: VideoFormat): YouTubeMediaFormat {
             val mediaFormat = YouTubeMediaFormat()
 
-            mediaFormat.mUrl = format.getUrl()
-            mediaFormat.mMimeType = format.getMimeType()
-            val iTag = if (format.getITag() == 0) "" else format.getITag().toString()
-            mediaFormat.mITag = iTag
-            mediaFormat.mIsDrc = format.isDrc()
-            mediaFormat.mIsVb = format.isVb()
-            mediaFormat.mClen = format.getContentLength()
-            val bitrate = if (format.getBitrate() == 0) "" else format.getBitrate().toString()
-            mediaFormat.mBitrate = bitrate
-            mediaFormat.mWidth = format.getWidth()
-            mediaFormat.mHeight = format.getHeight()
-            val fps = if (format.getFps() == 0) "" else format.getFps().toString()
-            mediaFormat.mFps = fps
-            mediaFormat.mFormat = format.getFormat()
-            mediaFormat.mIsOtf = format.isOTF()
-            mediaFormat.mOtfInitUrl = format.getOtfInitUrl()
-            mediaFormat.mOtfTemplateUrl = format.getOtfTemplateUrl()
-            mediaFormat.mSourceUrl = format.getSourceURL()
-            mediaFormat.mSegmentUrlList = format.getSegmentUrlList()
-            mediaFormat.mGlobalSegmentList = format.getGlobalSegmentList()
-            mediaFormat.mLanguage = format.getLanguage()
-            mediaFormat.mXtags = format.getXtags()
-            mediaFormat.mAudioTrackId = format.getAudioTrackId()
-            mediaFormat.mTargetDurationSec = format.getTargetDurationSec()
-            mediaFormat.mLmt = format.getLastModified()
-            mediaFormat.mQualityLabel = format.getQualityLabel()
-            mediaFormat.mMaxDvrDurationSec = format.getMaxDvrDurationSec()
-            mediaFormat.mApproxDurationMs = Helpers.parseInt(format.getApproxDurationMs())
-            mediaFormat.mCaptionName = format.getCaptionName()
-            mediaFormat.mCaptionVssId = format.getCaptionVssId()
+            mediaFormat.urlValue = format.urlProp
+            mediaFormat.mimeTypeValue = format.mimeTypeValue
+            val iTag = if (format.iTagValue == 0) "" else format.iTagValue.toString()
+            mediaFormat.iTagValue = iTag
+            mediaFormat.isDrcValue = format.isDrc()
+            mediaFormat.isVbValue = format.isVb()
+            mediaFormat.clenValue = format.contentLengthValue
+            val bitrate = if (format.bitrateValue == 0) "" else format.bitrateValue.toString()
+            mediaFormat.bitrateValue = bitrate
+            mediaFormat.widthValue = format.widthProp
+            mediaFormat.heightValue = format.heightProp
+            val fps = if (format.fpsValue == 0) "" else format.fpsValue.toString()
+            mediaFormat.fpsValue = fps
+            mediaFormat.formatValue = format.formatValue
+            mediaFormat.isOtfValue = format.isOTF()
+            mediaFormat.otfInitUrlValue = format.otfInitUrl
+            mediaFormat.otfTemplateUrlValue = format.otfTemplateUrl
+            mediaFormat.sourceUrlValue = format.sourceURL
+            mediaFormat.segmentUrlListValue = format.segmentUrlList
+            mediaFormat.globalSegmentListValue = format.globalSegmentList
+            mediaFormat.languageValue = format.language
+            mediaFormat.xtagsValue = format.xtagsValue
+            mediaFormat.audioTrackIdValue = format.audioTrackIdValue
+            mediaFormat.targetDurationSecValue = format.targetDurationSecValue
+            mediaFormat.lmtValue = format.lastModifiedValue
+            mediaFormat.qualityLabelValue = format.qualityLabelValue
+            mediaFormat.maxDvrDurationSecValue = format.maxDvrDurationSecValue
+            mediaFormat.approxDurationMsValue = Helpers.parseInt(format.approxDurationMsValue)
+            mediaFormat.captionNameValue = format.captionNameValue
+            mediaFormat.captionVssIdValue = format.captionVssIdValue
 
             return mediaFormat
         }

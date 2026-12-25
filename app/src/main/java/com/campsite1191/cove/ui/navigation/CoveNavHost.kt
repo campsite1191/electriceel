@@ -25,16 +25,22 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.campsite1191.cove.R
+import com.campsite1191.cove.browse.ui.keywords.KeywordWordsFragment
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
+import com.campsite1191.cove.di.KeywordWordsPresenterEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
+import com.campsite1191.cove.di.SignInPresenterEntryPoint
+import com.campsite1191.cove.di.WebBrowserEntryPoint
 import com.campsite1191.cove.ui.modern.browse.BrowseFragment
 import com.campsite1191.cove.ui.modern.channel.ChannelFragment
 import com.campsite1191.cove.ui.modern.channel.ChannelUploadsFragment
 import com.campsite1191.cove.ui.modern.search.SearchFragment
 import com.campsite1191.cove.ui.modern.settings.SettingsCardsFragment
+import com.campsite1191.cove.ui.modern.signin.SignInFragment
+import com.campsite1191.cove.ui.webbrowser.WebBrowserFragment
 
 /** The tag of the browse fragment, shared with [com.campsite1191.cove.ui.modern.browse.BrowseActivity]'s back handling. */
 const val BROWSE_FRAGMENT_TAG = "modern_browse"
@@ -51,9 +57,14 @@ const val CHANNEL_UPLOADS_FRAGMENT_TAG = "modern_channel_uploads"
 /** The tag of the settings fragment, shared with [com.campsite1191.cove.ui.modern.browse.BrowseActivity]'s back handling. */
 const val SETTINGS_FRAGMENT_TAG = "modern_settings"
 
+const val SIGN_IN_FRAGMENT_TAG = "modern_sign_in"
+const val KEYWORD_WORDS_FRAGMENT_TAG = "keyword_words"
+const val WEB_BROWSER_FRAGMENT_TAG = "web_browser"
+
 /**
  * The app's navigation graph: a single activity hosts this [NavHost], and each destination is a
- * type-safe route (see [BrowseRoute], [SearchRoute], [ChannelRoute], [ChannelUploadsRoute], [SettingsRoute]).
+ * type-safe routes for the screens (see [BrowseRoute], [SearchRoute], [ChannelRoute], [ChannelUploadsRoute], [SettingsRoute],
+ * [SignInRoute], [KeywordWordsRoute], [WebBrowserRoute]).
  */
 @Composable
 fun CoveNavHost(
@@ -158,6 +169,59 @@ fun CoveNavHost(
         onDispose { if (presenter.openHandler === handler) presenter.openHandler = null }
     }
 
+    DisposableEffect(navController, lifecycleOwner, fragmentManager) {
+        val presenter = SignInPresenterEntryPoint.from(context)
+        val handler: () -> Boolean = {
+            when {
+                !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) -> false
+
+                navController.currentDestination?.hasRoute(SignInRoute::class) == true -> {
+                    (fragmentManager.findFragmentByTag(SIGN_IN_FRAGMENT_TAG) as? SignInFragment)?.onRestarted()
+                    true
+                }
+
+                else -> {
+                    navController.navigate(SignInRoute)
+                    true
+                }
+            }
+        }
+        presenter.openHandler = handler
+        onDispose { if (presenter.openHandler === handler) presenter.openHandler = null }
+    }
+
+    DisposableEffect(navController, lifecycleOwner) {
+        val presenter = KeywordWordsPresenterEntryPoint.from(context)
+        val handler: () -> Boolean = {
+            if (!lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                false
+            } else if (navController.currentDestination?.hasRoute(KeywordWordsRoute::class) == true) {
+                true
+            } else {
+                navController.navigate(KeywordWordsRoute)
+                true
+            }
+        }
+        presenter.openHandler = handler
+        onDispose { if (presenter.openHandler === handler) presenter.openHandler = null }
+    }
+
+    DisposableEffect(navController, lifecycleOwner) {
+        val presenter = WebBrowserEntryPoint.from(context)
+        val handler: () -> Boolean = {
+            if (!lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                false
+            } else if (navController.currentDestination?.hasRoute(WebBrowserRoute::class) == true) {
+                true
+            } else {
+                navController.navigate(WebBrowserRoute)
+                true
+            }
+        }
+        presenter.openHandler = handler
+        onDispose { if (presenter.openHandler === handler) presenter.openHandler = null }
+    }
+
     NavHost(
         navController = navController,
         startDestination = BrowseRoute,
@@ -204,7 +268,7 @@ fun CoveNavHost(
                     selectSectionAction = { sectionId ->
                         navController.popBackStack()
                         // Let Browse return to the foreground and its view attach before selecting there.
-                        Handler(Looper.getMainLooper()).postDelayed(
+                        Handler.createAsync(Looper.getMainLooper()).postDelayed(
                             { BrowseEntryPoint.from(context).selectSection(sectionId) },
                             150
                         )
@@ -234,7 +298,7 @@ fun CoveNavHost(
                 tag = CHANNEL_FRAGMENT_TAG
             ) {
                 // The presenter shows the channel the route names, as its activity did.
-                ChannelEntryPoint.from(context).setChannelId(route.channelId)
+                ChannelEntryPoint.from(context).updateChannelId(route.channelId)
                 ChannelFragment()
             }
         }
@@ -286,6 +350,56 @@ fun CoveNavHost(
                     finishAction = { navController.popBackStack() }
                 }
             }
+        }
+
+        composable<SignInRoute> {
+            DisposableEffect(fragmentManager) {
+                onDispose {
+                    val fragment = fragmentManager.findFragmentByTag(SIGN_IN_FRAGMENT_TAG)
+                    if (fragment != null) fragmentManager.commit { remove(fragment) }
+                }
+            }
+
+            FragmentContainer(
+                fragmentManager = fragmentManager,
+                containerId = R.id.sign_in_container,
+                tag = SIGN_IN_FRAGMENT_TAG
+            ) {
+                SignInFragment().apply {
+                    finishAction = { navController.popBackStack() }
+                }
+            }
+        }
+
+        composable<KeywordWordsRoute> {
+            DisposableEffect(fragmentManager) {
+                onDispose {
+                    val fragment = fragmentManager.findFragmentByTag(KEYWORD_WORDS_FRAGMENT_TAG)
+                    if (fragment is KeywordWordsFragment) fragment.onFinish()
+                    if (fragment != null) fragmentManager.commit { remove(fragment) }
+                }
+            }
+
+            FragmentContainer(
+                fragmentManager = fragmentManager,
+                containerId = R.id.keyword_words_container,
+                tag = KEYWORD_WORDS_FRAGMENT_TAG
+            ) { KeywordWordsFragment() }
+        }
+
+        composable<WebBrowserRoute> {
+            DisposableEffect(fragmentManager) {
+                onDispose {
+                    val fragment = fragmentManager.findFragmentByTag(WEB_BROWSER_FRAGMENT_TAG)
+                    if (fragment != null) fragmentManager.commit { remove(fragment) }
+                }
+            }
+
+            FragmentContainer(
+                fragmentManager = fragmentManager,
+                containerId = R.id.webbrowser_container,
+                tag = WEB_BROWSER_FRAGMENT_TAG
+            ) { WebBrowserFragment() }
         }
     }
 }

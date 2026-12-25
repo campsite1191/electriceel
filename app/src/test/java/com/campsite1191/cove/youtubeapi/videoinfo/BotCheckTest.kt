@@ -114,7 +114,7 @@ class BotCheckTest {
 
         private fun ageGated(status: String): VideoInfo {
             val info = answer(status)
-            val ageGateReason = VideoInfo::class.java.getDeclaredField("mAgeGateReason")
+            val ageGateReason = VideoInfo::class.java.getDeclaredField("ageGateReason")
             ageGateReason.isAccessible = true
             ageGateReason.set(info, 1)
 
@@ -123,13 +123,13 @@ class BotCheckTest {
 
         private fun answer(status: String): VideoInfo {
             val info = VideoInfo()
-            val field = VideoInfo::class.java.getDeclaredField("mPlayabilityStatus")
+            val field = VideoInfo::class.java.getDeclaredField("playabilityStatusValue")
             field.isAccessible = true
             field.set(info, status)
 
             return info
         }
 
-        private fun getService(): VideoInfoService = VideoInfoService.instance()
+        private fun getService(): VideoInfoService = VideoInfoService.instance
     }
 }

@@ -38,13 +38,13 @@ class OptionCategoryTest {
     @Test
     fun toggleList_notTheRowsWithoutACheck() {
         val note = UiOptionItem.from("Note")
-        note.setNote(true)
+        note.updateNote(true)
         val separator = UiOptionItem.from("Separator")
-        separator.setSeparator(true)
+        separator.updateSeparator(true)
         val label = UiOptionItem.from("Label")
-        label.setLabel(true)
+        label.updateLabel(true)
         val menu = UiOptionItem.from("Menu", {})
-        menu.setMenu(true)
+        menu.updateMenu(true)
         val radio = UiOptionItem.from("Radio", {}, false)
         val other = UiOptionItem.from("Other", {}, false)
         radio.setRadio(other)

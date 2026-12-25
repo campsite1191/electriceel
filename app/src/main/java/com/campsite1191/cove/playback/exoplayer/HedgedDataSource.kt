@@ -1,5 +1,6 @@
 package com.campsite1191.cove.playback.exoplayer
 
+import com.campsite1191.cove.util.coroutines.cachedThreadPool
 import android.annotation.SuppressLint
 import android.net.Uri
 import android.util.Log
@@ -14,15 +15,15 @@ import java.io.InterruptedIOException
 import java.util.concurrent.Executors
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * The init chunks of the starts that answered took 60-450 ms, the slow server's 3 s (F0SVV9N8)
  */
 private const val HEDGE_AFTER_MS = 1_500L
 
-private val HEDGED_EXECUTOR = Executors.newCachedThreadPool { runnable ->
-    Thread(runnable, "HedgedOpen").apply { isDaemon = true }
-}
+private val HEDGED_EXECUTOR = cachedThreadPool("HedgedOpen", isDaemon = true)
 
 /**
  * A DASH init chunk that hasn't answered in a while is asked for again on another connection, and the first answer is read
@@ -118,7 +119,7 @@ class HedgedDataSource private constructor(
 
     override fun getUri(): Uri? = opened?.getUri()
 
-    override fun getResponseHeaders(): Map<String, List<String>> = opened?.getResponseHeaders() ?: primary.getResponseHeaders()
+    override fun getResponseHeaders(): Map<String, List<String>> = opened?.responseHeaders ?: primary.responseHeaders
 
     override fun close() {
         val opened = opened
@@ -167,6 +168,7 @@ class HedgedDataSource private constructor(
         private val loadable: Loader.Loadable?,
         private val loadThread: Thread?
     ) {
+        private val stateLock = ReentrantLock()
         var length = 0L
         var error: IOException? = null
         private var ended = false
@@ -189,7 +191,7 @@ class HedgedDataSource private constructor(
                 CurrentLoad.setCurrentLoad(null, null)
             }
 
-            synchronized(this) {
+            (stateLock).withLock {
                 ended = true
 
                 if (abandoned) {
@@ -227,7 +229,7 @@ class HedgedDataSource private constructor(
 
         companion object {
             fun start(source: DataSource, dataSpec: DataSpec, finished: LinkedBlockingQueue<Attempt>): Attempt {
-                val attempt = Attempt(source, CurrentLoad.getCurrentLoadable(), CurrentLoad.getCurrentLoadThread())
+                val attempt = Attempt(source, CurrentLoad.currentLoadable, CurrentLoad.currentLoadThread)
                 HEDGED_EXECUTOR.execute { attempt.run(dataSpec, finished) }
 
                 return attempt

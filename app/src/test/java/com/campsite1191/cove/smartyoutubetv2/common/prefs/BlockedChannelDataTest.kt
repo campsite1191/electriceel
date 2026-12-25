@@ -39,7 +39,7 @@ class BlockedChannelDataTest {
 
     @Test
     fun otherChannelOfTheSameNameIsNotBlocked() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(NEWS_ID, "News")
 
@@ -50,7 +50,7 @@ class BlockedChannelDataTest {
 
     @Test
     fun renamedChannelIsStillBlocked() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(NEWS_ID, "News")
 
@@ -62,7 +62,7 @@ class BlockedChannelDataTest {
      */
     @Test
     fun cardWithoutIdIsMatchedByName() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(NEWS_ID, "News")
 
@@ -76,7 +76,7 @@ class BlockedChannelDataTest {
      */
     @Test
     fun channelBlockedWithoutIdIsMatchedByName() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(null, "News")
 
@@ -90,7 +90,7 @@ class BlockedChannelDataTest {
      */
     @Test
     fun playlistOfBlockedChannelIsBlocked() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(NEWS_ID, "News")
 
@@ -100,7 +100,7 @@ class BlockedChannelDataTest {
 
     @Test
     fun channelBlockedFromPlaylistIsMatchedByName() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(NEWS_PLAYLIST_ID, "News")
 
@@ -110,7 +110,7 @@ class BlockedChannelDataTest {
 
     @Test
     fun twoChannelsOfTheSameNameAreBothBlocked() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(NEWS_ID, "News")
         data.addChannel(OTHER_NEWS_ID, "News")
@@ -122,7 +122,7 @@ class BlockedChannelDataTest {
 
     @Test
     fun unblockingOneOfTwoChannelsOfTheSameNameKeepsTheOther() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(NEWS_ID, "News")
         data.addChannel(OTHER_NEWS_ID, "News")
@@ -134,7 +134,7 @@ class BlockedChannelDataTest {
 
     @Test
     fun blockingARenamedChannelAgainReplacesItsEntry() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(NEWS_ID, "News")
         data.addChannel(NEWS_ID, "News Daily")
@@ -147,7 +147,7 @@ class BlockedChannelDataTest {
      */
     @Test
     fun renamedChannelIsUnblocked() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(NEWS_ID, "News")
         data.removeChannel(NEWS_ID, "News Daily")
@@ -157,7 +157,7 @@ class BlockedChannelDataTest {
 
     @Test
     fun channelsAreSortedByName() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel("UCbeta", "beta")
         data.addChannel(OTHER_NEWS_ID, "News")
@@ -170,7 +170,7 @@ class BlockedChannelDataTest {
 
     @Test
     fun channelsSurviveRestart() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(NEWS_ID, "News")
         data.addChannel(OTHER_NEWS_ID, "News")
@@ -179,7 +179,7 @@ class BlockedChannelDataTest {
         // Reads the saved values again: what the next start does
         data.onProfileChanged()
 
-        val restored = getData()
+        val restored = dataProp
 
         assertEquals(3, restored.channelCount)
         assertTrue(restored.containsChannel(OTHER_NEWS_ID, "News"))
@@ -197,17 +197,17 @@ class BlockedChannelDataTest {
             BlockedChannelData.BLOCKED_CHANNEL_DATA,
             Helpers.mergeData(channels, mapOf(NEWS_ID to "News"))
         )
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
 
-        assertEquals(listOf(Pair(NEWS_ID, "News Daily")), getData().channelIdsWithNames)
+        assertEquals(listOf(Pair(NEWS_ID, "News Daily")), dataProp.channelIdsWithNames)
 
         prefs.setProfileData(
             BlockedChannelData.BLOCKED_CHANNEL_DATA,
             Helpers.mergeData(channels, mapOf(OTHER_NEWS_ID to "News"))
         )
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
 
-        assertEquals(2, getData().channelCount)
+        assertEquals(2, dataProp.channelCount)
     }
 
     /**
@@ -215,10 +215,10 @@ class BlockedChannelDataTest {
      */
     @Test
     fun channelBlockedByNameGetsItsId() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(null, "News")
-        data.setChannelId("News", NEWS_ID)
+        data.updateChannelId("News", NEWS_ID)
 
         assertEquals(listOf(Pair(NEWS_ID, "News")), data.channelIdsWithNames)
         assertFalse(data.containsChannel(OTHER_NEWS_ID, "News"))
@@ -226,21 +226,21 @@ class BlockedChannelDataTest {
 
     @Test
     fun unblockedChannelDoesNotGetItsId() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(null, "News")
         data.removeChannel(null, "News")
-        data.setChannelId("News", NEWS_ID)
+        data.updateChannelId("News", NEWS_ID)
 
         assertTrue(data.isEmpty)
     }
 
     @Test
     fun channelBlockedWithIdKeepsIt() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(OTHER_NEWS_ID, "News")
-        data.setChannelId("News", NEWS_ID)
+        data.updateChannelId("News", NEWS_ID)
 
         assertEquals(listOf(Pair(OTHER_NEWS_ID, "News")), data.channelIdsWithNames)
     }
@@ -250,7 +250,7 @@ class BlockedChannelDataTest {
      */
     @Test
     fun cardMightBeOfChannelBlockedWithId() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(NEWS_ID, "News")
         data.addChannel(null, "Gaming")
@@ -265,7 +265,7 @@ class BlockedChannelDataTest {
 
     @Test
     fun channelIdsAreTheChannelsNotThePlaylists() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel(null, "Gaming")
         data.addChannel(NEWS_PLAYLIST_ID, "Music")
@@ -289,13 +289,13 @@ class BlockedChannelDataTest {
 
     private fun clearSaved() {
         TestAccounts.clearSaved(prefs, BlockedChannelData.BLOCKED_CHANNEL_DATA)
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
     }
 
     private val prefs: AppPrefs
         get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): BlockedChannelData = BlockedChannelDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: BlockedChannelData get() = BlockedChannelDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     companion object {
         private const val NEWS_ID = "UCaaaaaaaaaaaaaaaaaaaaaa"

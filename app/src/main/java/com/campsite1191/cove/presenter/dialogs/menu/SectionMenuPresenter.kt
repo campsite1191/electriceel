@@ -21,7 +21,7 @@ import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.view.SplashView
+import com.campsite1191.cove.view.BrowseView
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -49,15 +49,15 @@ class SectionMenuPresenter @Inject constructor(
         initMenuMapping()
     }
 
-    override fun getVideo(): Video? = video
+    override val videoProp: Video? get() = video
 
-    override fun getMenu(): Int = MainUIData.MENU_SIDEBAR
+    override val menuValue: Int get() = MainUIData.MENU_SIDEBAR
 
-    override fun getSection(): BrowseSection? = section
+    override val sectionValue: BrowseSection? get() = section
 
-    override fun getDialogPresenter(): AppDialogPresenter = dialogPresenter
+    override val dialogPresenterValue: AppDialogPresenter get() = dialogPresenter
 
-    override fun getCallback(): VideoMenuCallback? = null
+    override val callbackValue: VideoMenuCallback? get() = null
 
     fun showMenu(section: BrowseSection?) {
         if (section == null) {
@@ -183,7 +183,7 @@ class SectionMenuPresenter @Inject constructor(
         }
 
         val section = section ?: return
-        val video = getVideo() ?: return
+        val video = videoProp ?: return
 
         if (section.isDefault() || (!video.hasPlaylist() && !video.hasReloadPageKey() && !video.hasChannel())) {
             return
@@ -206,14 +206,14 @@ class SectionMenuPresenter @Inject constructor(
     }
 
     private fun appendReturnToBackgroundVideoButton() {
-        if (!isReturnToBackgroundVideoEnabled || !PlaybackEntryPoint.from(context!!).isRunningInBackground()) {
+        if (!isReturnToBackgroundVideoEnabled || !PlaybackEntryPoint.from(requireNotNull(context)).isRunningInBackground()) {
             return
         }
 
         dialogPresenter.appendSingleButton(
             // Assume that the Playback view already blocked and remembered.
             UiOptionItem.from(requireContext().getString(R.string.return_to_background_video)) {
-                getViewManager().startView(SplashView::class.java)
+                viewManager.startView(BrowseView::class.java)
             }
         )
     }
@@ -235,7 +235,7 @@ class SectionMenuPresenter @Inject constructor(
                 MessageHelpers.showMessage(context, R.string.wait_data_loading)
 
                 mediaServiceManager.loadSubscribedChannels { group ->
-                    processNextChannel(mediaServiceManager, checkNotNull(group!!.mediaItems).iterator())
+                    processNextChannel(mediaServiceManager, checkNotNull(requireNotNull(group).mediaItems).iterator())
                 }
             }
         )
@@ -349,8 +349,8 @@ class SectionMenuPresenter @Inject constructor(
         }
         areContextMenuProvidersAdded = true
 
-        for (provider in ContextMenuManager(requireContext()).getProviders()) {
-            if (provider.getMenuType() != ContextMenuProvider.MENU_TYPE_SECTION) {
+        for (provider in ContextMenuManager(requireContext()).providersValue) {
+            if (provider.menuType != ContextMenuProvider.MENU_TYPE_SECTION) {
                 continue
             }
             menuMapping[provider.id] = MenuAction({ appendContextMenuItem(provider) }, false)
@@ -359,11 +359,11 @@ class SectionMenuPresenter @Inject constructor(
 
     private fun appendContextMenuItem(provider: ContextMenuProvider) {
         val mainUIData = MainUIDataEntryPoint.from(requireContext())
-        val video = getVideo()
+        val video = videoProp
         if (mainUIData.isMenuItemEnabled(MainUIData.MENU_SIDEBAR, provider.id) && provider.isEnabled(video)) {
             dialogPresenter.appendSingleButton(
-                UiOptionItem.from(requireContext().getString(provider.getTitleResId())) {
-                    provider.onClicked(checkNotNull(video), getCallback())
+                UiOptionItem.from(requireContext().getString(provider.titleResId)) {
+                    provider.onClicked(checkNotNull(video), callbackValue)
                 }
             )
         }

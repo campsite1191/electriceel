@@ -22,5 +22,5 @@ internal interface VisitorApi {
         "X-Youtube-Client-Version: 2.20250213.05.00"
     )
     @POST("https://www.youtube.com/youtubei/v1/visitor_id")
-    fun getVisitorId(@Body query: InnertubeRequest = VisitorApiHelper.getVisitorQuery()): Call<VisitorResult?>
+    fun getVisitorId(@Body query: InnertubeRequest = VisitorApiHelper.visitorQuery): Call<VisitorResult?>
 }

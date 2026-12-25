@@ -19,6 +19,6 @@ class ClocksAction(context: Context) :
         // Note, labels denote the action taken when clicked
         labels[TwoStateAction.INDEX_OFF] = context.getString(com.campsite1191.cove.R.string.action_auto_hide_clocks)
         labels[TwoStateAction.INDEX_ON] = context.getString(com.campsite1191.cove.R.string.action_always_show_clocks)
-        setLabels(labels)
+        updateLabels(labels)
     }
 }

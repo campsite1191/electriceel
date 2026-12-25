@@ -17,12 +17,12 @@ class VideoInfoApiHelper {
             // Important: use only for the clients that don't support auth.
             // Otherwise, google suggestions and history won't work (visitor data bug)
             return QueryBuilder(client)
-                .setVideoId(videoId)
-                .setClickTrackingParams(clickTrackingParams)
-                .setPoToken(PoTokenGate.getPoToken(client, videoId))
-                .setVisitorData(PoTokenGate.getVisitorData(client))
-                .setReloadPlaybackToken(ReloadPlaybackGate.getToken(videoId))
-                .setLivingRoomPoTokenId(PoTokenGate.getLivingRoomPoTokenId(client))
+                .updateVideoId(videoId)
+                .updateClickTrackingParams(clickTrackingParams)
+                .updatePoToken(PoTokenGate.getPoToken(client, videoId))
+                .updateVisitorData(PoTokenGate.getVisitorData(client))
+                .updateReloadPlaybackToken(ReloadPlaybackGate.getToken(videoId))
+                .updateLivingRoomPoTokenId(PoTokenGate.getLivingRoomPoTokenId(client))
                 .enableGeoFix(enableGeoFix) // may break other functionality
                 .build()
         }

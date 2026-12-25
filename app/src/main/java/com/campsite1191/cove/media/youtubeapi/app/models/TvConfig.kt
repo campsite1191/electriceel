@@ -16,29 +16,29 @@ class TvConfig {
      * Path example: <b>/s/player/000000/tv-player-ias-tcl.vflset/tv-player-ias-tcl.js</b>
      */
     @RegExp("\"WEB_PLAYER_CONTEXT_CONFIG_ID_LIVING_ROOM_WATCH\":\\{.*?\"jsUrl\":\"(.*?)\"")
-    private var mJsUrl: String? = null
+    private var jsUrlValue: String? = null
 
     /**
      * BotGuard request key of the living room (TV) client. Differs from the web one.
      */
     @RegExp("\"challengeRequestKey\":\"(.*?)\"")
-    private var mChallengeRequestKey: String? = null
+    private var challengeRequestKeyValue: String? = null
 
     /**
      * Escaped JSON of the ready to use BotGuard challenge (contains <b>bgChallenge</b> object).
      */
     @RegExp("\"challengeParams\":\\{\"R\":\"(.*?[^\\\\])\",\"T\"")
-    private var mChallengeRaw: String? = null
+    private var challengeRawValue: String? = null
 
-    fun getJsUrl(): String? = ServiceHelper.tidyUrl(mJsUrl)
+    val jsUrl: String? get() = ServiceHelper.tidyUrl(jsUrlValue)
 
-    fun getChallengeRequestKey(): String? = mChallengeRequestKey
+    val challengeRequestKey: String? get() = challengeRequestKeyValue
 
     /**
      * @return unescaped challenge JSON or null
      */
-    fun getChallenge(): String? {
-        val challengeRaw = mChallengeRaw ?: return null
+    val challengeValue: String? get() {
+        val challengeRaw = challengeRawValue ?: return null
 
         return runCatching {
             val root = Json.parseToJsonElement("{\"challenge\":\"" + challengeRaw + "\"}").jsonObject

@@ -92,7 +92,7 @@ class GoogleVideoFallback {
         return resolve(mediaUrl, isGet)
     }
 
-    fun getStep(): Int = stepIndex
+    val step: Int get() = stepIndex
 
     companion object {
         const val STEP_GIVEN = 0

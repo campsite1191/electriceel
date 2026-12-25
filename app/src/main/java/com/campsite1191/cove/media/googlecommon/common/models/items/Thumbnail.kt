@@ -11,11 +11,11 @@ import kotlinx.serialization.encoding.Encoder
 class Thumbnail {
     private var url: String? = null
 
-    private var mWidth: Int = 0
+    private var thumbnailWidth: Int = 0
 
-    private var mHeight: Int = 0
+    private var thumbnailHeight: Int = 0
 
-    fun getUrl(): String? {
+    val urlProp: String? get() {
         // Fix urls without prefix
         val url = this.url
 
@@ -28,9 +28,9 @@ class Thumbnail {
         return this.url
     }
 
-    fun getWidth(): Int = mWidth
+    val widthProp: Int get() = thumbnailWidth
 
-    fun getHeight(): Int = mHeight
+    val heightProp: Int get() = thumbnailHeight
 
     @Serializable
     internal data class JsonWire(
@@ -51,8 +51,8 @@ class Thumbnail {
         val value0 = listOf(wire).mapNotNull { it?.url }.firstOrNull()
         value0?.let { url = it }
         val value1 = listOf(wire).mapNotNull { it?.width }.firstOrNull()
-        value1?.let { mWidth = it }
+        value1?.let { thumbnailWidth = it }
         val value2 = listOf(wire).mapNotNull { it?.height }.firstOrNull()
-        value2?.let { mHeight = it }
+        value2?.let { thumbnailHeight = it }
     }
 }

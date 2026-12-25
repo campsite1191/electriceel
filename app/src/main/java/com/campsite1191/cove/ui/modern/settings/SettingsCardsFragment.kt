@@ -25,6 +25,7 @@ import com.campsite1191.cove.ui.modern.dialogs.DialogActivity
 import com.campsite1191.cove.view.SettingsCardsView
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlin.properties.Delegates
 
 /**
  * A settings section on its own screen, like the Settings page of the modern skin: the cards as a list on the start side, the
@@ -35,17 +36,22 @@ import javax.inject.Inject
 class SettingsCardsFragment :
     Fragment(),
     SettingsCardsView {
-    @Inject lateinit var presenter: SettingsCardsPresenter
+    @JvmField @Inject var presenterBacking: SettingsCardsPresenter? = null
+    private val presenter: SettingsCardsPresenter get() = requireNotNull(presenterBacking)
 
-    @Inject lateinit var appDialogPresenter: AppDialogPresenter
+    @JvmField @Inject var appDialogPresenterBacking: AppDialogPresenter? = null
+    private val appDialogPresenter: AppDialogPresenter get() = requireNotNull(appDialogPresenterBacking)
     private var searchBar: SettingsSearchBar? = null
     private val items = ArrayList<SettingsItem>()
-    private lateinit var title: TextView
-    private lateinit var list: LinearLayout
-    private lateinit var preview: View
-    private lateinit var previewIcon: ImageView
-    private lateinit var previewTitle: TextView
-    private lateinit var previewDescription: TextView
+    private var title: TextView by Delegates.notNull()
+    private var listBacking: LinearLayout? = null
+    private var list: LinearLayout
+        get() = requireNotNull(listBacking)
+        set(value) { listBacking = value }
+    private var preview: View by Delegates.notNull()
+    private var previewIcon: ImageView by Delegates.notNull()
+    private var previewTitle: TextView by Delegates.notNull()
+    private var previewDescription: TextView by Delegates.notNull()
     private var cardsTitle: String? = null
     override var selectedPosition = 0
 
@@ -105,7 +111,7 @@ class SettingsCardsFragment :
     }
 
     override fun update(title: String, cardsTitle: String, items: List<SettingsItem>, selectedPosition: Int) {
-        if (!this::list.isInitialized) {
+        if (!(listBacking != null)) {
             return
         }
 
@@ -199,7 +205,7 @@ class SettingsCardsFragment :
         val path = presenter.getPath(card)
         dialogPresenter.titlePath = path
         dialogPresenter.enableNestedTitles(true)
-        dialogPresenter.setRebuild(if (isRebuildable) open else null)
+        dialogPresenter.updateRebuild(if (isRebuildable) open else null)
         try {
             // As a page (see DialogPageView), where it is even when shown later (e.g. once its data is loaded)
             DialogActivity.requestPage(path)
@@ -210,7 +216,7 @@ class SettingsCardsFragment :
             dialogPresenter.titlePath = null
             dialogPresenter.enableNestedTitles(false)
             // Kept by the panel shown (see AppDialogPresenter.showDialog): never another dialog's
-            dialogPresenter.setRebuild(null)
+            dialogPresenter.updateRebuild(null)
         }
 
         return true

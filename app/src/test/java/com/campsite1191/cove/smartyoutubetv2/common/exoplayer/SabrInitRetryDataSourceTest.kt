@@ -133,7 +133,7 @@ class SabrInitRetryDataSourceTest {
         val answering = FakeSource(false)
         val source = SabrInitRetryDataSource.create(factory(hung(true), answering), 200)
         val moves = ArrayList<String>()
-        (source as SabrNextHost.Receiver).setNextHost(object : SabrNextHost {
+        (source as SabrNextHost.Receiver).updateNextHost(object : SabrNextHost {
             override fun moveToNextHost(unansweredUrl: String): String {
                 moves.add(unansweredUrl)
                 return NEXT_URL
@@ -163,7 +163,7 @@ class SabrInitRetryDataSourceTest {
         val nextHost = FakeSource(false)
         val source = SabrInitRetryDataSource.create(factory(held, nextHost), 200)
         val moves = ArrayList<String>()
-        (source as SabrNextHost.Receiver).setNextHost(object : SabrNextHost {
+        (source as SabrNextHost.Receiver).updateNextHost(object : SabrNextHost {
             override fun moveToNextHost(unansweredUrl: String): String {
                 moves.add(unansweredUrl)
                 return NEXT_URL
@@ -189,7 +189,7 @@ class SabrInitRetryDataSourceTest {
         for (noMove in noMoves) {
             val again = FakeSource(false)
             val unmoved = SabrInitRetryDataSource.create(factory(hung(true), again), 200)
-            (unmoved as SabrNextHost.Receiver).setNextHost(noMove)
+            (unmoved as SabrNextHost.Receiver).updateNextHost(noMove)
 
             unmoved.open(INIT)
 
@@ -207,7 +207,7 @@ class SabrInitRetryDataSourceTest {
     fun theFirstMediaRequestAfterASeekWithNoHeadersIsSentAgainOnTheNextHost() {
         val answering = FakeSource(false)
         val source = SabrInitRetryDataSource.create(factory(hung(true), answering), 200)
-        (source as SabrNextHost.Receiver).setNextHost(object : SabrNextHost {
+        (source as SabrNextHost.Receiver).updateNextHost(object : SabrNextHost {
             override fun moveToNextHost(unansweredUrl: String): String = NEXT_URL
         })
 
@@ -267,13 +267,13 @@ class SabrInitRetryDataSourceTest {
         val slow = hung(true)
         val nextHost = hung(true)
         val source = SabrInitRetryDataSource.create(factory(slow, nextHost), 200)
-        (source as SabrNextHost.Receiver).setNextHost(object : SabrNextHost {
+        (source as SabrNextHost.Receiver).updateNextHost(object : SabrNextHost {
             override fun moveToNextHost(unansweredUrl: String): String = NEXT_URL
         })
         GoogleVideoHosts.markNetworkFailed(INIT.uri.toString())
         // Asked once, at the first mark, check or clear after it's set: here the clear's, under the lock that the check below waits on
         val cleared = CountDownLatch(1)
-        GoogleVideoHosts.setStore(object : GoogleVideoHosts.Store {
+        GoogleVideoHosts.updateStore(object : GoogleVideoHosts.Store {
             override fun onNetworkFailed(network: String) {
             }
 
@@ -561,15 +561,15 @@ class SabrInitRetryDataSourceTest {
      */
     private class Load(private val mSource: DataSource, private val mDataSpec: DataSpec) : Thread("Load") {
         @Volatile
-        private var mError: Exception? = null
+        private var errorValue: Exception? = null
 
         override fun run() {
             try {
                 mSource.open(mDataSpec)
             } catch (e: IOException) {
-                mError = e
+                errorValue = e
             } catch (e: RuntimeException) {
-                mError = e
+                errorValue = e
             }
         }
 
@@ -580,7 +580,7 @@ class SabrInitRetryDataSourceTest {
             join(TimeUnit.SECONDS.toMillis(WAIT_S))
             assertFalse("Its open ended", isAlive)
 
-            return mError
+            return errorValue
         }
     }
 }

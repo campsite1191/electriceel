@@ -75,7 +75,7 @@ class SabrMatroskaAdapter : Extractor {
             if (connectionError != null) {
                 // FIX: the connection broke in the middle of the response. A media network that stalls is left as after a
                 // failed load (see DefaultSabrChunkSource.onChunkLoadCompleted).
-                sabrStream.setResponseError(connectionError)
+                sabrStream.updateResponseError(connectionError)
             }
         } finally {
             if (result != Extractor.RESULT_CONTINUE) {

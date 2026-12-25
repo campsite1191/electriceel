@@ -3,7 +3,6 @@ package com.campsite1191.cove.playback.exoplayer.renderer
 import android.content.Context
 import android.os.Handler
 import android.os.SystemClock
-import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.decoder.DecoderInputBuffer
@@ -38,21 +37,21 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
         fun onDecodedFromKeyframe(keyframeUs: Long, positionUs: Long)
     }
 
-    private var mKeyframeListener: KeyframeListener? = null
-    private var mIsSetOutputSurfaceWorkaroundEnabled = false
+    private var keyframeListener: KeyframeListener? = null
+    private var isSetOutputSurfaceWorkaroundEnabled = false
 
     // Read by the main thread
     @Volatile
-    private var mSurfaceFrameRate = 0f
+    private var surfaceFrameRateValue = 0f
 
     @Volatile
-    private var mSurfaceFrameRateStrategy = 0
+    private var surfaceFrameRateStrategyValue = 0
 
     @Volatile
-    private var mIsSurfaceFrameRateFailed = false
+    private var isSurfaceFrameRateFailedValue = false
 
     @Volatile
-    private var mStreamFrameRate = 0f
+    private var streamFrameRateValue = 0f
 
     /**
      * Of the frames decoded only to reach the position (e.g. a resume's, from the keyframe before it), since the renderer was enabled
@@ -60,26 +59,26 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
      * thread at the first frame (see VideoStarts#onFirstFrame).
      */
     @Volatile
-    private var mSkippedToPosition = 0
+    private var skippedToPositionValue = 0
 
     @Volatile
-    private var mSkipStartMs = -1L
+    private var skipStartMsValue = -1L
 
     /**
      * A frame at or past the position came out of the decoder since the renderer was enabled or its position reset: it got there (see
      * #hasReachedPosition). Read by the main thread.
      */
     @Volatile
-    private var mHasReachedPosition = false
+    private var hasReachedPositionValue = false
 
     // Playback thread, read by the main one
     @Volatile
-    private var mIsTunneling = false
-    private var mDecoderName: String? = null
+    private var isTunnelingValue = false
+    private var decoderName: String? = null
 
     // Read by the main thread
     @Volatile
-    private var mIsRenderedCountKnown = true
+    private var isRenderedCountKnownValue = true
 
     /**
      * In the renderer's time ([C.TIME_UNSET] for none): the position it was last rendered at, the last sample given to the decoder
@@ -88,43 +87,43 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
      * [#getTunneledFrames]).
      */
     @Volatile
-    private var mPositionUs = C.TIME_UNSET
+    private var positionUsValue = C.TIME_UNSET
 
     @Volatile
-    private var mLastQueuedUs = C.TIME_UNSET
+    private var lastQueuedUs = C.TIME_UNSET
 
     @Volatile
-    private var mLastShownUs = C.TIME_UNSET
+    private var lastShownUs = C.TIME_UNSET
 
     @Volatile
-    private var mLastShownAtMs = -1L
+    private var lastShownAtMs = -1L
 
     /**
      * [C.TIME_UNSET] for none: the position it was last sent to (a seek, or where it was enabled), in the renderer's time, and,
      * tunneled, that less the first sample given to the decoder since: how far before it the keyframe the decoder goes from is. Set on
      * the playback thread, the second read by the main one too (see [#getTunneledFrames]).
      */
-    private var mResetPositionUs = C.TIME_UNSET
+    private var resetPositionUs = C.TIME_UNSET
 
     @Volatile
-    private var mKeyframeBehindUs = C.TIME_UNSET
+    private var keyframeBehindUs = C.TIME_UNSET
 
     /**
      * As it was last rendered: how far past the position the video track's samples are loaded (see [#getBufferedAheadUs]). Set
      * on the playback thread, read by the main one.
      */
     @Volatile
-    private var mBufferedAheadUs = C.TIME_UNSET
+    private var bufferedAheadUsValue = C.TIME_UNSET
 
     /**
      * Of the frame decoded and held for its time (see #processOutputBuffer): how far ahead of the position it was, and when that was
      * ([SystemClock.elapsedRealtime]); [C.TIME_UNSET] for none. Set on the playback thread, read by the main one.
      */
     @Volatile
-    private var mHeldFrameEarlyUs = C.TIME_UNSET
+    private var heldFrameEarlyUs = C.TIME_UNSET
 
     @Volatile
-    private var mHeldFrameAtMs = -1L
+    private var heldFrameAtMs = -1L
 
     constructor(builder: MediaCodecVideoRenderer.Builder) : super(builder)
 
@@ -154,7 +153,7 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
         ExoUtils.updateVideoDecoderInfo(codecInfo)
 
         val values = super.getCodecMaxValues(codecInfo, format, streamFormats)
-        val min = sMinInputSize
+        val min = minInputSize
 
         // A sample of its type and size was bigger than the input buffer before (see #setMinInputSize): room for it
         if (min == null || min.bytes <= values.inputSize || min.mimeType != format.sampleMimeType ||
@@ -170,7 +169,7 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
         // Null surface error on Android 9 (VERSION.SDK_INT >= 28) and above (appears on background audio playback)
         // Need to be enabled on older version of ExoPlayer (e.g. 2.10.6).
         // It's because there's no tweaks for modern devices.
-        return mIsSetOutputSurfaceWorkaroundEnabled || super.codecNeedsSetOutputSurfaceWorkaround(name)
+        return isSetOutputSurfaceWorkaroundEnabled || super.codecNeedsSetOutputSurfaceWorkaround(name)
     }
 
     /**
@@ -179,32 +178,32 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
      * It's because there's no tweaks for modern devices.
      */
     fun enableSetOutputSurfaceWorkaround(enable: Boolean) {
-        mIsSetOutputSurfaceWorkaroundEnabled = enable
+        isSetOutputSurfaceWorkaroundEnabled = enable
     }
 
     override fun onEnabled(joining: Boolean, mayRenderStartOfStream: Boolean) {
         super.onEnabled(joining, mayRenderStartOfStream)
 
-        mIsTunneling = getConfiguration().tunneling
-        mIsRenderedCountKnown = !mIsTunneling
+        isTunnelingValue = getConfiguration().tunneling
+        isRenderedCountKnownValue = !isTunnelingValue
         resetSkippedToPosition()
-        mPositionUs = C.TIME_UNSET
-        mLastQueuedUs = C.TIME_UNSET
-        mHeldFrameEarlyUs = C.TIME_UNSET
-        mLastShownUs = C.TIME_UNSET
-        mLastShownAtMs = -1
-        mBufferedAheadUs = C.TIME_UNSET
+        positionUsValue = C.TIME_UNSET
+        lastQueuedUs = C.TIME_UNSET
+        heldFrameEarlyUs = C.TIME_UNSET
+        lastShownUs = C.TIME_UNSET
+        lastShownAtMs = -1
+        bufferedAheadUsValue = C.TIME_UNSET
     }
 
     override fun onStreamChanged(formats: Array<Format>, startPositionUs: Long, offsetUs: Long, mediaPeriodId: MediaPeriodId) {
         super.onStreamChanged(formats, startPositionUs, offsetUs, mediaPeriodId)
-        mStreamFrameRate = if (formats.isNotEmpty() && formats[0].frameRate > 0) formats[0].frameRate else 0f
+        streamFrameRateValue = if (formats.isNotEmpty() && formats[0].frameRate > 0) formats[0].frameRate else 0f
     }
 
     override fun render(positionUs: Long, elapsedRealtimeUs: Long) {
-        mPositionUs = positionUs
-        val bufferedUs = getStreamBufferedUs()
-        mBufferedAheadUs =
+        positionUsValue = positionUs
+        val bufferedUs = streamBufferedUs
+        bufferedAheadUsValue =
             if (bufferedUs == C.TIME_UNSET || bufferedUs == C.TIME_END_OF_SOURCE) bufferedUs else bufferedUs - positionUs
         super.render(positionUs, elapsedRealtimeUs)
     }
@@ -214,7 +213,7 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
      * when its stream doesn't tell (a DASH or SABR one does, see ChunkSampleStream). Here, on the playback thread: its stream isn't
      * made to be read on another.
      */
-    private fun getStreamBufferedUs(): Long {
+    private val streamBufferedUs: Long get() {
         val stream = getStream()
 
         if (stream !is ChunkSampleStream<*>) {
@@ -237,15 +236,15 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
     override fun onQueueInputBuffer(buffer: DecoderInputBuffer) {
         super.onQueueInputBuffer(buffer)
 
-        if (mIsTunneling) {
-            val queuedUs = mLastQueuedUs
-            mLastQueuedUs = if (queuedUs == C.TIME_UNSET) buffer.timeUs else maxOf(queuedUs, buffer.timeUs)
+        if (isTunnelingValue) {
+            val queuedUs = lastQueuedUs
+            lastQueuedUs = if (queuedUs == C.TIME_UNSET) buffer.timeUs else maxOf(queuedUs, buffer.timeUs)
 
             // The first since the position was set: the keyframe before it (see BaseRenderer#onPositionReset). The decoder goes from
             // there to the position, and processOutputBuffer, which tells the frames it took, doesn't run in tunneling: 4 of 7 tunneled
             // starts sent to a position froze, and how far each had to decode couldn't be told (H5B64KBE, Y1D66CNW).
-            if (mKeyframeBehindUs == C.TIME_UNSET && mResetPositionUs != C.TIME_UNSET) {
-                mKeyframeBehindUs = mResetPositionUs - buffer.timeUs
+            if (keyframeBehindUs == C.TIME_UNSET && resetPositionUs != C.TIME_UNSET) {
+                keyframeBehindUs = resetPositionUs - buffer.timeUs
             }
         }
     }
@@ -255,8 +254,8 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
             super.releaseCodec()
         } finally {
             // What it was given went with it
-            mLastQueuedUs = C.TIME_UNSET
-            mHeldFrameEarlyUs = C.TIME_UNSET
+            lastQueuedUs = C.TIME_UNSET
+            heldFrameEarlyUs = C.TIME_UNSET
         }
     }
 
@@ -268,19 +267,19 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
     ) {
         super.onCodecInitialized(name, configuration, initializedTimestampMs, initializationDurationMs)
 
-        mDecoderName = name
-        mIsRenderedCountKnown = !mIsTunneling || sFrameReportingDecoders.contains(name)
+        decoderName = name
+        isRenderedCountKnownValue = !isTunnelingValue || frameReportingDecoders.contains(name)
     }
 
     override fun onProcessedTunneledBuffer(presentationTimeUs: Long) {
         super.onProcessedTunneledBuffer(presentationTimeUs)
-        mLastShownUs = presentationTimeUs
-        mLastShownAtMs = SystemClock.elapsedRealtime()
+        lastShownUs = presentationTimeUs
+        lastShownAtMs = SystemClock.elapsedRealtime()
 
         // Counted once the decoder has reported a frame past the first: it reports the frames it shows
-        if (!mIsRenderedCountKnown && decoderCounters.renderedOutputBufferCount > 1) {
-            mDecoderName?.let { sFrameReportingDecoders.add(it) }
-            mIsRenderedCountKnown = true
+        if (!isRenderedCountKnownValue && decoderCounters.renderedOutputBufferCount > 1) {
+            decoderName?.let { frameReportingDecoders.add(it) }
+            isRenderedCountKnownValue = true
         }
     }
 
@@ -288,20 +287,20 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
         super.onPositionReset(positionUs, joining, sampleStreamIsResetToKeyFrame)
         resetSkippedToPosition()
         // The codec was flushed: what it was given is gone
-        mLastQueuedUs = C.TIME_UNSET
-        mHeldFrameEarlyUs = C.TIME_UNSET
-        mResetPositionUs = positionUs
-        mKeyframeBehindUs = C.TIME_UNSET
+        lastQueuedUs = C.TIME_UNSET
+        heldFrameEarlyUs = C.TIME_UNSET
+        resetPositionUs = positionUs
+        keyframeBehindUs = C.TIME_UNSET
     }
 
     override fun onDisabled() {
         super.onDisabled()
-        mPositionUs = C.TIME_UNSET
-        mLastQueuedUs = C.TIME_UNSET
-        mHeldFrameEarlyUs = C.TIME_UNSET
-        mResetPositionUs = C.TIME_UNSET
-        mKeyframeBehindUs = C.TIME_UNSET
-        mBufferedAheadUs = C.TIME_UNSET
+        positionUsValue = C.TIME_UNSET
+        lastQueuedUs = C.TIME_UNSET
+        heldFrameEarlyUs = C.TIME_UNSET
+        resetPositionUs = C.TIME_UNSET
+        keyframeBehindUs = C.TIME_UNSET
+        bufferedAheadUsValue = C.TIME_UNSET
     }
 
     override fun processOutputBuffer(
@@ -319,27 +318,27 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
     ): Boolean {
         // Skipped by the renderer at once: decoded only to get to the position
         if (isDecodeOnlyBuffer && !isLastBuffer) {
-            if (mSkipStartMs < 0) {
-                mSkipStartMs = SystemClock.elapsedRealtime()
+            if (skipStartMsValue < 0) {
+                skipStartMsValue = SystemClock.elapsedRealtime()
                 // The first frame decoded since the position was set: the keyframe before it
-                mKeyframeListener?.let { listener ->
+                keyframeListener?.let { listener ->
                     val offsetUs = getOutputStreamOffsetUs()
                     listener.onDecodedFromKeyframe(bufferPresentationTimeUs - offsetUs, positionUs - offsetUs)
                 }
             }
 
-            mSkippedToPosition++
+            skippedToPositionValue++
         } else if (!isDecodeOnlyBuffer) {
-            if (!mHasReachedPosition && mSkipStartMs >= 0) {
+            if (!hasReachedPositionValue && skipStartMsValue >= 0) {
                 // The decoder's pace to the position, for the next resume's decision
                 KeyframeResume.onReached(
                     format.height,
-                    mSkippedToPosition,
-                    SystemClock.elapsedRealtime() - mSkipStartMs
+                    skippedToPositionValue,
+                    SystemClock.elapsedRealtime() - skipStartMsValue
                 )
             }
 
-            mHasReachedPosition = true
+            hasReachedPositionValue = true
         }
 
         if (super.processOutputBuffer(
@@ -347,14 +346,14 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
                 isDecodeOnlyBuffer, isLastBuffer, format
             )
         ) {
-            mHeldFrameEarlyUs = C.TIME_UNSET
+            heldFrameEarlyUs = C.TIME_UNSET
             return true
         }
 
         // Decoded, and held for its time: the picture stays till then (see #getNextFrameDueInMs)
         if (!isDecodeOnlyBuffer) {
-            mHeldFrameEarlyUs = bufferPresentationTimeUs - positionUs
-            mHeldFrameAtMs = SystemClock.elapsedRealtime()
+            heldFrameEarlyUs = bufferPresentationTimeUs - positionUs
+            heldFrameAtMs = SystemClock.elapsedRealtime()
         }
 
         return false
@@ -365,9 +364,9 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
      * spacing, not a freeze. 7ZBXTZ05 #2: a static picture's video, "6 fps" at 21 kbps, put out a frame every 0.2-1 s, and 3 s of one
      * picture were reported as a start freeze. -1 for none held (e.g. a decoder that gave nothing yet), or one due.
      */
-    fun getNextFrameDueInMs(): Long {
-        val earlyUs = mHeldFrameEarlyUs
-        val atMs = mHeldFrameAtMs
+    val nextFrameDueInMs: Long get() {
+        val earlyUs = heldFrameEarlyUs
+        val atMs = heldFrameAtMs
 
         if (earlyUs == C.TIME_UNSET || atMs < 0) {
             return -1
@@ -384,12 +383,12 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
      * that reported only the first leaves the count standing still while the picture moves. Not known till the decoder in use has
      * reported a frame past the first, in this run of the app.
      */
-    fun isRenderedCountKnown(): Boolean = mIsRenderedCountKnown
+    fun isRenderedCountKnown(): Boolean = isRenderedCountKnownValue
 
     /**
      * The decoder shows the frames itself, in step with the audio (see Configuration#tunnelingAudioSessionId)
      */
-    fun isTunneling(): Boolean = mIsTunneling
+    fun isTunneling(): Boolean = isTunnelingValue
 
     /**
      * As it was last rendered, how far past the position the video track's samples are loaded, the video's alone (the player's buffered
@@ -397,64 +396,64 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
      * URL list's). Negative behind it. Of a decoder given nothing for a while, none means it had nothing to take, more that it took
      * nothing (T26RECBZ #1: no input for 2.1 s, 32 s buffered after).
      */
-    fun getBufferedAheadUs(): Long = mBufferedAheadUs
+    val bufferedAheadUs: Long get() = bufferedAheadUsValue
 
     /**
      * E.g. a resume goes back to the keyframe (see ExoPlayerController#setResumePositionMs). Not told in tunneling, where the decoder
      * shows the frames itself.
      */
-    fun setKeyframeListener(listener: KeyframeListener?) {
-        mKeyframeListener = listener
+    fun updateKeyframeListener(listener: KeyframeListener?) {
+        keyframeListener = listener
     }
 
     /**
      * The frames decoded only to reach the position since it was set (e.g. a resume's, from the keyframe before it)
      */
-    fun getSkippedToPosition(): Int = mSkippedToPosition
+    val skippedToPosition: Int get() = skippedToPositionValue
 
     /**
      * When the first of them was decoded ([SystemClock.elapsedRealtime]), -1 for none
      */
-    fun getSkipStartMs(): Long = mSkipStartMs
+    val skipStartMs: Long get() = skipStartMsValue
 
     /**
      * The decoder got to the position it was sent to (e.g. a resume's): a frame there came out of it, and is shown as the playback
      * reaches it, at once for the first one. Going back to the keyframe before it then (see ExoPlayerController#setResumePositionMs)
      * saves nothing.
      */
-    fun hasReachedPosition(): Boolean = mHasReachedPosition
+    fun hasReachedPosition(): Boolean = hasReachedPositionValue
 
     private fun resetSkippedToPosition() {
-        mSkipStartMs = -1
-        mSkippedToPosition = 0
-        mHasReachedPosition = false
+        skipStartMsValue = -1
+        skippedToPositionValue = 0
+        hasReachedPositionValue = false
     }
 
-    fun getStreamFrameRate(): Float = mStreamFrameRate
+    val streamFrameRate: Float get() = streamFrameRateValue
 
     open fun setSurfaceFrameRateHint(hint: VideoFrameRateHint?, failed: Boolean) {
-        mSurfaceFrameRate = hint?.frameRate ?: 0f
-        mSurfaceFrameRateStrategy = hint?.changeFrameRateStrategy ?: VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS
-        mIsSurfaceFrameRateFailed = failed
+        surfaceFrameRateValue = hint?.frameRate ?: 0f
+        surfaceFrameRateStrategyValue = hint?.changeFrameRateStrategy ?: VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS
+        isSurfaceFrameRateFailedValue = failed
     }
 
-    fun getSurfaceFrameRate(): Float = mSurfaceFrameRate
+    val surfaceFrameRate: Float get() = surfaceFrameRateValue
 
-    fun getSurfaceFrameRateStrategy(): Int = mSurfaceFrameRateStrategy
+    val surfaceFrameRateStrategy: Int get() = surfaceFrameRateStrategyValue
 
-    fun isSurfaceFrameRateFailed(): Boolean = mIsSurfaceFrameRateFailed
+    fun isSurfaceFrameRateFailed(): Boolean = isSurfaceFrameRateFailedValue
 
     companion object {
         /**
          * The tunneled decoders that reported a frame past the first (see #isRenderedCountKnown)
          */
-        private val sFrameReportingDecoders: MutableSet<String> = Collections.synchronizedSet(HashSet())
+        private val frameReportingDecoders: MutableSet<String> = Collections.synchronizedSet(HashSet())
 
         /**
          * See #setMinInputSize, null for none. Set on the main thread, read on the playback one.
          */
         @Volatile
-        private var sMinInputSize: MinInputSize? = null
+        private var minInputSize: MinInputSize? = null
 
         /**
          * The decoders of the type configured from now on for pictures of the size or bigger take input samples of this size at least (in
@@ -464,7 +463,7 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
          * 1440p for one big frame of a 4K the box plays (see ErrorFixerController).
          */
         fun setMinInputSize(mimeType: String?, width: Int, height: Int, bytes: Int) {
-            sMinInputSize = if (mimeType != null && width > 0 && height > 0 && bytes > 0) {
+            minInputSize = if (mimeType != null && width > 0 && height > 0 && bytes > 0) {
                 MinInputSize(mimeType, width.toLong() * height, bytes)
             } else {
                 null

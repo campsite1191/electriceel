@@ -27,6 +27,8 @@ import com.campsite1191.cove.util.okhttp.RequestScope
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.Job
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 internal object FormatInfoWrapper {
     private val TAG = FormatInfoWrapper::class.java.simpleName
@@ -40,23 +42,23 @@ internal object FormatInfoWrapper {
      * The detail of the cached mark of a fetch that took the formats fetched ahead (see prefetchFormatInfo)
      */
     const val PREFETCHED = "prefetched"
-    private val mCache = FormatInfoCache()
+    private val cache = FormatInfoCache()
 
     /**
      * Of the cache, when the fetch running began (see FormatInfoCache#put). The fetches run one at a time, under the lock.
      */
-    private var mFetchClears = 0
+    private var fetchClears = 0
 
     /**
      * What the fetch of the formats fetched ahead left (see prefetchFormatInfo): the one in use when they are taken
      */
-    private var mPrefetchedState: FetchState? = null
-    private var mTryInnertubeFirst: Boolean = false
-    private val mInnertubeResult = object {
+    private var prefetchedState: FetchState? = null
+    private var tryInnertubeFirst: Boolean = false
+    private val innertubeResult = object {
         var isUnplayable: Boolean = false
         var client: AppClient? = null
     }
-    private val mInnertubeProvider: (String, String?) -> MediaItemFormatInfo? =
+    private val innertubeProvider: (String, String?) -> MediaItemFormatInfo? =
         { videoId, clickTrackingParams ->
             // A cached one was recorded when it was fetched
             val isCached = getCachedFormatInfo(videoId) != null
@@ -66,8 +68,8 @@ internal object FormatInfoWrapper {
             ClientAttempts.recordException(videoId, INNERTUBE_CLIENT) {
                 getFormatInfoInnertube(videoId, clickTrackingParams)
             }.also {
-                mInnertubeResult.isUnplayable = it?.isUnplayable ?: true
-                mInnertubeResult.client = it?.clientInfo as? AppClient
+                innertubeResult.isUnplayable = it?.isUnplayable ?: true
+                innertubeResult.client = it?.clientInfo as? AppClient
                 persistFormatInfoType(it)
 
                 if (!isCached) {
@@ -75,9 +77,9 @@ internal object FormatInfoWrapper {
                 }
             }
         }
-    private val mLegacyProvider: (String, String?) -> MediaItemFormatInfo? =
+    private val legacyProvider: (String, String?) -> MediaItemFormatInfo? =
         { videoId, clickTrackingParams -> getFormatInfoLegacy(videoId, clickTrackingParams) }
-    private val lock = Any()
+    private val lock = ReentrantLock()
 
     /**
      * The steps of the warm-up (see warmUp), as a fetch's stages that wait for them say (see warmUpDetail)
@@ -99,26 +101,26 @@ internal object FormatInfoWrapper {
     /**
      * One warm-up at a time
      */
-    private val mIsWarmingUp = AtomicBoolean()
+    private val isWarmingUp = AtomicBoolean()
 
     /**
      * Asked for while one ran (see warmUpAgain)
      */
-    private val mIsWarmUpAgain = AtomicBoolean()
+    private val isWarmUpAgain = AtomicBoolean()
 
     /**
      * The warm-up's step running now, null for none
      */
     @Volatile
-    private var mWarmUpStep: String? = null
+    private var warmUpStep: String? = null
 
     /**
      * Started ahead of a fetch's stages that wait for them, one of each at a time (see startAhead)
      */
-    private val mPoTokenAhead = AtomicBoolean()
-    private val mPlayerDataAhead = AtomicBoolean()
-    private val mPoTokenRefresh = AtomicBoolean()
-    private val mPlayerDataRefresh = AtomicBoolean()
+    private val poTokenAhead = AtomicBoolean()
+    private val playerDataAhead = AtomicBoolean()
+    private val poTokenRefresh = AtomicBoolean()
+    private val playerDataRefresh = AtomicBoolean()
 
     /**
      * The detail of a fetch's lock wait while the player data's refresh holds the lock (see refreshPlayerDataLater)
@@ -151,24 +153,24 @@ internal object FormatInfoWrapper {
      * What holds the fetches' lock, null for nothing: what a fetch's lock wait waits for (see withLock, getLockHolder)
      */
     @Volatile
-    private var mLockHolder: String? = null
+    private var lockHolderValue: String? = null
 
     /**
      * When the holder took the lock, in the time of SystemClock#elapsedRealtime
      */
     @Volatile
-    private var mLockTakenMs: Long = -1
+    private var lockTakenMs: Long = -1
 
     /**
      * Of the task the holder runs in, null for none: cancelled, nobody waits for what it fetches (see getLockHolder)
      */
     @Volatile
-    private var mLockHolderScope: RequestScope? = null
+    private var lockHolderScope: RequestScope? = null
 
     /**
      * Of the holder's fields (see setLockHolder), apart from the fetches' lock: a fetch that waits for that one reads them
      */
-    private val mHolderLock = Any()
+    private val holderLock = ReentrantLock()
 
     /**
      * After a fetch, the poToken that expires soon is made again this much later: its WebView runs on the main thread, so it's made
@@ -191,13 +193,13 @@ internal object FormatInfoWrapper {
      * Of a video start the app tells is running (see setStartInProgress), when it began, in the time of SystemClock#elapsedRealtime;
      * -1 for none. Under mStartLock.
      */
-    private var mStartBeganMs = -1L
+    private var startBeganMsValue = -1L
 
     /**
      * A poToken refresh fell due while a start ran: it runs once the start ends (see refreshPoTokenUnlessStarting). Under mStartLock.
      */
-    private var mIsPoTokenRefreshPostponed = false
-    private val mStartLock = Any()
+    private var isPoTokenRefreshPostponed = false
+    private val startLock = ReentrantLock()
 
     /**
      * A start told as running for longer is taken as ended, its end not told: a refresh it postponed doesn't wait for it any more. A
@@ -220,12 +222,12 @@ internal object FormatInfoWrapper {
             val lockWait = FetchStages.begin("lock wait")
             // Another fetch, the next video's prefetch or the player data's refresh (the warm-up doesn't hold the lock). Read before the
             // wait: it's let go after.
-            val holder = getLockHolder()
+            val holder = lockHolder
             // Told before the wait too: a start left inside it says what it waited for (97Z1YWD3 start 42 and WVE7ZKDD's two at
             // 22:18:28/33 gave up in a "lock wait, still going" that named nothing)
             lockWait.describe(holder)
             // A prefetch's: what it's at, for a start given up while it waits (see FetchStages#peek)
-            lockWait.waitsForPrefetch(getPrefetchVideoId())
+            lockWait.waitsForPrefetch(prefetchVideoId)
             // Another video's prefetch goes at once, another video's fetch from before the start after a while, the video's own prefetch
             // once it's stuck (see yieldLock)
             yieldLock(videoId)
@@ -275,17 +277,17 @@ internal object FormatInfoWrapper {
         }
 
         withLock("${if (isFocused) LOCK_FOCUS_PREFETCH else LOCK_PREFETCH} $videoId") {
-            if (mCache.contains(videoId)) {
+            if (cache.contains(videoId)) {
                 return
             }
 
-            val playing = getFetchState()
+            val playing = fetchState
 
             try {
-                FetchStages.runPrefetch(videoId) { mCache.prefetch(videoId) { selectPlaybackFormatInfo(videoId, null) } }
-                mPrefetchedState = getFetchState()
+                FetchStages.runPrefetch(videoId) { cache.prefetch(videoId) { selectPlaybackFormatInfo(videoId, null) } }
+                prefetchedState = fetchState
             } finally {
-                setFetchState(playing)
+                updateFetchState(playing)
             }
         }
     }
@@ -297,7 +299,7 @@ internal object FormatInfoWrapper {
      * under the fetches' lock: a lookup may take a second. A lookup that fails is the start's to make again.
      */
     fun resolvePrefetchedHost(videoId: String?) {
-        val formatInfo = mCache.peekPrefetched(videoId) ?: return
+        val formatInfo = cache.peekPrefetched(videoId) ?: return
 
         lookUpHost(getStreamUrl(formatInfo) ?: return)
     }
@@ -339,7 +341,7 @@ internal object FormatInfoWrapper {
             // On Cronet's engine too, when the player has made one: it looks names up itself and keeps its own cache, so the lookup
             // below left its first request to look the name up again (see CronetHostWarmUp). Its connection is made with it.
             CronetHostWarmUp.warmUp(host)
-            OkHttpManager.instance().client.dns.lookup(host)
+            OkHttpManager.instance.client.dns.lookup(host)
         } catch (e: Exception) {
             Log.d(TAG, String.format("Can't look up %s ahead: %s", host, e.message))
         }
@@ -358,7 +360,7 @@ internal object FormatInfoWrapper {
      */
     private fun yieldLock(videoId: String, isLate: Boolean = false) {
         // Read together: another fetch's scope isn't cancelled for this holder's name
-        val (holder, takenMs, scope) = synchronized(mHolderLock) { Triple(mLockHolder, mLockTakenMs, mLockHolderScope) }
+        val (holder, takenMs, scope) = (holderLock).withLock { Triple(lockHolderValue, lockTakenMs, lockHolderScope) }
 
         if (holder == null || scope == null || scope.isCancelled()) {
             return
@@ -371,7 +373,7 @@ internal object FormatInfoWrapper {
             return
         }
 
-        val startBeganMs = synchronized(mStartLock) { mStartBeganMs }
+        val startBeganMs = (startLock).withLock { startBeganMsValue }
         val isOtherPrefetch = isPrefetch && !isOwn
         val isOwnPrefetchLate = isPrefetch && isOwn && isLate && takenMs >= 0 && SystemClock.elapsedRealtime() - takenMs >= OWN_PREFETCH_STUCK_MS
         val isOtherFetchBeforeStart = isLate && holder.startsWith("$LOCK_FETCH ") && startBeganMs >= 0 && takenMs in 0 until startBeganMs
@@ -385,8 +387,8 @@ internal object FormatInfoWrapper {
     /**
      * The video whose prefetch holds the lock, null for none (another fetch, nothing)
      */
-    private fun getPrefetchVideoId(): String? {
-        val holder = synchronized(mHolderLock) { mLockHolder } ?: return null
+    private val prefetchVideoId: String? get() {
+        val holder = (holderLock).withLock { lockHolderValue } ?: return null
 
         return if (holder.startsWith("$LOCK_PREFETCH ") || holder.startsWith("$LOCK_FOCUS_PREFETCH ")) holder.substringAfterLast(' ') else null
     }
@@ -396,7 +398,7 @@ internal object FormatInfoWrapper {
      * has run OWN_PREFETCH_STUCK_MS, whichever is later
      */
     private fun getYieldDelayMs(videoId: String): Long {
-        val (holder, takenMs) = synchronized(mHolderLock) { Pair(mLockHolder, mLockTakenMs) }
+        val (holder, takenMs) = (holderLock).withLock { Pair(lockHolderValue, lockTakenMs) }
 
         if (holder == null || takenMs < 0 || !isPrefetchOf(holder, videoId)) {
             return OTHER_FETCH_WAIT_MS
@@ -419,10 +421,10 @@ internal object FormatInfoWrapper {
     /**
      * The holder's name, when it took the lock and its task's scope, as one: a fetch that waits reads them together (see yieldLock)
      */
-    private fun setLockHolder(holder: String?, takenMs: Long, scope: RequestScope?) = synchronized(mHolderLock) {
-        mLockHolder = holder
-        mLockTakenMs = takenMs
-        mLockHolderScope = scope
+    private fun setLockHolder(holder: String?, takenMs: Long, scope: RequestScope?) = (holderLock).withLock {
+        lockHolderValue = holder
+        lockTakenMs = takenMs
+        lockHolderScope = scope
     }
 
     /**
@@ -430,11 +432,11 @@ internal object FormatInfoWrapper {
      *
      * @param holder e.g. "fetch abc123" (see the LOCK_ constants)
      */
-    private inline fun <T> withLock(holder: String, block: () -> T): T = synchronized(lock) {
+    private inline fun <T> withLock(holder: String, block: () -> T): T = (lock).withLock {
         // It's reentrant: the outer holder's again after
-        val outerHolder = mLockHolder
-        val outerTakenMs = mLockTakenMs
-        val outerScope = mLockHolderScope
+        val outerHolder = lockHolderValue
+        val outerTakenMs = lockTakenMs
+        val outerScope = lockHolderScope
         setLockHolder(holder, SystemClock.elapsedRealtime(), RequestScope.current())
 
         try {
@@ -449,10 +451,10 @@ internal object FormatInfoWrapper {
      * for what it fetches any more (its task was cancelled, e.g. the video was left), as a fetch can't be stopped once it began. Null when
      * nothing does.
      */
-    private fun getLockHolder(): String? {
-        val holder = mLockHolder ?: return null
-        val takenMs = mLockTakenMs
-        val name = if (mLockHolderScope?.isCancelled() == true) "$holder, abandoned" else holder
+    private val lockHolder: String? get() {
+        val holder = lockHolderValue ?: return null
+        val takenMs = lockTakenMs
+        val name = if (lockHolderScope?.isCancelled() == true) "$holder, abandoned" else holder
 
         return if (takenMs >= 0) "$name, ${SystemClock.elapsedRealtime() - takenMs} ms in" else name
     }
@@ -468,18 +470,18 @@ internal object FormatInfoWrapper {
         val innertubeClient: AppClient?
     )
 
-    private fun getFetchState(): FetchState = FetchState(
-        AppService.instance().peekClientPlaybackNonce(),
-        getVideoInfoService().getFetchState(),
-        mInnertubeResult.isUnplayable,
-        mInnertubeResult.client
+    private val fetchState: FetchState get() = FetchState(
+        AppService.instance.peekClientPlaybackNonce(),
+        videoInfoService.fetchState,
+        innertubeResult.isUnplayable,
+        innertubeResult.client
     )
 
-    private fun setFetchState(state: FetchState) {
-        AppService.instance().setClientPlaybackNonce(state.nonce)
-        getVideoInfoService().setFetchState(state.videoInfoState)
-        mInnertubeResult.isUnplayable = state.isInnertubeUnplayable
-        mInnertubeResult.client = state.innertubeClient
+    private fun updateFetchState(state: FetchState) {
+        AppService.instance.updateClientPlaybackNonce(state.nonce)
+        videoInfoService.updateFetchState(state.videoInfoState)
+        innertubeResult.isUnplayable = state.isInnertubeUnplayable
+        innertubeResult.client = state.innertubeClient
     }
 
     /**
@@ -495,7 +497,7 @@ internal object FormatInfoWrapper {
      * for a later call (or the first fetch) to check.
      */
     fun warmUp(videoId: String?) {
-        if (!mIsWarmingUp.compareAndSet(false, true)) {
+        if (!isWarmingUp.compareAndSet(false, true)) {
             warmUpAgain(videoId)
             return
         }
@@ -503,7 +505,7 @@ internal object FormatInfoWrapper {
         do {
             try {
                 do {
-                    mIsWarmUpAgain.set(false)
+                    isWarmUpAgain.set(false)
                     val run = WarmUps.begin()
 
                     try {
@@ -512,12 +514,12 @@ internal object FormatInfoWrapper {
                     } finally {
                         run.end()
                     }
-                } while (mIsWarmUpAgain.get())
+                } while (isWarmUpAgain.get())
             } finally {
-                mIsWarmingUp.set(false)
+                isWarmingUp.set(false)
             }
             // Asked for again as it ended: once more, unless another call runs it
-        } while (mIsWarmUpAgain.get() && mIsWarmingUp.compareAndSet(false, true))
+        } while (isWarmUpAgain.get() && isWarmingUp.compareAndSet(false, true))
 
         // E.g. one kept by a run before, about to expire
         refreshPoTokenLater()
@@ -528,7 +530,7 @@ internal object FormatInfoWrapper {
      * Of a fetch's stage of the step (see WARM_UP_ constants), when it starts: "warm-up" added while the warm-up runs the step, which is
      * then what the stage waits for
      */
-    fun warmUpDetail(step: String, detail: String?): String? = if (mWarmUpStep != step) {
+    fun warmUpDetail(step: String, detail: String?): String? = if (warmUpStep != step) {
         detail
     } else if (detail != null) {
         "$detail, ${FetchStages.WARM_UP}"
@@ -542,14 +544,14 @@ internal object FormatInfoWrapper {
      * VideoInfoService#checkTranslationLanguages)
      */
     fun warmUpAgain(videoId: String?) {
-        mIsWarmUpAgain.set(true)
-        getVideoInfoService().checkTranslationLanguages(videoId, null)
+        isWarmUpAgain.set(true)
+        videoInfoService.checkTranslationLanguages(videoId, null)
     }
 
     /**
      * The next fetch would wait for its client's poToken being made
      */
-    fun isPoTokenToMake(): Boolean = PoTokenGate.isPoTokenToWaitFor(getVideoInfoService().getNextClient())
+    fun isPoTokenToMake(): Boolean = PoTokenGate.isPoTokenToWaitFor(videoInfoService.nextClient)
 
     /**
      * The player data before the poToken: on a slow device its load is the longest step (a new player's preprocess ran 10 s on a Realtek
@@ -557,20 +559,20 @@ internal object FormatInfoWrapper {
      * poToken's WebView runs on the main thread mostly.
      */
     private fun warmUpSteps(videoId: String?, run: WarmUps.Recorder) {
-        val client = getVideoInfoService().getNextClient()
+        val client = videoInfoService.nextClient
 
         // Before the player data: its request makes its client the one of the player data got with none
         // (see AppServiceCoreCached#firstValidExtractor)
         if (videoId != null) {
             runWarmUp(WARM_UP_LANGUAGES, run) {
-                getVideoInfoService().warmUpTranslationLanguages(videoId)
+                videoInfoService.warmUpTranslationLanguages(videoId)
                 WARM_UP_CHECKED
             }
         }
 
         runWarmUp(WARM_UP_PLAYER_DATA, run) {
-            AppService.instance().warmUpPlayerData(client)
-            if (AppService.instance().isPlayerDataWarm(client)) WARM_UP_READY else WARM_UP_NOT_READY
+            AppService.instance.warmUpPlayerData(client)
+            if (AppService.instance.isPlayerDataWarm(client)) WARM_UP_READY else WARM_UP_NOT_READY
         }
 
         if (client.isTvPotRequired) {
@@ -585,18 +587,18 @@ internal object FormatInfoWrapper {
      * TclChallengeProvider#solveN and VideoInfoService#applyFixesIfNeeded).
      */
     private fun startAhead(videoId: String?) {
-        val client = getVideoInfoService().getNextClient(videoId)
+        val client = videoInfoService.getNextClient(videoId)
         val fork = FetchStages.fork()
 
-        getVideoInfoService().checkTranslationLanguages(videoId, fork)
+        videoInfoService.checkTranslationLanguages(videoId, fork)
 
         if (PoTokenGate.isPoTokenToMake(client, videoId)) {
-            runAhead(mPoTokenAhead) { fork.run { PoTokenGate.getPoToken(client, videoId) } }
+            runAhead(poTokenAhead) { fork.run { PoTokenGate.getPoToken(client, videoId) } }
         }
 
-        if (!AppService.instance().isPlayerDataWarm(client)) {
-            runAhead(mPlayerDataAhead) {
-                fork.run { FetchStages.time("decipher", null) { AppService.instance().warmUpPlayerData(client) } }
+        if (!AppService.instance.isPlayerDataWarm(client)) {
+            runAhead(playerDataAhead) {
+                fork.run { FetchStages.time("decipher", null) { AppService.instance.warmUpPlayerData(client) } }
             }
         }
     }
@@ -662,9 +664,9 @@ internal object FormatInfoWrapper {
      * The poToken expires soon, or BotGuard's cooldown is up (see PoTokenGate#refreshPoToken), and no refresh is under way: it's taken
      */
     private fun isPoTokenRefreshToStart(): Boolean {
-        val client = getVideoInfoService().getNextClient()
+        val client = videoInfoService.nextClient
 
-        return (PoTokenGate.isPoTokenToRefresh(client) || PoTokenGate.isPoTokenToRetry(client)) && mPoTokenRefresh.compareAndSet(false, true)
+        return (PoTokenGate.isPoTokenToRefresh(client) || PoTokenGate.isPoTokenToRetry(client)) && poTokenRefresh.compareAndSet(false, true)
     }
 
     /**
@@ -673,13 +675,13 @@ internal object FormatInfoWrapper {
      * it fired 4.2 s into a 10 s start, its 1.86 s on the main thread came with 166 of 226 frames dropped, and the fix of those drops
      * was a 3.7 s reload (Q9Z128AF #1). Called on any thread (the main one, mostly): only the refresh's thread runs it.
      */
-    fun setStartInProgress(inProgress: Boolean) {
-        val isRefreshDue = synchronized(mStartLock) {
-            mStartBeganMs = if (inProgress) SystemClock.elapsedRealtime() else -1
-            val isDue = !inProgress && mIsPoTokenRefreshPostponed
+    fun updateStartInProgress(inProgress: Boolean) {
+        val isRefreshDue = (startLock).withLock {
+            startBeganMsValue = if (inProgress) SystemClock.elapsedRealtime() else -1
+            val isDue = !inProgress && isPoTokenRefreshPostponed
 
             if (isDue) {
-                mIsPoTokenRefreshPostponed = false
+                isPoTokenRefreshPostponed = false
             }
 
             isDue
@@ -699,9 +701,9 @@ internal object FormatInfoWrapper {
      */
     private fun refreshPoTokenUnlessStarting() {
         try {
-            val waitMs = synchronized(mStartLock) {
-                val leftMs = if (mStartBeganMs >= 0) mStartBeganMs + START_HOLD_MAX_MS - SystemClock.elapsedRealtime() else 0L
-                mIsPoTokenRefreshPostponed = leftMs > 0
+            val waitMs = (startLock).withLock {
+                val leftMs = if (startBeganMsValue >= 0) startBeganMsValue + START_HOLD_MAX_MS - SystemClock.elapsedRealtime() else 0L
+                isPoTokenRefreshPostponed = leftMs > 0
                 leftMs
             }
 
@@ -714,7 +716,7 @@ internal object FormatInfoWrapper {
         } catch (e: Exception) {
             // Not stuck: the next fetch asks for a refresh again
             Log.e(TAG, String.format("Can't postpone the poToken refresh: %s", e.message))
-            mPoTokenRefresh.set(false)
+            poTokenRefresh.set(false)
             return
         }
 
@@ -726,9 +728,9 @@ internal object FormatInfoWrapper {
      * when the start's end ran it already.
      */
     private fun refreshPoTokenIfPostponed() {
-        val isPostponed = synchronized(mStartLock) {
-            val isPostponed = mIsPoTokenRefreshPostponed
-            mIsPoTokenRefreshPostponed = false
+        val isPostponed = (startLock).withLock {
+            val isPostponed = isPoTokenRefreshPostponed
+            isPoTokenRefreshPostponed = false
             isPostponed
         }
 
@@ -741,11 +743,11 @@ internal object FormatInfoWrapper {
         try {
             // Swapped not while a fetch runs: its request and its streams would have different ones, the living room id taken from the
             // new one (see PoTokenGate#getLivingRoomPoTokenId). A fetch doesn't wait for it being made.
-            PoTokenGate.refreshPoToken(getVideoInfoService().getNextClient()) { swap -> withLock(LOCK_POTOKEN_SWAP) { swap() } }
+            PoTokenGate.refreshPoToken(videoInfoService.nextClient) { swap -> withLock(LOCK_POTOKEN_SWAP) { swap() } }
         } catch (e: Exception) {
             Log.e(TAG, String.format("Can't make the poToken again: %s", e.message))
         } finally {
-            mPoTokenRefresh.set(false)
+            poTokenRefresh.set(false)
         }
     }
 
@@ -757,7 +759,7 @@ internal object FormatInfoWrapper {
     fun refreshPlayerDataLater() {
         // Called in the fetch's finally: nothing thrown here may replace its result
         try {
-            if (!AppService.instance().isPlayerDataToRefresh() || !mPlayerDataRefresh.compareAndSet(false, true)) {
+            if (!AppService.instance.isPlayerDataToRefresh() || !playerDataRefresh.compareAndSet(false, true)) {
                 return
             }
 
@@ -765,19 +767,19 @@ internal object FormatInfoWrapper {
             Coroutines.runAsync({
                 Coroutines.runAsync {
                     try {
-                        val client = getVideoInfoService().getNextClient()
+                        val client = videoInfoService.nextClient
                         // The new player made ready first, while fetches run: its load is what a fetch waited for (BG2Y27G3: 2.3 s, the
                         // refresh 8.4 s into it)
-                        AppService.instance().preparePlayerDataRefresh(client)
+                        AppService.instance.preparePlayerDataRefresh(client)
                         // Its swap not while a fetch runs: its request and its decipher would go by different players, and the solver
                         // keeps one only (see TclChallengeProvider). A fetch started meanwhile waits for it.
                         withLock(LOCK_PLAYER_DATA_REFRESH) {
-                            AppService.instance().refreshPlayerData(client)
+                            AppService.instance.refreshPlayerData(client)
                         }
                     } catch (e: Exception) {
                         Log.e(TAG, String.format("Can't refresh the player data: %s", e.message))
                     } finally {
-                        mPlayerDataRefresh.set(false)
+                        playerDataRefresh.set(false)
                     }
                 }
             }, REFRESH_DELAY_MS)
@@ -793,7 +795,7 @@ internal object FormatInfoWrapper {
      * @param warmUp how the step ended (see WARM_UP_READY…)
      */
     private fun runWarmUp(step: String, run: WarmUps.Recorder, warmUp: () -> String) {
-        mWarmUpStep = step
+        warmUpStep = step
         val recorder = run.beginStep(step)
         val stagesBefore = FetchStages.countWarmUpStages()
         var result: String? = null
@@ -804,7 +806,7 @@ internal object FormatInfoWrapper {
             Log.e(TAG, String.format("Can't warm up the %s: %s", step, e.message))
             result = e.javaClass.simpleName
         } finally {
-            mWarmUpStep = null
+            warmUpStep = null
             recorder.end(result, FetchStages.describeWarmUp(stagesBefore))
         }
     }
@@ -819,22 +821,22 @@ internal object FormatInfoWrapper {
      * staying.
      */
     fun switchNextFormat(force: Boolean): String? {
-        val before = getClientName()
+        val before = clientName
 
-        if (mTryInnertubeFirst && !mInnertubeResult.isUnplayable && !getVideoInfoService().hasPickedClient()) {
-            if (!force && mInnertubeResult.client?.let { PoTokenGate.resetCache(it) } ?: false) {
+        if (tryInnertubeFirst && !innertubeResult.isUnplayable && !videoInfoService.hasPickedClient()) {
+            if (!force && innertubeResult.client?.let { PoTokenGate.resetCache(it) } ?: false) {
                 return null
             }
 
-            mTryInnertubeFirst = false
+            tryInnertubeFirst = false
         } else {
-            val endReached: Boolean = getVideoInfoService().switchNextFormat(force)
+            val endReached: Boolean = videoInfoService.switchNextFormat(force)
             if (endReached) {
-                mTryInnertubeFirst = true
+                tryInnertubeFirst = true
             }
         }
 
-        val after = getClientName()
+        val after = clientName
 
         return if (force || after != before) after else null
     }
@@ -842,21 +844,21 @@ internal object FormatInfoWrapper {
     /**
      * Innertube when it's tried first, else the legacy client in use (see VideoInfoService#getClientName)
      */
-    fun getClientName(): String = if (mTryInnertubeFirst) INNERTUBE_CLIENT else getVideoInfoService().getClientName()
+    val clientName: String get() = if (tryInnertubeFirst) INNERTUBE_CLIENT else videoInfoService.clientName
 
     /**
      * The account changed: its poToken too (see PoTokenGate#getTvPotMakeReason)
      */
     fun resetFormatForAccount() {
-        getVideoInfoService().resetInfoType(PoTokenGate.MADE_ACCOUNT_SWITCH)
+        videoInfoService.resetInfoType(PoTokenGate.MADE_ACCOUNT_SWITCH)
     }
 
     fun resetFormat() {
-        getVideoInfoService().resetInfoType(PoTokenGate.MADE_RESET)
+        videoInfoService.resetInfoType(PoTokenGate.MADE_RESET)
     }
 
     fun resetClient() {
-        getVideoInfoService().resetClient()
+        videoInfoService.resetClient()
     }
 
     /**
@@ -866,28 +868,28 @@ internal object FormatInfoWrapper {
     fun pickClient(videoId: String, clientName: String) {
         val client = AppClient.values().firstOrNull { it.name == clientName } ?: return
 
-        getVideoInfoService().pickClient(videoId, client)
+        videoInfoService.pickClient(videoId, client)
         invalidateCache()
     }
 
     fun clearPickedClient() {
-        getVideoInfoService().clearPickedClient()
+        videoInfoService.clearPickedClient()
     }
 
     fun invalidateCache() {
-        mCache.clear()
+        cache.clear()
     }
 
     /**
      * Changed: the format info kept (e.g. the next video's, fetched ahead) was fetched the other way, it isn't reused
      */
     fun allowRestrictedVideos(allow: Boolean) {
-        if (getVideoInfoService().isRestrictedVideosAllowed() == allow) {
+        if (videoInfoService.isRestrictedVideosAllowed() == allow) {
             return
         }
 
         invalidateCache()
-        getVideoInfoService().setRestrictedVideosAllowed(allow)
+        videoInfoService.updateRestrictedVideosAllowed(allow)
     }
 
     fun syncWithAuthInfoIfNeeded(formatInfo: MediaItemFormatInfo?) {
@@ -896,7 +898,7 @@ internal object FormatInfoWrapper {
         }
 
         if (shouldBeSynced(formatInfo) && !formatInfo.isSynced) {
-            val videoInfo = getVideoInfoService().getAuthVideoInfo(formatInfo.videoId, formatInfo.clickTrackingParams)
+            val videoInfo = videoInfoService.getAuthVideoInfo(formatInfo.videoId, formatInfo.clickTrackingParams)
             formatInfo.sync(YouTubeMediaItemFormatInfo.from(videoInfo))
         }
 
@@ -905,15 +907,15 @@ internal object FormatInfoWrapper {
         }
     }
 
-    private fun shouldBeSynced(formatInfo: MediaItemFormatInfo): Boolean = !formatInfo.isAuth && !formatInfo.isUnplayable && getSignInService().isSigned()
+    private fun shouldBeSynced(formatInfo: MediaItemFormatInfo): Boolean = !formatInfo.isAuth && !formatInfo.isUnplayable && signInService.isSigned()
 
     private fun selectPlaybackFormatInfo(videoId: String, clickTrackingParams: String?): MediaItemFormatInfo? {
         // A clear while it runs (from any thread) drops what it gets (see setCachedFormatInfo)
-        mFetchClears = mCache.clears
+        fetchClears = cache.clears
 
         // Its attempts were recorded when it was fetched ahead, and what that fetch left is its now
-        mCache.takePrefetched(videoId)?.let {
-            mPrefetchedState?.let { state -> setFetchState(state) }
+        cache.takePrefetched(videoId)?.let {
+            prefetchedState?.let { state -> updateFetchState(state) }
             FetchStages.mark("cached", describePrefetched(ClientAttempts.get(videoId)))
             return it
         }
@@ -971,7 +973,7 @@ internal object FormatInfoWrapper {
     /**
      * Not for a video with a client picked: that one is a legacy client, asked first (see VideoInfoService#pickClient)
      */
-    private fun isInnertubeFirst(videoId: String): Boolean = mTryInnertubeFirst && getVideoInfoService().getPickedClient(videoId) == null
+    private fun isInnertubeFirst(videoId: String): Boolean = tryInnertubeFirst && videoInfoService.getPickedClient(videoId) == null
 
     private fun toAttempt(formatInfo: MediaItemFormatInfo?): Attempt = when {
         // No response: it couldn't connect, which RetrofitHelper doesn't throw. Not the server answering with nothing.
@@ -983,16 +985,16 @@ internal object FormatInfoWrapper {
             formatInfo.playabilityStatus,
             formatInfo.playabilityReason,
             false,
-            (formatInfo as? MediaItemFormatInfoImpl)?.getUnplayableCause(),
+            (formatInfo as? MediaItemFormatInfoImpl)?.unplayableCause,
             (formatInfo as? MediaItemFormatInfoImpl)?.isAgeGated() == true
         )
 
         else -> Attempt.ok(INNERTUBE_CLIENT)
     }
 
-    private fun getPrimaryProvider(isInnertubeFirst: Boolean): (String, String?) -> MediaItemFormatInfo? = if (isInnertubeFirst) mInnertubeProvider else mLegacyProvider
+    private fun getPrimaryProvider(isInnertubeFirst: Boolean): (String, String?) -> MediaItemFormatInfo? = if (isInnertubeFirst) innertubeProvider else legacyProvider
 
-    private fun getSecondaryProvider(isInnertubeFirst: Boolean): (String, String?) -> MediaItemFormatInfo? = if (isInnertubeFirst) mLegacyProvider else mInnertubeProvider
+    private fun getSecondaryProvider(isInnertubeFirst: Boolean): (String, String?) -> MediaItemFormatInfo? = if (isInnertubeFirst) legacyProvider else innertubeProvider
 
     private fun getFormatInfoInnertube(videoId: String, clickTrackingParams: String?): MediaItemFormatInfo? {
         // videoId = "K04WmBtVsOs"; // the testing video: Memories of Memories
@@ -1006,7 +1008,7 @@ internal object FormatInfoWrapper {
 
         checkSigned()
 
-        AppService.instance().resetClientPlaybackNonce() // history fix: unique value per each video info
+        AppService.instance.resetClientPlaybackNonce() // history fix: unique value per each video info
 
         val formatInfo = FetchStages.time("innertube", null) { InnertubeService.createFormatInfo(videoId) }
 
@@ -1032,7 +1034,7 @@ internal object FormatInfoWrapper {
 
         checkSigned()
 
-        val videoInfo = getVideoInfoService().getVideoInfo(videoId, clickTrackingParams)
+        val videoInfo = videoInfoService.getVideoInfo(videoId, clickTrackingParams)
 
         val formatInfo = YouTubeMediaItemFormatInfo.from(videoInfo)
 
@@ -1041,13 +1043,13 @@ internal object FormatInfoWrapper {
         return formatInfo
     }
 
-    private fun getCachedFormatInfo(videoId: String?): MediaItemFormatInfo? = mCache.get(videoId)
+    private fun getCachedFormatInfo(videoId: String?): MediaItemFormatInfo? = cache.get(videoId)
 
     private fun setCachedFormatInfo(formatInfo: MediaItemFormatInfo?, clickTrackingParams: String?) {
-        mCache.put(formatInfo, mFetchClears)
+        cache.put(formatInfo, fetchClears)
 
         if (formatInfo != null && !formatInfo.isUnplayable) {
-            formatInfo.setClickTrackingParams(clickTrackingParams)
+            formatInfo.updateClickTrackingParams(clickTrackingParams)
         }
     }
 
@@ -1060,18 +1062,18 @@ internal object FormatInfoWrapper {
 
         val videoInfoType = appClient?.ordinal ?: -1
 
-        if (getData().videoInfoType != videoInfoType) {
-            getData().videoInfoType = videoInfoType
+        if (dataProp.videoInfoType != videoInfoType) {
+            dataProp.videoInfoType = videoInfoType
         }
     }
 
     private fun checkSigned() {
-        FetchStages.time("sign-in", null) { getSignInService().checkAuth() }
+        FetchStages.time("sign-in", null) { signInService.checkAuth() }
     }
 
-    private fun getSignInService(): YouTubeSignInService = YouTubeSignInService.instance()
+    private val signInService: YouTubeSignInService get() = YouTubeSignInService.instance
 
-    private fun getVideoInfoService(): VideoInfoService = VideoInfoService.instance()
+    private val videoInfoService: VideoInfoService get() = VideoInfoService.instance
 
-    private fun getData(): MediaServiceData = MediaServiceData.instance()
+    private val dataProp: MediaServiceData get() = MediaServiceData.instance
 }

@@ -28,22 +28,22 @@ class AppPrefsMigrateToProfileDataTest {
 
     @Before
     fun setUp() {
-        getPrefs().onAccountChanged(null) // the anonymous account
-        getPrefs().resetSharedSettingsProfileForTesting()
+        prefsValue.onAccountChanged(null) // the anonymous account
+        prefsValue.resetSharedSettingsProfileForTesting()
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
-        getPrefs().resetSharedSettingsProfileForTesting()
+        prefsValue.onAccountChanged(null)
+        prefsValue.resetSharedSettingsProfileForTesting()
         clearSaved()
     }
 
     @Test
     fun eachUsedAccountKeepsTheSharedOnes() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
         prefs.onAccountChanged(TestAccounts.FIRST)
         prefs.storeSidebarData("first's") // used before
         prefs.onAccountChanged(TestAccounts.SECOND)
@@ -60,7 +60,7 @@ class AppPrefsMigrateToProfileDataTest {
 
     @Test
     fun accountsOwnStayTheirs() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
         prefs.onAccountChanged(TestAccounts.FIRST)
         prefs.setProfileData(KEY, "first's")
         prefs.setData(KEY, "shared")
@@ -72,7 +72,7 @@ class AppPrefsMigrateToProfileDataTest {
 
     @Test
     fun accountAddedAfterStartsFromTheDefaults() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
         prefs.onAccountChanged(TestAccounts.FIRST)
         prefs.setData(KEY, "shared")
 
@@ -87,7 +87,7 @@ class AppPrefsMigrateToProfileDataTest {
      */
     @Test
     fun onlyOnce() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
         prefs.onAccountChanged(TestAccounts.FIRST)
         prefs.setData(KEY, "shared")
 
@@ -101,7 +101,7 @@ class AppPrefsMigrateToProfileDataTest {
      */
     @Test
     fun keptUntilAnAccountIsSelected() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
         prefs.putString(LAST_PROFILE_NAME, null)
         prefs.setData(KEY, "shared")
 
@@ -111,10 +111,10 @@ class AppPrefsMigrateToProfileDataTest {
     }
 
     private fun clearSaved() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
         TestAccounts.clearSaved(prefs, KEY)
         TestAccounts.clearSaved(prefs, SIDEBAR_DATA)
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 }

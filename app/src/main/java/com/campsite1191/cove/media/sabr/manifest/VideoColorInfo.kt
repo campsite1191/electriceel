@@ -11,7 +11,7 @@ import com.campsite1191.cove.util.helpers.Helpers
  * (see MediaCodecVideoRenderer). SDR formats are BT.709 limited; YouTube's HDR formats are
  * BT.2020 PQ, 10-bit, Dolby Vision included.
  */
-object VideoColorInfo {
+internal object VideoColorInfo {
     private val HDR_BT2020_PQ_10BIT = ColorInfo.Builder()
         .setColorSpace(C.COLOR_SPACE_BT2020)
         .setColorRange(C.COLOR_RANGE_LIMITED)

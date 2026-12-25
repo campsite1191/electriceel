@@ -3,8 +3,8 @@ package com.campsite1191.cove.media.youtubeapi.panel
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getFeedbackToken
-import com.campsite1191.cove.media.youtubeapi.next.gen.getMenuItems
+import com.campsite1191.cove.media.youtubeapi.browse.gen.feedbackTokenProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.menuItems
 import com.campsite1191.cove.media.youtubeapi.panel.gen.PanelResult
 import org.junit.Assert
 import org.junit.Before
@@ -27,7 +27,7 @@ class PanelApiTest {
         System.setProperty("javax.net.ssl.trustStoreType", "JKS")
         ShadowLog.stream = System.out // catch Log class output
         mPanelApi = RetrofitHelper.create(PanelApi::class.java)
-        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
+        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
         RetrofitOkHttpHelper.disableCompression = true
     }
 
@@ -40,9 +40,9 @@ class PanelApiTest {
     fun testThatPanelContainsFeedbackTokens() {
         val result = getPanelResult()
 
-        val items = result?.content?.getMenuItems()
+        val items = result?.content?.menuItems
 
-        val tokens = items?.mapNotNull { it?.getFeedbackToken() }
+        val tokens = items?.mapNotNull { it?.feedbackTokenProp }
 
         Assert.assertTrue("Contains 2 tokens: not interested and not recommended", (tokens?.size ?: 0) == 2)
     }

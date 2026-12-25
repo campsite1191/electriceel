@@ -25,20 +25,20 @@ class AppPrefsNoneSidebarTest {
     fun setUp() {
         // One made by another test would save the default sidebar of each profile picked (see SidebarService.restoreState)
         SidebarServiceTesting.reset()
-        getPrefs().onAccountChanged(null) // None
-        TestAccounts.clearSaved(getPrefs(), AppPrefs.SIDEBAR_DATA)
+        prefsValue.onAccountChanged(null) // None
+        TestAccounts.clearSaved(prefsValue, AppPrefs.SIDEBAR_DATA)
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
-        TestAccounts.clearSaved(getPrefs(), AppPrefs.SIDEBAR_DATA)
+        prefsValue.onAccountChanged(null)
+        TestAccounts.clearSaved(prefsValue, AppPrefs.SIDEBAR_DATA)
     }
 
     @Test
     fun accountSignedInTakesNonesSidebar() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
         prefs.storeSidebarData("none's")
 
         prefs.onAccountChanged(TestAccounts.FIRST)
@@ -55,7 +55,7 @@ class AppPrefsNoneSidebarTest {
      */
     @Test
     fun takenOnce() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
         prefs.storeSidebarData("none's")
         prefs.onAccountChanged(TestAccounts.FIRST)
         prefs.onAccountChanged(null)
@@ -68,7 +68,7 @@ class AppPrefsNoneSidebarTest {
 
     @Test
     fun accountsOwnSidebarKept() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
         prefs.onAccountChanged(TestAccounts.FIRST)
         prefs.storeSidebarData("first's")
         prefs.onAccountChanged(null)
@@ -84,7 +84,7 @@ class AppPrefsNoneSidebarTest {
      */
     @Test
     fun accountPickedFromAnotherStartsFromTheDefault() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
         prefs.onAccountChanged(TestAccounts.FIRST)
         prefs.storeSidebarData("first's")
 
@@ -98,12 +98,12 @@ class AppPrefsNoneSidebarTest {
      */
     @Test
     fun noneWithoutSidebarLeavesTheDefault() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
 
         prefs.onAccountChanged(TestAccounts.FIRST)
 
         assertTrue(TextUtils.isEmpty(prefs.sidebarData))
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 }

@@ -32,7 +32,7 @@ class SecondSubtitlesData @Inject constructor(@ApplicationContext context: Conte
     /**
      * @param language null for off
      */
-    fun setLanguage(language: String?, name: String?) {
+    fun updateLanguage(language: String?, name: String?) {
         // The language first: each set tells the listeners (see SecondSubtitlesController#onDataChange)
         setString(LANGUAGE_INDEX, language ?: "")
         setString(NAME_INDEX, if (language != null && name != null) name else "")

@@ -1,6 +1,5 @@
 package com.campsite1191.cove.ui.modern.widgets
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.model.Video
 
 /**

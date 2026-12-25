@@ -20,7 +20,7 @@ import org.robolectric.RobolectricTestRunner
 class EndScreenElementTest {
     @Test
     fun everyCardIsReadInOrder() {
-        val cards = readFixture().getEndScreen()
+        val cards = readFixture().endScreen
 
         assertNotNull(cards)
         assertEquals(5, cards!!.size)
@@ -33,7 +33,7 @@ class EndScreenElementTest {
 
     @Test
     fun videoCard() {
-        val video = readFixture().getEndScreen()!![1]
+        val video = readFixture().endScreen!![1]
 
         assertEquals("CTUqmUHvd2Y", video.videoId)
         assertNull(video.playlistId)
@@ -56,7 +56,7 @@ class EndScreenElementTest {
      */
     @Test
     fun imageIsTheSmallestWideEnough() {
-        assertEquals("https://i.ytimg.com/vi/CTUqmUHvd2Y/sddefault.jpg", readFixture().getEndScreen()!![1].imageUrl)
+        assertEquals("https://i.ytimg.com/vi/CTUqmUHvd2Y/sddefault.jpg", readFixture().endScreen!![1].imageUrl)
     }
 
     /**
@@ -65,7 +65,7 @@ class EndScreenElementTest {
      */
     @Test
     fun channelCard() {
-        val channel = readFixture().getEndScreen()!![0]
+        val channel = readFixture().endScreen!![0]
 
         assertEquals("UCHnyfMqiRRG1u-2MsSQLbXA", channel.channelId)
         assertNull(channel.videoId)
@@ -82,7 +82,7 @@ class EndScreenElementTest {
      */
     @Test
     fun linkCardGoesToTheSite() {
-        val link = readFixture().getEndScreen()!![2]
+        val link = readFixture().endScreen!![2]
 
         assertEquals("https://elementsoftruth.game/", link.url)
         assertEquals("elementsoftruth.game", link.metadata)
@@ -93,7 +93,7 @@ class EndScreenElementTest {
 
     @Test
     fun playlistCardPlaysItsVideoInThePlaylist() {
-        val playlist = readFixture().getEndScreen()!![3]
+        val playlist = readFixture().endScreen!![3]
 
         assertEquals("rlI0ucCfCMs", playlist.videoId)
         assertEquals("PLHI1ZlIXQzpFLRE-4WmqJjPykZ8-p968u", playlist.playlistId)
@@ -108,7 +108,7 @@ class EndScreenElementTest {
      */
     @Test
     fun playlistPageCard() {
-        val playlist = readFixture().getEndScreen()!![4]
+        val playlist = readFixture().endScreen!![4]
 
         assertEquals("PLHI1ZlIXQzpFLRE-4WmqJjPykZ8-p968u", playlist.playlistId)
         assertNull(playlist.videoId)
@@ -130,9 +130,9 @@ class EndScreenElementTest {
     @Test
     fun webResponseWithoutEndScreenHasNone() {
         val info = read("{\"playabilityStatus\": {\"status\": \"OK\"}}")
-        info.setClient(AppClient.WEB)
+        info.updateClient(AppClient.WEB)
 
-        val cards = info.getEndScreen()
+        val cards = info.endScreen
 
         assertNotNull(cards)
         assertTrue(cards!!.isEmpty())
@@ -145,9 +145,9 @@ class EndScreenElementTest {
     @Test
     fun tvResponseWithoutEndScreenHasNone() {
         val info = read("{\"playabilityStatus\": {\"status\": \"OK\"}}")
-        info.setClient(AppClient.TV)
+        info.updateClient(AppClient.TV)
 
-        val cards = info.getEndScreen()
+        val cards = info.endScreen
 
         assertNotNull(cards)
         assertTrue(cards!!.isEmpty())
@@ -159,9 +159,9 @@ class EndScreenElementTest {
     @Test
     fun otherResponseWithoutEndScreenTellsNothing() {
         val info = read("{\"playabilityStatus\": {\"status\": \"OK\"}}")
-        info.setClient(AppClient.VISIONOS)
+        info.updateClient(AppClient.VISIONOS)
 
-        assertNull(info.getEndScreen())
+        assertNull(info.endScreen)
         assertNull(YouTubeMediaItemFormatInfo.from(info)!!.endScreen)
     }
 
@@ -171,9 +171,9 @@ class EndScreenElementTest {
     @Test
     fun endScreenWithoutCardsHasNone() {
         val info = read("{\"endscreen\": {\"endscreenRenderer\": {\"startMs\": \"1000\"}}}")
-        info.setClient(AppClient.TV)
+        info.updateClient(AppClient.TV)
 
-        val cards = info.getEndScreen()
+        val cards = info.endScreen
 
         assertNotNull(cards)
         assertTrue(cards!!.isEmpty())

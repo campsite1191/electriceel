@@ -22,7 +22,7 @@ class GoogleSignInServiceTest {
 
         ShadowLog.stream = System.out // catch Log class output
 
-        service = GoogleSignInService.instance()
+        service = GoogleSignInService.instance
         RetrofitOkHttpHelper.disableCompression = true
     }
 
@@ -32,8 +32,8 @@ class GoogleSignInServiceTest {
             service.signInObserve(),
             { signInCode ->
                 println(
-                    "Generated user code is ${signInCode.getSignInCode()}, " +
-                        "open this url to sign in ${signInCode.getSignInUrl()}"
+                    "Generated user code is ${signInCode.signInCode}, " +
+                        "open this url to sign in ${signInCode.signInUrl}"
                 )
             },
             { error -> fail("Sign in error: ${error.message}") },

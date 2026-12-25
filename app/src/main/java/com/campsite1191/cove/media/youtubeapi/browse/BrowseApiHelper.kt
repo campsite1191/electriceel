@@ -77,14 +77,14 @@ internal object BrowseApiHelper {
         this.query = query
     }
 
-    fun getKidsHomeQuery(): InnertubeRequest = innertubeRequest(AppClient.TV_KIDS) { browseId = "FEkids_home" }
+    val kidsHomeQuery: InnertubeRequest get() = innertubeRequest(AppClient.TV_KIDS) { browseId = "FEkids_home" }
 
     fun getKidsHomeQuery(params: String): InnertubeRequest = innertubeRequest(AppClient.TV_KIDS) {
         browseId = "FEkids_home"
         this.params = params
     }
 
-    fun getReelQuery(): InnertubeRequest = innertubeRequest(AppClient.WEB) {
+    val reelQuery: InnertubeRequest get() = innertubeRequest(AppClient.WEB) {
         disablePlayerResponse = true
         inputType = "REEL_WATCH_INPUT_TYPE_SEEDLESS"
         params = REEL_PARAMS
@@ -96,11 +96,11 @@ internal object BrowseApiHelper {
 
     fun getLikedMusicContinuation(client: AppClient): InnertubeRequest = getContinuationQuery(client, LIKED_MUSIC_CONTINUATION)
 
-    fun getNewMusicAlbumsQuery(): InnertubeRequest = innertubeRequest(AppClient.WEB_MUSIC) {
+    val newMusicAlbumsQuery: InnertubeRequest get() = innertubeRequest(AppClient.WEB_MUSIC) {
         browseId = "FEmusic_new_releases_albums"
     }
 
-    fun getNewMusicVideosQuery(): InnertubeRequest = innertubeRequest(AppClient.WEB_MUSIC) {
+    val newMusicVideosQuery: InnertubeRequest get() = innertubeRequest(AppClient.WEB_MUSIC) {
         browseId = "FEmusic_new_releases_videos"
     }
 

@@ -123,14 +123,14 @@ class UhdHelperSwitchTest {
         helper.setPreferredDisplayModeId(window, UHD_24, true)
 
         assertTrue("the overlay asked for", isSent(UhdHelper.MODESWITCH_OVERLAY_ENABLE))
-        assertEquals(UhdHelper.SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS.toLong(), helper.getSwitchStartDelayMs())
+        assertEquals(UhdHelper.SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS.toLong(), helper.switchStartDelayMs)
         assertEquals("not asked for yet", 0, window.attributes.preferredDisplayModeId)
         assertTrue(helper.isSwitchPending(window, UHD_24))
 
         idle(UhdHelper.SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS)
 
         assertEquals("the overlay's broadcast not come: asked for at its timeout", UHD_24, window.attributes.preferredDisplayModeId)
-        assertEquals(0L, helper.getSwitchStartDelayMs())
+        assertEquals(0L, helper.switchStartDelayMs)
     }
 
     @Test
@@ -140,7 +140,7 @@ class UhdHelperSwitchTest {
         helper.setPreferredDisplayModeId(window, FHD_24, true)
 
         assertFalse(isSent(UhdHelper.MODESWITCH_OVERLAY_ENABLE))
-        assertEquals(0L, helper.getSwitchStartDelayMs())
+        assertEquals(0L, helper.switchStartDelayMs)
         assertEquals(FHD_24, window.attributes.preferredDisplayModeId)
     }
 
@@ -149,7 +149,7 @@ class UhdHelperSwitchTest {
         helper.setPreferredDisplayModeId(window, UHD_24, true)
 
         assertFalse(isSent(UhdHelper.MODESWITCH_OVERLAY_ENABLE))
-        assertEquals(0L, helper.getSwitchStartDelayMs())
+        assertEquals(0L, helper.switchStartDelayMs)
         assertEquals(UHD_24, window.attributes.preferredDisplayModeId)
     }
 
@@ -162,7 +162,7 @@ class UhdHelperSwitchTest {
         helper.cancelPendingSwitch()
 
         assertTrue("taken down", isSent(UhdHelper.MODESWITCH_OVERLAY_DISABLE))
-        assertEquals(0L, helper.getSwitchStartDelayMs())
+        assertEquals(0L, helper.switchStartDelayMs)
         assertFalse(helper.isSwitchPending(window, UHD_24))
     }
 
@@ -231,7 +231,7 @@ class UhdHelperSwitchTest {
         val display: ShadowDisplay = Shadow.extract(ShadowDisplay.getDefaultDisplay())
         display.setRealWidth(1920)
         display.setRealHeight(1080)
-        UhdHelper.setDefaultModeSize(Mode(0, 3840, 2160, 60f))
+        UhdHelper.updateDefaultModeSize(Mode(0, 3840, 2160, 60f))
 
         UhdHelper.resetDefaultModeSize()
         // The window asking for a mode, for the next to be asked for instead (see updatePreferredDisplayModeId)

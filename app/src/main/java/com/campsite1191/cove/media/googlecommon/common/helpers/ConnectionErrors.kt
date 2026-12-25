@@ -18,7 +18,7 @@ import org.chromium.net.NetworkException
  * its causes (each layer wraps it: OkHttpManager and RetrofitHelper in an IllegalStateException, the player in an
  * HttpDataSourceException). Cronet's are told by their error code (see NetworkException).
  */
-object ConnectionErrors {
+internal object ConnectionErrors {
     const val TIMED_OUT = "timed out"
     const val NO_ADDRESS = "name not resolved"
     const val REFUSED = "refused"
@@ -97,7 +97,7 @@ object ConnectionErrors {
             val index = if (message != null) message.indexOf(REQUEST_TO) else -1
 
             if (index >= 0) {
-                val url = message!!.substring(index + REQUEST_TO.length).trim()
+                val url = requireNotNull(message).substring(index + REQUEST_TO.length).trim()
                 val space = url.indexOf(' ')
                 val parsed = (if (space > 0) url.substring(0, space) else url).toHttpUrlOrNull()
 

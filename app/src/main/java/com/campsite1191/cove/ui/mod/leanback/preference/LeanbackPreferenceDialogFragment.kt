@@ -32,7 +32,7 @@ open class LeanbackPreferenceDialogFragment : Fragment() {
         // NOP
     }
 
-    fun setPreference(pref: Preference?) {
+    fun updatePreference(pref: Preference?) {
         this.pref = pref
     }
 

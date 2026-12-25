@@ -49,11 +49,11 @@ class PlaybackTransportRowView : LinearLayout {
 
     constructor(context: Context, attrs: AttributeSet?, defStyle: Int) : super(context, attrs, defStyle)
 
-    fun setOnUnhandledKeyListener(listener: OnUnhandledKeyListener?) {
+    fun updateOnUnhandledKeyListener(listener: OnUnhandledKeyListener?) {
         onUnhandledKeyListener = listener
     }
 
-    fun getOnUnhandledKeyListener(): OnUnhandledKeyListener? = onUnhandledKeyListener
+    val onUnhandledKeyListenerValue: OnUnhandledKeyListener? get() = onUnhandledKeyListener
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (super.dispatchKeyEvent(event)) {

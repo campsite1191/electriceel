@@ -28,34 +28,34 @@ class HideContentDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
         // As in the other tests: MediaServiceData doesn't read its saved values in them
-        getMediaServiceData().setHiddenContentInSettings(0)
+        mediaServiceData.updateHiddenContentInSettings(0)
     }
 
     @Test
     fun eachAccountHasItsOwnHiddenContent() {
-        val prefs = getPrefs()
-        val media = getMediaServiceData()
-        getData() // the account's, as at the start
+        val prefs = prefsValue
+        val media = mediaServiceData
+        dataProp // the account's, as at the start
 
         prefs.onAccountChanged(TestAccounts.FIRST)
-        getData().setContentHidden(MediaServiceData.CONTENT_MIXES, true)
+        dataProp.updateContentHidden(MediaServiceData.CONTENT_MIXES, true)
 
         prefs.onAccountChanged(TestAccounts.SECOND)
 
         // Starts from the defaults, not the other account's
-        assertEquals(MediaServiceData.CONTENT_HIDDEN_DEFAULT, media.getHiddenContentInSettings())
+        assertEquals(MediaServiceData.CONTENT_HIDDEN_DEFAULT, media.hiddenContentInSettings)
 
-        getData().setContentHidden(MediaServiceData.CONTENT_SHORTS_HOME, true)
+        dataProp.updateContentHidden(MediaServiceData.CONTENT_SHORTS_HOME, true)
 
         prefs.onAccountChanged(TestAccounts.FIRST)
 
@@ -71,13 +71,13 @@ class HideContentDataTest {
 
     @Test
     fun eachAccountHasItsOwnShortsQuickToggle() {
-        val prefs = getPrefs()
-        val media = getMediaServiceData()
-        getData() // the account's, as at the start
+        val prefs = prefsValue
+        val media = mediaServiceData
+        dataProp // the account's, as at the start
 
         prefs.onAccountChanged(TestAccounts.FIRST)
-        getData().applyShortsQuickToggleEnabled(true)
-        getData().applyShortsQuickToggleHiding(true)
+        dataProp.applyShortsQuickToggleEnabled(true)
+        dataProp.applyShortsQuickToggleHiding(true)
 
         prefs.onAccountChanged(TestAccounts.SECOND)
 
@@ -92,13 +92,13 @@ class HideContentDataTest {
 
     @Test
     fun eachAccountHasItsOwnWatchedQuickToggle() {
-        val prefs = getPrefs()
-        val media = getMediaServiceData()
-        getData() // the account's, as at the start
+        val prefs = prefsValue
+        val media = mediaServiceData
+        dataProp // the account's, as at the start
 
         prefs.onAccountChanged(TestAccounts.FIRST)
-        getData().applyWatchedQuickToggleEnabled(true)
-        getData().applyWatchedQuickToggleHiding(true)
+        dataProp.applyWatchedQuickToggleEnabled(true)
+        dataProp.applyWatchedQuickToggleHiding(true)
 
         prefs.onAccountChanged(TestAccounts.SECOND)
 
@@ -106,7 +106,7 @@ class HideContentDataTest {
         assertFalse(media.isWatchedQuickToggleHiding())
 
         // Its own, apart from the Shorts one
-        getData().applyShortsQuickToggleEnabled(true)
+        dataProp.applyShortsQuickToggleEnabled(true)
 
         prefs.onAccountChanged(TestAccounts.FIRST)
 
@@ -122,12 +122,12 @@ class HideContentDataTest {
 
     @Test
     fun copiedSettingsAreTheOnesInUse() {
-        val prefs = getPrefs()
-        val media = getMediaServiceData()
-        getData() // the account's, as at the start
+        val prefs = prefsValue
+        val media = mediaServiceData
+        dataProp // the account's, as at the start
 
         prefs.onAccountChanged(TestAccounts.FIRST)
-        getData().setContentHidden(MediaServiceData.CONTENT_MIXES, true)
+        dataProp.updateContentHidden(MediaServiceData.CONTENT_MIXES, true)
         prefs.onAccountChanged(TestAccounts.SECOND)
 
         prefs.copyProfileData(TestAccounts.FIRST)
@@ -140,16 +140,16 @@ class HideContentDataTest {
      */
     @Test
     fun hiddenContentInUseStaysWithEachAccount() {
-        val prefs = getPrefs()
-        val media = getMediaServiceData()
+        val prefs = prefsValue
+        val media = mediaServiceData
         prefs.onAccountChanged(TestAccounts.FIRST)
         prefs.setData(TestAccounts.FIRST.name + "_" + SIDEBAR_DATA, "first's") // used before
         prefs.onAccountChanged(TestAccounts.SECOND)
-        media.setContentHidden(MediaServiceData.CONTENT_MIXES, true)
+        media.updateContentHidden(MediaServiceData.CONTENT_MIXES, true)
         // Never saved
         File(FileHelpers.getFilesDir(prefs.context), PREFS_DIR + "/" + HideContentData.HIDE_CONTENT_DATA).delete()
 
-        getData() // the app starts
+        dataProp // the app starts
 
         assertTrue(media.isContentHiddenInSettings(MediaServiceData.CONTENT_MIXES))
 
@@ -159,7 +159,7 @@ class HideContentDataTest {
 
         prefs.onAccountChanged(ADDED)
 
-        assertEquals(MediaServiceData.CONTENT_HIDDEN_DEFAULT, media.getHiddenContentInSettings())
+        assertEquals(MediaServiceData.CONTENT_HIDDEN_DEFAULT, media.hiddenContentInSettings)
     }
 
     private companion object {
@@ -172,22 +172,22 @@ class HideContentDataTest {
          * AppPrefs outlives the test, so do the saved values. So does MediaServiceData, which doesn't read its saved values in the tests.
          */
         private fun clearSaved() {
-            val prefs = getPrefs()
+            val prefs = prefsValue
             TestAccounts.clearSaved(prefs, HideContentData.HIDE_CONTENT_DATA)
             TestAccounts.clearSaved(prefs, SIDEBAR_DATA)
             prefs.onAccountChanged(null) // reads the cleared values again
-            val media = getMediaServiceData()
-            media.setHiddenContentInSettings(MediaServiceData.CONTENT_HIDDEN_DEFAULT)
-            media.setShortsQuickToggleEnabled(false)
-            media.setShortsQuickToggleHiding(false)
-            media.setWatchedQuickToggleEnabled(false)
-            media.setWatchedQuickToggleHiding(false)
+            val media = mediaServiceData
+            media.updateHiddenContentInSettings(MediaServiceData.CONTENT_HIDDEN_DEFAULT)
+            media.updateShortsQuickToggleEnabled(false)
+            media.updateShortsQuickToggleHiding(false)
+            media.updateWatchedQuickToggleEnabled(false)
+            media.updateWatchedQuickToggleHiding(false)
         }
 
-        private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        private fun getData(): HideContentData = HideContentDataEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val dataProp: HideContentData get() = HideContentDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        private fun getMediaServiceData(): MediaServiceData = MediaServiceData.instance()
+        private val mediaServiceData: MediaServiceData get() = MediaServiceData.instance
     }
 }

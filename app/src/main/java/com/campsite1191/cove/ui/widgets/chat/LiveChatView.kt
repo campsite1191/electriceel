@@ -41,8 +41,8 @@ class LiveChatView(
         addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
-    fun setChatReceiver(chatReceiver: ChatReceiver?) {
-        this.chatReceiver?.setCallback(null)
+    fun updateChatReceiver(chatReceiver: ChatReceiver?) {
+        this.chatReceiver?.updateCallback(null)
         chatState.clear()
         this.chatReceiver = chatReceiver
 
@@ -55,7 +55,7 @@ class LiveChatView(
 
         visibility = VISIBLE
 
-        chatReceiver.setCallback { chatItem ->
+        chatReceiver.updateCallback { chatItem ->
             chatState.addToStart(ChatItemMessage.from(chatItem))
 
             // The newest kept: the rest scrolls away

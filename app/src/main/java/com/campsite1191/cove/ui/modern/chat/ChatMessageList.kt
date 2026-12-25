@@ -1,5 +1,4 @@
 package com.campsite1191.cove.ui.modern.chat
-
 import android.graphics.Typeface
 import android.text.Spanned
 import android.text.style.AbsoluteSizeSpan
@@ -55,7 +54,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import androidx.core.view.isNotEmpty
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
@@ -63,6 +61,7 @@ import com.campsite1191.cove.ui.modern.compose.CoveTheme
 import com.campsite1191.cove.ui.modern.compose.rememberPalette
 import com.campsite1191.cove.ui.widgets.chat.ChatIconSpan
 import com.campsite1191.cove.ui.widgets.chat.ChatItemMessage
+
 
 /**
  * A chat or comments list, as the View layer kept it: the messages shown, the focused one and the

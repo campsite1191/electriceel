@@ -28,7 +28,7 @@ abstract class BaseVideoInfoApiTest {
     protected fun initBase() {
         GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().context)
         mService = RetrofitHelper.create(VideoInfoApi::class.java)
-        mAppService = AppService.instance()
+        mAppService = AppService.instance
     }
 
     protected fun testThatLiveVideoContainsSpecificFields(result: VideoInfo) {
@@ -42,25 +42,25 @@ abstract class BaseVideoInfoApiTest {
 
     protected fun testThatVideoWithCaptionsContainsRequiredFields(result: VideoInfo) {
         assertNotNull("Result not null", result)
-        val captionTracks = result.getCaptionTracks()
+        val captionTracks = result.captionTracksProp
         assertNotNull("Contains captions", captionTracks)
         val track = captionTracks!![0]
 
-        assertNotNull("Contains name", track.getName())
-        assertNotNull("Contains base url", track.getBaseUrl())
-        assertNotNull("Contains vss id", track.getVssId())
-        assertNotNull("Contains lang", track.getLanguageCode())
-        assertNotNull("Contains mime type", track.getMimeType())
-        assertNotNull("Contains codecs", track.getCodecs())
+        assertNotNull("Contains name", track.nameProp)
+        assertNotNull("Contains base url", track.baseUrlProp)
+        assertNotNull("Contains vss id", track.vssIdProp)
+        assertNotNull("Contains lang", track.languageCodeProp)
+        assertNotNull("Contains mime type", track.mimeTypeValue)
+        assertNotNull("Contains codecs", track.codecsValue)
 
-        assertTrue("Subtitle url exists", TestHelpers.urlExists(track.getBaseUrl()))
+        assertTrue("Subtitle url exists", TestHelpers.urlExists(track.baseUrlProp))
 
         testThatNonLiveVideoInfoContainsRequiredFields(result)
     }
 
     protected fun testThatNonLiveVideoInfoContainsRequiredFields(result: VideoInfo) {
-        val formats = result.getAdaptiveFormats()!!
-        assertNotNull("Contains range", formats[0].getIndexRange())
+        val formats = result.adaptiveFormatsProp!!
+        assertNotNull("Contains range", formats[0].indexRangeProp)
 
         testThatVideoInfoContainsRequiredFields(result)
     }
@@ -68,14 +68,14 @@ abstract class BaseVideoInfoApiTest {
     protected fun testThatVideoInfoContainsRequiredFields(result: VideoInfo) {
         assertNotNull("Result not null", result)
         // assertFalse("Video available externally", result.isEmbedRestricted());
-        val formats = result.getAdaptiveFormats()!!
+        val formats = result.adaptiveFormatsProp!!
         assertTrue("Formats not empty", formats.size > 0)
-        assertTrue("Contains fps", formats[0].getFps() != 0)
-        assertTrue("Contains bitrate", formats[0].getBitrate() != 0)
-        assertNotNull("Contains tracking url", result.getVideoStatsWatchTimeUrl())
-        assertNotNull("Contains video details", result.getVideoDetails())
-        assertNotNull("Contains event id", result.getEventId())
-        assertNotNull("Contains vm tracking param", result.getVisitorMonitoringData())
+        assertTrue("Contains fps", formats[0].fpsValue != 0)
+        assertTrue("Contains bitrate", formats[0].bitrateValue != 0)
+        assertNotNull("Contains tracking url", result.videoStatsWatchTimeUrl)
+        assertNotNull("Contains video details", result.videoDetailsProp)
+        assertNotNull("Contains event id", result.eventId)
+        assertNotNull("Contains vm tracking param", result.visitorMonitoringData)
     }
 
     protected fun getVideoInfo(client: AppClient, videoId: String): VideoInfo {
@@ -86,17 +86,17 @@ abstract class BaseVideoInfoApiTest {
         if (client == AppClient.ANDROID_REEL) {
             val wrapper: Call<VideoInfoReel> = mService.getVideoInfoReel(
                 VideoInfoApiHelper.getVideoInfoQuery(client, videoId, null),
-                mAppService.getVisitorData(),
+                mAppService.visitorDataProp,
                 client.userAgent,
                 client.innerTubeName,
                 client.clientVersion
             )
-            return RetrofitHelper.get(wrapper, client.isAuthSupported)!!.getVideoInfo()!!
+            return RetrofitHelper.get(wrapper, client.isAuthSupported)!!.videoInfo!!
         }
 
         val wrapper: Call<VideoInfo> = mService.getVideoInfo(
             VideoInfoApiHelper.getVideoInfoQuery(client, videoId, null),
-            mAppService.getVisitorData(),
+            mAppService.visitorDataProp,
             client.userAgent,
             client.innerTubeName,
             client.clientVersion
@@ -121,32 +121,32 @@ abstract class BaseVideoInfoApiTest {
 
     @NonNull
     protected fun getSmallestAudio(videoInfo: VideoInfo): AdaptiveVideoFormat {
-        val format = videoInfo.getAdaptiveFormats()?.firstOrNull { item ->
-            MediaFormatUtils.isAudio(item.getMimeType())
+        val format = videoInfo.adaptiveFormatsProp?.firstOrNull { item ->
+            MediaFormatUtils.isAudio(item.mimeTypeValue)
         }!! // smallest format
 
-        format.getUrlHolder().setSignature(mAppService.extractSig(format.getUrlHolder().getSParam()))
-        format.getUrlHolder().setNParam(mAppService.extractNSig(format.getUrlHolder().getNParam()))
+        format.urlHolder.updateSignature(mAppService.extractSig(format.urlHolder.signatureParam))
+        format.urlHolder.updateNParam(mAppService.extractNSig(format.urlHolder.nParam))
 
         return format
     }
 
     protected fun decipherFormats(videoInfo: VideoInfo) {
-        val adaptiveFormats: List<out VideoFormat>? = videoInfo.getAdaptiveFormats()
-        val regularFormats: List<out VideoFormat>? = videoInfo.getRegularFormats()
+        val adaptiveFormats: List<out VideoFormat>? = videoInfo.adaptiveFormatsProp
+        val regularFormats: List<out VideoFormat>? = videoInfo.regularFormats
 
         val urlHolders = ArrayList<VideoUrlHolder>()
         if (adaptiveFormats != null) {
             for (videoFormat in adaptiveFormats) {
-                urlHolders.add(videoFormat.getUrlHolder())
+                urlHolders.add(videoFormat.urlHolder)
             }
         }
         if (regularFormats != null) {
             for (videoFormat in regularFormats) {
-                urlHolders.add(videoFormat.getUrlHolder())
+                urlHolders.add(videoFormat.urlHolder)
             }
         }
-        urlHolders.add(videoInfo.getUrlHolder())
+        urlHolders.add(videoInfo.urlHolder)
 
         decipherFormats(urlHolders)
     }
@@ -170,7 +170,7 @@ abstract class BaseVideoInfoApiTest {
             val result = ArrayList<String?>()
 
             for (urlHolder in urlHolders) {
-                result.add(urlHolder.getSParam())
+                result.add(urlHolder.signatureParam)
             }
 
             return result
@@ -186,7 +186,7 @@ abstract class BaseVideoInfoApiTest {
             }
 
             for (i in urlHolders.indices) {
-                urlHolders[i].setSignature(signatures[i])
+                urlHolders[i].updateSignature(signatures[i])
             }
         }
 
@@ -194,7 +194,7 @@ abstract class BaseVideoInfoApiTest {
             val result = ArrayList<String?>()
 
             for (urlHolder in urlHolders) {
-                result.add(urlHolder.getNParam())
+                result.add(urlHolder.nParam)
                 // All throttled strings has same values
             }
 
@@ -210,7 +210,7 @@ abstract class BaseVideoInfoApiTest {
             val sameSize = nSignatures.size == urlHolders.size
 
             for (i in urlHolders.indices) {
-                urlHolders[i].setNParam(nSignatures[if (sameSize) i else 0])
+                urlHolders[i].updateNParam(nSignatures[if (sameSize) i else 0])
             }
         }
     }

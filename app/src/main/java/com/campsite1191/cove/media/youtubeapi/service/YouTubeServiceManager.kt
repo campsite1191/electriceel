@@ -24,34 +24,36 @@ import kotlinx.coroutines.Job
 class YouTubeServiceManager private constructor() : ServiceManager {
     companion object {
         private val TAG = YouTubeServiceManager::class.java.simpleName
-        private var sInstance: YouTubeServiceManager? = null
+        private var singleton: YouTubeServiceManager? = null
 
-        fun instance(): ServiceManager {
-            if (sInstance == null) {
-                sInstance = YouTubeServiceManager()
-            }
+        val instance: ServiceManager
+            get() {
 
-            return sInstance!!
-        }
+                if (singleton == null) {
+                    singleton = YouTubeServiceManager()
+                }
+
+                return requireNotNull(singleton)
+                    }
 
         /**
          * The YouTube client the formats are fetched with, e.g. TV or INNERTUBE (see FormatInfoWrapper#getClientName)
          */
-        fun getCurrentClientName(): String = FormatInfoWrapper.getClientName()
+        val currentClientName: String get() = FormatInfoWrapper.clientName
 
         @Volatile
-        private var sRunClientListener: RunClientListener? = null
+        private var runClientListenerValue: RunClientListener? = null
 
         /**
          * The diagnostics' (see the app's RunClient): a start fetched with the run's client says since when and how it is that one.
          * 5YFMM1P1: two starts on VISIONOS as "the run's client", the settings saying TV, and nothing told what had switched it.
          */
-        fun setRunClientListener(listener: RunClientListener?) {
-            sRunClientListener = listener
+        fun updateRunClientListener(listener: RunClientListener?) {
+            runClientListenerValue = listener
         }
 
         private fun onRunClientChanged(client: String?, how: String) {
-            val listener = sRunClientListener
+            val listener = runClientListenerValue
 
             if (listener != null) {
                 listener.onRunClientChanged(client, how)
@@ -59,31 +61,31 @@ class YouTubeServiceManager private constructor() : ServiceManager {
         }
     }
 
-    private var mRefreshCoreDataAction: Job? = null
-    private var mWarmUpPlaybackAction: Job? = null
+    private var refreshCoreDataAction: Job? = null
+    private var warmUpPlaybackAction: Job? = null
 
     init {
         Log.d(TAG, "Starting...")
     }
 
-    override fun getSignInService(): SignInService = getYouTubeSignInService()
+    override val signInService: SignInService get() = youTubeSignInService
 
-    override fun getLiveChatService(): LiveChatService = getYouTubeLiveChatService()
+    override val liveChatService: LiveChatService get() = youTubeLiveChatService
 
-    override fun getCommentsService(): CommentsService = getYouTubeCommentsService()
+    override val commentsService: CommentsService get() = youTubeCommentsService
 
-    override fun getContentService(): ContentService = getYouTubeContentService()
+    override val contentService: ContentService get() = youTubeContentService
 
-    override fun getMediaItemService(): MediaItemService = getYouTubeMediaItemService()
+    override val mediaItemService: MediaItemService get() = youTubeMediaItemService
 
-    override fun getNotificationsService(): NotificationsService = getYouTubeNotificationsService()
+    override val notificationsService: NotificationsService get() = youTubeNotificationsService
 
-    override fun getChannelGroupService(): ChannelGroupService = getChannelGroupServiceImpl()
+    override val channelGroupService: ChannelGroupService get() = channelGroupServiceImpl
 
     override fun invalidateCache() {
         LocaleManager.unhold()
-        getYouTubeSignInService().invalidateCache() // sections infinite loading fix (request timed out fix)
-        getAppService().invalidateCache()
+        youTubeSignInService.invalidateCache() // sections infinite loading fix (request timed out fix)
+        appService.invalidateCache()
         // AppService.instance().invalidateVisitorData();
         FormatInfoWrapper.invalidateCache()
         FormatInfoWrapper.resetFormat()
@@ -98,7 +100,7 @@ class YouTubeServiceManager private constructor() : ServiceManager {
     }
 
     override fun warmUpPlayback(videoId: String?) {
-        if (Coroutines.isAnyActionRunning(mWarmUpPlaybackAction)) {
+        if (Coroutines.isAnyActionRunning(warmUpPlaybackAction)) {
             // E.g. the one started with no video when the first section began to load: it runs again after it, the video's languages
             // are checked now
             Coroutines.runAsync { FormatInfoWrapper.warmUpAgain(videoId) }
@@ -107,7 +109,7 @@ class YouTubeServiceManager private constructor() : ServiceManager {
 
         // On an io thread, not one of the bounded pool: it waits for requests and the poToken. Called on the main thread (the first
         // section's load), it ran there while that pool was full, and froze the app (an ANR).
-        mWarmUpPlaybackAction = Coroutines.runAsync { FormatInfoWrapper.warmUp(videoId) }
+        warmUpPlaybackAction = Coroutines.runAsync { FormatInfoWrapper.warmUp(videoId) }
     }
 
     override fun isPoTokenToMake(): Boolean = FormatInfoWrapper.isPoTokenToMake()
@@ -120,13 +122,13 @@ class YouTubeServiceManager private constructor() : ServiceManager {
 
     override fun takePoTokenNetworkFailure(): String? = PoTokenGate.takeNetworkFailure()
 
-    override fun isPlayerDataToRefresh(): Boolean = AppService.instance().isPlayerDataToRefresh()
+    override fun isPlayerDataToRefresh(): Boolean = AppService.instance.isPlayerDataToRefresh()
 
     /**
      * See FormatInfoWrapper#setStartInProgress
      */
-    override fun setStartInProgress(inProgress: Boolean) {
-        FormatInfoWrapper.setStartInProgress(inProgress)
+    override fun updateStartInProgress(inProgress: Boolean) {
+        FormatInfoWrapper.updateStartInProgress(inProgress)
     }
 
     override fun switchNextClient() {
@@ -162,13 +164,13 @@ class YouTubeServiceManager private constructor() : ServiceManager {
 
         for (client in AppClient.entries) {
             if (client.name == clientName) {
-                VideoInfoService.instance().onAttestationWall(client)
+                VideoInfoService.instance.onAttestationWall(client)
                 return
             }
         }
     }
 
-    override fun describeClientsAtBotCheck(): String? = VideoInfoService.instance().describeBotChecks()
+    override fun describeClientsAtBotCheck(): String? = VideoInfoService.instance.describeBotChecks()
 
     override fun isClientAtBotCheck(clientName: String?): Boolean {
         if (clientName == null) {
@@ -177,7 +179,7 @@ class YouTubeServiceManager private constructor() : ServiceManager {
 
         for (client in AppClient.entries) {
             if (client.name == clientName) {
-                return VideoInfoService.instance().isAtBotCheck(client)
+                return VideoInfoService.instance.isAtBotCheck(client)
             }
         }
 
@@ -189,7 +191,7 @@ class YouTubeServiceManager private constructor() : ServiceManager {
      */
     override fun resetClient() {
         FormatInfoWrapper.resetClient()
-        onRunClientChanged(FormatInfoWrapper.getClientName(), "reset_client")
+        onRunClientChanged(FormatInfoWrapper.clientName, "reset_client")
     }
 
     override fun pickClient(videoId: String?, clientName: String?) {
@@ -206,7 +208,7 @@ class YouTubeServiceManager private constructor() : ServiceManager {
 
     override fun switchNextSubsFormat() {
         FormatInfoWrapper.invalidateCache()
-        getVideoInfoService().switchNextSubtitle()
+        videoInfoService.switchNextSubtitle()
     }
 
     /**
@@ -237,11 +239,11 @@ class YouTubeServiceManager private constructor() : ServiceManager {
     }
 
     private fun refreshCacheIfNeededInt() {
-        if (Coroutines.isAnyActionRunning(mRefreshCoreDataAction)) {
+        if (Coroutines.isAnyActionRunning(refreshCoreDataAction)) {
             return
         }
 
-        mRefreshCoreDataAction = Coroutines.execute(Coroutines.fromRunnable(getAppService()::refreshCacheIfNeeded))
+        refreshCoreDataAction = Coroutines.execute(Coroutines.fromRunnable(appService::refreshCacheIfNeeded))
     }
 
     /**
@@ -256,22 +258,22 @@ class YouTubeServiceManager private constructor() : ServiceManager {
     }
 }
 
-private fun getYouTubeSignInService(): YouTubeSignInService = YouTubeSignInService.instance()
+private val youTubeSignInService: YouTubeSignInService get() = YouTubeSignInService.instance
 
-private fun getYouTubeContentService(): ContentService = YouTubeContentService.instance()
+private val youTubeContentService: ContentService get() = YouTubeContentService.instance
 
-private fun getYouTubeMediaItemService(): YouTubeMediaItemService = YouTubeMediaItemService.instance()
+private val youTubeMediaItemService: YouTubeMediaItemService get() = YouTubeMediaItemService.instance
 
-private fun getYouTubeLiveChatService(): YouTubeLiveChatService = YouTubeLiveChatService.instance()
+private val youTubeLiveChatService: YouTubeLiveChatService get() = YouTubeLiveChatService.instance
 
-private fun getYouTubeCommentsService(): CommentsService = YouTubeCommentsService
+private val youTubeCommentsService: CommentsService get() = YouTubeCommentsService
 
-private fun getVideoInfoService(): VideoInfoService = VideoInfoService.instance()
+private val videoInfoService: VideoInfoService get() = VideoInfoService.instance
 
-private fun getAppService(): AppService = AppService.instance()
+private val appService: AppService get() = AppService.instance
 
-private fun getYouTubeNotificationsService(): NotificationsService = YouTubeNotificationsService
+private val youTubeNotificationsService: NotificationsService get() = YouTubeNotificationsService
 
-private fun getChannelGroupServiceImpl(): ChannelGroupService = ChannelGroupServiceImpl
+private val channelGroupServiceImpl: ChannelGroupService get() = ChannelGroupServiceImpl
 
-private fun getMediaServiceData(): MediaServiceData? = MediaServiceData.instance()
+private val mediaServiceData: MediaServiceData? get() = MediaServiceData.instance

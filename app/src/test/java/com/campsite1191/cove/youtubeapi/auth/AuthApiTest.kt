@@ -33,9 +33,9 @@ class AuthApiTest {
         ShadowLog.stream = System.out // catch Log class output
 
         mService = RetrofitHelper.create(AuthApi::class.java)
-        mAppService = AppService.instance()
+        mAppService = AppService.instance
 
-        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
+        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
     }
 
     @Test
@@ -46,8 +46,8 @@ class AuthApiTest {
 
         val token = execute.body()!!
 
-        assertEquals("Auth type Bearer", "Bearer", token.getTokenType())
-        assertTrue("Token not null", token.getAccessToken()!!.length > 50)
+        assertEquals("Auth type Bearer", "Bearer", token.tokenTypeValue)
+        assertTrue("Token not null", token.accessTokenValue!!.length > 50)
     }
 
     @Test
@@ -60,32 +60,32 @@ class AuthApiTest {
 
         val token = execute.body()!!
 
-        assertEquals("Auth type Bearer", "Bearer", token.getTokenType())
-        assertTrue("Token not null", token.getAccessToken()!!.length > 50)
+        assertEquals("Auth type Bearer", "Bearer", token.tokenTypeValue)
+        assertTrue("Token not null", token.accessTokenValue!!.length > 50)
     }
 
     @Test
     fun testThatUserCodeFieldsNotEmpty() {
-        val code = getUserCode()
-        assertTrue(notEmpty(code.getUserCode()))
-        assertTrue(notEmpty(code.getDeviceCode()))
+        val code = userCodeValue
+        assertTrue(notEmpty(code.userCodeValue))
+        assertTrue(notEmpty(code.deviceCodeValue))
     }
 
     @Test
     fun testThatUserStillNotSignedIn() {
-        val token = getAccessToken()
-        assertEquals("authorization_pending", token.getError())
+        val token = accessTokenValue
+        assertEquals("authorization_pending", token.errorProp)
     }
 
     @Test
     fun testThatAccountsListNotEmpty() {
-        val wrapper: Call<AccountsList> = mService.getAccountsList(AuthApiHelper.getAccountsListQuery())
+        val wrapper: Call<AccountsList> = mService.getAccountsList(AuthApiHelper.accountsListQuery)
 
         val accountsList = RetrofitHelper.get(wrapper)!!
 
         var selectedAccount: AccountInt? = null
 
-        for (account in accountsList.getAccounts()!!) {
+        for (account in accountsList.accountsProp!!) {
             if (account.isSelected()) {
                 selectedAccount = account
                 break
@@ -93,8 +93,8 @@ class AuthApiTest {
         }
 
         assertNotNull("Account not null", selectedAccount)
-        assertNotNull("Account contains Name", selectedAccount!!.getName())
-        assertNotNull("Account contains Thumbnails", selectedAccount.getThumbnails())
+        assertNotNull("Account contains Name", selectedAccount!!.nameProp)
+        assertNotNull("Account contains Thumbnails", selectedAccount.thumbnailsProp)
     }
 
     private fun notEmpty(userCode: String?): Boolean {
@@ -102,17 +102,17 @@ class AuthApiTest {
         return userCode != null && userCode.length > 5
     }
 
-    private fun getUserCode(): UserCode {
-        val userCode: Call<UserCode> = mService.getUserCode(AuthApiHelper.getUserCodeQuery(mAppService.getClientId()))
+    private val userCodeValue: UserCode get() {
+        val userCode: Call<UserCode> = mService.getUserCode(AuthApiHelper.getUserCodeQuery(mAppService.clientId))
         val response: Response<UserCode> = userCode.execute()
         return response.body()!!
     }
 
-    private fun getAccessToken(): AccessToken {
-        val userCode = getUserCode()
-        System.out.println("The user code is: " + userCode.getUserCode())
+    private val accessTokenValue: AccessToken get() {
+        val userCode = userCodeValue
+        System.out.println("The user code is: " + userCode.userCodeValue)
 
-        val token: Call<AccessToken> = mService.getAccessToken(AuthApiHelper.getRefreshTokenQuery(userCode.getDeviceCode(), mAppService.getClientId(), mAppService.getClientSecret()))
+        val token: Call<AccessToken> = mService.getAccessToken(AuthApiHelper.getRefreshTokenQuery(userCode.deviceCodeValue, mAppService.clientId, mAppService.clientSecret))
         val response: Response<AccessToken> = token.execute()
         return response.body()!!
     }

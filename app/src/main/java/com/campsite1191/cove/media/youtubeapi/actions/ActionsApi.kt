@@ -12,7 +12,7 @@ import retrofit2.http.POST
 interface ActionsApi {
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/like/like")
-    fun setLike(@Body actionQuery: InnertubeRequest): Call<ActionResult>
+    fun updateLike(@Body actionQuery: InnertubeRequest): Call<ActionResult>
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/like/removelike")
@@ -20,7 +20,7 @@ interface ActionsApi {
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/like/dislike")
-    fun setDislike(@Body actionQuery: InnertubeRequest): Call<ActionResult>
+    fun updateDislike(@Body actionQuery: InnertubeRequest): Call<ActionResult>
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/subscription/subscribe")

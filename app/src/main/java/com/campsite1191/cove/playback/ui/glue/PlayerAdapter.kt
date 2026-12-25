@@ -44,7 +44,7 @@ abstract class PlayerAdapter {
     var callback: Callback? = null
         private set
 
-    fun setCallback(callback: Callback?) {
+    fun updateCallback(callback: Callback?) {
         this.callback = callback
     }
 
@@ -63,18 +63,18 @@ abstract class PlayerAdapter {
     open fun seekTo(positionInMs: Long) {
     }
 
-    open fun setProgressUpdatingEnabled(enable: Boolean) {
+    open fun updateProgressUpdatingEnabled(enable: Boolean) {
     }
 
     open fun isPlaying(): Boolean = false
 
-    open fun getDuration(): Long = 0
+    open val duration: Long get() = 0
 
-    open fun getSupportedActions(): Long = 0x40L
+    open val supportedActions: Long get() = 0x40L
 
-    open fun getCurrentPosition(): Long = 0
+    open val currentPosition: Long get() = 0
 
-    open fun getBufferedPosition(): Long = 0
+    open val bufferedPosition: Long get() = 0
 
     open fun onAttachedToHost(host: PlaybackGlueHost) {
     }

@@ -35,38 +35,38 @@ open class PlaybackAction(val id: Int) {
     /**
      * Sets the state index and shows that state's drawable and labels (as Leanback's MultiAction).
      */
-    open fun setIndex(index: Int) {
+    open fun updateIndex(index: Int) {
         this.index = index
         drawables?.let { icon = it.getOrNull(index) }
         labels?.let { label1 = it.getOrNull(index) }
         secondaryLabels?.let { label2 = it.getOrNull(index) }
     }
 
-    fun getIndex(): Int = index
+    val indexProp: Int get() = index
 
-    fun setDrawables(drawables: Array<Drawable?>) {
+    fun updateDrawables(drawables: Array<Drawable?>) {
         this.drawables = drawables
-        setIndex(0)
+        updateIndex(0)
     }
 
-    fun setLabels(labels: Array<out CharSequence?>) {
+    fun updateLabels(labels: Array<out CharSequence?>) {
         this.labels = Array(labels.size) { labels[it] }
-        setIndex(0)
+        updateIndex(0)
     }
 
-    fun setSecondaryLabels(labels: Array<out CharSequence?>) {
+    fun updateSecondaryLabels(labels: Array<out CharSequence?>) {
         this.secondaryLabels = Array(labels.size) { labels[it] }
-        setIndex(0)
+        updateIndex(0)
     }
 
     fun nextIndex() {
-        val count = getActionCount()
+        val count = actionCount
         if (count > 0) {
-            setIndex((index + 1) % count)
+            updateIndex((index + 1) % count)
         }
     }
 
-    fun getActionCount(): Int = drawables?.size ?: labels?.size ?: 0
+    val actionCount: Int get() = drawables?.size ?: labels?.size ?: 0
 
     fun getDrawable(index: Int): Drawable? = drawables?.getOrNull(index)
 

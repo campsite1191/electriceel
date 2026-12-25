@@ -64,39 +64,39 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     }
 
-    private val mProgressRect = RectF()
-    private val mSecondProgressRect = RectF()
-    private val mBackgroundRect = RectF()
-    private val mSecondProgressPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val mProgressPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val mBackgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val mKnobPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val progressRect = RectF()
+    private val secondProgressRect = RectF()
+    private val backgroundRect = RectF()
+    private val secondProgressPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val knobPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    private var mProgress = 0
-    private var mSecondProgress = 0
-    private var mMax = 0
-    private var mKnobx = 0
+    private var progressValue = 0
+    private var secondProgressValue = 0
+    private var maxValue = 0
+    private var knobx = 0
 
-    private var mActiveRadius = 0
-    private var mBarHeight = 0
-    private var mActiveBarHeight = 0
-    private val mSeekBarRectangles = ArrayList<SeekBarRectangle>()
+    private var activeRadius = 0
+    private var barHeightValue = 0
+    private var activeBarHeightValue = 0
+    private val seekBarRectangles = ArrayList<SeekBarRectangle>()
 
-    private var mAccessibilitySeekListener: AccessibilitySeekListener? = null
+    private var accessibilitySeekListener: AccessibilitySeekListener? = null
 
     init {
         setWillNotDraw(false)
-        mBackgroundPaint.color = Color.GRAY
-        mSecondProgressPaint.color = Color.LTGRAY
-        mProgressPaint.color = Color.RED
-        mKnobPaint.color = Color.WHITE
-        mBarHeight = context.resources.getDimensionPixelSize(
+        backgroundPaint.color = Color.GRAY
+        secondProgressPaint.color = Color.LTGRAY
+        progressPaint.color = Color.RED
+        knobPaint.color = Color.WHITE
+        barHeightValue = context.resources.getDimensionPixelSize(
             R.dimen.player_progress_default_height
         )
-        mActiveBarHeight = context.resources.getDimensionPixelSize(
+        activeBarHeightValue = context.resources.getDimensionPixelSize(
             R.dimen.player_progress_active_height
         )
-        mActiveRadius = context.resources.getDimensionPixelSize(
+        activeRadius = context.resources.getDimensionPixelSize(
             R.dimen.player_progress_active_radius
         )
     }
@@ -104,32 +104,32 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     /**
      * Set radius in pixels for thumb when SeekBar is focused.
      */
-    fun setActiveRadius(radius: Int) {
-        mActiveRadius = radius
+    fun updateActiveRadius(radius: Int) {
+        activeRadius = radius
         calculate()
     }
 
     /**
      * Set color of the bar background (track).
      */
-    fun setTrackColor(color: Int) {
-        mBackgroundPaint.color = color
+    fun updateTrackColor(color: Int) {
+        backgroundPaint.color = color
         invalidate()
     }
 
     /**
      * Set horizontal bar height in pixels when SeekBar is not focused.
      */
-    fun setBarHeight(barHeight: Int) {
-        mBarHeight = barHeight
+    fun updateBarHeight(barHeight: Int) {
+        barHeightValue = barHeight
         calculate()
     }
 
     /**
      * Set horizontal bar height in pixels when SeekBar is focused.
      */
-    fun setActiveBarHeight(activeBarHeight: Int) {
-        mActiveBarHeight = activeBarHeight
+    fun updateActiveBarHeight(activeBarHeight: Int) {
+        activeBarHeightValue = activeBarHeight
         calculate()
     }
 
@@ -146,134 +146,134 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val radius = if (isFocused) mActiveRadius else mBarHeight / 2
-        canvas.drawRoundRect(mBackgroundRect, radius.toFloat(), radius.toFloat(), mBackgroundPaint)
-        if (mSecondProgressRect.right > mSecondProgressRect.left) {
-            canvas.drawRoundRect(mSecondProgressRect, radius.toFloat(), radius.toFloat(), mSecondProgressPaint)
+        val radius = if (isFocused) activeRadius else barHeightValue / 2
+        canvas.drawRoundRect(backgroundRect, radius.toFloat(), radius.toFloat(), backgroundPaint)
+        if (secondProgressRect.right > secondProgressRect.left) {
+            canvas.drawRoundRect(secondProgressRect, radius.toFloat(), radius.toFloat(), secondProgressPaint)
         }
-        canvas.drawRoundRect(mProgressRect, radius.toFloat(), radius.toFloat(), mProgressPaint)
+        canvas.drawRoundRect(progressRect, radius.toFloat(), radius.toFloat(), progressPaint)
 
-        for (rectangle in mSeekBarRectangles) {
+        for (rectangle in seekBarRectangles) {
             canvas.drawRoundRect(rectangle.rect, radius.toFloat(), radius.toFloat(), rectangle.paint)
         }
 
         // Always the active radius: unfocused it would be a dot on the played segment
-        canvas.drawCircle(mKnobx.toFloat(), (height / 2).toFloat(), mActiveRadius.toFloat(), mKnobPaint)
+        canvas.drawCircle(knobx.toFloat(), (height / 2).toFloat(), activeRadius.toFloat(), knobPaint)
     }
 
     /**
      * Set progress within 0 and [getMax]
      */
-    fun setProgress(progress: Int) {
+    fun changeProgress(progress: Int) {
         var value = progress
-        if (value > mMax) {
-            value = mMax
+        if (value > maxValue) {
+            value = maxValue
         } else if (value < 0) {
             value = 0
         }
-        mProgress = value
+        progressValue = value
         calculate()
     }
 
     /**
      * Set secondary progress within 0 and [getMax]
      */
-    fun setSecondaryProgress(progress: Int) {
+    fun updateSecondaryProgress(progress: Int) {
         var value = progress
-        if (value > mMax) {
-            value = mMax
+        if (value > maxValue) {
+            value = maxValue
         } else if (value < 0) {
             value = 0
         }
-        mSecondProgress = value
+        secondProgressValue = value
         calculate()
     }
 
     /**
      * Get progress within 0 and [getMax]
      */
-    fun getProgress(): Int = mProgress
+    val progressProp: Int get() = progressValue
 
     /**
      * Get secondary progress within 0 and [getMax]
      */
-    fun getSecondProgress(): Int = mSecondProgress
+    val secondProgress: Int get() = secondProgressValue
 
     /**
      * Get max value.
      */
-    fun getMax(): Int = mMax
+    val max: Int get() = maxValue
 
     /**
      * Set max value.
      */
-    fun setMax(max: Int) {
-        mMax = max
+    fun updateMax(max: Int) {
+        maxValue = max
         calculate()
     }
 
     /**
      * Set color for progress.
      */
-    fun setProgressColor(color: Int) {
-        mProgressPaint.color = color
+    fun updateProgressColor(color: Int) {
+        progressPaint.color = color
     }
 
     /**
      * Set color for the knob.
      */
-    fun setKnobColor(color: Int) {
-        mKnobPaint.color = color
+    fun updateKnobColor(color: Int) {
+        knobPaint.color = color
         invalidate()
     }
 
     /**
      * Set color for second progress which is usually for buffering indication.
      */
-    fun setSecondaryProgressColor(color: Int) {
-        mSecondProgressPaint.color = color
+    fun updateSecondaryProgressColor(color: Int) {
+        secondProgressPaint.color = color
     }
 
     /**
      * Set color for second progress which is usually for buffering indication.
      */
-    fun getSecondaryProgressColor(): Int = mSecondProgressPaint.color
+    val secondaryProgressColor: Int get() = secondProgressPaint.color
 
     private fun calculate() {
-        val barHeight = if (isFocused) mActiveBarHeight else mBarHeight
+        val barHeight = if (isFocused) activeBarHeightValue else barHeightValue
 
         val viewWidth = width
         val viewHeight = height
         val verticalPadding = (viewHeight - barHeight) / 2
 
-        mBackgroundRect.set(
-            (mBarHeight / 2).toFloat(),
+        backgroundRect.set(
+            (barHeightValue / 2).toFloat(),
             verticalPadding.toFloat(),
-            (viewWidth - mBarHeight / 2).toFloat(),
+            (viewWidth - barHeightValue / 2).toFloat(),
             (viewHeight - verticalPadding).toFloat()
         )
 
-        val radius = if (isFocused) mActiveRadius else mBarHeight / 2
+        val radius = if (isFocused) activeRadius else barHeightValue / 2
         val progressWidth = viewWidth - radius * 2
-        val progressPixels = mProgress / mMax.toFloat() * progressWidth
-        mProgressRect.set(
-            (mBarHeight / 2).toFloat(),
+        val progressPixels = progressValue / maxValue.toFloat() * progressWidth
+        progressRect.set(
+            (barHeightValue / 2).toFloat(),
             verticalPadding.toFloat(),
-            mBarHeight / 2 + progressPixels,
+            barHeightValue / 2 + progressPixels,
             (viewHeight - verticalPadding).toFloat()
         )
 
-        val secondProgressPixels = mSecondProgress / mMax.toFloat() * progressWidth
-        mSecondProgressRect.set(
-            mProgressRect.right,
+        val secondProgressPixels = secondProgressValue / maxValue.toFloat() * progressWidth
+        secondProgressRect.set(
+            progressRect.right,
             verticalPadding.toFloat(),
-            mBarHeight / 2 + secondProgressPixels,
+            barHeightValue / 2 + secondProgressPixels,
             (viewHeight - verticalPadding).toFloat()
         )
 
-        mKnobx = radius + progressPixels.toInt()
+        knobx = radius + progressPixels.toInt()
 
-        for (seekBarRectangle in mSeekBarRectangles) {
+        for (seekBarRectangle in seekBarRectangles) {
             seekBarRectangle.rect.set(
                 seekBarRectangle.rect.left,
                 verticalPadding.toFloat(),
@@ -287,12 +287,12 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
     override fun getAccessibilityClassName(): CharSequence = SeekBar::class.java.name
 
-    fun setAccessibilitySeekListener(listener: AccessibilitySeekListener?) {
-        mAccessibilitySeekListener = listener
+    fun updateAccessibilitySeekListener(listener: AccessibilitySeekListener?) {
+        accessibilitySeekListener = listener
     }
 
     override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
-        val listener = mAccessibilitySeekListener
+        val listener = accessibilitySeekListener
         if (listener != null) {
             when (action) {
                 AccessibilityNodeInfoCompat.ACTION_SCROLL_FORWARD -> return listener.onAccessibilitySeekForward()
@@ -302,18 +302,18 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         return super.performAccessibilityAction(action, arguments)
     }
 
-    fun setSegments(segments: List<SeekBarSegment>?) {
+    fun updateSegments(segments: List<SeekBarSegment>?) {
         calculateSegments(segments)
     }
 
     private fun calculateSegments(segments: List<SeekBarSegment>?) {
         if (segments == null) {
-            mSeekBarRectangles.clear()
+            seekBarRectangles.clear()
             // invalidate();
             return
         }
 
-        val barHeight = if (isFocused) mActiveBarHeight else mBarHeight
+        val barHeight = if (isFocused) activeBarHeightValue else barHeightValue
 
         val viewWidth = width
         val viewHeight = height
@@ -335,7 +335,7 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             val leftPixels = segment.startProgress * viewWidth
 
             // Bookmark segment (1px width) fix
-            val bookmarkWidth = mBarHeight / 2f
+            val bookmarkWidth = barHeightValue / 2f
             if (rightPixels - leftPixels < bookmarkWidth) {
                 rightPixels += bookmarkWidth
             }
@@ -343,7 +343,7 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             val rect = SeekBarRectangle()
             rect.rect.set(leftPixels, verticalPadding.toFloat(), rightPixels, (viewHeight - verticalPadding).toFloat())
             rect.paint.color = segment.color
-            mSeekBarRectangles.add(rect)
+            seekBarRectangles.add(rect)
         }
 
         // invalidate();
@@ -351,33 +351,33 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
     // Touch interceptor
 
-    private var mScaledTouchSlop = 0
-    private var mPaddingLeft = 0
-    private var mPaddingRight = 0
-    private var mTouchProgressOffset = 0
-    private var mTouchDownX = 0f
-    private var mIsDragging = false
+    private var scaledTouchSlop = 0
+    private var paddingLeft = 0
+    private var paddingRight = 0
+    private var touchProgressOffset = 0
+    private var touchDownX = 0f
+    private var isDragging = false
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
-                mTouchDownX = event.x
+                touchDownX = event.x
                 startDrag(event)
             }
 
             MotionEvent.ACTION_MOVE -> {
-                if (mIsDragging) {
+                if (isDragging) {
                     trackTouchEvent(event)
                 } else {
                     val x = event.x
-                    if (Math.abs(x - mTouchDownX) > mScaledTouchSlop) {
+                    if (Math.abs(x - touchDownX) > scaledTouchSlop) {
                         startDrag(event)
                     }
                 }
             }
 
             MotionEvent.ACTION_UP -> {
-                if (mIsDragging) {
+                if (isDragging) {
                     trackTouchEvent(event)
                     onStopTrackingTouch()
                     isPressed = false
@@ -395,7 +395,7 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             }
 
             MotionEvent.ACTION_CANCEL -> {
-                if (mIsDragging) {
+                if (isDragging) {
                     onStopTrackingTouch()
                     isPressed = false
                 }
@@ -428,21 +428,21 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
         val scale: Float
         var progress = 0.0f
-        if (x < mPaddingLeft) {
+        if (x < paddingLeft) {
             scale = 0.0f
-        } else if (x > viewWidth - mPaddingRight) {
+        } else if (x > viewWidth - paddingRight) {
             scale = 1.0f
         } else {
-            scale = (x - mPaddingLeft) / availableWidth.toFloat()
-            progress = mTouchProgressOffset.toFloat()
+            scale = (x - paddingLeft) / availableWidth.toFloat()
+            progress = touchProgressOffset.toFloat()
         }
 
-        val range = getMax() - getMin()
-        progress += scale * range + getMin()
+        val range = max - min
+        progress += scale * range + min
 
         setHotspot(x.toFloat(), y.toFloat())
-        setProgress(Math.round(progress))
-        mAccessibilitySeekListener?.onAccessibilitySeekProgress(mProgress)
+        changeProgress(Math.round(progress))
+        accessibilitySeekListener?.onAccessibilitySeekProgress(progressValue)
     }
 
     /**
@@ -459,7 +459,7 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
      * This is called when the user has started touching this widget.
      */
     private fun onStartTrackingTouch() {
-        mIsDragging = true
+        isDragging = true
     }
 
     /**
@@ -467,9 +467,9 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
      * canceled.
      */
     private fun onStopTrackingTouch() {
-        mIsDragging = false
+        isDragging = false
     }
 
-    @Synchronized
-    fun getMin(): Int = 0
+    @get:Synchronized
+    val min: Int get() = 0
 }

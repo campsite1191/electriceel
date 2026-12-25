@@ -15,7 +15,7 @@ import kotlinx.coroutines.Job
 @Singleton
 class YTSignInPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val signInService: SignInService,
+    private val youtubeSignInService: SignInService,
     private val accountSelectionPresenter: AccountSelectionPresenter
 ) : SignInPresenter(context) {
     private var signInAction: Job? = null
@@ -42,7 +42,7 @@ class YTSignInPresenter @Inject constructor(
     }
 
     private fun updateUserCode() {
-        signInAction = signInService.signInObserve()
+        signInAction = youtubeSignInService.signInObserve()
             .subscribe(
                 { userCode ->
                     view?.showCode(

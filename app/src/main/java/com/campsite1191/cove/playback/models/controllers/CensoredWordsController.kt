@@ -30,33 +30,33 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 class CensoredWordsController :
     BasePlayerController(),
     OnDataChange {
-    private var mData: CensoredWordsData? = null
-    private var mVideoId: String? = null
-    private var mCaptionUrl: String? = null
+    private var dataValue: CensoredWordsData? = null
+    private var videoIdValue: String? = null
+    private var captionUrlValue: String? = null
 
     // Of mVideoId, null until fetched
-    private var mRanges: List<Range>? = null
-    private var mRangesAction: Job? = null
+    private var rangesValue: List<Range>? = null
+    private var rangesAction: Job? = null
 
     // The times are when the original audio says the words
-    private var mIsDubbedAudio = false
+    private var isDubbedAudio = false
 
     override fun onInit() {
-        mData = CensoredWordsDataEntryPoint.from(getContext())
-        mData?.registerOnChange(this)
+        dataValue = CensoredWordsDataEntryPoint.from(contextValue)
+        dataValue?.registerOnChange(this)
     }
 
     /**
      * Call before the player opens the video
      */
     fun onFormatInfo(video: Video, formatInfo: MediaItemFormatInfo) {
-        if (!Helpers.equals(mVideoId, video.videoId)) {
-            Coroutines.disposeActions(mRangesAction)
-            mVideoId = video.videoId
-            mRanges = null
+        if (!Helpers.equals(videoIdValue, video.videoId)) {
+            Coroutines.disposeActions(rangesAction)
+            videoIdValue = video.videoId
+            rangesValue = null
         }
 
-        mCaptionUrl = if (formatInfo.isLive) null else findCaptionUrl(formatInfo.subtitles)
+        captionUrlValue = if (formatInfo.isLive) null else findCaptionUrl(formatInfo.subtitles)
         loadRanges()
     }
 
@@ -68,7 +68,7 @@ class CensoredWordsController :
     override fun onTrackChanged(track: FormatItem?) {
         if (track != null && track.type == FormatItem.TYPE_AUDIO) {
             // E.g. "de (dubbed-auto)". Kept from here: asking the player while it opens a video sets up its track lists too early.
-            mIsDubbedAudio = Helpers.contains(track.language, "dubbed")
+            isDubbedAudio = Helpers.contains(track.language, "dubbed")
             applyRanges()
         }
     }
@@ -79,24 +79,24 @@ class CensoredWordsController :
     }
 
     private fun loadRanges() {
-        val data = mData ?: return
-        val captionUrl = mCaptionUrl ?: return
+        val data = dataValue ?: return
+        val captionUrl = captionUrlValue ?: return
 
-        if (!data.isMuteEnabled || mRanges != null || Coroutines.isAnyActionRunning(mRangesAction)) {
+        if (!data.isMuteEnabled || rangesValue != null || Coroutines.isAnyActionRunning(rangesAction)) {
             return
         }
 
-        val videoId = mVideoId
+        val videoId = videoIdValue
 
-        mRangesAction = Coroutines.fromCallable { fetchRanges(captionUrl) }
+        rangesAction = Coroutines.fromCallable { fetchRanges(captionUrl) }
             .subscribe(
                 { ranges ->
-                    if (!Helpers.equals(videoId, mVideoId)) {
+                    if (!Helpers.equals(videoId, videoIdValue)) {
                         return@subscribe
                     }
 
                     Log.d(TAG, String.format("%s: %s censored words", videoId, ranges.size))
-                    mRanges = ranges
+                    rangesValue = ranges
                     applyRanges()
                 },
                 { error -> Log.e(TAG, String.format("%s: can't load the automatic captions: %s", videoId, error.message)) }
@@ -104,28 +104,28 @@ class CensoredWordsController :
     }
 
     private fun applyRanges() {
-        val data = mData ?: return
-        val player: PlaybackView = getPlayer() ?: return
+        val data = dataValue ?: return
+        val player: PlaybackView = playerProp ?: return
 
         // Whatever the video: the player may still play the previous one while the next one loads
-        if (!data.isMuteEnabled || mIsDubbedAudio) {
-            player.setMuteRanges(null)
+        if (!data.isMuteEnabled || isDubbedAudio) {
+            player.updateMuteRanges(null)
             return
         }
 
-        val video = getVideo()
-        if (video != null && Helpers.equals(video.videoId, mVideoId)) {
-            player.setMuteRanges(mRanges)
+        val video = videoProp
+        if (video != null && Helpers.equals(video.videoId, videoIdValue)) {
+            player.updateMuteRanges(rangesValue)
         }
     }
 
     private fun fetchRanges(url: String): List<Range> {
-        OkHttpManager.instance().doGetRequest(url, mapOf("User-Agent" to DefaultHeaders.APP_USER_AGENT)).use { response ->
+        OkHttpManager.instance.doGetRequest(url, mapOf("User-Agent" to DefaultHeaders.APP_USER_AGENT)).use { response ->
             if (!response.isSuccessful) {
                 throw IOException("HTTP " + response.code)
             }
 
-            return CensoredWords.findRanges(response.body!!.string())
+            return CensoredWords.findRanges(requireNotNull(response.body).string())
         }
     }
 

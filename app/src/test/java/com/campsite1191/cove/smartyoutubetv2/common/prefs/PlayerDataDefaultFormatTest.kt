@@ -34,10 +34,10 @@ class PlayerDataDefaultFormatTest {
     @Before
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
-        GlobalPreferencesEntryPoint.from(getContext())
+        GlobalPreferencesEntryPoint.from(contextValue)
         // Made with the shared settings, as it would be without this test
-        PlayerTweaksDataEntryPoint.from(getContext())
-        sData = PlayerData(getContext(), AppPrefsEntryPoint.from(getContext()))
+        PlayerTweaksDataEntryPoint.from(contextValue)
+        sData = PlayerData(contextValue, AppPrefsEntryPoint.from(contextValue))
     }
 
     @After
@@ -46,7 +46,7 @@ class PlayerDataDefaultFormatTest {
         sData = null
 
         if (data != null) {
-            AppPrefsEntryPoint.from(getContext()).removeListener(data)
+            AppPrefsEntryPoint.from(contextValue).removeListener(data)
         }
 
         Utils.mainHandler.removeCallbacksAndMessages(null)
@@ -60,30 +60,30 @@ class PlayerDataDefaultFormatTest {
     fun storedVideoFormatIsIgnored() {
         saveVideoFormat(FormatItem.VIDEO_4K_VP9_60)
 
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
 
-        assertTrue(getData().getFormat(FormatItem.TYPE_VIDEO)!!.isDefault)
-        assertFalse(getData().isVideoOff)
+        assertTrue(dataProp.getFormat(FormatItem.TYPE_VIDEO)!!.isDefault)
+        assertFalse(dataProp.isVideoOff)
     }
 
     @Test
     fun storedPickedTrackIsIgnoredToo() {
         saveVideoFormat(VP9_2160P60)
 
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
 
-        assertTrue(getData().getFormat(FormatItem.TYPE_VIDEO)!!.isDefault)
-        assertFalse(getData().isVideoOff)
+        assertTrue(dataProp.getFormat(FormatItem.TYPE_VIDEO)!!.isDefault)
+        assertFalse(dataProp.isVideoOff)
     }
 
     @Test
     fun storedAudioFormatIsIgnored() {
         saveAudioFormat(FormatItem.AUDIO_51_EC3)
 
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
 
-        assertTrue(getData().getFormat(FormatItem.TYPE_AUDIO)!!.isDefault)
-        assertFalse(getData().isSoundOff)
+        assertTrue(dataProp.getFormat(FormatItem.TYPE_AUDIO)!!.isDefault)
+        assertFalse(dataProp.isSoundOff)
     }
 
     /**
@@ -93,13 +93,13 @@ class PlayerDataDefaultFormatTest {
     @Test
     fun subtitlesOffForAVideoOutliveTheProcess() {
         val beforeMs = System.currentTimeMillis()
-        getData().markSubtitlesOffFor("eXUgFSMAd5U")
+        dataProp.markSubtitlesOffFor("eXUgFSMAd5U")
         val afterMs = System.currentTimeMillis()
 
         newProcess()
 
-        assertTrue(getData().isSubtitlesOffFor("eXUgFSMAd5U"))
-        assertFalse(getData().isSubtitlesOffFor("other"))
+        assertTrue(dataProp.isSubtitlesOffFor("eXUgFSMAd5U"))
+        assertFalse(dataProp.isSubtitlesOffFor("other"))
         val untilMs = getSubtitlesOffPrefs().getLong("eXUgFSMAd5U", 0)
         assertTrue(
             untilMs.toString(),
@@ -113,14 +113,14 @@ class PlayerDataDefaultFormatTest {
      */
     @Test
     fun subtitlesOffIsEachVideosOwn() {
-        getData().markSubtitlesOffFor("first")
-        getData().markSubtitlesOffFor(null)
-        getData().markSubtitlesOffFor("second")
+        dataProp.markSubtitlesOffFor("first")
+        dataProp.markSubtitlesOffFor(null)
+        dataProp.markSubtitlesOffFor("second")
 
-        assertTrue(getData().isSubtitlesOffFor("first"))
-        assertTrue(getData().isSubtitlesOffFor("second"))
-        assertFalse(getData().isSubtitlesOffFor("third"))
-        assertFalse(getData().isSubtitlesOffFor(null))
+        assertTrue(dataProp.isSubtitlesOffFor("first"))
+        assertTrue(dataProp.isSubtitlesOffFor("second"))
+        assertFalse(dataProp.isSubtitlesOffFor("third"))
+        assertFalse(dataProp.isSubtitlesOffFor(null))
     }
 
     /**
@@ -129,18 +129,18 @@ class PlayerDataDefaultFormatTest {
      */
     @Test
     fun theUsersPickEndsTheVideosSubtitlesOff() {
-        getData().markSubtitlesOffFor("first")
-        getData().markSubtitlesOffFor("second")
+        dataProp.markSubtitlesOffFor("first")
+        dataProp.markSubtitlesOffFor("second")
 
-        getData().clearSubtitlesOffFor("first")
+        dataProp.clearSubtitlesOffFor("first")
 
-        assertFalse(getData().isSubtitlesOffFor("first"))
-        assertTrue(getData().isSubtitlesOffFor("second"))
+        assertFalse(dataProp.isSubtitlesOffFor("first"))
+        assertTrue(dataProp.isSubtitlesOffFor("second"))
 
         newProcess()
 
-        assertFalse(getData().isSubtitlesOffFor("first"))
-        assertTrue(getData().isSubtitlesOffFor("second"))
+        assertFalse(dataProp.isSubtitlesOffFor("first"))
+        assertTrue(dataProp.isSubtitlesOffFor("second"))
     }
 
     /**
@@ -154,9 +154,9 @@ class PlayerDataDefaultFormatTest {
             .putLong("going", nowMs + 3_600_000)
             .commit()
 
-        assertTrue(getData().isSubtitlesOffFor("going"))
+        assertTrue(dataProp.isSubtitlesOffFor("going"))
         assertFalse(getSubtitlesOffPrefs().contains("ended"))
-        assertFalse(getData().isSubtitlesOffFor("ended"))
+        assertFalse(dataProp.isSubtitlesOffFor("ended"))
     }
 
     /**
@@ -164,11 +164,11 @@ class PlayerDataDefaultFormatTest {
      */
     @Test
     fun subtitlesOffEndsWithItsTime() {
-        getData().markSubtitlesOffFor("eXUgFSMAd5U")
+        dataProp.markSubtitlesOffFor("eXUgFSMAd5U")
         // Its time is up: no clock to move, the time it ends is set back
         subtitlesOffUntil()["eXUgFSMAd5U"] = System.currentTimeMillis() - 1
 
-        assertFalse(getData().isSubtitlesOffFor("eXUgFSMAd5U"))
+        assertFalse(dataProp.isSubtitlesOffFor("eXUgFSMAd5U"))
         assertFalse(getSubtitlesOffPrefs().contains("eXUgFSMAd5U"))
     }
 
@@ -180,14 +180,14 @@ class PlayerDataDefaultFormatTest {
         getSubtitlesOffPrefs().edit().putLong("ends first", System.currentTimeMillis() + 3_600_000).commit()
 
         for (i in 0 until PlayerData.MAX_SUBTITLES_OFF_VIDEOS) {
-            getData().markSubtitlesOffFor("video$i")
+            dataProp.markSubtitlesOffFor("video$i")
         }
 
-        assertFalse(getData().isSubtitlesOffFor("ends first"))
+        assertFalse(dataProp.isSubtitlesOffFor("ends first"))
         assertFalse(getSubtitlesOffPrefs().contains("ends first"))
 
         for (i in 0 until PlayerData.MAX_SUBTITLES_OFF_VIDEOS) {
-            assertTrue("video$i", getData().isSubtitlesOffFor("video$i"))
+            assertTrue("video$i", dataProp.isSubtitlesOffFor("video$i"))
         }
     }
 
@@ -218,13 +218,13 @@ class PlayerDataDefaultFormatTest {
         private fun saveVideoFormat(format: FormatItem) {
             val data = arrayOfNulls<String>(10)
             data[9] = format.toString()
-            AppPrefsEntryPoint.from(getContext()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData(*data))
+            AppPrefsEntryPoint.from(contextValue).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData(*data))
         }
 
         private fun saveAudioFormat(format: FormatItem) {
             val data = arrayOfNulls<String>(11)
             data[10] = format.toString()
-            AppPrefsEntryPoint.from(getContext()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData(*data))
+            AppPrefsEntryPoint.from(contextValue).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData(*data))
         }
 
         /**
@@ -234,24 +234,24 @@ class PlayerDataDefaultFormatTest {
             val old = sData
 
             if (old != null) {
-                AppPrefsEntryPoint.from(getContext()).removeListener(old)
+                AppPrefsEntryPoint.from(contextValue).removeListener(old)
             }
 
-            sData = PlayerData(getContext(), AppPrefsEntryPoint.from(getContext()))
+            sData = PlayerData(contextValue, AppPrefsEntryPoint.from(contextValue))
         }
 
         @Suppress("UNCHECKED_CAST")
         private fun subtitlesOffUntil(): MutableMap<String, Long> {
-            val field = PlayerData::class.java.getDeclaredField("mSubtitlesOffUntil")
+            val field = PlayerData::class.java.getDeclaredField("subtitlesOffByVideo")
             field.isAccessible = true
 
-            return field.get(getData()) as MutableMap<String, Long>
+            return field.get(dataProp) as MutableMap<String, Long>
         }
 
-        private fun getSubtitlesOffPrefs(): SharedPreferences = getContext().getSharedPreferences(SUBTITLES_OFF_PREFS, Context.MODE_PRIVATE)
+        private fun getSubtitlesOffPrefs(): SharedPreferences = contextValue.getSharedPreferences(SUBTITLES_OFF_PREFS, Context.MODE_PRIVATE)
 
-        private fun getData(): PlayerData = sData!!
+        private val dataProp: PlayerData get() = sData!!
 
-        private fun getContext(): Context = RuntimeEnvironment.getApplication()
+        private val contextValue: Context get() = RuntimeEnvironment.getApplication()
     }
 }

@@ -1,13 +1,13 @@
 package com.campsite1191.cove.media.mediaserviceinterfaces
 
 interface ServiceManager {
-    fun getSignInService(): SignInService
-    fun getContentService(): ContentService
-    fun getMediaItemService(): MediaItemService
-    fun getLiveChatService(): LiveChatService
-    fun getCommentsService(): CommentsService
-    fun getNotificationsService(): NotificationsService
-    fun getChannelGroupService(): ChannelGroupService
+    val signInService: SignInService
+    val contentService: ContentService
+    val mediaItemService: MediaItemService
+    val liveChatService: LiveChatService
+    val commentsService: CommentsService
+    val notificationsService: NotificationsService
+    val channelGroupService: ChannelGroupService
     fun invalidateCache()
 
     /**
@@ -58,7 +58,7 @@ interface ServiceManager {
      * A video start begins (true) or ends, in any outcome (false): while one runs, a poToken refresh that falls due waits for its end,
      * as it runs on the main thread mostly. Called on any thread. A start told as running for a minute is taken as ended.
      */
-    fun setStartInProgress(inProgress: Boolean)
+    fun updateStartInProgress(inProgress: Boolean)
     fun switchNextClient()
 
     /**

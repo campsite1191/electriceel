@@ -9,6 +9,7 @@ import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
@@ -18,6 +19,7 @@ import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.coroutines.Coroutines.concatMapEager
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.IdentityHashMap
@@ -39,9 +41,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 /**
- * Holds each emission until what hides its videos after a lookup is known: the channel handles of AiSList,
- * the collaborations and Watch later, in the sections they apply to. The groups are then built without those videos (see VideoGroup),
- * so a hidden video never appears first and vanishes after. The categories of Home are held the same way (see VideoCategoryManager).<br></br>
+ * Holds each emission until the lookups of its hiding filters are known: AiSList channel handles where a list can hide,
+ * the collaborations and Watch later, in the sections they apply to. Mark-only AiSList handles are looked up in the background and
+ * their marks are applied when ready. The categories of Home are held the same way (see VideoCategoryManager).<br></br>
  * The dates of shorts are held too (see ShortsDateManager): the card never gets its date after it's shown, and Hide old videos reads it.
  * So are the live streams that ended in History (see StreamedManager): its cards come without the date that tells them.
  * So are the channels of the cards that have their name alone, everywhere, while a channel is blocked with its id (see BlockedChannelManager).<br></br>
@@ -122,11 +124,12 @@ class HiddenVideoResolver @Inject constructor(
         val blockedChannelManager = BlockedChannelManagerEntryPoint.from(context)
         // Blocked channels are hidden from every group
         val isBlockedChannelLookedUp = blockedChannelManager.isEnabled()
-        val videoIdByKey = LinkedHashMap<String, String>()
+        val blockingVideoIdByKey = LinkedHashMap<String, String>()
+        val markingVideoIdByKey = LinkedHashMap<String, String>()
         val authors = LinkedHashSet<String>()
         val streamedIds = LinkedHashSet<String>()
         val blockedCandidates = ArrayList<Video>()
-        var isAiSListUsed = false
+        var isAiSListMarking = false
         var isWatchLaterEnabled = false
 
         for (mediaGroup in mediaGroups) {
@@ -148,7 +151,7 @@ class HiddenVideoResolver @Inject constructor(
                 continue
             }
 
-            isAiSListUsed = isAiSListUsed || isAiSListEnabled
+            isAiSListMarking = isAiSListMarking || isAiSListEnabled
 
             for (item in mediaItems) {
                 // The card as the group sees it: the same channel name
@@ -164,13 +167,18 @@ class HiddenVideoResolver @Inject constructor(
 
                 if (isBlockedCandidate) {
                     blockedCandidates.add(video)
-                }
-
-                if ((isAiSListEnabled && video.channelHandle == null) || isBlockedCandidate) {
                     val key = AiSListManager.getLookupKey(video)
 
-                    if (key != null && !videoIdByKey.containsKey(key)) {
-                        videoIdByKey[key] = videoId
+                    if (key != null && !blockingVideoIdByKey.containsKey(key)) {
+                        blockingVideoIdByKey[key] = videoId
+                    }
+                }
+
+                if (isAiSListEnabled && video.channelHandle == null) {
+                    val key = AiSListManager.getLookupKey(video)
+
+                    if (key != null && !markingVideoIdByKey.containsKey(key)) {
+                        markingVideoIdByKey[key] = videoId
                     }
                 }
 
@@ -197,15 +205,17 @@ class HiddenVideoResolver @Inject constructor(
             flowOf(true)
         }
 
-        if (!isAiSListUsed && authors.isEmpty() && !isWatchLaterEnabled && blockedCandidates.isEmpty()) {
+        if (isAiSListMarking) {
+            resolveAiSListMarks(aiSListManager, markingVideoIdByKey)
+        }
+
+        if (authors.isEmpty() && !isWatchLaterEnabled && blockedCandidates.isEmpty()) {
             return waitAll(shortsDates, streamed, memberships, subscriptions)
         }
 
         return waitAll(
-            // Known handles are checked against the lists too, e.g. at the first start
-            if (isAiSListUsed) aiSListManager.awaitLists() else flowOf(true),
             // The cards that might be of a blocked channel are told once the ids of their names are known
-            aiSListManager.resolveHandles(videoIdByKey).flatMapConcat { blockedChannelManager.resolve(blockedCandidates) },
+            aiSListManager.resolveHandles(blockingVideoIdByKey).flatMapConcat { blockedChannelManager.resolve(blockedCandidates) },
             collaborationManager.resolve(authors),
             if (isWatchLaterEnabled) watchLaterManager.resolve() else flowOf(true),
             shortsDates,
@@ -221,8 +231,17 @@ class HiddenVideoResolver @Inject constructor(
     }
 
     /**
-     * The lookups the filters of now need for the group's videos (see resolve), LOOKUP_* bits. A group made before a filter was turned
-     * on didn't have its videos looked up for it: they are when the filters are applied again (see resolveShown).
+     * Waits for the lists and channel handles needed to mark videos, then reapplies filters to shown cards so their markers appear.
+     */
+    private fun resolveAiSListMarks(aiSListManager: AiSListManager, videoIdByKey: Map<String, String>) {
+        waitAll(aiSListManager.awaitLists(), aiSListManager.resolveHandles(videoIdByKey)).subscribe(
+            { ShownVideoFilterEntryPoint.from(context).apply() },
+            { error -> Log.e(TAG, String.format("Can't resolve AiSList marks: %s", error.message)) }
+        )
+    }
+
+    /**
+     * The lookups the filters of now need for the group's videos (see resolve), LOOKUP_* bits. A group made before a filter that needs a lookup was turned on didn't have its videos looked up for it: they are when the filters are applied again (see resolveShown).
      */
     fun getLookups(group: VideoGroup): Int {
         val aiSListSection = group.aiSListSection
@@ -291,8 +310,8 @@ class HiddenVideoResolver @Inject constructor(
                 coroutineScope {
                     for ((section, mediaGroups) in bySection.entries) {
                         // Not null for a group: the manager only gives none for no groups
-                        val categorized = VideoCategoryEntryPoint.from(context)
-                            .resolveGroups(flowOf(mediaGroups))!!
+                        val categorized = requireNotNull(VideoCategoryEntryPoint.from(context)
+                            .resolveGroups(flowOf(mediaGroups)))
 
                         async {
                             try {
@@ -315,36 +334,36 @@ class HiddenVideoResolver @Inject constructor(
      * The cards shown of a group already made, as the page they came in (see resolveShown)
      */
     private class ShownGroup(group: VideoGroup) : MediaGroup {
-        private val mPage: MediaGroup? = group.mediaGroup
-        private val mItems = ArrayList<MediaItem>()
-        private val mType: Int
+        private val page: MediaGroup? = group.mediaGroup
+        private val items = ArrayList<MediaItem>()
+        private val groupType: Int
 
         init {
-            mType = mPage?.type ?: group.type
+            groupType = page?.type ?: group.type
 
             for (video in group.videos) {
                 val mediaItem = video.mediaItem
 
                 if (mediaItem != null) {
-                    mItems.add(mediaItem)
+                    items.add(mediaItem)
                 }
             }
         }
 
         override val type: Int
-            get() = mType
+            get() = groupType
 
         override val mediaItems: List<MediaItem?>?
-            get() = mItems
+            get() = items
 
         override val title: String?
-            get() = mPage?.title
+            get() = page?.title
 
         override val channelId: String?
-            get() = mPage?.channelId
+            get() = page?.channelId
 
         override val params: String?
-            get() = mPage?.params
+            get() = page?.params
 
         override val reloadPageKey: String?
             get() = null
@@ -353,21 +372,21 @@ class HiddenVideoResolver @Inject constructor(
             get() = null
 
         override val channelUrl: String?
-            get() = mPage?.channelUrl
+            get() = page?.channelUrl
 
-        override fun isEmpty(): Boolean = mItems.isEmpty()
+        override fun isEmpty(): Boolean = items.isEmpty()
 
         override val topic: Int
-            get() = mPage?.topic ?: MediaGroup.TOPIC_NONE
+            get() = page?.topic ?: MediaGroup.TOPIC_NONE
 
         override val isChannelRow: Boolean
-            get() = mPage?.isChannelRow == true
+            get() = page?.isChannelRow == true
 
         override val isSearchTopicRow: Boolean
-            get() = mPage?.isSearchTopicRow == true
+            get() = page?.isSearchTopicRow == true
 
         override val rowKind: Int
-            get() = mPage?.rowKind ?: MediaGroup.ROW_KIND_NONE
+            get() = page?.rowKind ?: MediaGroup.ROW_KIND_NONE
 
         override val filteredVideoCount: Int
             get() = 0

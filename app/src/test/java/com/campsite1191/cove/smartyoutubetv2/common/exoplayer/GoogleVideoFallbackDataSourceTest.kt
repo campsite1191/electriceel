@@ -39,7 +39,7 @@ class GoogleVideoFallbackDataSourceTest {
 
     @After
     fun tearDown() {
-        ValidatedNetwork.setSupplier(null)
+        ValidatedNetwork.updateSupplier(null)
         Thread.interrupted() // clears it
     }
 
@@ -144,7 +144,7 @@ class GoogleVideoFallbackDataSourceTest {
 
     @Test
     fun offlineFailuresKeepTheHostAndMarkNothing() {
-        ValidatedNetwork.setSupplier { false }
+        ValidatedNetwork.updateSupplier { false }
         upstream.fail(GIVEN_HOST, connectFailure(SocketTimeoutException()))
 
         openFailing(GIVEN)

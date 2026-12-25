@@ -33,26 +33,26 @@ class AudioOnlyButtonTest {
 
     @Before
     fun setUp() {
-        savedAfrEnabled = getData().isAfrEnabled
+        savedAfrEnabled = dataProp.isAfrEnabled
         reset()
     }
 
     @After
     fun tearDown() {
         reset()
-        getData().isAfrEnabled = savedAfrEnabled
+        dataProp.isAfrEnabled = savedAfrEnabled
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test
     fun click_turnsTheVideoOff() {
-        getData().updateFormat(AV1_FHD)
+        dataProp.updateFormat(AV1_FHD)
         val controller = TestController()
 
         controller.onButtonClicked(R.id.action_audio_only, PlayerUI.BUTTON_OFF)
 
-        assertTrue(getData().isVideoOff)
-        assertEquals(AV1_FHD, getData().savedVideoFormat)
+        assertTrue(dataProp.isVideoOff)
+        assertEquals(AV1_FHD, dataProp.savedVideoFormat)
         assertTrue(controller.recordingPlayer.lastFormat().isDefault)
         assertEquals(FormatItem.TYPE_VIDEO, controller.recordingPlayer.lastFormat().type)
         assertEquals(PlayerUI.BUTTON_ON, controller.recordingPlayer.buttonStates[R.id.action_audio_only])
@@ -65,7 +65,7 @@ class AudioOnlyButtonTest {
         controller.onButtonClicked(R.id.action_audio_only, PlayerUI.BUTTON_OFF)
         controller.onButtonClicked(R.id.action_audio_only, PlayerUI.BUTTON_ON)
 
-        assertFalse(getData().isVideoOff)
+        assertFalse(dataProp.isVideoOff)
         // No format picked for this video: the policy ranking applies (see PlayerUIController#applyAudioOnly)
         assertTrue(controller.recordingPlayer.policySelected)
         assertEquals(PlayerUI.BUTTON_OFF, controller.recordingPlayer.buttonStates[R.id.action_audio_only])
@@ -76,10 +76,10 @@ class AudioOnlyButtonTest {
      */
     @Test
     fun secondClick_playsTheFormatPickedForTheVideo() {
-        getData().updateFormat(AV1_FHD)
+        dataProp.updateFormat(AV1_FHD)
         val controller = TestController()
         controller.onButtonClicked(R.id.action_audio_only, PlayerUI.BUTTON_OFF)
-        getData().tempVideoFormat = FormatItem.VIDEO_HD_AVC_30
+        dataProp.tempVideoFormat = FormatItem.VIDEO_HD_AVC_30
 
         controller.onButtonClicked(R.id.action_audio_only, PlayerUI.BUTTON_ON)
 
@@ -91,7 +91,7 @@ class AudioOnlyButtonTest {
      */
     @Test
     fun videoLoaded_showsTheButtonOn() {
-        getData().isVideoOff = true
+        dataProp.isVideoOff = true
         val controller = TestController()
 
         controller.onVideoLoaded(Video())
@@ -104,7 +104,7 @@ class AudioOnlyButtonTest {
      */
     @Test
     fun click_withTheAfr_appliesItForNoVideo() {
-        getData().isAfrEnabled = true
+        dataProp.isAfrEnabled = true
         val controller = TestController()
 
         controller.onButtonClicked(R.id.action_audio_only, PlayerUI.BUTTON_OFF)
@@ -114,7 +114,7 @@ class AudioOnlyButtonTest {
 
     @Test
     fun click_withTheAfrOff_leavesTheDisplay() {
-        getData().isAfrEnabled = false
+        dataProp.isAfrEnabled = false
         val controller = TestController()
 
         controller.onButtonClicked(R.id.action_audio_only, PlayerUI.BUTTON_OFF)
@@ -127,7 +127,7 @@ class AudioOnlyButtonTest {
      */
     @Test
     fun secondClick_leavesTheAfrToTheTrack() {
-        getData().isAfrEnabled = true
+        dataProp.isAfrEnabled = true
         val controller = TestController()
         controller.onButtonClicked(R.id.action_audio_only, PlayerUI.BUTTON_OFF)
 
@@ -142,29 +142,29 @@ class AudioOnlyButtonTest {
 
         controller.onButtonClicked(R.id.action_next_frame, PlayerUI.BUTTON_OFF)
 
-        assertFalse(getData().isVideoOff)
+        assertFalse(dataProp.isVideoOff)
         assertTrue(controller.recordingPlayer.formats.isEmpty())
     }
 
     private fun reset() {
-        val data = getData()
+        val data = dataProp
         data.isAfrEnabled = false
         data.isVideoOff = false
         data.updateFormat(FormatItem.VIDEO_HD_AVC_30)
         data.tempVideoFormat = null
     }
 
-    private fun getData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: PlayerData get() = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private class TestController : PlayerUIController() {
         val recordingPlayer = RecordingPlayer()
         val afr = RecordingAfr()
 
         init {
-            setAltContext(RuntimeEnvironment.getApplication())
+            updateAltContext(RuntimeEnvironment.getApplication())
         }
 
-        override fun getPlayer(): PlaybackView = recordingPlayer.view
+        override val playerProp: PlaybackView get() = recordingPlayer.view
 
         override fun <T : PlayerEventListener> getController(clazz: Class<T>): T? = if (clazz == AutoFrameRateController::class.java) clazz.cast(afr) else null
     }
@@ -192,7 +192,7 @@ class AudioOnlyButtonTest {
             arrayOf(PlaybackView::class.java)
         ) { _, method, args ->
             when (method.name) {
-                "setFormat" -> formats.add(args[0] as FormatItem)
+                "applyFormat" -> formats.add(args[0] as FormatItem)
                 "selectVideoByPolicy" -> policySelected = true
                 "setButtonState" -> buttonStates[args[0] as Int] = args[1] as Int
             }

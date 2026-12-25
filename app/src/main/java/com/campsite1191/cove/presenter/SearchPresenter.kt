@@ -36,26 +36,26 @@ import kotlinx.coroutines.Job
 @Singleton
 class SearchPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mVideoActionPresenter: VideoActionPresenter,
-    private val mMediaServiceManager: MediaServiceManager,
-    private val mHiddenVideoResolver: HiddenVideoResolver,
-    private val mVideoMenuPresenter: VideoMenuPresenter,
+    private val videoActionPresenter: VideoActionPresenter,
+    private val mediaServiceManager: MediaServiceManager,
+    private val hiddenVideoResolver: HiddenVideoResolver,
+    private val videoMenuPresenter: VideoMenuPresenter,
     browseProcessorManager: BrowseProcessorManager,
-    private val mSearchData: SearchData,
+    private val searchDataValue: SearchData,
     private val accountsData: AccountsData
 ) : BasePresenter<SearchView>(context),
     VideoGroupPresenter {
-    private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
-    private var mScrollAction: Job? = null
+    private val browseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
+    private var scrollAction: Job? = null
 
     // Loads a row's next page before it's needed. Apart, so it never holds up the one the user waits for.
-    private var mPreloadAction: Job? = null
-    private var mLoadAction: Job? = null
-    private var mSearchText: String? = null
-    private var mIsVoice = false
-    private var mStartPlay = false
-    private var mFilterSelection = SearchFilterSelection()
-    private var mCurrentVideo: Video? = null
+    private var preloadAction: Job? = null
+    private var loadAction: Job? = null
+    private var searchTextValue: String? = null
+    private var isVoiceValue = false
+    private var startPlayValue = false
+    private var filterSelection = SearchFilterSelection()
+    private var currentVideoValue: Video? = null
 
     /**
      * Opens the search screen elsewhere, e.g. the NavHost: the query and whether voice was asked.
@@ -63,14 +63,14 @@ class SearchPresenter @Inject constructor(
      */
     var openHandler: ((String?, Boolean) -> Boolean)? = null
 
-    override fun getSearchData(): SearchData = mSearchData
+    override val searchData: SearchData get() = searchDataValue
 
     /**
      * The cards shown again get their DeArrow and unlocalized titles too: the ones that have them aren't asked again
      */
     override fun onFiltersApplied(groups: List<VideoGroup>) {
         for (group in groups) {
-            mBrowseProcessor.process(group)
+            browseProcessor.process(group)
         }
     }
 
@@ -78,13 +78,13 @@ class SearchPresenter @Inject constructor(
         super.onViewInitialized()
 
         if (!accountsData.isPasswordAccepted()) {
-            view!!.finishReally()
+            requireNotNull(view).finishReally()
             return
         }
 
-        view!!.setTagsProvider(MediaServiceSearchTagProvider(getSearchData().isSearchHistoryDisabled))
+        requireNotNull(view).updateTagsProvider(MediaServiceSearchTagProvider(searchData.isSearchHistoryDisabled))
         // A new view of the same search (e.g. the skin switched) shows the filters still set
-        view!!.setSearchOptionsActive(mFilterSelection.isActive)
+        requireNotNull(view).updateSearchOptionsActive(filterSelection.isActive)
 
         startSearchInt()
     }
@@ -97,13 +97,13 @@ class SearchPresenter @Inject constructor(
     override fun onFinish() {
         super.onFinish()
 
-        mSearchText = null
-        mFilterSelection = SearchFilterSelection()
-        mIsVoice = false
+        searchTextValue = null
+        filterSelection = SearchFilterSelection()
+        isVoiceValue = false
     }
 
     override fun onVideoItemSelected(item: Video) {
-        mCurrentVideo = item
+        currentVideoValue = item
     }
 
     override fun onVideoItemClicked(item: Video) {
@@ -111,7 +111,7 @@ class SearchPresenter @Inject constructor(
             return
         }
 
-        mVideoActionPresenter.also { it.context = context }.apply(item)
+        videoActionPresenter.also { it.context = context }.apply(item)
     }
 
     override fun onVideoItemLongClicked(item: Video) {
@@ -119,7 +119,7 @@ class SearchPresenter @Inject constructor(
             return
         }
 
-        mVideoMenuPresenter.also { it.context = context }.showMenu(item) { videoItem, action ->
+        videoMenuPresenter.also { it.context = context }.showMenu(item) { videoItem, action ->
             // Removed too, as in Browse: e.g. its channel blocked, or a word of its title hidden
             if (action == VideoMenuCallback.ACTION_REMOVE || action == VideoMenuCallback.ACTION_HIDE) {
                 removeItem(videoItem)
@@ -138,7 +138,7 @@ class SearchPresenter @Inject constructor(
         appendRemoveSearchTagButton(settingsPresenter, item)
         appendClearSearchHistoryButton(settingsPresenter)
 
-        settingsPresenter.showDialog(context!!.getString(R.string.settings_search))
+        settingsPresenter.showDialog(requireNotNull(context).getString(R.string.settings_search))
     }
 
     /**
@@ -147,11 +147,11 @@ class SearchPresenter @Inject constructor(
      */
     private fun appendEditSearchTagButton(settingsPresenter: AppDialogPresenter, item: Tag) {
         settingsPresenter.appendSingleButton(
-            UiOptionItem.from(context!!.getString(R.string.edit_search)) { _ ->
+            UiOptionItem.from(requireNotNull(context).getString(R.string.edit_search)) { _ ->
                 settingsPresenter.closeDialog()
-                SimpleEditDialog.showSearch(context, context!!.getString(R.string.edit_search), item.tag) { searchText ->
+                SimpleEditDialog.showSearch(context, requireNotNull(context).getString(R.string.edit_search), item.tag) { searchText ->
                     if (view != null) {
-                        view!!.startSearch(searchText)
+                        requireNotNull(view).startSearch(searchText)
                     }
 
                     true
@@ -162,9 +162,9 @@ class SearchPresenter @Inject constructor(
 
     private fun appendRemoveSearchTagButton(settingsPresenter: AppDialogPresenter, item: Tag) {
         settingsPresenter.appendSingleButton(
-            UiOptionItem.from(context!!.getString(R.string.remove_from_search_history)) { _ ->
-                mMediaServiceManager.removeSearchTag(item.tag)
-                view!!.removeSearchTag(item)
+            UiOptionItem.from(requireNotNull(context).getString(R.string.remove_from_search_history)) { _ ->
+                mediaServiceManager.removeSearchTag(item.tag)
+                requireNotNull(view).removeSearchTag(item)
                 settingsPresenter.closeDialog()
             }
         )
@@ -172,14 +172,14 @@ class SearchPresenter @Inject constructor(
 
     private fun appendClearSearchHistoryButton(settingsPresenter: AppDialogPresenter) {
         settingsPresenter.appendSingleButton(
-            UiOptionItem.from(context!!.getString(R.string.clear_search_history)) { _ ->
-                val currentContext = context!!
+            UiOptionItem.from(requireNotNull(context).getString(R.string.clear_search_history)) { _ ->
+                val currentContext = requireNotNull(context)
                 AppDialogUtil.showConfirmationDialog(
                     currentContext,
                     currentContext.getString(R.string.clear_search_history)
                 ) {
-                    mMediaServiceManager.clearSearchHistory()
-                    view!!.clearSearchTags()
+                    mediaServiceManager.clearSearchHistory()
+                    requireNotNull(view).clearSearchTags()
                     settingsPresenter.closeDialog()
                 }
             }
@@ -187,20 +187,20 @@ class SearchPresenter @Inject constructor(
     }
 
     fun removeSearchTag(query: String) {
-        mMediaServiceManager.removeSearchTag(query)
+        mediaServiceManager.removeSearchTag(query)
         view?.removeSearchTag(Tag(query))
     }
 
     fun clearSearchHistory() {
-        mMediaServiceManager.clearSearchHistory()
+        mediaServiceManager.clearSearchHistory()
         view?.clearSearchTags()
     }
 
-    override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(mLoadAction, mScrollAction)
+    override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(loadAction, scrollAction)
 
     fun onSearch(searchText: String?) {
         // Restore the search in case the view unloaded from the memory
-        mSearchText = searchText
+        searchTextValue = searchText
 
         if (view == null) {
             Log.e(TAG, "Search view has been unloaded from the memory. Low RAM?")
@@ -215,16 +215,16 @@ class SearchPresenter @Inject constructor(
         Log.d(TAG, String.format("Start search for '%s'", searchText))
 
         disposeActions()
-        view!!.showProgressBar(true)
+        requireNotNull(view).showProgressBar(true)
 
-        val contentService = getContentService()
+        val contentService = contentService
 
-        view!!.clearSearch()
+        requireNotNull(view).clearSearch()
 
-        mLoadAction = mHiddenVideoResolver.resolveGroups(
+        loadAction = hiddenVideoResolver.resolveGroups(
             contentService.getSearchObserve(
                 searchText,
-                mFilterSelection.options
+                filterSelection.options
             ),
             null
         )
@@ -234,20 +234,20 @@ class SearchPresenter @Inject constructor(
                     for (mediaGroup in mediaGroups) {
                         val group = VideoGroup.from(mediaGroup)
                         startPlayFirstVideo(group)
-                        view!!.updateSearch(group)
-                        mBrowseProcessor.process(group)
+                        requireNotNull(view).updateSearch(group)
+                        browseProcessor.process(group)
                     }
                 },
                 { error ->
                     Log.e(TAG, String.format("loadSearchData error: %s", error.message))
                     if (view != null) {
-                        view!!.showSearchError()
-                        view!!.showProgressBar(false)
+                        requireNotNull(view).showSearchError()
+                        requireNotNull(view).showProgressBar(false)
                     }
                 },
                 {
                     if (view != null) {
-                        view!!.showProgressBar(false)
+                        requireNotNull(view).showProgressBar(false)
                     }
                 }
             )
@@ -258,7 +258,7 @@ class SearchPresenter @Inject constructor(
     }
 
     private fun continueGroup(group: VideoGroup, showLoading: Boolean) {
-        if (Coroutines.isAnyActionRunning(if (showLoading) mScrollAction else mPreloadAction)) {
+        if (Coroutines.isAnyActionRunning(if (showLoading) scrollAction else preloadAction)) {
             return
         }
 
@@ -269,37 +269,37 @@ class SearchPresenter @Inject constructor(
         Log.d(TAG, "continueGroup: start continue group: " + group.title)
 
         if (showLoading) {
-            view!!.showProgressBar(true)
+            requireNotNull(view).showProgressBar(true)
         }
 
         val mediaGroup = group.mediaGroup
 
-        val contentService = getContentService()
+        val contentService = contentService
 
-        val action = mHiddenVideoResolver.resolveGroup(contentService.continueGroupObserve(mediaGroup), group.section)
+        val action = hiddenVideoResolver.resolveGroup(contentService.continueGroupObserve(mediaGroup), group.section)
             .subscribe(
                 { continueMediaGroup ->
                     val newGroup = VideoGroup.from(group, continueMediaGroup)
-                    view!!.updateSearch(newGroup)
-                    mBrowseProcessor.process(newGroup)
+                    requireNotNull(view).updateSearch(newGroup)
+                    browseProcessor.process(newGroup)
                 },
                 { error ->
                     Log.e(TAG, String.format("continueGroup error: %s", error.message))
                     if (showLoading && view != null) {
-                        view!!.showProgressBar(false)
+                        requireNotNull(view).showProgressBar(false)
                     }
                 },
                 {
                     if (showLoading && view != null) {
-                        view!!.showProgressBar(false)
+                        requireNotNull(view).showProgressBar(false)
                     }
                 }
             )
 
         if (showLoading) {
-            mScrollAction = action
+            scrollAction = action
         } else {
-            mPreloadAction = action
+            preloadAction = action
         }
     }
 
@@ -337,19 +337,19 @@ class SearchPresenter @Inject constructor(
     }
 
     val currentVideo: Video?
-        get() = mCurrentVideo
+        get() = currentVideoValue
 
     private fun startSearch(searchText: String?, isVoice: Boolean, startPlay: Boolean) {
-        mSearchText = searchText
-        mIsVoice = isVoice
-        mStartPlay = startPlay
+        searchTextValue = searchText
+        isVoiceValue = isVoice
+        startPlayValue = startPlay
 
         val handler = openHandler
         if (handler != null && handler.invoke(searchText, isVoice)) {
             return
         }
 
-        getViewManager().startView(SearchView::class.java)
+        viewManager.startView(SearchView::class.java)
         startSearchInt()
     }
 
@@ -358,46 +358,46 @@ class SearchPresenter @Inject constructor(
             return
         }
 
-        if ((mIsVoice || getSearchData().isInstantVoiceSearchEnabled) && mSearchText == null) {
-            view!!.startVoiceRecognition()
+        if ((isVoiceValue || searchData.isInstantVoiceSearchEnabled) && searchTextValue == null) {
+            requireNotNull(view).startVoiceRecognition()
         } else {
-            view!!.startSearch(mSearchText)
+            requireNotNull(view).startSearch(searchTextValue)
         }
     }
 
     fun disposeActions() {
-        Coroutines.disposeActions(mLoadAction, mScrollAction, mPreloadAction)
+        Coroutines.disposeActions(loadAction, scrollAction, preloadAction)
         if (view != null) {
-            view!!.showProgressBar(false)
+            requireNotNull(view).showProgressBar(false)
         }
-        if (getSearchData().isSearchHistoryDisabled) {
-            mMediaServiceManager.clearSearchHistory()
+        if (searchData.isSearchHistoryDisabled) {
+            mediaServiceManager.clearSearchHistory()
         }
-        mBrowseProcessor.dispose()
+        browseProcessor.dispose()
     }
 
     /**
      * The filter and sort choices set now, shown by the Compose filter dialog.
      */
-    fun getSearchFilterSelection(): SearchFilterSelection = mFilterSelection
+    val searchFilterSelection: SearchFilterSelection get() = filterSelection
 
     /**
      * Applies the choices of the filter dialog: reruns the current search when they changed.
      */
-    fun setSearchFilterSelection(selection: SearchFilterSelection) {
-        if (selection == mFilterSelection) {
+    fun updateSearchFilterSelection(selection: SearchFilterSelection) {
+        if (selection == filterSelection) {
             return
         }
 
-        mFilterSelection = selection
+        filterSelection = selection
         onSearchOptionsChanged()
     }
 
     /**
      * The active filter and sort choices joined for the summary above the results, null when none is set.
      */
-    fun getSearchOptionsSummary(): String? {
-        val labels = SearchFilterSummary.labels(mFilterSelection.options)
+    val searchOptionsSummary: String? get() {
+        val labels = SearchFilterSummary.labels(filterSelection.options)
         val context = context ?: return null
         if (labels.isEmpty()) {
             return null
@@ -408,7 +408,7 @@ class SearchPresenter @Inject constructor(
 
     private fun onSearchOptionsChanged() {
         if (view != null) {
-            view!!.setSearchOptionsActive(mFilterSelection.isActive)
+            requireNotNull(view).updateSearchOptionsActive(filterSelection.isActive)
         }
 
         loadSearchResult()
@@ -419,15 +419,15 @@ class SearchPresenter @Inject constructor(
     }
 
     private fun startPlayFirstVideo(group: VideoGroup) {
-        if (!mStartPlay || group.isEmpty()) {
+        if (!startPlayValue || group.isEmpty()) {
             return
         }
 
-        mStartPlay = false
+        startPlayValue = false
 
         for (video in group.videos) {
             if (video.videoId != null) {
-                PlaybackEntryPoint.from(context!!).openVideo(video)
+                PlaybackEntryPoint.from(requireNotNull(context)).openVideo(video)
                 break
             }
         }
@@ -438,7 +438,7 @@ class SearchPresenter @Inject constructor(
             return
         }
 
-        val searchText = view!!.searchText
+        val searchText = requireNotNull(view).searchText
 
         if (!searchText.isEmpty()) {
             loadSearchResult(searchText)

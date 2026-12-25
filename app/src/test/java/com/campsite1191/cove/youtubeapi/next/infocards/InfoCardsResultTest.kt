@@ -26,7 +26,7 @@ class InfoCardsResultTest {
 
     @Test
     fun everyCardIsReadInOrder() {
-        val cards = readFixture(VIDEOS_AND_LINKS).getCards()
+        val cards = readFixture(VIDEOS_AND_LINKS).cardsValue
 
         assertEquals(4, cards.size)
         assertEquals(InfoCardItem.TYPE_VIDEO, cards[0].type)
@@ -40,7 +40,7 @@ class InfoCardsResultTest {
      */
     @Test
     fun teaserPairsWithTheCardInItsPosition() {
-        val cards = readFixture(VIDEOS_AND_LINKS).getCards()
+        val cards = readFixture(VIDEOS_AND_LINKS).cardsValue
 
         assertEquals("SUPPORT GN", cards[1].teaser)
         assertEquals("GamersNexus Official Store", cards[1].title)
@@ -52,7 +52,7 @@ class InfoCardsResultTest {
 
     @Test
     fun videoCard() {
-        val video = readFixture(VIDEO_AND_CHANNEL).getCards()[0]
+        val video = readFixture(VIDEO_AND_CHANNEL).cardsValue[0]
 
         assertEquals(InfoCardItem.TYPE_VIDEO, video.type)
         assertEquals("sZcczm1cq1U", video.videoId)
@@ -72,7 +72,7 @@ class InfoCardsResultTest {
      */
     @Test
     fun cardWithoutAnEndStaysToTheEnd() {
-        assertEquals(-1, readFixture(VIDEO_AND_CHANNEL).getCards()[0].endMs)
+        assertEquals(-1, readFixture(VIDEO_AND_CHANNEL).cardsValue[0].endMs)
     }
 
     /**
@@ -82,7 +82,7 @@ class InfoCardsResultTest {
     fun imageIsTheLargest() {
         assertEquals(
             "https://yt4.ggpht.com/proxy/JwTp3S_0ixHcnb5JrWaVVa9HfjzOwI3j4euBvxN5JNFn8YeV9gQtRL826ItF6gOTCMH5kOhpByvJtPJCGrBx82r7oUOk=s224-w224-h128-nd",
-            readFixture(VIDEO_AND_CHANNEL).getCards()[0].imageUrl
+            readFixture(VIDEO_AND_CHANNEL).cardsValue[0].imageUrl
         )
     }
 
@@ -91,7 +91,7 @@ class InfoCardsResultTest {
      */
     @Test
     fun channelCard() {
-        val channel = readFixture(VIDEO_AND_CHANNEL).getCards()[1]
+        val channel = readFixture(VIDEO_AND_CHANNEL).cardsValue[1]
 
         assertEquals(InfoCardItem.TYPE_CHANNEL, channel.type)
         assertEquals("UCWMZ8UwScunBu0ZYRIwPDkw", channel.channelId)
@@ -109,7 +109,7 @@ class InfoCardsResultTest {
      */
     @Test
     fun linkCardGoesToTheSite() {
-        val link = readFixture(VIDEOS_AND_LINKS).getCards()[1]
+        val link = readFixture(VIDEOS_AND_LINKS).cardsValue[1]
 
         assertEquals("https://store.gamersnexus.net/", link.url)
         assertEquals("Visit the store!", link.metadata)
@@ -124,7 +124,7 @@ class InfoCardsResultTest {
      */
     @Test
     fun cardWithoutTeaser() {
-        val video = readFixture(VIDEOS_AND_LINKS).getCards()[3]
+        val video = readFixture(VIDEOS_AND_LINKS).cardsValue[3]
 
         assertEquals("sJidlu3pPb4", video.videoId)
         assertEquals(0, video.startMs)
@@ -144,7 +144,7 @@ class InfoCardsResultTest {
                 "]}}," + panel(videoCard("v1")) + "}"
         )
 
-        val cards = result.getCards()
+        val cards = result.cardsValue
 
         assertEquals(1, cards.size)
         assertEquals("Watch this", cards[0].teaser)
@@ -166,7 +166,7 @@ class InfoCardsResultTest {
                 ) + "}"
         )
 
-        val cards = result.getCards()
+        val cards = result.cardsValue
 
         assertEquals(2, cards.size)
         assertEquals(-1, cards[0].type)
@@ -186,7 +186,7 @@ class InfoCardsResultTest {
                 "]}}," + panel(videoCard("v1")) + "}"
         )
 
-        assertTrue(result.getCards().isEmpty())
+        assertTrue(result.cardsValue.isEmpty())
     }
 
     /**
@@ -197,7 +197,7 @@ class InfoCardsResultTest {
         val result = read("{\"cards\": {\"cardCollectionRenderer\": {\"cards\": [" + teaser("One", "1000") + "]}}}")
 
         assertNotNull(result)
-        assertTrue(result.getCards().isEmpty())
+        assertTrue(result.cardsValue.isEmpty())
     }
 
     private fun teaser(message: String, startMs: String): String = "{\"cardRenderer\": {\"teaser\": {\"simpleCardTeaserRenderer\": {\"message\": {\"simpleText\": \"" + message + "\"}," +

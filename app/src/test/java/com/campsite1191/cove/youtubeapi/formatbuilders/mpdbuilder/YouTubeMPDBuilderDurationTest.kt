@@ -37,7 +37,7 @@ class YouTubeMPDBuilderDurationTest {
         } as MediaItemFormatInfo
 
         val builder = YouTubeMPDBuilder.from(info)
-        val method = YouTubeMPDBuilder::class.java.getDeclaredMethod("getDurationParam")
+        val method = YouTubeMPDBuilder::class.java.getDeclaredMethod("getDurationParamValue")
         method.isAccessible = true
 
         return method.invoke(builder) as String

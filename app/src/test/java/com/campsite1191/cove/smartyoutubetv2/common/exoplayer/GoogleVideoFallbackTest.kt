@@ -89,7 +89,7 @@ class GoogleVideoFallbackTest {
 
         assertNull(mFallback.onHostFailure(FALLBACK, QUICK, POST))
         assertEquals(FALLBACK, mFallback.resolve(GIVEN, POST))
-        assertEquals(GoogleVideoFallback.STEP_FALLBACK, mFallback.getStep())
+        assertEquals(GoogleVideoFallback.STEP_FALLBACK, mFallback.step)
     }
 
     @Test

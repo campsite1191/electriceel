@@ -127,7 +127,7 @@ class PlaylistItemInfoTest {
         )
         assertEquals(listOf(listOf("video1", "video2", "video3") to listOf("video1", "video2")), lookups)
 
-        restore(*PlaylistGroupServiceImpl.getPlaylistGroups().toTypedArray())
+        restore(*PlaylistGroupServiceImpl.playlistGroups.toTypedArray())
         val items = PlaylistGroupServiceImpl.findPlaylistGroup(climbing)?.items.orEmpty().map { it as ItemImpl }
 
         assertEquals(listOf("video1", "video2", "video3"), items.map { it.videoId })
@@ -207,13 +207,13 @@ class PlaylistItemInfoTest {
         restore(group(climbing, "Climbing"))
         found["video1"] = VideoCardDetails("Chef", 5, nowMs - MINUTE_MS)
         PlaylistGroupServiceImpl.cachedItem = YouTubeMediaItem().apply {
-            setVideoId("video1")
-            setTitle("Pasta")
-            setSecondTitle("Chef • 5 views • 1 minute ago")
-            setAuthor("Chef")
+            updateVideoId("video1")
+            updateTitle("Pasta")
+            updateSecondTitle("Chef • 5 views • 1 minute ago")
+            updateAuthor("Chef")
         }
 
-        PlaylistServiceWrapper.instance().addToCachedPlaylist(climbing, "video1")
+        PlaylistServiceWrapper.instance.addToCachedPlaylist(climbing, "video1")
 
         val item = PlaylistGroupServiceImpl.findPlaylistGroup(climbing)?.items?.single() as ItemImpl
         assertEquals(nowMs - MINUTE_MS, item.publishedMs)

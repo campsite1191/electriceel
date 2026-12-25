@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -10,74 +9,74 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = VideoDetails.JsonSerializer2::class)
 class VideoDetails {
-    private var mLengthSeconds: String? = null
+    private var lengthSecondsValue: String? = null
 
-    private var mTitle: String? = null
+    private var titleValue: String? = null
 
-    private var mChannelId: String? = null
+    private var channelIdValue: String? = null
 
-    private var mVideoId: String? = null
+    private var videoIdValue: String? = null
 
-    private var mShortDescription: String? = null
+    private var shortDescriptionValue: String? = null
 
-    private var mViewCount: String? = null
+    private var viewCountValue: String? = null
 
-    private var mAuthor: String? = null
+    private var authorValue: String? = null
 
-    private var mIsLive = false
+    private var isLiveValue = false
 
-    private var mIsLiveContent = false
+    private var isLiveContentValue = false
 
-    private var mIsOwnerViewing = false
+    private var isOwnerViewingValue = false
 
-    private var mThumbnails: List<Thumbnail>? = null
+    private var thumbnailsValue: List<Thumbnail>? = null
 
-    private var mIsLowLatencyLiveStream = false
+    private var isLowLatencyLiveStreamValue = false
 
     /**
      * Of a live stream. Null when the answer doesn't say (e.g. a video's).
      */
-    private var mIsLiveDvrEnabled: Boolean? = null
+    private var isLiveDvrEnabledValue: Boolean? = null
 
-    fun getLengthSeconds(): String? = mLengthSeconds
+    val lengthSecondsProp: String? get() = lengthSecondsValue
 
-    fun getTitle(): String? = mTitle
+    val titleProp: String? get() = titleValue
 
-    fun getChannelId(): String? = mChannelId
+    val channelIdProp: String? get() = channelIdValue
 
-    fun getVideoId(): String? = mVideoId
+    val videoIdProp: String? get() = videoIdValue
 
-    fun getShortDescription(): String? = mShortDescription
+    val shortDescriptionProp: String? get() = shortDescriptionValue
 
-    fun getViewCount(): String? = mViewCount
+    val viewCountProp: String? get() = viewCountValue
 
-    fun getAuthor(): String? = mAuthor
+    val authorProp: String? get() = authorValue
 
     /**
      * Live content != live translation
      */
-    fun isLiveContent(): Boolean = mIsLiveContent
+    fun isLiveContent(): Boolean = isLiveContentValue
 
     /**
      * Live translation
      */
-    fun isLive(): Boolean = mIsLive
+    fun isLive(): Boolean = isLiveValue
 
     /**
      * Personal videos
      */
-    fun isOwnerViewing(): Boolean = mIsOwnerViewing
+    fun isOwnerViewing(): Boolean = isOwnerViewingValue
 
-    fun getThumbnails(): List<Thumbnail>? = mThumbnails
+    val thumbnailsProp: List<Thumbnail>? get() = thumbnailsValue
 
-    fun isLowLatencyLiveStream(): Boolean = mIsLowLatencyLiveStream
+    fun isLowLatencyLiveStream(): Boolean = isLowLatencyLiveStreamValue
 
     /**
      * A live stream with its DVR turned off (YouTube's "Station" is one): YouTube plays it at one position only, behind its head, and
      * answers a request for any other time with that one, so it can't be rewound (see MediaItemFormatInfo#isLiveDvrDisabled). Only
      * when the answer says so: one that doesn't say is taken for a stream that can be.
      */
-    fun isLiveDvrDisabled(): Boolean = mIsLive && mIsLiveDvrEnabled == false
+    fun isLiveDvrDisabled(): Boolean = isLiveValue && isLiveDvrEnabledValue == false
 
     @Serializable
     internal data class JsonWire(
@@ -112,31 +111,31 @@ class VideoDetails {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.lengthSeconds }.firstOrNull()
-        value0?.let { mLengthSeconds = it }
+        value0?.let { lengthSecondsValue = it }
         val value1 = listOf(wire).mapNotNull { it?.title }.firstOrNull()
-        value1?.let { mTitle = it }
+        value1?.let { titleValue = it }
         val value2 = listOf(wire).mapNotNull { it?.channelId }.firstOrNull()
-        value2?.let { mChannelId = it }
+        value2?.let { channelIdValue = it }
         val value3 = listOf(wire).mapNotNull { it?.videoId }.firstOrNull()
-        value3?.let { mVideoId = it }
+        value3?.let { videoIdValue = it }
         val value4 = listOf(wire).mapNotNull { it?.shortDescription }.firstOrNull()
-        value4?.let { mShortDescription = it }
+        value4?.let { shortDescriptionValue = it }
         val value5 = listOf(wire).mapNotNull { it?.viewCount }.firstOrNull()
-        value5?.let { mViewCount = it }
+        value5?.let { viewCountValue = it }
         val value6 = listOf(wire).mapNotNull { it?.author }.firstOrNull()
-        value6?.let { mAuthor = it }
+        value6?.let { authorValue = it }
         val value7 = listOf(wire).mapNotNull { it?.isLive }.firstOrNull()
-        value7?.let { mIsLive = it }
+        value7?.let { isLiveValue = it }
         val value8 = listOf(wire).mapNotNull { it?.isLiveContent }.firstOrNull()
-        value8?.let { mIsLiveContent = it }
+        value8?.let { isLiveContentValue = it }
         val value9 = listOf(wire).mapNotNull { it?.isOwnerViewing }.firstOrNull()
-        value9?.let { mIsOwnerViewing = it }
+        value9?.let { isOwnerViewingValue = it }
         val value10 = listOf(wire).mapNotNull { it?.thumbnail }.mapNotNull { it?.thumbnails }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
         val value11 = value10?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value11?.let { mThumbnails = it }
+        value11?.let { thumbnailsValue = it }
         val value12 = listOf(wire).mapNotNull { it?.isLowLatencyLiveStream }.firstOrNull()
-        value12?.let { mIsLowLatencyLiveStream = it }
+        value12?.let { isLowLatencyLiveStreamValue = it }
         val value13 = listOf(wire).mapNotNull { it?.isLiveDvrEnabled }.firstOrNull()
-        value13?.let { mIsLiveDvrEnabled = it }
+        value13?.let { isLiveDvrEnabledValue = it }
     }
 }

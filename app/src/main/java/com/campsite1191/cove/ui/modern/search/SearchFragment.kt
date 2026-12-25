@@ -43,6 +43,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlin.properties.Delegates
 
 /**
  * Search page: the search field, voice and filter controls in the shared TV shell, suggestions/history
@@ -54,26 +55,45 @@ class SearchFragment :
     SearchView,
     SearchScreenCallbacks,
     ShellHost {
-    @Inject lateinit var presenter: SearchPresenter
+    @JvmField @Inject var presenterBacking: SearchPresenter? = null
+    private val presenter: SearchPresenter get() = requireNotNull(presenterBacking)
 
-    @Inject lateinit var searchData: SearchData
+    @JvmField @Inject var searchDataBacking: SearchData? = null
+    private val searchData: SearchData get() = requireNotNull(searchDataBacking)
 
-    @Inject lateinit var browsePresenter: BrowsePresenter
+    @JvmField @Inject var browsePresenterBacking: BrowsePresenter? = null
+    private val browsePresenter: BrowsePresenter get() = requireNotNull(browsePresenterBacking)
 
-    @Inject lateinit var generalData: GeneralData
+    @JvmField @Inject var generalDataBacking: GeneralData? = null
+    private val generalData: GeneralData get() = requireNotNull(generalDataBacking)
 
     private var tagsProvider: MediaServiceSearchTagProvider? = null
-    private lateinit var crashRestorer: CrashRestorer
-    private lateinit var results: ComposeRowsSection
-    private lateinit var voice: VoiceSearch
-    private lateinit var shellState: ShellState
-    private lateinit var shellController: ShellController
-    private lateinit var clockUpdater: CornerClocksUpdater
+    private var crashRestorer: CrashRestorer by Delegates.notNull()
+    private var resultsBacking: ComposeRowsSection? = null
+    private var results: ComposeRowsSection
+        get() = requireNotNull(resultsBacking)
+        set(value) { resultsBacking = value }
+    private var voiceBacking: VoiceSearch? = null
+    private var voice: VoiceSearch
+        get() = requireNotNull(voiceBacking)
+        set(value) { voiceBacking = value }
+    private var shellStateBacking: ShellState? = null
+    private var shellState: ShellState
+        get() = requireNotNull(shellStateBacking)
+        set(value) { shellStateBacking = value }
+    private var shellControllerBacking: ShellController? = null
+    private var shellController: ShellController
+        get() = requireNotNull(shellControllerBacking)
+        set(value) { shellControllerBacking = value }
+    private var clockUpdaterBacking: CornerClocksUpdater? = null
+    private var clockUpdater: CornerClocksUpdater
+        get() = requireNotNull(clockUpdaterBacking)
+        set(value) { clockUpdaterBacking = value }
 
     private val mutableState = MutableStateFlow(SearchUiState())
     val state: StateFlow<SearchUiState> get() = mutableState.asStateFlow()
     private val controller = SearchScreenController()
-    private val handler = Handler(Looper.getMainLooper())
+    private val handler = Handler.createAsync(Looper.getMainLooper())
     private var suggestionsRunnable: Runnable? = null
 
     private var query = ""
@@ -127,7 +147,7 @@ class SearchFragment :
                 }
 
                 override fun onPartialResult(text: String) {
-                    setQuery(text)
+                    applyQuery(text)
                 }
 
                 override fun onResult(text: String) {
@@ -144,7 +164,7 @@ class SearchFragment :
         clockUpdater = CornerClocksUpdater(requireContext()).apply {
             showClock = clockEnabled
             showDate = clockEnabled
-            setEnabled(clockEnabled)
+            updateEnabled(clockEnabled)
         }
         shellState = ShellState().apply {
             searchActive = true
@@ -209,7 +229,7 @@ class SearchFragment :
 
     override fun onPause() {
         super.onPause()
-        if (this::voice.isInitialized) voice.stop()
+        if ((voiceBacking != null)) voice.stop()
     }
 
     override fun onSaveInstanceState(@NonNull outState: Bundle) {
@@ -221,11 +241,11 @@ class SearchFragment :
         super.onDestroyView()
         handler.removeCallbacksAndMessages(null)
         suggestionsRunnable = null
-        if (this::results.isInitialized) {
+        if ((resultsBacking != null)) {
             results.dispose()
         }
-        if (this::clockUpdater.isInitialized) {
-            clockUpdater.setEnabled(false)
+        if ((clockUpdaterBacking != null)) {
+            clockUpdater.updateEnabled(false)
         }
     }
 
@@ -271,7 +291,7 @@ class SearchFragment :
         mutableState.update { state -> state.copy(suggestions = state.suggestions.filterNot { it == text }) }
     }
 
-    override fun setTagsProvider(provider: MediaServiceSearchTagProvider) {
+    override fun updateTagsProvider(provider: MediaServiceSearchTagProvider) {
         tagsProvider = provider
         loadSuggestions(query)
     }
@@ -305,8 +325,8 @@ class SearchFragment :
         }
     }
 
-    override fun setSearchOptionsActive(active: Boolean) {
-        val summary = if (active) presenter.getSearchOptionsSummary() else null
+    override fun updateSearchOptionsActive(active: Boolean) {
+        val summary = if (active) presenter.searchOptionsSummary else null
         mutableState.update { it.copy(filterActive = active, filterSummary = summary) }
 
         // A filter change reruns the current query; show those results even if the field had unsent edits.
@@ -324,7 +344,7 @@ class SearchFragment :
 
     override fun onQueryChanged(query: String) {
         if (this.query != query) {
-            setQuery(query)
+            applyQuery(query)
         }
     }
 
@@ -340,7 +360,7 @@ class SearchFragment :
         mutableState.update {
             it.copy(
                 showFilterDialog = true,
-                filterSelection = presenter.getSearchFilterSelection()
+                filterSelection = presenter.searchFilterSelection
             )
         }
     }
@@ -351,7 +371,7 @@ class SearchFragment :
 
     override fun onFilterSelectionChanged(selection: SearchFilterSelection) {
         mutableState.update { it.copy(filterSelection = selection) }
-        presenter.setSearchFilterSelection(selection)
+        presenter.updateSearchFilterSelection(selection)
     }
 
     override fun onClearFiltersClicked() {
@@ -445,7 +465,7 @@ class SearchFragment :
      * returns to the search field.
      */
     fun onKeyDown(keyCode: Int): Boolean {
-        if (!this::results.isInitialized || !results.hasCardFocus) {
+        if (!(resultsBacking != null) || !results.hasCardFocus) {
             return false
         }
 
@@ -480,13 +500,13 @@ class SearchFragment :
      */
     fun onBackPressed(): Boolean {
         if (mutableState.value.isListening) {
-            if (this::voice.isInitialized) {
+            if ((voiceBacking != null)) {
                 voice.stop()
             }
             return true
         }
 
-        if (this::shellController.isInitialized && !shellController.isRailFocused()) {
+        if ((shellControllerBacking != null) && !shellController.isRailFocused()) {
             shellController.focusSearch()
             return true
         }
@@ -498,15 +518,15 @@ class SearchFragment :
 
     private fun startSearchOrFocus(searchText: String?) {
         if (searchText != null) {
-            setQuery(searchText)
+            applyQuery(searchText)
             submit()
         } else {
-            setQuery("")
+            applyQuery("")
             controller.focusField()
         }
     }
 
-    private fun setQuery(query: String) {
+    private fun applyQuery(query: String) {
         this.query = query
         mutableState.update { it.copy(query = query, showSuggestions = true, searchFailed = false) }
         loadSuggestions(query)
@@ -531,7 +551,7 @@ class SearchFragment :
         val tagsProvider = tagsProvider ?: return
 
         suggestionsRunnable?.let(handler::removeCallbacks)
-        val runnable = Runnable {
+        val runnable: Runnable = {
             suggestionsRunnable = null
             tagsProvider.search(query) { results ->
                 if (context == null || query != this.query) {
@@ -563,24 +583,24 @@ class SearchFragment :
     }
 
     private fun updateShellSections() {
-        if (!this::shellState.isInitialized) {
+        if (!(shellStateBacking != null)) {
             return
         }
 
-        shellState.sections = browsePresenter.getRailSections().map { ShellSection(it.id, it.title ?: "") }
+        shellState.sections = browsePresenter.railSections.map { ShellSection(it.id, it.title ?: "") }
     }
 
     private fun updateShellChrome() {
-        if (!this::shellState.isInitialized) {
+        if (!(shellStateBacking != null)) {
             return
         }
 
         val enabled = generalData.isGlobalClockEnabled
         shellState.showClock = enabled
-        if (this::clockUpdater.isInitialized) {
+        if ((clockUpdaterBacking != null)) {
             clockUpdater.showClock = enabled
             clockUpdater.showDate = enabled
-            clockUpdater.setEnabled(enabled)
+            clockUpdater.updateEnabled(enabled)
         }
         updateShellSections()
     }

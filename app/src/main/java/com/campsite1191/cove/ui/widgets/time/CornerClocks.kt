@@ -112,7 +112,7 @@ class CornerClocksUpdater(context: Context) :
     private val playerData = PlayerDataEntryPoint.from(appContext)
     private var isRegistered = false
 
-    fun setEnabled(enabled: Boolean) {
+    fun updateEnabled(enabled: Boolean) {
         if (enabled == isRegistered) {
             if (enabled) {
                 update()
@@ -123,11 +123,11 @@ class CornerClocksUpdater(context: Context) :
         isRegistered = enabled
 
         if (enabled) {
-            TickleManager.instance().addListener(this)
+            TickleManager.instance.addListener(this)
             playerData.registerOnChange(this)
             update()
         } else {
-            TickleManager.instance().removeListener(this)
+            TickleManager.instance.removeListener(this)
             playerData.removeOnChange(this)
         }
     }
@@ -144,13 +144,13 @@ class CornerClocksUpdater(context: Context) :
 
     private fun endingTimeText(): String? {
         val playbackView: PlaybackView = PlaybackEntryPoint.from(appContext).view ?: return null
-        val video = playbackView.getVideo() ?: return null
+        val video = playbackView.videoProp ?: return null
 
         if (video.isLive) {
             return null
         }
 
-        val correctedMs = ((playbackView.getDurationMs() - playbackView.getPositionMs()) / playerData.speed).toLong()
+        val correctedMs = ((playbackView.durationMsValue - playbackView.positionMsValue) / playerData.speed).toLong()
 
         return if (correctedMs > 0) DateHelper.toShortTime(System.currentTimeMillis() + correctedMs) else null
     }

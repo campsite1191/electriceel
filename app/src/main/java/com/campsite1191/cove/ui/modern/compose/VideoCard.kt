@@ -10,23 +10,28 @@ import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,17 +47,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -67,7 +68,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.config.prefs.AiSListFilterData
@@ -145,12 +145,12 @@ fun VideoCard(
         label = "cardFocusScale"
     )
 
-    val ringWidthPx = resources.getDimension(R.dimen.focus_ring_width)
-    val ringInsetPx = resources.getDimension(R.dimen.focus_ring_inset)
-    val ringRadiusPx = resources.getDimension(R.dimen.focus_ring_radius)
-    val stackInsetPx = resources.getDimension(R.dimen.stack_inset)
-    val stackHeightPx = resources.getDimension(R.dimen.stack_height)
-    val stackGapPx = resources.getDimension(R.dimen.stack_gap)
+    val stackInset = dimenDp(R.dimen.stack_inset)
+    val stackHeight = dimenDp(R.dimen.stack_height)
+    val stackGap = dimenDp(R.dimen.stack_gap)
+    val ringInset = dimenDp(R.dimen.focus_ring_inset)
+    val ringWidth = dimenDp(R.dimen.focus_ring_width)
+    val ringShape = if (isChannel) CircleShape else RoundedCornerShape(dimenDp(R.dimen.focus_ring_radius))
     val thumbShape = when {
         isChannel -> channelShape
         !roundedCorners -> RectangleShape
@@ -233,144 +233,132 @@ fun VideoCard(
             scaleX = focusScale
             scaleY = focusScale
         }
-        .drawWithContent {
-            val thumbHeightPx = thumbHeight.toPx()
-            val thumbnailTopPx = thumbnailTop.toPx()
-            val widthPx = size.width
-
-            if (isPlaylist) {
-                val inset = stackInsetPx
-                val stackBottom = thumbnailTopPx - stackGapPx
-                val stackTop = stackBottom - stackHeightPx
-                drawRoundRect(
-                    color = stackColor,
-                    topLeft = Offset(inset, stackTop),
-                    size = Size((widthPx - inset * 2).coerceAtLeast(0f), stackHeightPx),
-                    cornerRadius = CornerRadius(stackHeightPx / 2f, stackHeightPx / 2f)
-                )
-            }
-
-            drawContent()
-
-            if (ringAlpha > 0f) {
-                val half = ringWidthPx / 2f
-                val left = -ringInsetPx + half
-                val top = thumbnailTopPx - ringInsetPx + half
-                val right = widthPx + ringInsetPx - half
-                val bottom = thumbnailTopPx + thumbHeightPx + ringInsetPx - half
-                val radius = if (isChannel) (right - left) / 2f else (ringRadiusPx - half).coerceAtLeast(0f)
-                drawRoundRect(
-                    color = colorScheme.inverseSurface.copy(alpha = ringAlpha),
-                    topLeft = Offset(left, top),
-                    size = Size((right - left).coerceAtLeast(0f), (bottom - top).coerceAtLeast(0f)),
-                    cornerRadius = CornerRadius(radius, radius),
-                    style = Stroke(width = ringWidthPx)
-                )
-            }
-        }
         .then(modifier)
 
     Column(modifier = cardModifier) {
         Spacer(Modifier.height(thumbnailTop))
-        Box(
-            modifier = Modifier
-                .width(thumbWidth)
-                .height(thumbHeight)
-                .clip(thumbShape)
-                .background(colorScheme.surfaceContainerHigh)
-        ) {
-            if (!isTab) {
-                CardThumbnail(
-                    video = video,
-                    imageUrl = thumbnailUrl,
-                    widthPx = with(density) { thumbWidth.roundToPx() },
-                    heightPx = with(density) { thumbHeight.roundToPx() },
-                    kind = kind,
-                    onStackColor = { color -> stackColor = Color(color) },
-                    onReady = onImageReady,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-
-            if (showPreview && previewType != MainUIData.CARD_PREVIEW_DISABLED) {
-                VideoCardPreview(
-                    video = video,
-                    muted = previewType == MainUIData.CARD_PREVIEW_MUTED,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-
-            if (isTab) {
-                Column(
+        Box(Modifier.width(thumbWidth).height(thumbHeight)) {
+            if (isPlaylist) {
+                Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(dimenDp(R.dimen.tab_tile_padding))
-                ) {
-                    Image(
-                        painter = painterResource(com.campsite1191.cove.ui.modern.common.CoveIcons.forChannelTab(video.channelTab)),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(colorScheme.onSurface),
-                        modifier = Modifier.size(dimenDp(R.dimen.tab_tile_icon))
-                    )
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        text = video.title ?: "",
-                        style = MaterialTheme.typography.titleSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        .absoluteOffset(x = stackInset, y = -(stackGap + stackHeight))
+                        .width((thumbWidth - stackInset * 2).coerceAtLeast(0.dp))
+                        .height(stackHeight)
+                        .background(stackColor, RoundedCornerShape(50))
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(thumbShape)
+                    .background(colorScheme.surfaceContainerHigh)
+            ) {
+                if (!isTab) {
+                    CardThumbnail(
+                        video = video,
+                        imageUrl = thumbnailUrl,
+                        widthPx = with(density) { thumbWidth.roundToPx() },
+                        heightPx = with(density) { thumbHeight.roundToPx() },
+                        kind = kind,
+                        onStackColor = { color -> stackColor = Color(color) },
+                        onReady = onImageReady,
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
-            }
 
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                if (!isChannel && !isTab && !badge.isNullOrEmpty()) {
-                    Row(
+                if (showPreview && previewType != MainUIData.CARD_PREVIEW_DISABLED) {
+                    VideoCardPreview(
+                        video = video,
+                        muted = previewType == MainUIData.CARD_PREVIEW_MUTED,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                if (isTab) {
+                    Column(
                         modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(
-                                end = dimenDp(R.dimen.duration_margin),
-                                bottom = dimenDp(R.dimen.duration_margin)
-                            )
-                            .clip(MaterialTheme.shapes.extraSmall)
-                            .background(if (badgeHighlighted) colorScheme.error else colorScheme.scrim.copy(alpha = 0.6f))
-                            .height(dimenDp(R.dimen.badge_height))
-                            .padding(horizontal = dimenDp(R.dimen.badge_padding_h)),
-                        verticalAlignment = Alignment.CenterVertically
+                            .fillMaxSize()
+                            .padding(dimenDp(R.dimen.tab_tile_padding))
                     ) {
-                        if (isPlaylist) {
-                            Image(
-                                painter = painterResource(R.drawable.ic_playlist_play),
-                                contentDescription = null,
-                                colorFilter = ColorFilter.tint(colorScheme.onError),
-                                modifier = Modifier
-                                    .padding(end = dimenDp(R.dimen.badge_padding_h))
-                                    .size(dimenDp(R.dimen.badge_icon_size))
+                        Image(
+                            painter = painterResource(com.campsite1191.cove.ui.modern.common.CoveIcons.forChannelTab(video.channelTab)),
+                            contentDescription = null,
+                            colorFilter = ColorFilter.tint(colorScheme.onSurface),
+                            modifier = Modifier.size(dimenDp(R.dimen.tab_tile_icon))
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            text = video.title ?: "",
+                            style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    if (!isChannel && !isTab && !badge.isNullOrEmpty()) {
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(
+                                    end = dimenDp(R.dimen.duration_margin),
+                                    bottom = dimenDp(R.dimen.duration_margin)
+                                )
+                                .clip(MaterialTheme.shapes.extraSmall)
+                                .background(if (badgeHighlighted) colorScheme.error else colorScheme.scrim.copy(alpha = 0.6f))
+                                .height(dimenDp(R.dimen.badge_height))
+                                .padding(horizontal = dimenDp(R.dimen.badge_padding_h)),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (isPlaylist) {
+                                Image(
+                                    painter = painterResource(R.drawable.ic_playlist_play),
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(colorScheme.onError),
+                                    modifier = Modifier
+                                        .padding(end = dimenDp(R.dimen.badge_padding_h))
+                                        .size(dimenDp(R.dimen.badge_icon_size))
+                                )
+                            }
+                            Text(
+                                text = badge,
+                                style = MaterialTheme.typography.labelMediumEmphasized,
+                                color = colorScheme.onError
                             )
                         }
-                        Text(
-                            text = badge,
-                            style = MaterialTheme.typography.labelMediumEmphasized,
-                            color = colorScheme.onError
-                        )
                     }
-                }
 
-                if (progress > 0f && kind == LegacyCard.KIND_VIDEO) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .fillMaxWidth()
-                            .height(dimenDp(R.dimen.resume_bar_height))
-                            .background(colorScheme.outline)
-                    ) {
-                        Box(
+                    if (progress > 0f && kind == LegacyCard.KIND_VIDEO) {
+                        LinearProgressIndicator(
+                            progress = { progress },
                             modifier = Modifier
-                                .fillMaxWidth(progress)
-                                .fillMaxHeight()
-                                .background(colorScheme.primary)
+                                .align(Alignment.BottomStart)
+                                .fillMaxWidth()
+                                .height(dimenDp(R.dimen.resume_bar_height)),
+                            color = colorScheme.primary,
+                            trackColor = colorScheme.outline,
+                            strokeCap = StrokeCap.Butt,
+                            gapSize = 0.dp,
+                            drawStopIndicator = {}
                         )
                     }
                 }
+            }
+
+            if (ringAlpha > 0f) {
+                // The card ring is thumbnail-only and extends outside the tile: TV Material Card's border wraps the card inside its bounds.
+                Box(
+                    modifier = Modifier
+                        .absoluteOffset(x = -ringInset, y = -ringInset)
+                        .width(thumbWidth + ringInset * 2)
+                        .height(thumbHeight + ringInset * 2)
+                        .border(
+                            border = BorderStroke(ringWidth, colorScheme.inverseSurface.copy(alpha = ringAlpha)),
+                            shape = ringShape
+                        )
+                )
             }
         }
         Spacer(Modifier.height(thumbnailTop))
@@ -465,9 +453,9 @@ private fun VideoCardPreview(video: Video, muted: Boolean, modifier: Modifier = 
             val player = playerRef.value
             playerRef.value = null
             if (player != null) {
-                player.setMute(true)
+                player.updateMute(true)
                 player.fadeOut(Theme.ANIM_FAST_MS.toLong())
-                Handler(Looper.getMainLooper()).postDelayed({ player.finish() }, PREVIEW_STOP_DELAY_MS)
+                Handler.createAsync(Looper.getMainLooper()).postDelayed({ player.finish() }, PREVIEW_STOP_DELAY_MS)
             }
         }
     }
@@ -475,9 +463,9 @@ private fun VideoCardPreview(video: Video, muted: Boolean, modifier: Modifier = 
     AndroidView(
         factory = { ctx ->
             EmbedPlayerView(ctx).apply {
-                setQuality(EmbedPlayerView.QUALITY_NORMAL)
+                updateQuality(EmbedPlayerView.QUALITY_NORMAL)
                 setUseController(false)
-                setMute(muted)
+                updateMute(muted)
                 setBackgroundColor(android.graphics.Color.BLACK)
                 setFadeIn(Theme.ANIM_PREVIEW_FADE_MS.toLong(), Theme.previewFadeInterpolator())
             }.also { playerRef.value = it }

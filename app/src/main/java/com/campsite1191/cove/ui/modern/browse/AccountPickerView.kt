@@ -27,6 +27,7 @@ import com.campsite1191.cove.ui.modern.widgets.RingFrame
 import com.campsite1191.cove.util.ImageRefresh
 import com.campsite1191.cove.util.NetworkReturn
 import com.campsite1191.cove.util.ViewUtil
+import kotlin.properties.Delegates
 
 /**
  * Profile picker: one round tile per account, an "add account" tile and the guest button.
@@ -43,9 +44,9 @@ class AccountPickerView(
         fun onAddAccount()
     }
 
-    private lateinit var scroll: HorizontalScrollView
-    private lateinit var accountsView: LinearLayout
-    private lateinit var guest: View
+    private var scroll: HorizontalScrollView by Delegates.notNull()
+    private var accountsView: LinearLayout by Delegates.notNull()
+    private var guest: View by Delegates.notNull()
     private var ringExtent = 0f
     private var listener: Listener? = null
     private val failedAvatars = hashMapOf<ImageView, String>()
@@ -75,11 +76,11 @@ class AccountPickerView(
         return next ?: focused
     }
 
-    fun setListener(listener: Listener?) {
+    fun updateListener(listener: Listener?) {
         this.listener = listener
     }
 
-    fun setAccounts(accounts: List<Account>?) {
+    fun updateAccounts(accounts: List<Account>?) {
         accountsView.removeAllViews()
         failedAvatars.clear()
         NetworkReturn.removeListener(networkListener)
@@ -140,7 +141,7 @@ class AccountPickerView(
         settings.setOnClickListener { listener?.onAccountSettings() }
 
         val focusListener = OnFocusChangeListener { _, _ -> updateTile(tile) }
-        frame.setExtraFocusListener(focusListener)
+        frame.updateExtraFocusListener(focusListener)
         settings.setOnFocusChangeListener(focusListener)
         updateTile(tile)
     }
@@ -216,7 +217,7 @@ class AccountPickerView(
         tile.findViewById<View>(R.id.modern_account_handle).visibility = View.GONE
         tile.findViewById<View>(R.id.modern_account_settings).visibility = View.GONE
         frame.setOnClickListener { listener?.onAddAccount() }
-        frame.setExtraFocusListener { _, _ -> updateTile(tile) }
+        frame.updateExtraFocusListener { _, _ -> updateTile(tile) }
         updateTile(tile)
     }
 

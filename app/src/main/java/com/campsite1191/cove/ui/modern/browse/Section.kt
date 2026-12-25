@@ -8,12 +8,12 @@ import com.campsite1191.cove.model.VideoGroup
  * Content of the selected section (rows or grid).
  */
 interface Section {
-    fun getView(): View
+    val view: View
     fun update(group: VideoGroup?)
     fun clear()
     fun isEmpty(): Boolean
-    fun getPosition(): Int
-    fun setPosition(index: Int)
+    val positionValue: Int
+    fun updatePosition(index: Int)
     fun selectItem(item: Video?)
     fun focusContent(): Boolean
 

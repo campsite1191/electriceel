@@ -29,9 +29,9 @@ import kotlinx.coroutines.flow.onCompletion
  */
 @Singleton
 class PlaylistOrderKeeper @Inject constructor(
-    @ApplicationContext private val mContext: Context,
+    @ApplicationContext private val context: Context,
     // Lazy: AppPrefs asks for MediaServiceManager while being built, and GeneralData reads AppPrefs
-    private val mGeneralData: Lazy<GeneralData>
+    private val generalData: Lazy<GeneralData>
 ) {
     fun interface Sender {
         fun send(playlistId: String, playlistOrder: Int): Flow<Unit>
@@ -41,16 +41,16 @@ class PlaylistOrderKeeper @Inject constructor(
         /**
          * @return the signed-in account or null
          */
-        fun getAccount(): String?
+        fun accountValue(): String?
     }
 
     // When the order was last sent, or is being sent, by account and playlist (see getKey)
-    private val mSentTimes = ConcurrentHashMap<String, Long>()
-    private var mSender: Sender = Sender { playlistId, playlistOrder ->
-        YouTubeMediaItemService.instance().setPlaylistOrderObserve(playlistId, playlistOrder)
+    private val sentTimes = ConcurrentHashMap<String, Long>()
+    private var sender: Sender = Sender { playlistId, playlistOrder ->
+        YouTubeMediaItemService.instance.setPlaylistOrderObserve(playlistId, playlistOrder)
     }
-    private var mAccountSource: AccountSource = AccountSource {
-        WatchLaterManager.getAccountKey(MediaServiceEntryPoint.from(mContext).getSelectedAccount())
+    private var accountSource: AccountSource = AccountSource {
+        WatchLaterManager.getAccountKey(MediaServiceEntryPoint.from(context).selectedAccountValue)
     }
 
     /**
@@ -94,8 +94,8 @@ class PlaylistOrderKeeper @Inject constructor(
             return null
         }
 
-        val playlistOrder = mGeneralData.get().getPlaylistOrder(playlistId)
-        val account = mAccountSource.getAccount()
+        val playlistOrder = generalData.get().getPlaylistOrder(playlistId)
+        val account = accountSource.accountValue()
 
         if (playlistOrder == -1 || account == null) {
             return null
@@ -103,35 +103,35 @@ class PlaylistOrderKeeper @Inject constructor(
 
         val key = getKey(account, playlistId)
         val now = System.currentTimeMillis()
-        val sentTime = mSentTimes[key]
+        val sentTime = sentTimes[key]
 
         if (sentTime != null && now - sentTime < RESEND_PERIOD_MS) {
             return null
         }
 
         // Also while it's sent: loads at the same time send it once
-        mSentTimes[key] = now
+        sentTimes[key] = now
         Log.d(TAG, String.format("Sending the order %s of the playlist %s again", playlistOrder, playlistId))
 
         // Not sent, so sent again by the next load or add
-        return mSender.send(playlistId, playlistOrder)
+        return sender.send(playlistId, playlistOrder)
             .catch { error ->
-                mSentTimes.remove(key, now)
+                sentTimes.remove(key, now)
                 Log.e(TAG, String.format("The order of the playlist %s wasn't sent: %s", playlistId, error.message))
                 throw error
             }
             // e.g. the section was left: disposing cancels the request
-            .onCompletion { cause -> if (cause is CancellationException) mSentTimes.remove(key, now) }
+            .onCompletion { cause -> if (cause is CancellationException) sentTimes.remove(key, now) }
     }
 
     fun setForTesting(sender: Sender, accountSource: AccountSource) {
-        mSender = sender
-        mAccountSource = accountSource
-        mSentTimes.clear()
+        this.sender = sender
+        this.accountSource = accountSource
+        sentTimes.clear()
     }
 
     fun setSentTimeForTesting(account: String, playlistId: String, agoMs: Long) {
-        mSentTimes[getKey(account, playlistId)] = System.currentTimeMillis() - agoMs
+        sentTimes[getKey(account, playlistId)] = System.currentTimeMillis() - agoMs
     }
 
     companion object {

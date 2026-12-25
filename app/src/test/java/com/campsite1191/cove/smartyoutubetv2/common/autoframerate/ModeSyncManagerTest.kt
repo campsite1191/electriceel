@@ -43,7 +43,7 @@ class ModeSyncManagerTest {
         display.setRealWidth(3840)
         display.setRealHeight(2160)
         setModes(mode(0, 3840, 2160, 60f), mode(1, 3840, 2160, 60f), mode(2, 3840, 2160, 24f))
-        manager = ModeSyncManager.instance()
+        manager = ModeSyncManager.instance
         browse = Robolectric.buildActivity(Activity::class.java).setup().get()
         player = Robolectric.buildActivity(Activity::class.java).setup().get()
         manager.register(browse)

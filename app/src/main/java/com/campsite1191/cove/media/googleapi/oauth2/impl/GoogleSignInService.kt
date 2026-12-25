@@ -8,11 +8,11 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import kotlinx.coroutines.flow.Flow
 
 class GoogleSignInService private constructor() : SignInService {
-    private val mAccountManager: OAuth2AccountManager = OAuth2AccountManager.instance()
+    private val accountManager: OAuth2AccountManager = OAuth2AccountManager.instance
 
     override fun signInObserve(): Flow<SignInCode> {
         return Coroutines.createLong { emitter ->
-            val signInCode: SignInCode? = mAccountManager.getSignInCode()
+            val signInCode: SignInCode? = accountManager.signInCode
 
             if (signInCode == null) {
                 Coroutines.onError("User code result is empty")
@@ -21,7 +21,7 @@ class GoogleSignInService private constructor() : SignInService {
 
             emitter.emit(signInCode)
 
-            mAccountManager.waitUserCodeConfirmation()
+            accountManager.waitUserCodeConfirmation()
         }
     }
 
@@ -35,42 +35,44 @@ class GoogleSignInService private constructor() : SignInService {
 
     override fun isSigned(): Boolean {
         // Condition created for the case when a device in offline mode.
-        return mAccountManager.getSelectedAccount() != null
+        return accountManager.selectedAccountValue != null
     }
 
     override fun isSignedObserve(): Flow<Boolean> = Coroutines.fromCallable { isSigned() }
 
-    override fun getAccounts(): List<Account> = mAccountManager.getAccounts()
+    override val accountsProp: List<Account> get() = accountManager.accountsProp
 
-    override fun getAccountsObserve(): Flow<List<Account>> = Coroutines.fromCallable { getAccounts() }
+    override val accountsObserve: Flow<List<Account>> get() = Coroutines.fromCallable { accountsProp }
 
-    override fun getSelectedAccount(): Account? = mAccountManager.getSelectedAccount()
+    override val selectedAccountValue: Account? get() = accountManager.selectedAccountValue
 
     override fun selectAccount(account: Account?) {
-        mAccountManager.selectAccount(account)
+        accountManager.selectAccount(account)
     }
 
     override fun removeAccount(account: Account?) {
-        mAccountManager.removeAccount(account)
+        accountManager.removeAccount(account)
     }
 
-    override fun setOnChange(onChange: Runnable?) {
-        mAccountManager.setOnChange(onChange)
+    override fun updateOnChange(onChange: Runnable?) {
+        accountManager.updateOnChange(onChange)
     }
 
     fun checkAuth() {
-        mAccountManager.checkAuth()
+        accountManager.checkAuth()
     }
 
     companion object {
-        private var sInstance: GoogleSignInService? = null
+        private var singleton: GoogleSignInService? = null
 
-        fun instance(): GoogleSignInService {
-            if (sInstance == null) {
-                sInstance = GoogleSignInService()
-            }
+        val instance: GoogleSignInService
+            get() {
 
-            return sInstance!!
-        }
+                if (singleton == null) {
+                    singleton = GoogleSignInService()
+                }
+
+                return requireNotNull(singleton)
+                    }
     }
 }

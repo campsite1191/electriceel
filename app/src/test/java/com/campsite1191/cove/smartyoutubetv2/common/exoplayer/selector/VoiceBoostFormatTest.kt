@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
 class VoiceBoostFormatTest {
     @After
     fun tearDown() {
-        TrackSelectorUtil.setVoiceBoostMark(null)
+        TrackSelectorUtil.updateVoiceBoostMark(null)
     }
 
     @Test
@@ -67,7 +67,7 @@ class VoiceBoostFormatTest {
 
     @Test
     fun trackName_marksOnlyVoiceBoost() {
-        TrackSelectorUtil.setVoiceBoostMark("Voice boost")
+        TrackSelectorUtil.updateVoiceBoostMark("Voice boost")
 
         assertTrue(TrackSelectorUtil.buildTrackNameShort(audio("251", 140_000, false, true)).toString().endsWith(", Voice boost"))
         assertFalse(TrackSelectorUtil.buildTrackNameShort(audio("251", 140_000, false, false)).toString().contains("Voice boost"))

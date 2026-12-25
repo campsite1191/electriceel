@@ -99,20 +99,20 @@ class PlaylistMergeTest {
     fun refusesAPlaylistKeptHereAsTheTarget() {
         restore(group(climbing, "Climbing", "video1"), group(music, "Music", "video2"))
 
-        assertThrows(IllegalStateException::class.java) { PlaylistServiceWrapper.instance().mergeCachedPlaylist(climbing, music) }
-        assertThrows(IllegalStateException::class.java) { PlaylistServiceWrapper.instance().mergeCachedPlaylist(climbing, null) }
+        assertThrows(IllegalStateException::class.java) { PlaylistServiceWrapper.instance.mergeCachedPlaylist(climbing, music) }
+        assertThrows(IllegalStateException::class.java) { PlaylistServiceWrapper.instance.mergeCachedPlaylist(climbing, null) }
         assertEquals(listOf("video1"), videoIds(climbing))
         assertEquals(listOf("video2"), videoIds(music))
     }
 
     @Test
     fun refusesAPlaylistThatIsntKeptHere() {
-        assertThrows(IllegalStateException::class.java) { PlaylistServiceWrapper.instance().mergeCachedPlaylist(MUSIC, MUSIC) }
+        assertThrows(IllegalStateException::class.java) { PlaylistServiceWrapper.instance.mergeCachedPlaylist(MUSIC, MUSIC) }
     }
 
     private fun items(vararg videoIds: String?): List<ItemGroup.Item> = videoIds.map { ItemImpl(videoId = it, title = it) }
 
-    private fun videos(vararg videoIds: String?): List<MediaItem> = videoIds.map { YouTubeMediaItem().apply { setVideoId(it) } }
+    private fun videos(vararg videoIds: String?): List<MediaItem> = videoIds.map { YouTubeMediaItem().apply { updateVideoId(it) } }
 
     private fun group(id: String, title: String, vararg videoIds: String): ItemGroup = ItemGroupImpl(
         id,

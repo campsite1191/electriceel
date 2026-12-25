@@ -1,7 +1,6 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SponsorSegment
@@ -76,9 +75,9 @@ class SponsorBlockData @Inject constructor(
         allCategoriesSet.add(SponsorSegment.CATEGORY_FILLER)
     }
 
-    fun getLocalizedRes(segmentCategory: String?): Int = segmentLocalizedMapping[segmentCategory]!!
+    fun getLocalizedRes(segmentCategory: String?): Int = requireNotNull(segmentLocalizedMapping[segmentCategory])
 
-    fun getColorRes(segmentCategory: String?): Int = segmentColorMapping[segmentCategory]!!
+    fun getColorRes(segmentCategory: String?): Int = requireNotNull(segmentColorMapping[segmentCategory])
 
     val allCategories: Set<String> get() = allCategoriesSet.toSet()
 
@@ -192,7 +191,7 @@ class SponsorBlockData @Inject constructor(
         colorCategories.clear()
 
         if (savedColorCategories != null) {
-            colorCategories.addAll(Helpers.splitArray(savedColorCategories)!!.toList())
+            colorCategories.addAll(requireNotNull(Helpers.splitArray(savedColorCategories)).toList())
         } else {
             colorCategories.addAll(allCategoriesSet)
         }
@@ -201,7 +200,7 @@ class SponsorBlockData @Inject constructor(
         actionsSet.clear()
 
         if (savedActions != null) {
-            for (action in Helpers.splitArray(savedActions)!!) {
+            for (action in requireNotNull(Helpers.splitArray(savedActions))) {
                 val segmentAction = SegmentAction.from(action)
 
                 if (segmentAction != null) {

@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.common.models
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
@@ -16,41 +15,41 @@ import kotlinx.serialization.json.JsonElement
 
 @Serializable(with = Metadata.JsonSerializer2::class)
 class Metadata {
-    private var mTitle: TextItem? = null
+    private var titleValue: TextItem? = null
 
-    private var mViewsAndDateText1: List<TextItem>? = null
+    private var viewsAndDateText1: List<TextItem>? = null
 
-    private var mViewsAndDateText2: List<TextItem>? = null
+    private var viewsAndDateText2: List<TextItem>? = null
 
-    private var mBadgeStyles: List<String>? = null
+    private var badgeStylesValue: List<String>? = null
 
-    private var mBadgeLabels: List<String>? = null
+    private var badgeLabelsValue: List<String>? = null
 
     /**
      * Of every item, not only the first: the members' badge may follow another (e.g. "New")
      */
-    private var mBadges: List<MetadataBadge>? = null
+    private var badges: List<MetadataBadge>? = null
 
-    fun getTitle(): String? = mTitle?.let { Helpers.toString(it.getText()) }
+    val titleProp: String? get() = titleValue?.let { Helpers.toString(it.textValue) }
 
-    fun getUserName(): String? = null // no user name, just generic lines
+    val userName: String? get() = null // no user name, just generic lines
 
-    fun getViewCountText(): CharSequence? = YouTubeHelper.createInfo(getViewCountText1(), getViewCountText2())
+    val viewCountTextProp: CharSequence? get() = YouTubeHelper.createInfo(viewCountText1, viewCountText2)
 
-    fun getPublishedTime(): String? = null // should be null (views and dates is combined)
+    val publishedTime: String? get() = null // should be null (views and dates is combined)
 
-    fun getBadgeStyles(): List<String>? = mBadgeStyles
+    val badgeStyles: List<String>? get() = badgeStylesValue
 
-    fun getBadgeLabels(): List<String>? = mBadgeLabels
+    val badgeLabels: List<String>? get() = badgeLabelsValue
 
     /**
      * See MediaItem#getMembersLabel
      */
-    fun getMembersLabel(): String? = MetadataBadge.findMembersLabel(mBadges)
+    val membersLabelValue: String? get() = MetadataBadge.findMembersLabel(badges)
 
-    private fun getViewCountText1(): CharSequence? = mViewsAndDateText1?.let { ServiceHelper.combineItems(" ", *it.toTypedArray()) }
+    private val viewCountText1: CharSequence? get() = viewsAndDateText1?.let { ServiceHelper.combineItems(" ", *it.toTypedArray()) }
 
-    private fun getViewCountText2(): CharSequence? = mViewsAndDateText2?.let { ServiceHelper.combineItems(" ", *it.toTypedArray()) }
+    private val viewCountText2: CharSequence? get() = viewsAndDateText2?.let { ServiceHelper.combineItems(" ", *it.toTypedArray()) }
 
     @Serializable
     internal data class JsonWire(
@@ -121,21 +120,21 @@ class Metadata {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.title }.firstOrNull()
-        value0?.let { mTitle = it }
+        value0?.let { titleValue = it }
         val value1 = listOf(wire).mapNotNull { it?.lines }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.lineRenderer }.mapNotNull { it?.items }.flatMap { it ?: emptyList() }.mapNotNull { it?.lineItemRenderer }.mapNotNull { it?.text }.takeIf { it.isNotEmpty() }
         val value2 = value1?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value2?.let { mViewsAndDateText1 = it }
+        value2?.let { viewsAndDateText1 = it }
         val value3 = listOf(wire).mapNotNull { it?.lines }.mapNotNull { it?.getOrNull(1) }.mapNotNull { it?.lineRenderer }.mapNotNull { it?.items }.flatMap { it ?: emptyList() }.mapNotNull { it?.lineItemRenderer }.mapNotNull { it?.text }.takeIf { it.isNotEmpty() }
         val value4 = value3?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value4?.let { mViewsAndDateText2 = it }
+        value4?.let { viewsAndDateText2 = it }
         val value5 = listOf(wire).mapNotNull { it?.lines }.flatMap { it ?: emptyList() }.mapNotNull { it?.lineRenderer }.mapNotNull { it?.items }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.lineItemRenderer }.mapNotNull { it?.badge }.mapNotNull { it?.metadataBadgeRenderer }.mapNotNull { it?.extra?.style }.takeIf { it.isNotEmpty() }
         val value6 = value5?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value6?.let { mBadgeStyles = it }
+        value6?.let { badgeStylesValue = it }
         val value7 = listOf(wire).mapNotNull { it?.lines }.flatMap { it ?: emptyList() }.mapNotNull { it?.lineRenderer }.mapNotNull { it?.items }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.lineItemRenderer }.mapNotNull { it?.badge }.mapNotNull { it?.metadataBadgeRenderer }.mapNotNull { it?.extra?.label }.takeIf { it.isNotEmpty() }
         val value8 = value7?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value8?.let { mBadgeLabels = it }
+        value8?.let { badgeLabelsValue = it }
         val value9 = listOf(wire).mapNotNull { it?.lines }.flatMap { it ?: emptyList() }.mapNotNull { it?.lineRenderer }.mapNotNull { it?.items }.flatMap { it ?: emptyList() }.mapNotNull { it?.lineItemRenderer }.mapNotNull { it?.badge }.mapNotNull { it?.metadataBadgeRenderer }.mapNotNull { it?.whole }.takeIf { it.isNotEmpty() }
         val value10 = value9?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value10?.let { mBadges = it }
+        value10?.let { badges = it }
     }
 }

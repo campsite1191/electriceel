@@ -4,7 +4,6 @@ import android.content.Context
 import android.text.TextUtils
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
@@ -21,6 +20,8 @@ import java.util.Collections
 import java.util.WeakHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 @Singleton
 class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
@@ -34,6 +35,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      */
     private var isNewProfile = false
     private val listeners: MutableSet<ProfileChangeListener> = Collections.newSetFromMap(WeakHashMap())
+    private val listenersLock = ReentrantLock()
     private val mediaServiceManager: MediaServiceManager = MediaServiceEntryPoint.from(context)
 
     interface ProfileChangeListener {
@@ -115,9 +117,9 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
         // The accounts are kept in it
         GlobalPreferencesEntryPoint.from(context)
 
-        copySharedProfiles(mediaServiceManager.getAccounts())
+        copySharedProfiles(mediaServiceManager.accountsProp)
 
-        val account = mediaServiceManager.getSelectedAccount()
+        val account = mediaServiceManager.selectedAccountValue
 
         takeRestoredSettings(account)
 
@@ -306,7 +308,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
     }
 
     override fun onAccountChanged(account: Account?) {
-        copySharedProfiles(mediaServiceManager.getAccounts())
+        copySharedProfiles(mediaServiceManager.accountsProp)
         val isFromNone = account != null && isNoneProfile()
 
         if (isFromNone || isUnnamedProfile()) {
@@ -363,7 +365,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * Saved in its file, or still being written to it (see PendingSave), or still in the preferences it's moved from when first read
      * (see getData)
      */
-    private fun hasData(key: String?): Boolean = getDataFile(key!!).length() > 0 || hasPendingData(key) || !TextUtils.isEmpty(getString(key, null))
+    private fun hasData(key: String?): Boolean = getDataFile(requireNotNull(key)).length() > 0 || hasPendingData(key) || !TextUtils.isEmpty(getString(key, null))
 
     /**
      * No account (or None) was picked yet: the profile in use is the settings without a profile name
@@ -426,7 +428,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
 
         for ((key, value) in noneSettings) {
             if (!TextUtils.isEmpty(value)) {
-                setData(getProfileKey(key)!!, value)
+                setData(requireNotNull(getProfileKey(key)), value)
             }
         }
 
@@ -471,7 +473,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * The key of the history of the current profile. Taken before a write off the main thread, so the history goes to its own
      * profile even if the profile changes before the write.
      */
-    val stateUpdaterKey: String get() = getProfileKey(STATE_UPDATER_DATA)!!
+    val stateUpdaterKey: String get() = requireNotNull(getProfileKey(STATE_UPDATER_DATA))
 
     val channelGroupData: String? get() = getData(getProfileKey(CHANNEL_GROUP_DATA))
 
@@ -584,7 +586,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
         listenerSnapshot().forEach { it.onProfileChanged() }
     }
 
-    private fun listenerSnapshot(): List<ProfileChangeListener> = synchronized(listeners) {
+    private fun listenerSnapshot(): List<ProfileChangeListener> = (listenersLock).withLock {
         listeners.sortedBy { listener ->
             when (listener) {
                 is GeneralData -> 0
@@ -595,13 +597,13 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
     }
 
     fun addListener(listener: ProfileChangeListener) {
-        synchronized(listeners) {
+        (listenersLock).withLock {
             listeners.add(listener)
         }
     }
 
     fun removeListener(listener: ProfileChangeListener) {
-        synchronized(listeners) {
+        (listenersLock).withLock {
             listeners.remove(listener)
         }
     }
@@ -614,7 +616,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
     fun removeListenersOfType(type: Class<*>) {
         for (listener in listenerSnapshot()) {
             if (type.isInstance(listener)) {
-                synchronized(listeners) { listeners.remove(listener) }
+                (listenersLock).withLock { listeners.remove(listener) }
             }
         }
     }
@@ -681,7 +683,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
         val selectedProfileName = profileName
 
         if (profileName == selectedProfileName || (account == null && TextUtils.isEmpty(selectedProfileName))) {
-            return getProfileKey(key)!!
+            return requireNotNull(getProfileKey(key))
         }
 
         return profileName + "_" + key

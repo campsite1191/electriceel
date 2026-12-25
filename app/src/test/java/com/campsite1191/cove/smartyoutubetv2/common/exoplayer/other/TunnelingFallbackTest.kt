@@ -21,50 +21,50 @@ import org.robolectric.annotation.Config
 class TunnelingFallbackTest {
     @Before
     fun setUp() {
-        TunnelingFallback.clearForTesting(getContext())
+        TunnelingFallback.clearForTesting(contextValue)
         TunnelingFallback.newRunForTesting()
     }
 
     @After
     fun tearDown() {
-        TunnelingFallback.clearForTesting(getContext())
+        TunnelingFallback.clearForTesting(contextValue)
         TunnelingFallback.newRunForTesting()
         TunnelingFallback.clock = { System.currentTimeMillis() }
     }
 
     @Test
     fun turnedOffItsOffForTheRunOnly() {
-        assertTrue(TunnelingFallback.turnOff(getContext()))
+        assertTrue(TunnelingFallback.turnOff(contextValue))
 
-        assertTrue(TunnelingFallback.isOff(getContext()))
-        assertFalse(TunnelingFallback.isSuspended(getContext()))
+        assertTrue(TunnelingFallback.isOff(contextValue))
+        assertFalse(TunnelingFallback.isSuspended(contextValue))
 
         TunnelingFallback.newRunForTesting()
 
-        assertFalse(TunnelingFallback.isOff(getContext()))
+        assertFalse(TunnelingFallback.isOff(contextValue))
     }
 
     @Test
     fun turnedOffInTwoRunsItsSuspendedInTheNextOnes() {
-        TunnelingFallback.turnOff(getContext())
+        TunnelingFallback.turnOff(contextValue)
         TunnelingFallback.newRunForTesting()
-        TunnelingFallback.turnOff(getContext())
+        TunnelingFallback.turnOff(contextValue)
 
-        assertTrue(TunnelingFallback.isSuspended(getContext()))
+        assertTrue(TunnelingFallback.isSuspended(contextValue))
 
         TunnelingFallback.newRunForTesting()
 
-        assertTrue(TunnelingFallback.isOff(getContext()))
+        assertTrue(TunnelingFallback.isOff(contextValue))
         // Already off: nothing a restart would change
-        assertFalse(TunnelingFallback.turnOff(getContext()))
+        assertFalse(TunnelingFallback.turnOff(contextValue))
     }
 
     @Test
     fun aRunCountsOnce() {
-        TunnelingFallback.turnOff(getContext())
-        TunnelingFallback.turnOff(getContext())
+        TunnelingFallback.turnOff(contextValue)
+        TunnelingFallback.turnOff(contextValue)
 
-        assertFalse(TunnelingFallback.isSuspended(getContext()))
+        assertFalse(TunnelingFallback.isSuspended(contextValue))
     }
 
     /**
@@ -72,15 +72,15 @@ class TunnelingFallbackTest {
      */
     @Test
     fun aResetTriesItAgain() {
-        TunnelingFallback.turnOff(getContext())
+        TunnelingFallback.turnOff(contextValue)
 
-        TunnelingFallback.reset(getContext())
+        TunnelingFallback.reset(contextValue)
 
-        assertFalse(TunnelingFallback.isOff(getContext()))
+        assertFalse(TunnelingFallback.isOff(contextValue))
         TunnelingFallback.newRunForTesting()
-        TunnelingFallback.turnOff(getContext())
-        assertFalse(TunnelingFallback.isSuspended(getContext()))
-        assertEquals(-1L, TunnelingFallback.getSuspendedResetAt(getContext()))
+        TunnelingFallback.turnOff(contextValue)
+        assertFalse(TunnelingFallback.isSuspended(contextValue))
+        assertEquals(-1L, TunnelingFallback.getSuspendedResetAt(contextValue))
     }
 
     /**
@@ -90,22 +90,22 @@ class TunnelingFallbackTest {
      */
     @Test
     fun aResetOfASuspendedOneSuspendsItAgainAtTheNextFreeze() {
-        TunnelingFallback.turnOff(getContext())
+        TunnelingFallback.turnOff(contextValue)
         TunnelingFallback.newRunForTesting()
-        TunnelingFallback.turnOff(getContext())
+        TunnelingFallback.turnOff(contextValue)
         TunnelingFallback.newRunForTesting()
 
         TunnelingFallback.clock = { 1_795_545_600_000L }
-        TunnelingFallback.reset(getContext())
+        TunnelingFallback.reset(contextValue)
         TunnelingFallback.clock = { 1_795_545_605_000L }
-        TunnelingFallback.reset(getContext())
+        TunnelingFallback.reset(contextValue)
 
-        assertFalse(TunnelingFallback.isOff(getContext()))
-        assertEquals(1_795_545_600_000L, TunnelingFallback.getSuspendedResetAt(getContext()))
+        assertFalse(TunnelingFallback.isOff(contextValue))
+        assertEquals(1_795_545_600_000L, TunnelingFallback.getSuspendedResetAt(contextValue))
 
-        assertTrue(TunnelingFallback.turnOff(getContext()))
-        assertTrue(TunnelingFallback.isSuspended(getContext()))
+        assertTrue(TunnelingFallback.turnOff(contextValue))
+        assertTrue(TunnelingFallback.isSuspended(contextValue))
     }
 
-    private fun getContext(): Context = RuntimeEnvironment.getApplication()
+    private val contextValue: Context get() = RuntimeEnvironment.getApplication()
 }

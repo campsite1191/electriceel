@@ -1,12 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.channelgroups.models
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googleapi.youtubedata3.impl.ItemMetadata
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
 import com.campsite1191.cove.media.youtubeapi.channelgroups.ChannelGroupServiceImpl
 import com.campsite1191.cove.util.helpers.Helpers
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 private const val ITEM_DELIM = "&sgi;"
 private const val LIST_DELIM = "&sga;"
@@ -29,6 +30,7 @@ internal data class ItemGroupImpl(
     val aliases: List<String> = emptyList(),
     var onChange: (ItemGroup) -> Unit = { ChannelGroupServiceImpl.persistData() }
 ) : ItemGroup {
+    private val itemListLock = ReentrantLock()
     /**
      * A copy, taken under the lock of the items: a group is edited on several threads (a video's metadata syncs the Subscriptions and
      * the Notifications, the Notifications' sync runs on its own, the subscribe and bell buttons), and the list itself would change
@@ -38,15 +40,15 @@ internal data class ItemGroupImpl(
      * till 06:34. A list of its own the caller may change (e.g. the one of a renamed group, see renameChannelGroup).
      */
     override val items: List<Item> get() {
-        return synchronized(itemList) { ArrayList(itemList) }
+        return (itemListLock).withLock { ArrayList(itemList) }
     }
 
-    override fun findItem(channelOrVideoId: String): Item? = synchronized(itemList) {
+    override fun findItem(channelOrVideoId: String): Item? = (itemListLock).withLock {
         itemList.firstOrNull { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
     }
 
     override fun add(item: Item) {
-        synchronized(itemList) {
+        (itemListLock).withLock {
             itemList.remove(item)
             itemList.add(0, item)
         }
@@ -55,7 +57,7 @@ internal data class ItemGroupImpl(
     }
 
     override fun addAll(newItems: List<Item>) {
-        synchronized(itemList) {
+        (itemListLock).withLock {
             itemList.removeAll(newItems)
             itemList.addAll(newItems)
         }
@@ -71,7 +73,7 @@ internal data class ItemGroupImpl(
     fun update(transform: (Item) -> Item?) {
         var isChanged = false
 
-        synchronized(itemList) {
+        (itemListLock).withLock {
             for (index in itemList.indices) {
                 val new = transform(itemList[index])
 
@@ -88,7 +90,7 @@ internal data class ItemGroupImpl(
     }
 
     override fun remove(channelOrVideoId: String) {
-        val removed = synchronized(itemList) {
+        val removed = (itemListLock).withLock {
             itemList.removeAll { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
         }
 
@@ -105,15 +107,15 @@ internal data class ItemGroupImpl(
             return false
         }
 
-        return synchronized(itemList) {
+        return (itemListLock).withLock {
             itemList.any { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
         }
     }
 
-    override fun isEmpty(): Boolean = synchronized(itemList) { itemList.isEmpty() }
+    override fun isEmpty(): Boolean = (itemListLock).withLock { itemList.isEmpty() }
 
     override fun toString(): String {
-        val mergedItems = synchronized(itemList) { Helpers.mergeList(LIST_DELIM, itemList) }
+        val mergedItems = (itemListLock).withLock { Helpers.mergeList(LIST_DELIM, itemList) }
 
         // Without aliases, as before them: an older version reads it the same
         return if (aliases.isEmpty()) {

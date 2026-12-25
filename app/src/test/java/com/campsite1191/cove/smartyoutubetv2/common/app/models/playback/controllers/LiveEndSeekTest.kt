@@ -37,12 +37,12 @@ class LiveEndSeekTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getStateService().clear()
+        stateService.clear()
     }
 
     @After
     fun tearDown() {
-        getStateService().clear()
+        stateService.clear()
         getTweaksData().isBufferOnStreamsDisabled = false
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
@@ -127,7 +127,7 @@ class LiveEndSeekTest {
     @Test
     fun aLiveRestoreInTheWindowIsAResumeAJoinIsnt() {
         val video = live()
-        getStateService().save(VideoStateService.State(video, 310_000, DURATION_MS, 1.0f))
+        stateService.save(VideoStateService.State(video, 310_000, DURATION_MS, 1.0f))
         val controller = TestStateController()
 
         controller.open(video)
@@ -135,7 +135,7 @@ class LiveEndSeekTest {
         assertEquals(310_000, controller.player.positionMs)
         assertEquals(1, controller.player.resumes)
 
-        getStateService().clear()
+        stateService.clear()
         val joined = TestStateController()
 
         joined.open(live())
@@ -149,7 +149,7 @@ class LiveEndSeekTest {
         isLive = true
     }
 
-    private fun getStateService(): VideoStateService = VideoStateServiceEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val stateService: VideoStateService get() = VideoStateServiceEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private fun getTweaksData(): PlayerTweaksData = PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
@@ -158,12 +158,12 @@ class LiveEndSeekTest {
         private var video: Video? = null
 
         init {
-            setAltContext(RuntimeEnvironment.getApplication())
+            updateAltContext(RuntimeEnvironment.getApplication())
         }
 
-        override fun getPlayer(): PlaybackView? = player.view
+        override val playerProp: PlaybackView? get() = player.view
 
-        override fun getVideo(): Video? = video
+        override val videoProp: Video? get() = video
 
         /**
          * The player's calls when a video is opened: the new video, its source, then the loaded stream
@@ -197,22 +197,22 @@ class LiveEndSeekTest {
             arrayOf(PlaybackView::class.java)
         ) { _, method, args ->
             when (method.name) {
-                "setResumePositionMs" -> { // a resume (see ExoPlayerController#setResumePositionMs)
+                "updateResumePositionMs" -> { // a resume (see ExoPlayerController#setResumePositionMs)
                     resumes++
                     positionMs = args?.get(0) as Long
                     seeks++
                     null
                 }
 
-                "setPositionMs" -> {
+                "updatePositionMs" -> {
                     positionMs = args?.get(0) as Long
                     seeks++
                     null
                 }
 
-                "getPositionMs" -> positionMs
+                "getPositionMsValue" -> positionMs
 
-                "getDurationMs" -> durationMs
+                "getDurationMsValue" -> durationMs
 
                 else -> when (method.returnType) {
                     Boolean::class.javaPrimitiveType -> false

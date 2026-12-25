@@ -13,7 +13,7 @@ import com.campsite1191.cove.playback.exoplayer.other.CensoredWords.Range
  * A seek may land inside a range, so the sound is set from the position after each.
  */
 class RangeMuter(private val listener: Listener) : PlayerMessage.Target {
-    private val handler = Handler(Looper.getMainLooper())
+    private val handler = Handler.createAsync(Looper.getMainLooper())
     private val messages = ArrayList<PlayerMessage>()
     private var player: ExoPlayer? = null
     private var ranges: List<Range>? = null
@@ -23,7 +23,7 @@ class RangeMuter(private val listener: Listener) : PlayerMessage.Target {
         fun onMuteChanged(muted: Boolean)
     }
 
-    fun setPlayer(player: ExoPlayer?) {
+    fun updatePlayer(player: ExoPlayer?) {
         reset()
         this.player = player
     }
@@ -31,7 +31,7 @@ class RangeMuter(private val listener: Listener) : PlayerMessage.Target {
     /**
      * Call once the player has the video the ranges are for. Its messages are dropped when another one opens.
      */
-    fun setRanges(ranges: List<Range>?) {
+    fun updateRanges(ranges: List<Range>?) {
         cancelMessages()
         this.ranges = ranges
 
@@ -51,19 +51,19 @@ class RangeMuter(private val listener: Listener) : PlayerMessage.Target {
      */
     fun onSeek() {
         val player = player
-        setMuted(player != null && isInRange(player.currentPosition))
+        updateMuted(player != null && isInRange(player.currentPosition))
     }
 
     /**
      * Forgets the ranges, e.g. when another video opens
      */
     fun reset() {
-        setRanges(null)
+        updateRanges(null)
     }
 
     override fun handleMessage(messageType: Int, payload: Any?) {
         // Delivered on the main thread. One canceled before then isn't delivered.
-        setMuted(messageType == MSG_MUTE)
+        updateMuted(messageType == MSG_MUTE)
     }
 
     private fun send(player: ExoPlayer, type: Int, positionMs: Long): PlayerMessage = player.createMessage(this)
@@ -93,7 +93,7 @@ class RangeMuter(private val listener: Listener) : PlayerMessage.Target {
         return false
     }
 
-    private fun setMuted(muted: Boolean) {
+    private fun updateMuted(muted: Boolean) {
         if (isMuted == muted) {
             return
         }

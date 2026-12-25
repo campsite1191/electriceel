@@ -11,8 +11,8 @@ internal enum class PostDataType { Player, Browse }
 private const val GEO_PARAMS: String = "CgIQBg%3D%3D"
 
 internal class QueryBuilder(private val client: AppClient) {
-    private val localeManager by lazy { LocaleManager.instance() }
-    private val appService by lazy { AppService.instance() }
+    private val localeManager by lazy { LocaleManager.instance }
+    private val appService by lazy { AppService.instance }
     private var type: PostDataType = PostDataType.Player
     private var acceptLanguage: String? = null
     private var acceptRegion: String? = null
@@ -33,24 +33,24 @@ internal class QueryBuilder(private val client: AppClient) {
     private var signatureTimestamp: Int? = null
     private var isGeoFixEnabled: Boolean = false
 
-    fun setType(type: PostDataType) = apply { this.type = type }
-    fun setLanguage(lang: String?) = apply { acceptLanguage = lang }
-    fun setCountry(country: String?) = apply { acceptRegion = country }
-    fun setUtcOffsetMinutes(offset: Int?) = apply { utcOffsetMinutes = offset }
-    fun setBrowseId(browseId: String?) = apply { this.browseId = browseId }
-    fun setContinuationId(continuationId: String?) = apply { this.continuationId = continuationId }
-    fun setVideoId(videoId: String?) = apply { this.videoId = videoId }
-    fun setPlaylistId(playlistId: String?) = apply { this.playlistId = playlistId }
-    fun setPlaylistIndex(playlistIndex: Int?) = apply { this.playlistIndex = playlistIndex }
-    fun setPoToken(poToken: String?) = apply { this.poToken = poToken }
-    fun setLivingRoomPoTokenId(poTokenId: String?) = apply { livingRoomPoTokenId = poTokenId }
-    fun setReloadPlaybackToken(token: String?) = apply { reloadPlaybackToken = token }
-    fun setClientPlaybackNonce(cpn: String?) = apply { this.cpn = cpn }
-    fun setSignatureTimestamp(timestamp: Int?) = apply { signatureTimestamp = timestamp }
-    fun setClickTrackingParams(params: String?) = apply { clickTrackingParams = params }
-    fun setPanelId(panelId: String?) = apply { this.panelId = panelId }
-    fun setParams(params: String?) = apply { this.params = params }
-    fun setVisitorData(visitorData: String?) = apply { this.visitorData = visitorData }
+    fun updateType(type: PostDataType) = apply { this.type = type }
+    fun updateLanguage(lang: String?) = apply { acceptLanguage = lang }
+    fun updateCountry(country: String?) = apply { acceptRegion = country }
+    fun updateUtcOffsetMinutes(offset: Int?) = apply { utcOffsetMinutes = offset }
+    fun updateBrowseId(browseId: String?) = apply { this.browseId = browseId }
+    fun updateContinuationId(continuationId: String?) = apply { this.continuationId = continuationId }
+    fun updateVideoId(videoId: String?) = apply { this.videoId = videoId }
+    fun updatePlaylistId(playlistId: String?) = apply { this.playlistId = playlistId }
+    fun updatePlaylistIndex(playlistIndex: Int?) = apply { this.playlistIndex = playlistIndex }
+    fun updatePoToken(poToken: String?) = apply { this.poToken = poToken }
+    fun updateLivingRoomPoTokenId(poTokenId: String?) = apply { livingRoomPoTokenId = poTokenId }
+    fun updateReloadPlaybackToken(token: String?) = apply { reloadPlaybackToken = token }
+    fun updateClientPlaybackNonce(cpn: String?) = apply { this.cpn = cpn }
+    fun updateSignatureTimestamp(timestamp: Int?) = apply { signatureTimestamp = timestamp }
+    fun updateClickTrackingParams(params: String?) = apply { clickTrackingParams = params }
+    fun updatePanelId(panelId: String?) = apply { this.panelId = panelId }
+    fun updateParams(params: String?) = apply { this.params = params }
+    fun updateVisitorData(visitorData: String?) = apply { this.visitorData = visitorData }
     fun enableGeoFix(enableGeoFix: Boolean) = apply { isGeoFixEnabled = enableGeoFix }
 
     fun build(): InnertubeRequest {
@@ -60,20 +60,20 @@ internal class QueryBuilder(private val client: AppClient) {
         }
 
         if (acceptLanguage == null) {
-            acceptLanguage = localeManager.getLanguage()
+            acceptLanguage = localeManager.language
         }
 
         if (acceptRegion == null) {
-            acceptRegion = localeManager.getCountry()
+            acceptRegion = localeManager.country
         }
 
         if (utcOffsetMinutes == null) {
-            utcOffsetMinutes = localeManager.getUtcOffsetMinutes()
+            utcOffsetMinutes = localeManager.utcOffsetMinutes
         }
 
         if (playerDataCheck() || browseDataCheck()) {
             if (visitorData == null) {
-                visitorData = appService.getVisitorData()
+                visitorData = appService.visitorDataProp
             }
         }
 

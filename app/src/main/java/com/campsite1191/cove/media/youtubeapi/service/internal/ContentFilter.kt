@@ -8,7 +8,7 @@ import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.Medi
  * the filters changed: an item is hidden by what its row found it to be (see MediaItem.getContentFlags) and the filters on now for the
  * row's type, as the row is filtered when it's made (see MediaGroupOptions).
  */
-object ContentFilter {
+internal object ContentFilter {
     /**
      * The MediaItem.CONTENT_FLAG_* bits the filters on now hide in a row of the type
      */

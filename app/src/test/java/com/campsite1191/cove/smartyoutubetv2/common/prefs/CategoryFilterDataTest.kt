@@ -31,14 +31,14 @@ class CategoryFilterDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
@@ -104,9 +104,9 @@ class CategoryFilterDataTest {
     @Test
     fun hiddenWhileTheReplacedOptionIsChecked() {
         val hideContent = HideContentDataEntryPoint.from(RuntimeEnvironment.getApplication())
-        hideContent.setContentHidden(MediaServiceData.CONTENT_GAMING_HOME, true)
-        hideContent.setContentHidden(MediaServiceData.CONTENT_TECH_HOME, true)
-        val media = MediaServiceData.instance()
+        hideContent.updateContentHidden(MediaServiceData.CONTENT_GAMING_HOME, true)
+        hideContent.updateContentHidden(MediaServiceData.CONTENT_TECH_HOME, true)
+        val media = MediaServiceData.instance
         val categories = all()
 
         assertEquals(SectionFilterData.MODE_SHOW, categories[0].mode)
@@ -140,24 +140,24 @@ class CategoryFilterDataTest {
 
     @Test
     fun eachAccountKeepsItsReplacedOption() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
 
         prefs.onAccountChanged(TestAccounts.FIRST)
-        HideContentDataEntryPoint.from(RuntimeEnvironment.getApplication()).setContentHidden(MediaServiceData.CONTENT_MUSIC_HOME, true)
+        HideContentDataEntryPoint.from(RuntimeEnvironment.getApplication()).updateContentHidden(MediaServiceData.CONTENT_MUSIC_HOME, true)
         ShadowLooper.shadowMainLooper().idle() // saved before the account changes
         prefs.onAccountChanged(TestAccounts.SECOND)
 
-        assertEquals(SectionFilterData.MODE_SHOW, getMusic().mode)
+        assertEquals(SectionFilterData.MODE_SHOW, music.mode)
 
-        getMusic().applyMode(SectionFilterData.MODE_MARK)
+        music.applyMode(SectionFilterData.MODE_MARK)
         ShadowLooper.shadowMainLooper().idle() // saved before the account changes
         prefs.onAccountChanged(TestAccounts.FIRST)
 
-        assertEquals(SectionFilterData.MODE_HIDE, getMusic().mode)
+        assertEquals(SectionFilterData.MODE_HIDE, music.mode)
 
         prefs.onAccountChanged(TestAccounts.SECOND)
 
-        assertEquals(SectionFilterData.MODE_MARK, getMusic().mode)
+        assertEquals(SectionFilterData.MODE_MARK, music.mode)
     }
 
     @Test
@@ -192,12 +192,12 @@ class CategoryFilterDataTest {
          */
         private fun clearSaved() {
             for (key in KEYS) {
-                TestAccounts.clearSaved(getPrefs(), key)
+                TestAccounts.clearSaved(prefsValue, key)
             }
 
-            TestAccounts.clearSaved(getPrefs(), HideContentData.HIDE_CONTENT_DATA)
-            getPrefs().onAccountChanged(null) // reads the cleared values again
-            MediaServiceData.instance().setHiddenContentInSettings(MediaServiceData.CONTENT_HIDDEN_DEFAULT)
+            TestAccounts.clearSaved(prefsValue, HideContentData.HIDE_CONTENT_DATA)
+            prefsValue.onAccountChanged(null) // reads the cleared values again
+            MediaServiceData.instance.updateHiddenContentInSettings(MediaServiceData.CONTENT_HIDDEN_DEFAULT)
         }
 
         /**
@@ -209,13 +209,13 @@ class CategoryFilterDataTest {
             }
 
             ShadowLooper.shadowMainLooper().idle()
-            getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
+            prefsValue.onAccountChanged(null) // reads the saved values again: what the next start does
         }
 
-        private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
         private fun all(): Array<CategoryFilterData> = CategoryFilterDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        private fun getMusic(): CategoryFilterData = all()[0]
+        private val music: CategoryFilterData get() = all()[0]
     }
 }

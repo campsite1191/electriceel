@@ -129,7 +129,7 @@ internal class SabrSampleDeduplicator(private val sabrStream: SabrStream) {
         ) {
             // The data of a dropped sample stays in the queue unreferenced, and the offset of the next sample
             // skips it. SampleQueue does the same while it waits for a keyframe.
-            if (shouldQueue(trackId, chunk, sabrStream.getSegmentItag(), sabrStream.getSegmentSequenceNumber(), timeUs)) {
+            if (shouldQueue(trackId, chunk, sabrStream.segmentItagValue, sabrStream.segmentSequenceNumberValue, timeUs)) {
                 output.sampleMetadata(timeUs, flags, size, offset, cryptoData)
             }
         }

@@ -138,7 +138,7 @@ class SabrExtractorInputTest {
     @Test
     fun aLiveStreamsPendingResponsesWithoutMediaDontFailTheLoad() {
         val sabrStream = newStream(ATTESTATION)
-        sabrStream.setLive(true)
+        sabrStream.updateLive(true)
         val input = SabrExtractorInput(sabrStream)
 
         for (i in 0 until 5) {
@@ -152,7 +152,7 @@ class SabrExtractorInputTest {
     @Test
     fun initResponsesDontCount() {
         val sabrStream = newStream(ATTESTATION)
-        sabrStream.setInitRequest(true)
+        sabrStream.updateInitRequest(true)
         val input = SabrExtractorInput(sabrStream)
 
         for (i in 0 until 5) {
@@ -203,7 +203,7 @@ class SabrExtractorInputTest {
     @Test
     fun theInitChunkReadsUpToItsInitSegment() {
         val sabrStream = newStream()
-        sabrStream.setInitRequest(true)
+        sabrStream.updateInitRequest(true)
         val response = FakeExtractorInput.Builder().setData(initResponse()).build()
 
         assertArrayEquals(INIT_DATA, readAll(sabrStream, response))
@@ -217,7 +217,7 @@ class SabrExtractorInputTest {
     @Test
     fun aMediaChunkReadsTheWholeResponse() {
         val sabrStream = newStream()
-        sabrStream.setInitRequest(false)
+        sabrStream.updateInitRequest(false)
         val response = FakeExtractorInput.Builder().setData(initResponse()).build()
         val expected = INIT_DATA.copyOf(INIT_DATA.size + MEDIA_DATA.size)
         System.arraycopy(MEDIA_DATA, 0, expected, INIT_DATA.size, MEDIA_DATA.size)
@@ -258,7 +258,7 @@ class SabrExtractorInputTest {
                 "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
                 -1, -1, -1, attestation, false, "test", 60_000
             )
-            sabrStream.setFormatSelector(VideoSelector("video", false, FormatId(itag = ITAG)))
+            sabrStream.updateFormatSelector(VideoSelector("video", false, FormatId(itag = ITAG)))
             return sabrStream
         }
 

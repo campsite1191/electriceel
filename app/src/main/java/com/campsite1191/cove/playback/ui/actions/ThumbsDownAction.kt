@@ -14,6 +14,6 @@ class ThumbsDownAction(context: Context) :
         // Note, labels denote the action taken when clicked
         labels[TwoStateAction.INDEX_OFF] = context.getString(com.campsite1191.cove.R.string.action_dislike)
         labels[TwoStateAction.INDEX_ON] = context.getString(com.campsite1191.cove.R.string.action_disliked)
-        setLabels(labels)
+        updateLabels(labels)
     }
 }

@@ -6,7 +6,7 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil.DecoderQueryException
 
-object ExoUtils {
+internal object ExoUtils {
     private var videoDecoder: String? = null
 
     fun isPlaying(player: ExoPlayer?): Boolean = player?.isPlaying ?: false
@@ -36,5 +36,5 @@ object ExoUtils {
         videoDecoder = codecInfo.name
     }
 
-    fun getVideoDecoderName(): String? = videoDecoder
+    val videoDecoderName: String? get() = videoDecoder
 }

@@ -11,7 +11,7 @@ import androidx.core.content.edit
  * of it isn't tried (see ErrorFixerController#applySilentAudioFallback). Kept across runs, KEEP_MS each (e.g. a firmware update may
  * break a decoder).
  */
-object SoundCodecs {
+internal object SoundCodecs {
     private const val PREFS = "sound_codecs"
 
     @VisibleForTesting

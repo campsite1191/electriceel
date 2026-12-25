@@ -9,7 +9,6 @@ import android.view.View
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.Nullable
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.model.errors.UpdateFoundData
 import kotlin.math.ceil
 
@@ -18,7 +17,7 @@ import kotlin.math.ceil
  * top, the version and its changes under it, left-justified (also on a right-to-left page, along the column's right edge there), the
  * changes scrolled with Up and Down.
  */
-object UpdateChangelog {
+internal object UpdateChangelog {
     /**
      * The changes by version, the newest first: each version's name on a line of its own, its changes under it, an empty line before
      * the next version. A change is a paragraph after a dash: one too long for one line goes on under its own text, not under the dash.

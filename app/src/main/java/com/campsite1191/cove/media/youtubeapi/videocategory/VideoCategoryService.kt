@@ -1,16 +1,17 @@
 package com.campsite1191.cove.media.youtubeapi.videocategory
 
+import com.campsite1191.cove.util.coroutines.fixedThreadPool
 import android.util.Log
 import com.campsite1191.cove.media.googleapi.youtubedata3.YouTubeDataApi
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.SnippetResponse
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.SnippetWrapper
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getCategoryId
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getChannelTitle
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getChannelUrl
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getPublishedAt
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getTitle
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getTopics
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getViewCount
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.categoryId
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.channelTitle
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.channelUrl
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.publishedAt
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.titleProp
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.topics
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.viewCountProp
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
@@ -82,16 +83,16 @@ internal object VideoCategoryService {
         "38" to "Foreign", "39" to "Horror", "40" to "Sci-Fi/Fantasy", "41" to "Thriller", "42" to "Shorts", "43" to "Shows",
         "44" to "Trailers"
     )
-    private val mVideoCategoryApi = RetrofitHelper.create(VideoCategoryApi::class.java)
-    private val mYouTubeDataApi = RetrofitHelper.create(YouTubeDataApi::class.java)
-    private val mExecutor = Executors.newFixedThreadPool(MAX_PARALLEL_REQUESTS)
+    private val videoCategoryApi = RetrofitHelper.create(VideoCategoryApi::class.java)
+    private val youTubeDataApi = RetrofitHelper.create(YouTubeDataApi::class.java)
+    private val executor = fixedThreadPool(MAX_PARALLEL_REQUESTS, "VideoCategory")
 
     // The key that failed (e.g. out of quota) isn't tried again until then
     @Volatile
-    private var mFailedKey: String? = null
+    private var failedKey: String? = null
 
     @Volatile
-    private var mRetryKeyAfterMs = 0L
+    private var retryKeyAfterMs = 0L
 
     /**
      * @return video id -> category. Failed videos are left out.
@@ -105,7 +106,7 @@ internal object VideoCategoryService {
 
         val result = mutableMapOf<String, VideoCategory>()
 
-        getDataApiKey()?.let { result.putAll(getDataApiCategories(ids, it)) }
+        dataApiKey?.let { result.putAll(getDataApiCategories(ids, it)) }
 
         val dataApiCount = result.size
 
@@ -122,7 +123,7 @@ internal object VideoCategoryService {
      */
     fun getTopics(videoIds: List<String>): Map<String, VideoCategory> {
         val ids = videoIds.distinct()
-        val key = getDataApiKey()
+        val key = dataApiKey
 
         if (ids.isEmpty() || key == null) {
             return emptyMap()
@@ -148,7 +149,7 @@ internal object VideoCategoryService {
 
         val result = mutableMapOf<String, Long>()
 
-        getDataApiKey()?.let { result.putAll(getDataApiDates(ids, it)) }
+        dataApiKey?.let { result.putAll(getDataApiDates(ids, it)) }
 
         val dataApiCount = result.size
 
@@ -174,7 +175,7 @@ internal object VideoCategoryService {
 
         val result = mutableMapOf<String, VideoCardDetails>()
 
-        getDataApiKey()?.let { result.putAll(getDataApiCardDetails(ids, it)) }
+        dataApiKey?.let { result.putAll(getDataApiCardDetails(ids, it)) }
 
         val dataApiCount = result.size
 
@@ -193,7 +194,7 @@ internal object VideoCategoryService {
      */
     fun getVideoChannels(videoIds: List<String>): Map<String, VideoChannel> {
         val ids = videoIds.distinct()
-        val key = getDataApiKey()
+        val key = dataApiKey
 
         if (ids.isEmpty() || key == null) {
             return emptyMap()
@@ -202,7 +203,7 @@ internal object VideoCategoryService {
         val channelIds = mutableMapOf<String, String>()
 
         getDataApiItems(ids, key) {
-            requestDataApi(DataApiCalls.PURPOSE_VIDEO_CHANNELS, mYouTubeDataApi.getVideoChannelIds(it.joinToString(","), key))
+            requestDataApi(DataApiCalls.PURPOSE_VIDEO_CHANNELS, youTubeDataApi.getVideoChannelIds(it.joinToString(","), key))
         }.forEach { item ->
             val videoId = item.id ?: return@forEach
             item.snippet?.channelId?.let { channelIds[videoId] = it }
@@ -211,12 +212,12 @@ internal object VideoCategoryService {
         val channels = mutableMapOf<String, SnippetWrapper>()
 
         getDataApiItems(channelIds.values.distinct(), key) {
-            requestDataApi(DataApiCalls.PURPOSE_CHANNEL_HANDLES, mYouTubeDataApi.getChannelUrls(it.joinToString(","), key))
+            requestDataApi(DataApiCalls.PURPOSE_CHANNEL_HANDLES, youTubeDataApi.getChannelUrls(it.joinToString(","), key))
         }.forEach { item ->
             item.id?.let { channels[it] = item }
         }
 
-        val result = combineChannels(channelIds, channels.mapValues { it.value.getChannelUrl() }, channels.mapValues { it.value.getTitle() })
+        val result = combineChannels(channelIds, channels.mapValues { it.value.channelUrl }, channels.mapValues { it.value.titleProp })
 
         Log.d(TAG, String.format("Channels of %s videos: %s from the Data API", ids.size, result.size))
 
@@ -270,8 +271,8 @@ internal object VideoCategoryService {
         val result = requestTopics(listOf(CHECK_VIDEO_ID), key, DataApiCalls.PURPOSE_KEY_CHECK)
 
         val error = result.error ?: run {
-            if (key == mFailedKey) {
-                mFailedKey = null
+            if (key == failedKey) {
+                failedKey = null
             }
 
             return ""
@@ -280,10 +281,10 @@ internal object VideoCategoryService {
         return error.message
     }
 
-    private fun getDataApiKey(): String? {
-        val key = MediaServiceData.instance().dataApiKey ?: return null
+    private val dataApiKey: String? get() {
+        val key = MediaServiceData.instance.dataApiKey ?: return null
 
-        return if (key == mFailedKey && System.currentTimeMillis() < mRetryKeyAfterMs) null else key
+        return if (key == failedKey && System.currentTimeMillis() < retryKeyAfterMs) null else key
     }
 
     /**
@@ -294,8 +295,8 @@ internal object VideoCategoryService {
 
         getDataApiItems(videoIds, key) { requestTopics(it, key) }.forEach { item ->
             val videoId = item.id ?: return@forEach
-            val categoryId = item.getCategoryId()
-            result[videoId] = VideoCategoryItem(CATEGORY_NAMES[categoryId] ?: categoryId ?: "", item.getTopics())
+            val categoryId = item.categoryId
+            result[videoId] = VideoCategoryItem(CATEGORY_NAMES[categoryId] ?: categoryId ?: "", item.topics)
         }
 
         return result
@@ -308,10 +309,10 @@ internal object VideoCategoryService {
         val result = mutableMapOf<String, Long>()
 
         getDataApiItems(videoIds, key) {
-            requestDataApi(DataApiCalls.PURPOSE_DATES, mYouTubeDataApi.getVideoPublishedDates(it.joinToString(","), key))
+            requestDataApi(DataApiCalls.PURPOSE_DATES, youTubeDataApi.getVideoPublishedDates(it.joinToString(","), key))
         }.forEach { item ->
             val videoId = item.id ?: return@forEach
-            parseDateMs(item.getPublishedAt())?.let { result[videoId] = it }
+            parseDateMs(item.publishedAt)?.let { result[videoId] = it }
         }
 
         return result
@@ -324,10 +325,10 @@ internal object VideoCategoryService {
         val result = mutableMapOf<String, VideoCardDetails>()
 
         getDataApiItems(videoIds, key) {
-            requestDataApi(DataApiCalls.PURPOSE_CARD_DETAILS, mYouTubeDataApi.getVideoCardDetails(it.joinToString(","), key))
+            requestDataApi(DataApiCalls.PURPOSE_CARD_DETAILS, youTubeDataApi.getVideoCardDetails(it.joinToString(","), key))
         }.forEach { item ->
             val videoId = item.id ?: return@forEach
-            result[videoId] = VideoCardDetails(item.getChannelTitle(), item.getViewCount(), parseDateMs(item.getPublishedAt()))
+            result[videoId] = VideoCardDetails(item.channelTitle, item.viewCountProp, parseDateMs(item.publishedAt))
         }
 
         return result
@@ -341,7 +342,7 @@ internal object VideoCategoryService {
         val tasks = videoIds.chunked(MAX_DATA_API_IDS).map { ids -> Callable { request(ids) } }
 
         // The unfinished ones are cancelled on timeout
-        val futures = mExecutor.invokeAll(tasks, DATA_API_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        val futures = executor.invokeAll(tasks, DATA_API_TIMEOUT_MS, TimeUnit.MILLISECONDS)
 
         val result = mutableListOf<SnippetWrapper>()
 
@@ -368,7 +369,7 @@ internal object VideoCategoryService {
         Log.e(TAG, String.format("Data API error %s: %s", error.code, error.message))
 
         val pauseUntilMs = when {
-            error.reason in QUOTA_REASONS -> getQuotaResetMs()
+            error.reason in QUOTA_REASONS -> quotaResetMs
 
             error.code == 400 || error.code == 401 || error.code == 403 -> System.currentTimeMillis() + KEY_ERROR_PAUSE_MS
 
@@ -376,16 +377,16 @@ internal object VideoCategoryService {
             else -> return // e.g. a network error, try again with the next batch
         }
 
-        mRetryKeyAfterMs = pauseUntilMs
-        mFailedKey = key
+        retryKeyAfterMs = pauseUntilMs
+        failedKey = key
     }
 
-    private fun getQuotaResetMs(): Long {
+    private val quotaResetMs: Long get() {
         val zone = ZoneId.of(QUOTA_TIME_ZONE)
         return LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
     }
 
-    private fun requestTopics(videoIds: List<String>, key: String, purpose: String = DataApiCalls.PURPOSE_TOPICS): DataApiResult = requestDataApi(purpose, mYouTubeDataApi.getVideoTopics(videoIds.joinToString(","), key))
+    private fun requestTopics(videoIds: List<String>, key: String, purpose: String = DataApiCalls.PURPOSE_TOPICS): DataApiResult = requestDataApi(purpose, youTubeDataApi.getVideoTopics(videoIds.joinToString(","), key))
 
     /**
      * Told to the app's diagnostics as it ends (see DataApiCalls)
@@ -528,7 +529,7 @@ internal object VideoCategoryService {
         val tasks = videoIds.map { videoId -> Callable { videoId to lookup(videoId) } }
 
         // The unfinished ones are cancelled on timeout
-        val futures = mExecutor.invokeAll(tasks, TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        val futures = executor.invokeAll(tasks, TIMEOUT_MS, TimeUnit.MILLISECONDS)
 
         val result = mutableMapOf<String, T>()
 
@@ -640,13 +641,13 @@ internal object VideoCategoryService {
 
     private fun requestCategory(videoId: String): VideoCategoryResult? {
         val query = QueryBuilder(CLIENT)
-            .setVideoId(videoId)
+            .updateVideoId(videoId)
             .build()
 
         // A call runs once: a retry needs a new one
-        val wrapper = mVideoCategoryApi.getVideoCategory(
+        val wrapper = videoCategoryApi.getVideoCategory(
             query,
-            AppService.instance().getVisitorData(),
+            AppService.instance.visitorDataProp,
             CLIENT.userAgent,
             CLIENT.innerTubeName,
             CLIENT.clientVersion

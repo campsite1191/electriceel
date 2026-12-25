@@ -129,7 +129,7 @@ class YouTubeAccountManagerTest {
         val readAgain = profile("Brand channel", "first@example.com", "page-2", null)
 
         assertEquals(readAgain, YouTubeAccountManager.readAgain(stored, readAgain, "token"))
-        assertEquals("token", readAgain.getRefreshToken())
+        assertEquals("token", readAgain.refreshTokenValue)
     }
 
     /**
@@ -148,7 +148,7 @@ class YouTubeAccountManagerTest {
      */
     private fun profile(name: String, email: String, pageIdToken: String?, refreshToken: String?): YouTubeAccount {
         val account = YouTubeAccount.from(Helpers.mergeData(0, name, null, false, "-", email, true, pageIdToken, name))!!
-        account.setRefreshToken(refreshToken)
+        account.updateRefreshToken(refreshToken)
         return account
     }
 

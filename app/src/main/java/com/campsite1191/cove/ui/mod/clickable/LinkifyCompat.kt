@@ -14,7 +14,7 @@ import androidx.core.text.util.LinkifyCompat as CoreLinkifyCompat
  * Links in a message on TV: standard links are found by AndroidX, time codes by [TIME_CODE]. Clicks go to the handler on the
  * TextView instead of opening the URL.
  */
-object LinkifyCompat {
+internal object LinkifyCompat {
     const val WEB_URLS = Linkify.WEB_URLS
     const val EMAIL_ADDRESSES = Linkify.EMAIL_ADDRESSES
     const val PHONE_NUMBERS = Linkify.PHONE_NUMBERS
@@ -46,7 +46,7 @@ object LinkifyCompat {
         }
 
         if (text.movementMethod !is LinkMovementMethod) {
-            text.movementMethod = LineMovementMethod.getInstance()
+            text.movementMethod = LineMovementMethod.instanceValue
         }
 
         return true

@@ -76,7 +76,8 @@ import kotlinx.coroutines.flow.update
 class KeywordWordsFragment :
     Fragment(),
     KeywordWordsView {
-    @Inject lateinit var mPresenter: KeywordWordsPresenter
+    @JvmField @Inject var presenterValueBacking: KeywordWordsPresenter? = null
+    private val presenterValue: KeywordWordsPresenter get() = requireNotNull(presenterValueBacking)
     private val mutableState = MutableStateFlow(KeywordWordsUiState())
     val state: StateFlow<KeywordWordsUiState> get() = mutableState.asStateFlow()
     private val controller = KeywordWordsController()
@@ -84,7 +85,7 @@ class KeywordWordsFragment :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        mPresenter.view = this
+        presenterValue.view = this
     }
 
     override fun onCreateView(
@@ -109,11 +110,11 @@ class KeywordWordsFragment :
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        mPresenter.onViewInitialized()
+        presenterValue.onViewInitialized()
     }
 
     fun onFinish() {
-        mPresenter.onFinish()
+        presenterValue.onFinish()
     }
 
     /**
@@ -124,7 +125,7 @@ class KeywordWordsFragment :
     fun focusLetters(): Boolean = controller.focusLetters()
 
     override fun update(title: String, description: String, wordsByLetter: Map<String, List<String>>) {
-        mutableState.update { it.update(title, description, wordsByLetter) { word -> mPresenter.isKeyword(word) } }
+        mutableState.update { it.update(title, description, wordsByLetter) { word -> presenterValue.isKeyword(word) } }
     }
 
     private fun selectLetter(index: Int) {
@@ -132,7 +133,7 @@ class KeywordWordsFragment :
     }
 
     private fun toggleWord(word: String) {
-        val isChecked = mPresenter.toggleKeyword(word)
+        val isChecked = presenterValue.toggleKeyword(word)
         mutableState.update { it.setChecked(word, isChecked) }
     }
 }

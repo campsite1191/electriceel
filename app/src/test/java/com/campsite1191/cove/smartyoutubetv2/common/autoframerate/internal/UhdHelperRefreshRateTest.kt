@@ -107,7 +107,7 @@ class UhdHelperRefreshRateTest {
         val display = Shadow.extract<ShadowDisplay>(ShadowDisplay.getDefaultDisplay())
         display.setRealWidth(1920)
         display.setRealHeight(1080)
-        UhdHelper.setDefaultModeSize(DisplayHolder.Mode(0, 3840, 2160, 60f))
+        UhdHelper.updateDefaultModeSize(DisplayHolder.Mode(0, 3840, 2160, 60f))
         askFor(UHD_60)
 
         UhdHelper.updatePreferredDisplayModeId(window, UHD_24)

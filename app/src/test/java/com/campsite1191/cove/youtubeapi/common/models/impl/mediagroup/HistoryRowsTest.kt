@@ -32,7 +32,7 @@ class HistoryRowsTest {
 
     @After
     fun tearDown() {
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_SHORTS_ALL or MediaServiceData.CONTENT_SHORTS_HISTORY, false)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_SHORTS_ALL or MediaServiceData.CONTENT_SHORTS_HISTORY, false)
     }
 
     @Test
@@ -67,7 +67,7 @@ class HistoryRowsTest {
      */
     @Test
     fun shortsArentHiddenFromHistory() {
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_SHORTS_ALL or MediaServiceData.CONTENT_SHORTS_HISTORY, true)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_SHORTS_ALL or MediaServiceData.CONTENT_SHORTS_HISTORY, true)
 
         assertEquals(listOf(VIDEO_ID, LANDSCAPE_SHORT_ID, PORTRAIT_SHORT_ID), history(FeedPart.ALL).mediaItems!!.map { it?.videoId })
         assertEquals(listOf(LANDSCAPE_SHORT_ID, PORTRAIT_SHORT_ID), history(FeedPart.SHORTS).mediaItems!!.map { it?.videoId })

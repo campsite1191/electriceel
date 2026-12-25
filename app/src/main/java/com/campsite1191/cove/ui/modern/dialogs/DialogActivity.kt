@@ -46,7 +46,7 @@ class DialogActivity : AppDialogActivity() {
         }
 
         if (request == null) {
-            return super.onCreateDialogView()!!
+            return requireNotNull(super.onCreateDialogView())
         }
 
         overridePendingTransition(android.R.anim.fade_in, 0)
@@ -96,12 +96,12 @@ class DialogActivity : AppDialogActivity() {
 
     override fun onResume() {
         super.onResume()
-        page?.setPaused(false)
+        page?.updatePaused(false)
     }
 
     override fun onPause() {
         super.onPause()
-        page?.setPaused(true)
+        page?.updatePaused(true)
     }
 
     override fun onDestroy() {

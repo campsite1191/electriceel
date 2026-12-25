@@ -5,7 +5,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import java.io.IOException
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-object Utils {
+internal object Utils {
     fun ticksToMs(timeTicks: Long, timescale: Long): Long {
         if (timeTicks == -1L || timescale == -1L) {
             return -1

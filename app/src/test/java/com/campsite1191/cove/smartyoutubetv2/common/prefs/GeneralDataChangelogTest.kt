@@ -21,20 +21,20 @@ import org.robolectric.annotation.Config
 class GeneralDataChangelogTest {
     @Before
     fun setUp() {
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
     }
 
     @Test
     fun installedVersion_hasItsChangelog() {
-        val data = getData()
+        val data = dataProp
         data.setChangelog(CHANGES, "32.80.9.3")
 
         repeat(2) {
@@ -50,7 +50,7 @@ class GeneralDataChangelogTest {
      */
     @Test
     fun anotherVersion_hasNone() {
-        val data = getData()
+        val data = dataProp
         data.setChangelog(CHANGES, "32.80.9.3")
         data.persistPendingData()
         data.onProfileChanged()
@@ -59,13 +59,13 @@ class GeneralDataChangelogTest {
     }
 
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), GeneralData.GENERAL_DATA)
-        getData().onProfileChanged()
+        TestAccounts.clearSaved(prefsValue, GeneralData.GENERAL_DATA)
+        dataProp.onProfileChanged()
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): GeneralData = GeneralDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: GeneralData get() = GeneralDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private companion object {
         val CHANGES: List<String> = listOf("Fixed one thing", "Added another")

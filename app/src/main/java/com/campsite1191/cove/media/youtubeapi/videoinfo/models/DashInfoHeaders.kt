@@ -10,9 +10,9 @@ class DashInfoHeaders(headers: Headers?) : DashInfoBase() {
         private const val LAST_SEG_TIME_MS = "X-Walltime-Ms"
     }
 
-    private val mLastSegmentNum: Int
-    private val mStreamDurationMs: Long
-    private val mLastSegmentTimeMs: Long
+    private val lastSegmentNumValue: Int
+    private val streamDurationMsValue: Long
+    private val lastSegmentTimeMsValue: Long
 
     init {
         if (headers == null) {
@@ -20,14 +20,14 @@ class DashInfoHeaders(headers: Headers?) : DashInfoBase() {
         }
 
         val seqNum = headers.get(SEQ_NUM)
-        mLastSegmentNum = Integer.parseInt(seqNum ?: headers.get(SEQ_NUM_ALT))
-        mStreamDurationMs = java.lang.Long.parseLong(headers.get(STREAM_DUR_MS))
-        mLastSegmentTimeMs = java.lang.Long.parseLong(headers.get(LAST_SEG_TIME_MS))
+        lastSegmentNumValue = Integer.parseInt(seqNum ?: headers.get(SEQ_NUM_ALT))
+        streamDurationMsValue = java.lang.Long.parseLong(headers.get(STREAM_DUR_MS))
+        lastSegmentTimeMsValue = java.lang.Long.parseLong(headers.get(LAST_SEG_TIME_MS))
     }
 
-    override fun getLastSegmentNum(): Int = mLastSegmentNum
+    override val lastSegmentNum: Int get() = lastSegmentNumValue
 
-    override fun getLastSegmentTimeMs(): Long = mLastSegmentTimeMs
+    override val lastSegmentTimeMs: Long get() = lastSegmentTimeMsValue
 
-    override fun getStreamDurationMs(): Long = mStreamDurationMs
+    override val streamDurationMs: Long get() = streamDurationMsValue
 }

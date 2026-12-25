@@ -7,14 +7,14 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import retrofit2.Call
 
 internal object YouTubeDataServiceInt {
-    private val mYouTubeDataApi = RetrofitHelper.create(YouTubeDataApi::class.java)
+    private val youTubeDataApi = RetrofitHelper.create(YouTubeDataApi::class.java)
     private const val MAX_SIZE = 50
 
-    fun getVideoMetadata(vararg videoIds: String): List<ItemMetadata>? = mergeResult(videoIds) { getMetadata(it) { mYouTubeDataApi.getVideoMetadata(it) } }
+    fun getVideoMetadata(vararg videoIds: String): List<ItemMetadata>? = mergeResult(videoIds) { getMetadata(it) { youTubeDataApi.getVideoMetadata(it) } }
 
-    fun getChannelMetadata(vararg channelIds: String): List<ItemMetadata>? = mergeResult(channelIds) { getMetadata(it) { mYouTubeDataApi.getChannelMetadata(it) } }
+    fun getChannelMetadata(vararg channelIds: String): List<ItemMetadata>? = mergeResult(channelIds) { getMetadata(it) { youTubeDataApi.getChannelMetadata(it) } }
 
-    fun getPlaylistMetadata(vararg playlistIds: String): List<ItemMetadata>? = mergeResult(playlistIds) { getMetadata(it) { mYouTubeDataApi.getPlaylistMetadata(it) } }
+    fun getPlaylistMetadata(vararg playlistIds: String): List<ItemMetadata>? = mergeResult(playlistIds) { getMetadata(it) { youTubeDataApi.getPlaylistMetadata(it) } }
 
     private fun getMetadata(ids: List<String>, callback: (String) -> Call<SnippetResponse?>): List<ItemMetadata>? {
         val mergedIds = ids.joinToString(",")

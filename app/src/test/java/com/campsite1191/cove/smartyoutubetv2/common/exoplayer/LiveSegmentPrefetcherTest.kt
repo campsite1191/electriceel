@@ -56,7 +56,7 @@ class LiveSegmentPrefetcherTest {
 
         source.open(DataSpec(Uri.parse(segmentUrl(AUDIO, 11))))
         // Its response, as the player's listeners see it (see LoadEventInfo)
-        assertEquals("100", source.getResponseHeaders().get("X-Head-Seqnum")!![0])
+        assertEquals("100", source.responseHeaders.get("X-Head-Seqnum")!![0])
         assertEquals(segmentUrl(AUDIO, 11), source.getUri().toString())
         source.close()
 
@@ -121,7 +121,7 @@ class LiveSegmentPrefetcherTest {
         source.close()
 
         assertEquals(listOf("140/-", "140/10"), mUpstream.requests())
-        assertEquals(0, prefetcher.getPendingCount())
+        assertEquals(0, prefetcher.pendingCount)
     }
 
     @Test
@@ -132,8 +132,8 @@ class LiveSegmentPrefetcherTest {
         readSegment(source, AUDIO, 10) // 11, 12, 13 ahead
         readSegment(source, AUDIO, 30) // seeked: 31, 32, 33 ahead
 
-        assertEquals(3, prefetcher.getPendingCount())
-        assertEquals((3 * "segment 31 of itag=140".length).toLong(), prefetcher.getKeptBytes())
+        assertEquals(3, prefetcher.pendingCount)
+        assertEquals((3 * "segment 31 of itag=140".length).toLong(), prefetcher.keptBytesValue)
     }
 
     @Test
@@ -144,8 +144,8 @@ class LiveSegmentPrefetcherTest {
         mNow.addAndGet(21_000)
         readSegment(prefetcher.createDataSource(), AUDIO, 10)
 
-        assertEquals("only the audio ones", 3, prefetcher.getPendingCount())
-        assertEquals((3 * "segment 11 of itag=140".length).toLong(), prefetcher.getKeptBytes())
+        assertEquals("only the audio ones", 3, prefetcher.pendingCount)
+        assertEquals((3 * "segment 11 of itag=140".length).toLong(), prefetcher.keptBytesValue)
     }
 
     @Test

@@ -6,7 +6,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
  * Where a card of the end screen goes on the screen: its place on the video's frame (fractions of it, see EndScreenItem) over the
  * frame as the player shows it (e.g. smaller than the screen next to a dialog, or letterboxed)
  */
-object EndScreenPlacement {
+internal object EndScreenPlacement {
     /**
      * @return left, top, right and bottom of the card, in the coordinates of the frame's
      */

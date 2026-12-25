@@ -4,6 +4,8 @@ import android.os.SystemClock
 import android.util.Log
 import com.campsite1191.cove.media.sabr.parser.SabrStream
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * The session in use and how a new one comes: asked for by the server or for crawling requests (see SabrManifest's session
@@ -17,6 +19,7 @@ internal class SabrSessionCoordinator(
     private val isLive: () -> Boolean,
     private val swapIn: (SabrSession) -> Unit
 ) {
+    private val lockLock = ReentrantLock()
     private var sessionRefresher: SabrManifest.SessionRefresher? = null
 
     /**
@@ -60,7 +63,7 @@ internal class SabrSessionCoordinator(
      */
     private var isSessionRefreshFailed = false
 
-    fun setRefresher(refresher: SabrManifest.SessionRefresher?) {
+    fun updateRefresher(refresher: SabrManifest.SessionRefresher?) {
         sessionRefresher = refresher
     }
 
@@ -68,7 +71,7 @@ internal class SabrSessionCoordinator(
      * Of the session the requests are made with now: a request answered with an ask for a new one tells which it was made with (see
      * requestSessionRefresh)
      */
-    fun getSessionId(): Int = sessionId
+    val sessionIdValue: Int get() = sessionId
 
     /**
      * The server asked for the player response again (see ReloadPlayerResponse): it sends no media with this session. A new one is
@@ -84,7 +87,7 @@ internal class SabrSessionCoordinator(
         val refresher: SabrManifest.SessionRefresher
         val refreshedSessionId: Int
 
-        synchronized(lock) {
+        (lockLock).withLock {
             if (requestSessionId != sessionId) {
                 // Made with the session before: the next request has the new one
                 return true
@@ -111,7 +114,7 @@ internal class SabrSessionCoordinator(
             Log.d(TAG, String.format("Asking for a new session of %s", videoId))
             sessionRefreshStartMs = nowMs
             pendingSessionOrigin = if (reloadPlaybackToken != null && !reloadPlaybackToken.isEmpty()) SabrManifest.SESSION_ASKED_WITH_TOKEN else SabrManifest.SESSION_ASKED
-            refresher = sessionRefresher!!
+            refresher = requireNotNull(sessionRefresher)
             refreshedSessionId = sessionId
         }
 
@@ -123,7 +126,7 @@ internal class SabrSessionCoordinator(
             onSessionRefreshed(refreshedSessionId, null)
         }
 
-        synchronized(lock) {
+        (lockLock).withLock {
             return !isSessionRefreshFailed
         }
     }
@@ -151,7 +154,7 @@ internal class SabrSessionCoordinator(
      * @param refreshedSessionId of the session in use when the new one was asked for
      * @return whether the session was swapped in
      */
-    private fun onSessionRefreshed(refreshedSessionId: Int, session: SabrSession?): Boolean = synchronized(lock) {
+    private fun onSessionRefreshed(refreshedSessionId: Int, session: SabrSession?): Boolean = (lockLock).withLock {
         if (refreshedSessionId != sessionId || sessionRefreshStartMs == -1L) {
             Log.w(TAG, "A new session came after the ask for it timed out, or after another one was swapped in")
             return false
@@ -166,7 +169,7 @@ internal class SabrSessionCoordinator(
             return false
         }
 
-        swapIn(session!!)
+        swapIn(requireNotNull(session))
         sessionOrigin = pendingSessionOrigin ?: SabrManifest.SESSION_ASKED
 
         return true
@@ -187,7 +190,7 @@ internal class SabrSessionCoordinator(
         val refresher: SabrManifest.SessionRefresher
         val renewedSessionId: Int
 
-        synchronized(lock) {
+        (lockLock).withLock {
             val nowMs = SystemClock.elapsedRealtime()
 
             // Made with the session before (one came meanwhile), no refresher, or one asked for already
@@ -205,7 +208,7 @@ internal class SabrSessionCoordinator(
             Log.d(TAG, String.format("The requests of %s crawl on its hosts: asking for a new session", videoId))
             sessionRenewalStartMs = nowMs
             lastRenewalAskMs = nowMs
-            refresher = sessionRefresher!!
+            refresher = requireNotNull(sessionRefresher)
             renewedSessionId = sessionId
         }
 
@@ -225,7 +228,7 @@ internal class SabrSessionCoordinator(
      * @param renewedSessionId of the session in use when the renewal was asked for
      * @return whether the session was swapped in
      */
-    private fun onSessionRenewed(renewedSessionId: Int, session: SabrSession?): Boolean = synchronized(lock) {
+    private fun onSessionRenewed(renewedSessionId: Int, session: SabrSession?): Boolean = (lockLock).withLock {
         sessionRenewalStartMs = -1
 
         if (renewedSessionId != sessionId) {
@@ -240,7 +243,7 @@ internal class SabrSessionCoordinator(
             return false
         }
 
-        swapIn(session!!)
+        swapIn(requireNotNull(session))
         sessionOrigin = SabrManifest.SESSION_RENEWED
 
         return true
@@ -259,7 +262,7 @@ internal class SabrSessionCoordinator(
                 return "of another broadcast"
             }
 
-            for (formatId in sabrStream.getFormatSelector().formatIds) {
+            for (formatId in sabrStream.formatSelectorValue.formatIds) {
                 if (!session.itags.contains(formatId.itag)) {
                     return String.format("without the format %s", formatId.itag)
                 }
@@ -272,18 +275,18 @@ internal class SabrSessionCoordinator(
     /**
      * How long ago the session in use was swapped in (see refreshSession), -1 for the stream's first one
      */
-    fun getSessionAgeMs(): Long = if (sessionStartMs == -1L) -1 else SystemClock.elapsedRealtime() - sessionStartMs
+    val sessionAgeMsValue: Long get() = if (sessionStartMs == -1L) -1 else SystemClock.elapsedRealtime() - sessionStartMs
 
     /**
      * How the session in use came: first, server-asked (with a token or not), or refetched (see describeRequest)
      */
-    fun getSessionOrigin(): String = sessionOrigin
+    val sessionOriginValue: String get() = sessionOrigin
 
     /**
      * A session was swapped in by refreshSession, which applied its fields to the streams.
      */
     fun onSessionSwappedIn() {
-        synchronized(lock) {
+        (lockLock).withLock {
             sessionId++
             sessionStartMs = SystemClock.elapsedRealtime()
             // Asked for by the server, it's set after this (see onSessionRefreshed)

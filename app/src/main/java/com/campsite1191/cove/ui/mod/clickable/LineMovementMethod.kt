@@ -1,11 +1,11 @@
 package com.campsite1191.cove.ui.mod.clickable
-
 import android.text.Layout
 import android.text.Spannable
 import android.text.method.LinkMovementMethod
 import android.widget.TextView
 import kotlin.math.max
 import kotlin.math.min
+
 
 /**
  * Scrolls the text down a line at a time with its top line whole. The stock one lines up the bottom line with the bottom, which
@@ -53,12 +53,12 @@ class LineMovementMethod : LinkMovementMethod() {
     companion object {
         private var instance: LineMovementMethod? = null
 
-        fun getInstance(): LineMovementMethod {
+        val instanceValue: LineMovementMethod get() {
             if (instance == null) {
                 instance = LineMovementMethod()
             }
 
-            return instance!!
+            return requireNotNull(instance)
         }
 
         /**

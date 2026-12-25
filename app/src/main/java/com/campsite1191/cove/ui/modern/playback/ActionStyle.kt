@@ -8,7 +8,7 @@ import com.campsite1191.cove.playback.models.manager.PlayerConstants
 /**
  * Placement and icons of the player actions in the modern controls row.
  */
-object ActionStyle {
+internal object ActionStyle {
     const val GROUP_LEFT = 0
     const val GROUP_SOCIAL = 1
     const val GROUP_OTHER = 2

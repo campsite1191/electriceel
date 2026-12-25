@@ -6,7 +6,7 @@ import android.view.View
 /**
  * The modern screens in a right-to-left language (Arabic, Persian, Hebrew) are mirrored, as the classic ones.
  */
-object Rtl {
+internal object Rtl {
     fun isRtl(view: View): Boolean = view.layoutDirection == View.LAYOUT_DIRECTION_RTL
 
     /**

@@ -52,7 +52,7 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
 
         if (isComposeSurface()) {
             // The skin's surface is a Compose PlayerSurface: it owns the SurfaceView/TextureView and attaches it
-            onComposeSurfaceCreated(videoSurfaceRoot!!)
+            onComposeSurfaceCreated(requireNotNull(videoSurfaceRoot))
         } else {
             videoSurfaceWrapper =
                 if (!hdrPlayback && PlayerTweaksDataEntryPoint.from(context).isTextureViewEnabled) {
@@ -60,19 +60,19 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
                 } else {
                     SurfaceViewWrapper(requireContext(), root)
                 }
-            videoSurfaceRoot!!.addView(videoSurfaceWrapper!!.getSurfaceView(), 0)
+            requireNotNull(videoSurfaceRoot).addView(requireNotNull(videoSurfaceWrapper).surfaceView, 0)
         }
 
-        videoSurfaceRoot!!.setAspectRatioListener { _, _, _ -> scaleIfNeeded() }
+        requireNotNull(videoSurfaceRoot).setAspectRatioListener { _, _, _ -> scaleIfNeeded() }
         leanbackSubtitles = root.findViewById(R.id.leanback_subtitles)
-        subtitlesPadding = leanbackSubtitles!!.paddingLeft
-        setBackgroundType(PlaybackHostFragment.BG_LIGHT)
+        subtitlesPadding = requireNotNull(leanbackSubtitles).paddingLeft
+        updateBackgroundType(PlaybackHostFragment.BG_LIGHT)
         return root
     }
 
     override fun onVideoSizeChanged(width: Int, height: Int) {
         videoAspectRatio = width.toFloat() / height
-        videoSurfaceRoot!!.setAspectRatio(calculateAspectRatio())
+        requireNotNull(videoSurfaceRoot).setAspectRatio(calculateAspectRatio())
     }
 
     /**
@@ -101,19 +101,19 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
     /**
      * The aspect ratio frame the surface (and its rotation, zoom and flip) lives in.
      */
-    protected open fun getSurfaceRootView(): View? = videoSurfaceRoot
+    protected open val surfaceRootView: View? get() = videoSurfaceRoot
 
     /**
      * Returns the surface view.
      */
-    open fun getSurfaceView(): View? = videoSurfaceWrapper?.getSurfaceView()
+    open val surfaceView: View? get() = videoSurfaceWrapper?.surfaceView
 
     /**
      * Hidden with no video track (audio only, see PlayerData#setVideoOff): a surface keeps its last frame on the screen otherwise, a
      * still picture for as long as the audio plays
      */
-    protected open fun setSurfaceVisible(visible: Boolean) {
-        videoSurfaceWrapper?.getSurfaceView()?.visibility = if (visible) View.VISIBLE else View.INVISIBLE
+    protected open fun updateSurfaceVisible(visible: Boolean) {
+        videoSurfaceWrapper?.surfaceView?.visibility = if (visible) View.VISIBLE else View.INVISIBLE
     }
 
     override fun onDestroyView() {
@@ -127,7 +127,7 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
      * display as it is. If the view was made on a TextureView (see PlayerTweaksData#isTextureViewEnabled, rotation), the surface is
      * swapped and the engine restarted once, after the current player callback returns.
      */
-    open fun setHdrPlayback(hdr: Boolean) {
+    open fun updateHdrPlayback(hdr: Boolean) {
         hdrPlayback = hdr
 
         if (isComposeSurface()) {
@@ -140,7 +140,7 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
             return
         }
 
-        videoSurfaceRoot!!.post { switchToSurfaceView() }
+        requireNotNull(videoSurfaceRoot).post { switchToSurfaceView() }
     }
 
     private fun switchToSurfaceView() {
@@ -151,9 +151,9 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
             return
         }
 
-        surfaceRoot.removeView(videoSurfaceWrapper!!.getSurfaceView())
+        surfaceRoot.removeView(requireNotNull(videoSurfaceWrapper).surfaceView)
         videoSurfaceWrapper = SurfaceViewWrapper(requireContext(), view as ViewGroup)
-        surfaceRoot.addView(videoSurfaceWrapper!!.getSurfaceView(), 0)
+        surfaceRoot.addView(requireNotNull(videoSurfaceWrapper).surfaceView, 0)
         // The TextureView's transforms don't apply to the direct SurfaceView path
         surfaceRoot.rotation = 0f
         surfaceRoot.scaleX = 1f
@@ -163,31 +163,31 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
     }
 
     /** Returns the [ResizeMode]. */
-    protected open fun getResize(): @ResizeMode Int = videoSurfaceRoot!!.resizeMode
+    protected open val resize: @ResizeMode Int get() = requireNotNull(videoSurfaceRoot).resizeMode
 
     /**
      * Sets the [ResizeMode].
      *
      * @param resizeMode The [ResizeMode].
      */
-    protected open fun setResize(resizeMode: @ResizeMode Int) {
-        videoSurfaceRoot!!.resizeMode = resizeMode
+    protected open fun updateResize(resizeMode: @ResizeMode Int) {
+        requireNotNull(videoSurfaceRoot).resizeMode = resizeMode
     }
 
-    protected open fun setZoom(percents: Int) {
+    protected open fun updateZoom(percents: Int) {
         zoomPercents = percents
         val scale = if (percents > 0) percents / 100f else 1f
-        videoSurfaceRoot!!.scaleX = scale
-        videoSurfaceRoot!!.scaleY = scale
+        requireNotNull(videoSurfaceRoot).scaleX = scale
+        requireNotNull(videoSurfaceRoot).scaleY = scale
     }
 
-    protected open fun setAspect(aspectRatio: Float) {
+    protected open fun updateAspect(aspectRatio: Float) {
         this.aspectRatio = aspectRatio
-        videoSurfaceRoot!!.setAspectRatio(calculateAspectRatio())
+        requireNotNull(videoSurfaceRoot).setAspectRatio(calculateAspectRatio())
     }
 
-    protected open fun setRotation(angle: Int) {
-        val surfaceRoot = videoSurfaceRoot!!
+    protected open fun updateRotation(angle: Int) {
+        val surfaceRoot = requireNotNull(videoSurfaceRoot)
         if (Helpers.floatEquals(surfaceRoot.rotation, angle.toFloat()) || (videoSurfaceWrapper == null && !isComposeSurface())) {
             return
         }
@@ -203,18 +203,18 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
             // HDR/DV stays on the direct SurfaceView path: don't replace it with a TextureView
             surfaceRoot.rotation = angle.toFloat()
         } else {
-            surfaceRoot.removeView(videoSurfaceWrapper!!.getSurfaceView())
+            surfaceRoot.removeView(requireNotNull(videoSurfaceWrapper).surfaceView)
             videoSurfaceWrapper = TextureViewWrapper(requireContext(), view as ViewGroup)
-            surfaceRoot.addView(videoSurfaceWrapper!!.getSurfaceView(), 0)
+            surfaceRoot.addView(requireNotNull(videoSurfaceWrapper).surfaceView, 0)
             surfaceRoot.rotation = angle.toFloat()
 
             (this as PlayerEngine).restartEngine()
         }
     }
 
-    protected open fun setFlipEnabled(enabled: Boolean) {
+    protected open fun updateFlipEnabled(enabled: Boolean) {
         val scaleX = if (enabled) -1f else 1f
-        val surfaceRoot = videoSurfaceRoot!!
+        val surfaceRoot = requireNotNull(videoSurfaceRoot)
 
         if (Helpers.floatEquals(surfaceRoot.scaleX, scaleX) || (videoSurfaceWrapper == null && !isComposeSurface())) {
             return
@@ -231,9 +231,9 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
             // HDR/DV stays on the direct SurfaceView path: don't replace it with a TextureView
             surfaceRoot.scaleX = scaleX
         } else {
-            surfaceRoot.removeView(videoSurfaceWrapper!!.getSurfaceView())
+            surfaceRoot.removeView(requireNotNull(videoSurfaceWrapper).surfaceView)
             videoSurfaceWrapper = TextureViewWrapper(requireContext(), view as ViewGroup)
-            surfaceRoot.addView(videoSurfaceWrapper!!.getSurfaceView(), 0)
+            surfaceRoot.addView(requireNotNull(videoSurfaceWrapper).surfaceView, 0)
             surfaceRoot.scaleX = scaleX
 
             (this as PlayerEngine).restartEngine()
@@ -246,7 +246,7 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
             return
         }
 
-        val surfaceRoot = videoSurfaceRoot!!
+        val surfaceRoot = requireNotNull(videoSurfaceRoot)
 
         if (surfaceRoot.width == 0 || surfaceRoot.height == 0) {
             return
@@ -268,7 +268,7 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
         }
 
         // https://stackoverflow.com/questions/52196362/how-resize-textureview-to-fullscreen-when-rotation-90
-        val textureView = wrapper.getSurfaceView()
+        val textureView = wrapper.surfaceView
         val params = textureView.layoutParams as FrameLayout.LayoutParams
         params.width = width
         params.height = height
@@ -276,12 +276,12 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
         textureView.layoutParams = params
     }
 
-    protected open fun setPixelRatio(pixelRatio: Float) {
+    protected open fun updatePixelRatio(pixelRatio: Float) {
         this.pixelRatio = pixelRatio
     }
 
-    protected open fun setGravity(gravity: Int) {
-        ViewUtil.setGravity(videoSurfaceRoot, gravity)
+    protected open fun updateGravity(gravity: Int) {
+        ViewUtil.updateGravity(videoSurfaceRoot, gravity)
 
         scaleSubtitles(gravity)
     }
@@ -297,21 +297,21 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
     }
 
     private fun scaleSubtitles(width: Int, padding: Int, gravity: Int) {
-        ViewUtil.setWidth(leanbackSubtitles, width)
+        ViewUtil.updateWidth(leanbackSubtitles, width)
         ViewUtil.setPadding(leanbackSubtitles, padding)
-        ViewUtil.setGravity(leanbackSubtitles, gravity)
+        ViewUtil.updateGravity(leanbackSubtitles, gravity)
     }
 
     private fun scaleSubsWidth(): Int {
-        val parent = leanbackSubtitles!!.parent as View
+        val parent = requireNotNull(leanbackSubtitles).parent as View
         return parent.width / 100 * calculateZoom()
     }
 
     private fun scaleSubsPadding(): Int = subtitlesPadding / 100 * calculateZoom()
 
     private fun calculateZoom(): Int {
-        val parent = leanbackSubtitles!!.parent as View
-        val widthRatio = videoSurfaceRoot!!.width * 100 / parent.width
+        val parent = requireNotNull(leanbackSubtitles).parent as View
+        val widthRatio = requireNotNull(videoSurfaceRoot).width * 100 / parent.width
         return zoomPercents * widthRatio / 100
     }
 

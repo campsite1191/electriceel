@@ -29,7 +29,7 @@ class PoTokenApiTest {
 
     @Test
     fun testGetChallenge() {
-        val result = getChallenge()
+        val result = challengeValue
 
         assertNotNull("Private script not null", result?.interpreterJavascript?.privateDoNotAccessOrElseSafeScriptWrappedValue)
 
@@ -39,7 +39,7 @@ class PoTokenApiTest {
     @Ignore("Not fixed yet")
     @Test
     fun testGetPoToken() {
-        val result = getChallenge()
+        val result = challengeValue
 
         val poToken = PoToken()
 
@@ -48,7 +48,7 @@ class PoTokenApiTest {
                 result?.interpreterJavascript?.privateDoNotAccessOrElseSafeScriptWrappedValue,
                 result?.program,
                 result?.globalName,
-                getConfig()
+                config
             )
         )
 
@@ -62,14 +62,14 @@ class PoTokenApiTest {
         assertEquals("Toking is short", 28, token.length)
     }
 
-    private fun getChallenge(): Challenge.Result? {
+    private val challengeValue: Challenge.Result? get() {
         val challenge = Challenge()
 
-        val result = challenge.create(getConfig())
+        val result = challenge.create(config)
         return result
     }
 
-    private fun getConfig() = BotGuardConfig(RetrofitHelper.create(PoTokenApi::class.java), requestKey = requestKey, identifier = visitorData)
+    private val config get() = BotGuardConfig(RetrofitHelper.create(PoTokenApi::class.java), requestKey = requestKey, identifier = visitorData)
 
     private fun evaluate(scriptContent: String?, program: String?) {
         val script = listOf(
@@ -78,7 +78,7 @@ class PoTokenApiTest {
             "var vm = trayride; vm.a('$program', () => {}, true, undefined, () => {}).toString();"
         )
 
-        val result = V8Runtime.instance().evaluate(script.joinToString(""))
+        val result = V8Runtime.instance.evaluate(script.joinToString(""))
 
         assertNotNull(result)
     }

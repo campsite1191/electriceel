@@ -28,38 +28,38 @@ class PlaybackControlsRow(val item: Any? = null) {
      * Base class for an action with several states, such as play/pause.
      */
     open class MultiAction(id: Int) : Action(id) {
-        private var mDrawables: Array<Drawable?>? = null
-        private var mLabels: Array<String?>? = null
-        private var mSecondaryLabels: Array<String?>? = null
+        private var drawablesValue: Array<Drawable?>? = null
+        private var labelsValue: Array<String?>? = null
+        private var secondaryLabels: Array<String?>? = null
 
         var index: Int = 0
             set(value) {
                 field = value
-                mDrawables?.let { icon = it.getOrNull(value) }
-                mLabels?.let { label1 = it.getOrNull(value) }
-                mSecondaryLabels?.let { label2 = it.getOrNull(value) }
+                drawablesValue?.let { icon = it.getOrNull(value) }
+                labelsValue?.let { label1 = it.getOrNull(value) }
+                secondaryLabels?.let { label2 = it.getOrNull(value) }
             }
 
-        fun setDrawables(drawables: Array<Drawable?>) {
-            mDrawables = drawables
+        fun updateDrawables(drawables: Array<Drawable?>) {
+            drawablesValue = drawables
             index = 0
         }
 
-        fun setLabels(labels: Array<String?>) {
-            mLabels = labels
+        fun updateLabels(labels: Array<String?>) {
+            labelsValue = labels
             index = 0
         }
 
-        fun setSecondaryLabels(labels: Array<String?>) {
-            mSecondaryLabels = labels
+        fun updateSecondaryLabels(labels: Array<String?>) {
+            secondaryLabels = labels
             index = 0
         }
 
-        fun getDrawable(index: Int): Drawable? = mDrawables?.getOrNull(index)
+        fun getDrawable(index: Int): Drawable? = drawablesValue?.getOrNull(index)
 
-        fun getLabel(index: Int): String? = mLabels?.getOrNull(index)
+        fun getLabel(index: Int): String? = labelsValue?.getOrNull(index)
 
-        fun getSecondaryLabel(index: Int): String? = mSecondaryLabels?.getOrNull(index)
+        fun getSecondaryLabel(index: Int): String? = secondaryLabels?.getOrNull(index)
     }
 
     /**
@@ -110,8 +110,8 @@ class PlaybackControlsRow(val item: Any? = null) {
     }
 
     var imageDrawable: Drawable? = null
-    var primaryActionsAdapter: ArrayObjectAdapter? = null
-    var secondaryActionsAdapter: ArrayObjectAdapter? = null
+    var primaryActionsAdapter: MutableList<Any>? = null
+    var secondaryActionsAdapter: MutableList<Any>? = null
 
     var duration: Long = 0
         set(value) {
@@ -139,20 +139,11 @@ class PlaybackControlsRow(val item: Any? = null) {
 
     private var listener: OnPlaybackProgressCallback? = null
 
-    fun setOnPlaybackProgressChangedListener(listener: OnPlaybackProgressCallback?) {
+    fun updateOnPlaybackProgressChangedListener(listener: OnPlaybackProgressCallback?) {
         this.listener = listener
     }
 
-    fun getActionForKeyCode(adapter: ArrayObjectAdapter?, keyCode: Int): Action? {
-        adapter ?: return null
-        for (i in 0 until adapter.size()) {
-            val action = adapter.get(i) as? Action ?: continue
-            if (action.respondsToKeyCode(keyCode)) {
-                return action
-            }
-        }
-        return null
-    }
+    fun getActionForKeyCode(adapter: MutableList<Any>?, keyCode: Int): Action? = adapter?.filterIsInstance<Action>()?.firstOrNull { it.respondsToKeyCode(keyCode) }
 
     fun getActionForKeyCode(keyCode: Int): Action? = getActionForKeyCode(primaryActionsAdapter, keyCode) ?: getActionForKeyCode(secondaryActionsAdapter, keyCode)
 }

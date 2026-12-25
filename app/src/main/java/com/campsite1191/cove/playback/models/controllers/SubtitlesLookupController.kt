@@ -4,7 +4,6 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.media.youtubeapi.videoinfo.VideoInfoService
@@ -28,41 +27,41 @@ import kotlinx.coroutines.flow.Flow
  * (e.g. the error fixer's reloads) take them at once, with no request.
  */
 open class SubtitlesLookupController : BasePlayerController() {
-    private val mBusyState = BusyState()
-    private var mVideoId: String? = null
+    private val busyStateValue = BusyState()
+    private var videoIdValue: String? = null
 
     /**
      * Of mVideoId, VISIONOS's: null while not known (not asked yet, asked, or the request failed), empty for none
      */
-    private var mFound: List<MediaSubtitle>? = null
+    private var foundValue: List<MediaSubtitle>? = null
 
     /**
      * When mFound came, elapsed realtime
      */
-    private var mFoundMs = 0L
+    private var foundMsValue = 0L
 
     /**
      * The load of the video running was given mFound (see onFormatInfo): the spinner till the player has them (see onVideoLoaded)
      */
-    private var mIsLoadPending = false
+    private var isLoadPending = false
 
     /**
      * The load running has loaded (see onVideoLoaded): its position is in place (see VideoStateController#onVideoLoaded)
      */
-    private var mIsLoaded = false
+    private var isLoaded = false
 
     /**
      * Found before the load running had loaded: it's loaded again with them once it has (see onVideoLoaded). A reload before that
      * kept the position the player had before the start's own (UyZ2OXwtpI0&t=10 went on from 0:05, its answer came 0.44 s in).
      */
-    private var mIsReloadDue = false
-    private var mLookupAction: Job? = null
+    private var isReloadDue = false
+    private var lookupAction: Job? = null
 
     /**
      * On while it isn't known yet whether the video has subtitles its client's answer left out: "Subtitles disabled" is tentative
      * (see PlayerUIController#onSubtitleLongClicked). One for every video: off while none is looked for.
      */
-    fun getBusyState(): BusyState = mBusyState
+    val busyState: BusyState get() = busyStateValue
 
     /**
      * Call before the player opens the video: the subtitles found before are put in its format info, or asked for
@@ -70,48 +69,48 @@ open class SubtitlesLookupController : BasePlayerController() {
      * @param client the name of the client the formats came from (see VideoLoaderController#getClientName), null when not known
      */
     fun onFormatInfo(video: Video, formatInfo: MediaItemFormatInfo, client: String?) {
-        if (!Helpers.equals(mVideoId, video.videoId)) {
+        if (!Helpers.equals(videoIdValue, video.videoId)) {
             reset(video.videoId)
         }
 
-        mIsLoadPending = false
-        mIsLoaded = false
+        isLoadPending = false
+        isLoaded = false
         // This load takes the ones found, if any (see below)
-        mIsReloadDue = false
+        isReloadDue = false
 
         // Put in by a load before (the format info cached is fetched again, see FormatInfoWrapper): looked at as its client gave it
-        if (mFound != null && formatInfo.subtitles === mFound) {
-            formatInfo.setSubtitles(null)
+        if (foundValue != null && formatInfo.subtitles === foundValue) {
+            formatInfo.updateSubtitles(null)
         }
 
         if (!isLookupNeeded(formatInfo, client)) {
             // Its client's answer has them (e.g. VISIONOS's own), or there's no video to show them with
-            Coroutines.disposeActions(mLookupAction)
-            mBusyState.setBusy(false)
+            Coroutines.disposeActions(lookupAction)
+            busyStateValue.updateBusy(false)
             return
         }
 
-        if (mFound != null && !isFresh(mFoundMs, SystemClock.elapsedRealtime())) {
-            mFound = null
+        if (foundValue != null && !isFresh(foundMsValue, SystemClock.elapsedRealtime())) {
+            foundValue = null
         }
 
-        val found = mFound
+        val found = foundValue
 
         if (found != null) {
             if (found.isNotEmpty()) {
-                formatInfo.setSubtitles(found)
-                mIsLoadPending = true
+                formatInfo.updateSubtitles(found)
+                isLoadPending = true
             }
 
-            mBusyState.setBusy(mIsLoadPending)
+            busyStateValue.updateBusy(isLoadPending)
             return
         }
 
         // Before it's asked: an answer that's there at once (e.g. cached) turns it off
-        mBusyState.setBusy(true)
+        busyStateValue.updateBusy(true)
 
         // Still asking (e.g. the error fixer reloaded the video meanwhile): its answer serves this load
-        if (!Coroutines.isAnyActionRunning(mLookupAction)) {
+        if (!Coroutines.isAnyActionRunning(lookupAction)) {
             lookUp(video.videoId)
         }
     }
@@ -122,55 +121,55 @@ open class SubtitlesLookupController : BasePlayerController() {
         }
 
         // Another video: the spinner isn't left on in its lists till its formats come
-        if (!Helpers.equals(item.videoId, mVideoId)) {
+        if (!Helpers.equals(item.videoId, videoIdValue)) {
             reset(null)
             return
         }
 
         // The same video loaded again (e.g. the error fixer's reload): subtitles found meanwhile are its load's (see onFormatInfo),
         // not a reload of their own
-        mIsLoaded = false
+        isLoaded = false
     }
 
     override fun onVideoLoaded(item: Video?) {
-        if (item == null || !Helpers.equals(item.videoId, mVideoId)) {
+        if (item == null || !Helpers.equals(item.videoId, videoIdValue)) {
             return
         }
 
-        mIsLoaded = true
+        isLoaded = true
 
-        if (mIsReloadDue) {
-            mIsReloadDue = false
+        if (isReloadDue) {
+            isReloadDue = false
 
             if (!reloadVideo()) {
-                mBusyState.setBusy(false)
+                busyStateValue.updateBusy(false)
             }
 
             return
         }
 
-        if (!mIsLoadPending) {
+        if (!isLoadPending) {
             return
         }
 
-        mIsLoadPending = false
-        mBusyState.setBusy(false)
+        isLoadPending = false
+        busyStateValue.updateBusy(false)
         notifySubtitlesFound()
     }
 
     override fun onEngineReleased() {
         // The video's next load asks again, unless they're known by then
-        Coroutines.disposeActions(mLookupAction)
-        mIsLoadPending = false
-        mIsLoaded = false
-        mIsReloadDue = false
-        mBusyState.setBusy(false)
+        Coroutines.disposeActions(lookupAction)
+        isLoadPending = false
+        isLoaded = false
+        isReloadDue = false
+        busyStateValue.updateBusy(false)
     }
 
     private fun lookUp(videoId: String?) {
         Log.d(TAG, String.format("%s: no captions in the answer, asking %s", videoId, SUBTITLES_CLIENT_NAME))
 
-        mLookupAction = getSubtitlesObserve(videoId)
+        lookupAction = getSubtitlesObserve(videoId)
             .subscribe(
                 { subtitles -> onLookupDone(videoId, subtitles) },
                 { error ->
@@ -184,30 +183,30 @@ open class SubtitlesLookupController : BasePlayerController() {
      * @param subtitles null when the request failed: not kept, the video's next load asks again
      */
     private fun onLookupDone(videoId: String?, subtitles: List<MediaSubtitle>?) {
-        if (!Helpers.equals(videoId, mVideoId)) {
+        if (!Helpers.equals(videoId, videoIdValue)) {
             return
         }
 
         if (subtitles == null) {
-            mBusyState.setBusy(false)
+            busyStateValue.updateBusy(false)
             return
         }
 
-        mFound = subtitles
-        mFoundMs = SystemClock.elapsedRealtime()
+        foundValue = subtitles
+        foundMsValue = SystemClock.elapsedRealtime()
         Log.d(TAG, String.format("%s: %s subtitles from %s", videoId, subtitles.size, SUBTITLES_CLIENT_NAME))
 
         if (subtitles.isEmpty()) {
-            mBusyState.setBusy(false)
+            busyStateValue.updateBusy(false)
             return
         }
 
         // The player has the tracks of the source it opened: one with them is opened where the video is (see onFormatInfo), once
         // the load running has its position
-        if (!mIsLoaded) {
-            mIsReloadDue = true
+        if (!isLoaded) {
+            isReloadDue = true
         } else if (!reloadVideo()) {
-            mBusyState.setBusy(false)
+            busyStateValue.updateBusy(false)
         }
     }
 
@@ -215,7 +214,7 @@ open class SubtitlesLookupController : BasePlayerController() {
      * VISIONOS's subtitles of the video (see MediaItemService#getSubtitlesObserve)
      */
     @VisibleForTesting
-    protected open fun getSubtitlesObserve(videoId: String?): Flow<List<MediaSubtitle>> = getMediaItemService().getSubtitlesObserve(videoId)
+    protected open fun getSubtitlesObserve(videoId: String?): Flow<List<MediaSubtitle>> = mediaItemService.getSubtitlesObserve(videoId)
 
     /**
      * The video loaded again, with the subtitles found (see onFormatInfo)
@@ -226,7 +225,7 @@ open class SubtitlesLookupController : BasePlayerController() {
     protected open fun reloadVideo(): Boolean {
         val loader = getController(VideoLoaderController::class.java)
 
-        if (loader == null || getPlayer() == null) {
+        if (loader == null || playerProp == null) {
             return false
         }
 
@@ -248,14 +247,14 @@ open class SubtitlesLookupController : BasePlayerController() {
     }
 
     private fun reset(videoId: String?) {
-        Coroutines.disposeActions(mLookupAction)
-        mVideoId = videoId
-        mFound = null
-        mFoundMs = 0
-        mIsLoadPending = false
-        mIsLoaded = false
-        mIsReloadDue = false
-        mBusyState.setBusy(false)
+        Coroutines.disposeActions(lookupAction)
+        videoIdValue = videoId
+        foundValue = null
+        foundMsValue = 0
+        isLoadPending = false
+        isLoaded = false
+        isReloadDue = false
+        busyStateValue.updateBusy(false)
     }
 
     companion object {

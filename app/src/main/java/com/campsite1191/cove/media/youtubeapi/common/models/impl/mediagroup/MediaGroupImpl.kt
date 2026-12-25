@@ -14,18 +14,18 @@ import com.campsite1191.cove.media.youtubeapi.browse.gen.RichSectionRenderer
 import com.campsite1191.cove.media.youtubeapi.browse.gen.Shelf
 import com.campsite1191.cove.media.youtubeapi.browse.gen.ShelfListWrapper
 import com.campsite1191.cove.media.youtubeapi.browse.gen.TabRenderer
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getCollapsibleSubs
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getFirstSubs
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getLiveItems
+import com.campsite1191.cove.media.youtubeapi.browse.gen.collapsibleSubs
+import com.campsite1191.cove.media.youtubeapi.browse.gen.firstSubs
+import com.campsite1191.cove.media.youtubeapi.browse.gen.liveItems
 import com.campsite1191.cove.media.youtubeapi.browse.gen.getPastLiveItems
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getSubscribedChannelId
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getThumbnails
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getTitle
+import com.campsite1191.cove.media.youtubeapi.browse.gen.subscribedChannelId
+import com.campsite1191.cove.media.youtubeapi.browse.gen.thumbnailsProp
+import com.campsite1191.cove.media.youtubeapi.browse.gen.titleProp
 import com.campsite1191.cove.media.youtubeapi.browse.gen.hasNewContent
 import com.campsite1191.cove.media.youtubeapi.browse.gen.isRecommended
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getBrowseId
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getParams
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.browseId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.paramsProp
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLive
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.GuideMediaItem
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.HomeFeedbackMediaItem
@@ -33,15 +33,15 @@ import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.Notif
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.TabMediaItem
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.WrapperMediaItem
 import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResultContinuation
-import com.campsite1191.cove.media.youtubeapi.next.gen.getContinuationToken
-import com.campsite1191.cove.media.youtubeapi.next.gen.getItems
-import com.campsite1191.cove.media.youtubeapi.next.gen.getRowKind
-import com.campsite1191.cove.media.youtubeapi.next.gen.getShelves
-import com.campsite1191.cove.media.youtubeapi.next.gen.getTopic
+import com.campsite1191.cove.media.youtubeapi.next.gen.continuationToken
+import com.campsite1191.cove.media.youtubeapi.next.gen.items
+import com.campsite1191.cove.media.youtubeapi.next.gen.rowKind
+import com.campsite1191.cove.media.youtubeapi.next.gen.shelves
+import com.campsite1191.cove.media.youtubeapi.next.gen.topic
 import com.campsite1191.cove.media.youtubeapi.next.gen.isChannelRow
 import com.campsite1191.cove.media.youtubeapi.next.gen.isSearchTopicRow
 import com.campsite1191.cove.media.youtubeapi.notifications.gen.NotificationsResult
-import com.campsite1191.cove.media.youtubeapi.notifications.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.notifications.gen.items
 import com.campsite1191.cove.media.youtubeapi.search.gen.SearchSection
 
 /**
@@ -52,9 +52,9 @@ internal data class BrowseMediaGroup(
     private val options: MediaGroupOptions,
     private val liveResult: BrowseResult? = null
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?> = listOfNotNull(liveResult?.getLiveItems(), browseResult.getItems()).flatten()
-    override fun getNextPageKeyInt(): String? = browseResult.getContinuationToken()
-    override fun getTitleInt(): String? = browseResult.getTitle()
+    override val itemWrappersInt: List<ItemWrapper?> get() = listOfNotNull(liveResult?.liveItems, browseResult.items).flatten()
+    override val nextPageKeyInt: String? get() = browseResult.continuationToken
+    override val titleInt: String? get() = browseResult.titleProp
 }
 
 /**
@@ -67,9 +67,9 @@ internal data class BrowseMediaGroupTV(
     private val overrideKey: String? = null,
     private val isLiveFirst: Boolean = true
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = overrideItems?.let { items -> if (isLiveFirst) items.sortedByDescending { it?.isLive() ?: false } else items } ?: browseResult.getItems()
-    override fun getNextPageKeyInt(): String? = if (overrideItems != null) overrideKey else browseResult.getContinuationToken()
-    override fun getTitleInt(): String? = null
+    override val itemWrappersInt: List<ItemWrapper?>? get() = overrideItems?.let { items -> if (isLiveFirst) items.sortedByDescending { it?.isLive() ?: false } else items } ?: browseResult.items
+    override val nextPageKeyInt: String? get() = if (overrideItems != null) overrideKey else browseResult.continuationToken
+    override val titleInt: String? get() = null
 }
 
 /**
@@ -79,27 +79,27 @@ internal data class ItemsMediaGroup(
     private val items: List<ItemWrapper?>,
     private val options: MediaGroupOptions
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?> = items
-    override fun getNextPageKeyInt(): String? = null
-    override fun getTitleInt(): String? = null
+    override val itemWrappersInt: List<ItemWrapper?> get() = items
+    override val nextPageKeyInt: String? get() = null
+    override val titleInt: String? get() = null
 }
 
 internal data class LiveMediaGroup(
     private val liveResult: BrowseResult,
     private val options: MediaGroupOptions
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?> = listOfNotNull(liveResult.getLiveItems(), liveResult.getPastLiveItems()).flatten()
-    override fun getNextPageKeyInt(): String? = null
-    override fun getTitleInt(): String? = liveResult.getTitle()
+    override val itemWrappersInt: List<ItemWrapper?> get() = listOfNotNull(liveResult.liveItems, liveResult.getPastLiveItems()).flatten()
+    override val nextPageKeyInt: String? get() = null
+    override val titleInt: String? get() = liveResult.titleProp
 }
 
 internal data class ContinuationMediaGroup(
     private val continuationResult: ContinuationResult,
     private val options: MediaGroupOptions
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = continuationResult.getItems()
-    override fun getNextPageKeyInt(): String? = continuationResult.getContinuationToken()
-    override fun getTitleInt(): String? = null
+    override val itemWrappersInt: List<ItemWrapper?>? get() = continuationResult.items
+    override val nextPageKeyInt: String? get() = continuationResult.continuationToken
+    override val titleInt: String? get() = null
 }
 
 internal data class WatchNexContinuationMediaGroup(
@@ -108,32 +108,32 @@ internal data class WatchNexContinuationMediaGroup(
     private val overrideItems: List<ItemWrapper?>? = null,
     private val overrideKey: String? = null
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = overrideItems?.sortedByDescending { it?.isLive() ?: false } ?: continuation.getItems() ?: getLastShelf()?.getItems()
-    override fun getNextPageKeyInt(): String? = if (overrideItems != null) overrideKey else continuation.getContinuationToken() ?: getLastShelf()?.getContinuationToken()
-    override fun getTitleInt(): String? = null
-    private fun getLastShelf() = continuation.getShelves()?.lastOrNull() // Get main content of Channels section and skip SHORTS
+    override val itemWrappersInt: List<ItemWrapper?>? get() = overrideItems?.sortedByDescending { it?.isLive() ?: false } ?: continuation.items ?: lastShelf?.items
+    override val nextPageKeyInt: String? get() = if (overrideItems != null) overrideKey else continuation.continuationToken ?: lastShelf?.continuationToken
+    override val titleInt: String? get() = null
+    private val lastShelf get() = continuation.shelves?.lastOrNull() // Get main content of Channels section and skip SHORTS
 }
 
 internal data class RichSectionMediaGroup(
     private val richSectionRenderer: RichSectionRenderer,
     private val options: MediaGroupOptions
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = richSectionRenderer.getItems()
-    override fun getNextPageKeyInt(): String? = richSectionRenderer.getContinuationToken()
-    override fun getTitleInt(): String? = richSectionRenderer.getTitle()
+    override val itemWrappersInt: List<ItemWrapper?>? get() = richSectionRenderer.items
+    override val nextPageKeyInt: String? get() = richSectionRenderer.continuationToken
+    override val titleInt: String? get() = richSectionRenderer.titleProp
 }
 
 internal data class ShelfSectionMediaGroup(
     private val shelf: Shelf,
     private val options: MediaGroupOptions
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = shelf.getItems()
-    override fun getNextPageKeyInt(): String? = shelf.getContinuationToken()
-    override fun getTitleInt(): String? = shelf.getTitle()
-    override fun getTopicInt(): Int = shelf.shelfRenderer?.getTopic() ?: MediaGroup.TOPIC_NONE
+    override val itemWrappersInt: List<ItemWrapper?>? get() = shelf.items
+    override val nextPageKeyInt: String? get() = shelf.continuationToken
+    override val titleInt: String? get() = shelf.titleProp
+    override val topicInt: Int get() = shelf.shelfRenderer?.topic ?: MediaGroup.TOPIC_NONE
     override fun isChannelRowInt(): Boolean = shelf.shelfRenderer?.isChannelRow() ?: false
     override fun isSearchTopicRowInt(): Boolean = shelf.shelfRenderer?.isSearchTopicRow() ?: false
-    override fun getRowKindInt(): Int = shelf.shelfRenderer?.getRowKind() ?: MediaGroup.ROW_KIND_NONE
+    override val rowKindInt: Int get() = shelf.shelfRenderer?.rowKind ?: MediaGroup.ROW_KIND_NONE
 }
 
 internal data class ItemSectionMediaGroup(
@@ -142,31 +142,31 @@ internal data class ItemSectionMediaGroup(
 ) : BaseMediaGroup(options) {
     // Fix row continuation (no next key but has channel) by reporting empty content (will be continued as a chip). Example https://www.youtube.com/@hdtvtest
     private val fixContinuation = nextPageKey == null && channelId != null
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = if (fixContinuation) null else itemSectionRenderer.getItems()
-    override fun getNextPageKeyInt(): String? = if (fixContinuation) null else itemSectionRenderer.getContinuationToken()
-    override fun getTitleInt(): String? = itemSectionRenderer.getTitle()
-    override fun getChannelIdInt(): String? = itemSectionRenderer.getBrowseId()
-    override fun getParamsInt(): String? = itemSectionRenderer.getParams()
+    override val itemWrappersInt: List<ItemWrapper?>? get() = if (fixContinuation) null else itemSectionRenderer.items
+    override val nextPageKeyInt: String? get() = if (fixContinuation) null else itemSectionRenderer.continuationToken
+    override val titleInt: String? get() = itemSectionRenderer.titleProp
+    override val channelIdInt: String? get() = itemSectionRenderer.browseId
+    override val paramsInt: String? get() = itemSectionRenderer.paramsProp
 }
 
 internal data class TabMediaGroup(
     private val tabRenderer: TabRenderer,
     private val options: MediaGroupOptions
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = tabRenderer.getItems()
-    override fun getNextPageKeyInt(): String? = tabRenderer.getContinuationToken()
-    override fun getTitleInt(): String? = tabRenderer.getTitle()
-    override fun getChannelIdInt(): String? = tabRenderer.endpoint?.getBrowseId()
-    override fun getParamsInt(): String? = tabRenderer.endpoint?.getParams()
+    override val itemWrappersInt: List<ItemWrapper?>? get() = tabRenderer.items
+    override val nextPageKeyInt: String? get() = tabRenderer.continuationToken
+    override val titleInt: String? get() = tabRenderer.titleProp
+    override val channelIdInt: String? get() = tabRenderer.endpoint?.browseId
+    override val paramsInt: String? get() = tabRenderer.endpoint?.paramsProp
 }
 
 internal data class KidsSectionMediaGroup(
     private val anchoredSectionRenderer: AnchoredSectionRenderer,
     private val options: MediaGroupOptions
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = anchoredSectionRenderer.getItems()
-    override fun getNextPageKeyInt(): String? = null
-    override fun getTitleInt(): String? = anchoredSectionRenderer.getTitle()
+    override val itemWrappersInt: List<ItemWrapper?>? get() = anchoredSectionRenderer.items
+    override val nextPageKeyInt: String? get() = null
+    override val titleInt: String? get() = anchoredSectionRenderer.titleProp
 
     /**
      * The tiles of Kids have no feedback. "Not interested" by the Home one takes the video out of Recommended at once, while the
@@ -179,9 +179,9 @@ internal data class ChipMediaGroup(
     private val chipItemWrapper: ChipItemWrapper,
     private val options: MediaGroupOptions
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = null
-    override fun getNextPageKeyInt(): String? = chipItemWrapper.getContinuationToken()
-    override fun getTitleInt(): String? = chipItemWrapper.getTitle()
+    override val itemWrappersInt: List<ItemWrapper?>? get() = null
+    override val nextPageKeyInt: String? get() = chipItemWrapper.continuationToken
+    override val titleInt: String? get() = chipItemWrapper.titleProp
 }
 
 internal const val SORT_DEFAULT: Int = 0
@@ -193,17 +193,17 @@ internal data class GuideMediaGroup(
     private val options: MediaGroupOptions,
     private val sort: Int = SORT_DEFAULT
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = null
-    override fun getNextPageKeyInt(): String? = null
-    override fun getTitleInt(): String? = null
+    override val itemWrappersInt: List<ItemWrapper?>? get() = null
+    override val nextPageKeyInt: String? get() = null
+    override val titleInt: String? get() = null
     override val mediaItemList by lazy {
         val result = mutableListOf<MediaItem>()
 
-        guideResult.getFirstSubs()?.forEach {
+        guideResult.firstSubs?.forEach {
             it?.let { if (it.thumbnail != null) result.add(GuideMediaItem(it)) } // exclude 'special' items
         }
 
-        guideResult.getCollapsibleSubs()?.forEach {
+        guideResult.collapsibleSubs?.forEach {
             it?.let { if (it.thumbnail != null) result.add(GuideMediaItem(it)) } // exclude 'special' items
         }
 
@@ -220,9 +220,9 @@ internal data class ChannelListMediaGroup(
     // See TabMediaItem
     private val withChannelIds: Boolean = false
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = null
-    override fun getNextPageKeyInt(): String? = null
-    override fun getTitleInt(): String? = null
+    override val itemWrappersInt: List<ItemWrapper?>? get() = null
+    override val nextPageKeyInt: String? get() = null
+    override val titleInt: String? get() = null
     override val mediaItemList by lazy {
         val result = mutableListOf<MediaItem>()
 
@@ -230,13 +230,13 @@ internal data class ChannelListMediaGroup(
 
         tabs.forEach {
             // Not a channel: All subscriptions, the "A-Z" divider before the channels by name
-            if (it.getThumbnails() == null) {
+            if (it.thumbnailsProp == null) {
                 return@forEach
             }
 
             // The recent channels are listed again among the ones by name. Every tab opens the Subscriptions (FEsubscriptions):
             // the channel id in its params tells them apart, else the name.
-            val key = it.getSubscribedChannelId() ?: it.title
+            val key = it.subscribedChannelId ?: it.title
 
             if (key != null && !added.add(key)) {
                 return@forEach
@@ -260,11 +260,11 @@ internal data class RecommendedMediaGroup(
     private val guideItem: GuideItem,
     private val options: MediaGroupOptions
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = null
-    override fun getNextPageKeyInt(): String? = null
-    override fun getTitleInt(): String? = guideItem.getTitle()
-    override fun getChannelIdInt(): String? = guideItem.getBrowseId()
-    override fun getParamsInt(): String? = guideItem.getParams()
+    override val itemWrappersInt: List<ItemWrapper?>? get() = null
+    override val nextPageKeyInt: String? get() = null
+    override val titleInt: String? get() = guideItem.titleProp
+    override val channelIdInt: String? get() = guideItem.browseId
+    override val paramsInt: String? get() = guideItem.paramsProp
 }
 
 internal data class ShortsMediaGroup(
@@ -272,27 +272,27 @@ internal data class ShortsMediaGroup(
     private val continuation: String? = null,
     private val options: MediaGroupOptions
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = null
-    override fun getNextPageKeyInt(): String? = continuation
-    override fun getTitleInt(): String? = null
+    override val itemWrappersInt: List<ItemWrapper?>? get() = null
+    override val nextPageKeyInt: String? get() = continuation
+    override val titleInt: String? get() = null
     override val mediaItemList = items
 }
 
 internal data class NotificationsMediaGroup(
     private val result: NotificationsResult
 ) : BaseMediaGroup(MediaGroupOptions.create(groupType = MediaGroup.TYPE_NOTIFICATIONS)) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = null
-    override fun getNextPageKeyInt(): String? = null
-    override fun getTitleInt(): String? = null
-    override val mediaItemList by lazy { result.getItems()?.mapNotNull { it?.let { NotificationMediaItem(it) } } }
+    override val itemWrappersInt: List<ItemWrapper?>? get() = null
+    override val nextPageKeyInt: String? get() = null
+    override val titleInt: String? get() = null
+    override val mediaItemList by lazy { result.items?.mapNotNull { it?.let { NotificationMediaItem(it) } } }
 }
 
 internal data class SubscribedShortsMediaGroup(
     private val items: List<ItemWrapper?>
 ) : BaseMediaGroup(MediaGroupOptions.create(groupType = MediaGroup.TYPE_SHORTS)) {
-    override fun getItemWrappersInt(): List<ItemWrapper?> = items
-    override fun getNextPageKeyInt(): String? = null
-    override fun getTitleInt(): String? = null
+    override val itemWrappersInt: List<ItemWrapper?> get() = items
+    override val nextPageKeyInt: String? get() = null
+    override val titleInt: String? get() = null
 }
 
 internal data class EmptyMediaGroup(
@@ -300,9 +300,9 @@ internal data class EmptyMediaGroup(
     private val groupType: Int,
     private val groupTitle: String? = null
 ) : BaseMediaGroup(MediaGroupOptions.create(groupType = groupType)) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = null
-    override fun getNextPageKeyInt(): String = key
-    override fun getTitleInt(): String? = groupTitle
+    override val itemWrappersInt: List<ItemWrapper?>? get() = null
+    override val nextPageKeyInt: String get() = key
+    override val titleInt: String? get() = groupTitle
 }
 
 internal data class MergedMediaGroup(
@@ -311,26 +311,26 @@ internal data class MergedMediaGroup(
     private val live: MediaGroup?
 ) : BaseMediaGroup(options) {
     init {
-        setMediaItems(listOfNotNull(live?.mediaItems, videos?.mediaItems).flatten())
+        updateMediaItems(listOfNotNull(live?.mediaItems, videos?.mediaItems).flatten())
     }
 
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = null
-    override fun getNextPageKeyInt(): String? = videos?.nextPageKey
-    override fun getTitleInt(): String? = videos?.title
+    override val itemWrappersInt: List<ItemWrapper?>? get() = null
+    override val nextPageKeyInt: String? get() = videos?.nextPageKey
+    override val titleInt: String? get() = videos?.title
 }
 
 internal data class SearchSectionMediaGroup(
     private val searchSection: SearchSection
 ) : BaseMediaGroup(MediaGroupOptions.create(groupType = MediaGroup.TYPE_SEARCH)) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = searchSection.itemWrappers
-    override fun getNextPageKeyInt(): String? = searchSection.nextPageKey
-    override fun getTitleInt(): String? = searchSection.title
+    override val itemWrappersInt: List<ItemWrapper?>? get() = searchSection.itemWrappers
+    override val nextPageKeyInt: String? get() = searchSection.nextPageKey
+    override val titleInt: String? get() = searchSection.title
 }
 
 internal data class SearchContinuationMediaGroup(
     private val continuation: WatchNextResultContinuation
 ) : BaseMediaGroup(MediaGroupOptions.create(groupType = MediaGroup.TYPE_SEARCH)) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? = continuation.getItems()
-    override fun getNextPageKeyInt(): String? = continuation.getContinuationToken()
-    override fun getTitleInt(): String? = null
+    override val itemWrappersInt: List<ItemWrapper?>? get() = continuation.items
+    override val nextPageKeyInt: String? get() = continuation.continuationToken
+    override val titleInt: String? get() = null
 }

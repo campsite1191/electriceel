@@ -45,41 +45,41 @@ import javax.inject.Singleton
 @Singleton
 class PlaybackPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mMediaServiceManager: MediaServiceManager,
-    private val mHiddenVideoResolver: HiddenVideoResolver
+    private val mediaServiceManager: MediaServiceManager,
+    private val hiddenVideoResolver: HiddenVideoResolver
 ) : BasePresenter<PlaybackView>(context),
     PlayerEventListener {
-    private val mEventListeners: MutableList<PlayerEventListener> =
+    private val eventListeners: MutableList<PlayerEventListener> =
         object : CopyOnWriteArrayList<PlayerEventListener>() {
             override fun add(listener: PlayerEventListener): Boolean {
-                (listener as BasePlayerController).setMainController(this@PlaybackPresenter)
+                (listener as BasePlayerController).updateMainController(this@PlaybackPresenter)
 
                 return super.add(listener)
             }
         }
-    private var mVideo: WeakReference<Video?>? = null
+    private var videoValue: WeakReference<Video?>? = null
 
     // Fix for using destroyed view
-    private var mPlayer: WeakReference<PlaybackView?> = WeakReference(null)
-    private var mIsEmbedPlayerStarted = false
+    private var playerValue: WeakReference<PlaybackView?> = WeakReference(null)
+    private var isEmbedPlayerStarted = false
 
     init {
         // NOTE: position matters!!!
-        mEventListeners.add(VideoStateController())
-        mEventListeners.add(SuggestionsController(mHiddenVideoResolver))
-        mEventListeners.add(VideoLoaderController())
-        mEventListeners.add(ErrorFixerController())
-        mEventListeners.add(PlayerUIController())
-        mEventListeners.add(SponsorBlockController())
-        mEventListeners.add(CensoredWordsController())
-        mEventListeners.add(EndScreenController())
-        mEventListeners.add(SubtitlesLookupController())
-        mEventListeners.add(SecondSubtitlesController())
-        mEventListeners.add(InfoCardController())
-        mEventListeners.add(AutoFrameRateController())
-        mEventListeners.add(HQDialogController())
-        mEventListeners.add(ChatController())
-        mEventListeners.add(CommentsController())
+        eventListeners.add(VideoStateController())
+        eventListeners.add(SuggestionsController(hiddenVideoResolver))
+        eventListeners.add(VideoLoaderController())
+        eventListeners.add(ErrorFixerController())
+        eventListeners.add(PlayerUIController())
+        eventListeners.add(SponsorBlockController())
+        eventListeners.add(CensoredWordsController())
+        eventListeners.add(EndScreenController())
+        eventListeners.add(SubtitlesLookupController())
+        eventListeners.add(SecondSubtitlesController())
+        eventListeners.add(InfoCardController())
+        eventListeners.add(AutoFrameRateController())
+        eventListeners.add(HQDialogController())
+        eventListeners.add(ChatController())
+        eventListeners.add(CommentsController())
     }
 
     override fun onViewInitialized() {
@@ -105,7 +105,7 @@ class PlaybackPresenter @Inject constructor(
             return
         }
 
-        val video = Video.from(videoId)!!
+        val video = requireNotNull(Video.from(videoId))
         video.finishOnEnded = finishOnEnded
         video.pendingPosMs = timeMs
         video.incognito = incognito
@@ -131,11 +131,11 @@ class PlaybackPresenter @Inject constructor(
 
         onNewVideo(video)
 
-        getViewManager().startView(PlaybackView::class.java)
-        mIsEmbedPlayerStarted = false
+        viewManager.startView(PlaybackView::class.java)
+        isEmbedPlayerStarted = false
     }
 
-    fun getVideo(): Video? = mVideo?.get()
+    val videoProp: Video? get() = videoValue?.get()
 
     fun isRunningInBackground(): Boolean {
         val view = view
@@ -145,17 +145,17 @@ class PlaybackPresenter @Inject constructor(
             view.isEngineBlocked() &&
             // view.getBackgroundMode() != PlayerEngine.BACKGROUND_MODE_DEFAULT &&
             view.isEngineInitialized() &&
-            !getViewManager().isPlayerInForeground() &&
+            !viewManager.isPlayerInForeground() &&
             context is Activity && Utils.checkActivity(context) // Check that activity is not in Finishing state
     }
 
-    fun isOverlayShown(): Boolean = view != null && view!!.isOverlayShown()
+    fun isOverlayShown(): Boolean = view != null && requireNotNull(view).isOverlayShown()
 
-    fun isPlaying(): Boolean = view != null && view!!.isPlaying()
+    fun isPlaying(): Boolean = view != null && requireNotNull(view).isPlaying()
 
-    fun isEngineBlocked(): Boolean = view != null && view!!.isEngineBlocked()
+    fun isEngineBlocked(): Boolean = view != null && requireNotNull(view).isEngineBlocked()
 
-    fun isEngineInitialized(): Boolean = view != null && view!!.isEngineInitialized()
+    fun isEngineInitialized(): Boolean = view != null && requireNotNull(view).isEngineInitialized()
 
     // public int getBackgroundMode() {
     //    return getView() != null ? getView().getBackgroundMode() : -1;
@@ -165,17 +165,17 @@ class PlaybackPresenter @Inject constructor(
         view?.finishReally()
     }
 
-    fun setPosition(timeCode: String?) {
-        setPosition(ServiceHelper.timeTextToMillis(timeCode))
+    fun updatePosition(timeCode: String?) {
+        updatePosition(ServiceHelper.timeTextToMillis(timeCode))
     }
 
-    fun setPosition(positionMs: Long) {
+    fun updatePosition(positionMs: Long) {
         // Check that the user isn't open context menu on suggestion item
         // if (Utils.isPlayerInForeground(getContext()) && getView() != null && !getView().getController().isSuggestionsShown()) {
         val view = view
-        if (getViewManager().isPlayerInForeground() && view != null) {
-            view.setPositionMs(positionMs)
-            view.setPlayWhenReady(true)
+        if (viewManager.isPlayerInForeground() && view != null) {
+            view.updatePositionMs(positionMs)
+            view.updatePlayWhenReady(true)
             view.showOverlay(false)
         } else {
             val video = VideoMenuPresenter.videoHolder.get()
@@ -192,24 +192,24 @@ class PlaybackPresenter @Inject constructor(
         get() = super.view
         set(value) {
             super.view = value
-            mPlayer = WeakReference(value)
+            playerValue = WeakReference(value)
 
             // Fix playing the previous video when switching between embed and fullscreen players.
             // E.g. when the user pressed back on the Channel content screen
-            if (value != null && value.getVideo() != null && mIsEmbedPlayerStarted) {
-                mVideo = WeakReference(value.getVideo())
-                Playlist.instance().add(value.getVideo()) // don't show queue
+            if (value != null && value.videoProp != null && isEmbedPlayerStarted) {
+                videoValue = WeakReference(value.videoProp)
+                Playlist.instance.add(value.videoProp) // don't show queue
             }
         }
 
-    fun getPlayer(): PlaybackView? = mPlayer.get() // return view even if the one is destroyed
+    val playerProp: PlaybackView? get() = playerValue.get() // return view even if the one is destroyed
 
     val activity: Activity?
         get() = context as? Activity
 
     @Suppress("UNCHECKED_CAST")
     fun <T : PlayerEventListener> getController(clazz: Class<T>): T? {
-        for (listener in mEventListeners) {
+        for (listener in eventListeners) {
             if (clazz.isInstance(listener)) {
                 return listener as T
             }
@@ -222,8 +222,8 @@ class PlaybackPresenter @Inject constructor(
 
     override fun onNewVideo(video: Video?) {
         process { listener -> listener.onNewVideo(video) }
-        mVideo = WeakReference(video)
-        mIsEmbedPlayerStarted = true
+        videoValue = WeakReference(video)
+        isEmbedPlayerStarted = true
     }
 
     override fun onFinish() {
@@ -242,10 +242,10 @@ class PlaybackPresenter @Inject constructor(
 
     // Helpers
 
-    private fun chainProcess(processor: ChainProcessor<PlayerEventListener>): Boolean = Utils.chainProcess(mEventListeners, processor)
+    private fun chainProcess(processor: ChainProcessor<PlayerEventListener>): Boolean = Utils.chainProcess(eventListeners, processor)
 
     private fun process(processor: Processor<PlayerEventListener>) {
-        Utils.process(mEventListeners, processor)
+        Utils.process(eventListeners, processor)
     }
 
     // End Helpers
@@ -272,7 +272,7 @@ class PlaybackPresenter @Inject constructor(
         process(ViewEventListener::onViewResumed)
         // Back after a long time, the next video needn't wait for the poToken or the player's data (see
         // MediaServiceManager#warmUpPlaybackIfExpired), as from the browse screen
-        mMediaServiceManager.warmUpPlaybackIfExpired()
+        mediaServiceManager.warmUpPlaybackIfExpired()
     }
 
     // End common events
@@ -284,13 +284,13 @@ class PlaybackPresenter @Inject constructor(
     }
 
     override fun onEngineInitialized() {
-        getTickleManager().addListener(this)
+        tickleManager.addListener(this)
 
         process(PlayerEventListener::onEngineInitialized)
     }
 
     override fun onEngineReleased() {
-        getTickleManager().removeListener(this)
+        tickleManager.removeListener(this)
 
         process(PlayerEventListener::onEngineReleased)
     }

@@ -48,7 +48,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
-import androidx.core.view.isNotEmpty
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
@@ -103,7 +102,7 @@ class ChannelsView(
 ) : SideListView(context, title, presenter) {
     // The presenter is only the adapter's: the channels are drawn in Compose (see ChannelRow)
     private val channels = HeaderVideoGroupObjectAdapter()
-    private val handler = Handler(Looper.getMainLooper())
+    private val handler = Handler.createAsync(Looper.getMainLooper())
     private var scope = createScope()
     private val _state = MutableStateFlow(ChannelsState())
     internal val state: StateFlow<ChannelsState> = _state.asStateFlow()
@@ -115,7 +114,7 @@ class ChannelsView(
     private var shownChannel by mutableStateOf<Video?>(null)
     private var pendingPosition = -1
     private var pendingItem: Video? = null
-    private val loadSelectedTask = Runnable { loadSelected() }
+    private val loadSelectedTask: Runnable = { loadSelected() }
 
     internal var selectedIndex by mutableStateOf(0)
     private var listFocused = false
@@ -144,10 +143,10 @@ class ChannelsView(
         }
 
     init {
-        channels.setOnFiltered { publish() }
+        channels.updateOnFiltered { publish() }
         val composeView = ComposeView(context)
         composeView.setContent { CoveTheme { ChannelsContent(this) } }
-        setColumn(composeView)
+        updateColumn(composeView)
     }
 
     override fun update(group: VideoGroup?) {
@@ -155,7 +154,7 @@ class ChannelsView(
 
         when (group.position) {
             COLUMN_UPLOADS -> {
-                mGrid.update(group)
+                grid.update(group)
                 return
             }
 
@@ -168,7 +167,7 @@ class ChannelsView(
             VideoGroup.ACTION_REPLACE -> {
                 // The uploads depend on the channels
                 channels.clear()
-                mGrid.clear()
+                grid.clear()
                 updateShownChannel(null)
                 publish()
             }
@@ -218,9 +217,9 @@ class ChannelsView(
 
     override fun isEmpty(): Boolean = channels.all.isEmpty()
 
-    override fun getPosition(): Int = selectedIndex
+    override val positionValue: Int get() = selectedIndex
 
-    override fun setPosition(index: Int) {
+    override fun updatePosition(index: Int) {
         pendingPosition = index
         pendingItem = null
         restorePosition()
@@ -234,7 +233,7 @@ class ChannelsView(
 
     override fun focusContent(): Boolean {
         if (isEmpty()) {
-            return mGrid.focusContent()
+            return grid.focusContent()
         }
 
         return requestListFocus()

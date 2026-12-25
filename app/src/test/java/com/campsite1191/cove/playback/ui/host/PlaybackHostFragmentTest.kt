@@ -59,15 +59,15 @@ class PlaybackHostFragmentTest {
         val (host, presenter) = createHost()
         val row = PlaybackControlsRow("video")
 
-        host.setPlaybackRowPresenter(presenter)
-        host.setPlaybackRow(row)
+        host.updatePlaybackRowPresenter(presenter)
+        host.updatePlaybackRow(row)
         shadowOf(android.os.Looper.getMainLooper()).idle()
 
         val dock = host.requireView().findViewById<ViewGroup>(R.id.playback_controls_dock)
         assertEquals(1, dock.childCount)
         assertEquals("video", (presenter.boundItem as PlaybackControlsRow).item)
 
-        host.setPlaybackRow(null)
+        host.updatePlaybackRow(null)
         assertEquals(0, dock.childCount)
         assertEquals(1, presenter.unbinds)
     }
@@ -77,8 +77,8 @@ class PlaybackHostFragmentTest {
         val (host, presenter) = createHost()
 
         host.hideControlsOverlay(false)
-        host.setPlaybackRowPresenter(presenter)
-        host.setPlaybackRow(PlaybackControlsRow("video"))
+        host.updatePlaybackRowPresenter(presenter)
+        host.updatePlaybackRow(PlaybackControlsRow("video"))
         shadowOf(android.os.Looper.getMainLooper()).idle()
 
         val rowView = host.requireView().findViewById<ViewGroup>(R.id.playback_controls_dock).getChildAt(0)
@@ -93,12 +93,12 @@ class PlaybackHostFragmentTest {
     @Test
     fun keyOfTheFocusedControlsRow_goesToTheGlueFirst() {
         val (host, presenter) = createHost()
-        host.setPlaybackRowPresenter(presenter)
-        host.setPlaybackRow(PlaybackControlsRow("video"))
+        host.updatePlaybackRowPresenter(presenter)
+        host.updatePlaybackRow(PlaybackControlsRow("video"))
         shadowOf(android.os.Looper.getMainLooper()).idle()
 
         var receivedKey = -1
-        host.setOnKeyInterceptListener { _, keyCode, _ ->
+        host.updateOnKeyInterceptListener { _, keyCode, _ ->
             receivedKey = keyCode
             true
         }

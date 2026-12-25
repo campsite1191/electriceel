@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.items
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import kotlinx.serialization.KSerializer
@@ -11,54 +10,54 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = MusicItem.JsonSerializer2::class)
 class MusicItem {
-    private var mVideoId: String? = null
+    private var videoIdValue: String? = null
 
-    private var mPlaylistId: String? = null
+    private var playlistIdValue: String? = null
 
-    private var mPlaylistIndex: Int = -1
+    private var playlistIndexValue: Int = -1
 
-    private var mThumbnails: List<Thumbnail>? = null
+    private var thumbnailsValue: List<Thumbnail>? = null
 
-    private var mTitle: String? = null
+    private var titleValue: String? = null
 
-    private var mUserName: String? = null
+    private var userNameValue: String? = null
 
-    private var mViewsAndPublished: String? = null
+    private var viewsAndPublishedValue: String? = null
 
-    private var mViewCountText: String? = null
+    private var viewCountTextValue: String? = null
 
-    private var mPublishedText: String? = null
+    private var publishedTextValue: String? = null
 
-    private var mLengthText: String? = null
+    private var lengthTextValue: String? = null
 
-    private var mAccessibilityLength: String? = null
+    private var accessibilityLengthValue: String? = null
 
-    private var mChannelId: String? = null
+    private var channelIdValue: String? = null
 
-    private var mPercentWatched: Int = 0
+    private var percentWatchedValue: Int = 0
 
-    private var mRichThumbnailUrl: String? = null
+    private var richThumbnailUrlValue: String? = null
 
-    fun getVideoId(): String? = mVideoId
+    val videoIdProp: String? get() = videoIdValue
 
-    fun getPlaylistId(): String? = mPlaylistId
+    val playlistIdProp: String? get() = playlistIdValue
 
-    fun getPlaylistIndex(): Int = mPlaylistIndex
+    val playlistIndex: Int get() = playlistIndexValue
 
-    fun getThumbnails(): List<Thumbnail>? = mThumbnails
+    val thumbnailsProp: List<Thumbnail>? get() = thumbnailsValue
 
-    fun getTitle(): String? = mTitle
+    val titleProp: String? get() = titleValue
 
-    fun getUserName(): String? = mUserName
+    val userName: String? get() = userNameValue
 
-    fun getViewsAndPublished(): String? = mViewsAndPublished
+    val viewsAndPublishedProp: String? get() = viewsAndPublishedValue
 
-    fun getViewCountText(): String? {
-        if (mViewCountText != null) {
-            return mViewCountText
+    val viewCountTextProp: String? get() {
+        if (viewCountTextValue != null) {
+            return viewCountTextValue
         }
 
-        val viewsAndPublished = mViewsAndPublished ?: return null
+        val viewsAndPublished = viewsAndPublishedValue ?: return null
 
         if (!viewsAndPublished.contains(YouTubeHelper.TEXT_DELIM)) {
             return null
@@ -67,12 +66,12 @@ class MusicItem {
         return viewsAndPublished.split(YouTubeHelper.TEXT_DELIM.toRegex())[0]
     }
 
-    fun getPublishedText(): String? {
-        if (mPublishedText != null) {
-            return mPublishedText
+    val publishedText: String? get() {
+        if (publishedTextValue != null) {
+            return publishedTextValue
         }
 
-        val viewsAndPublished = mViewsAndPublished ?: return null
+        val viewsAndPublished = viewsAndPublishedValue ?: return null
 
         if (!viewsAndPublished.contains(YouTubeHelper.TEXT_DELIM)) {
             return null
@@ -81,15 +80,15 @@ class MusicItem {
         return viewsAndPublished.split(YouTubeHelper.TEXT_DELIM.toRegex())[1]
     }
 
-    fun getLengthText(): String? = mLengthText
+    val lengthTextProp: String? get() = lengthTextValue
 
-    fun getAccessibilityLength(): String? = mAccessibilityLength
+    val accessibilityLength: String? get() = accessibilityLengthValue
 
-    fun getChannelId(): String? = mChannelId
+    val channelIdProp: String? get() = channelIdValue
 
-    fun getPercentWatched(): Int = mPercentWatched
+    val percentWatched: Int get() = percentWatchedValue
 
-    fun getRichThumbnailUrl(): String? = mRichThumbnailUrl
+    val richThumbnailUrl: String? get() = richThumbnailUrlValue
 
     @Serializable
     internal data class JsonWire(
@@ -247,39 +246,39 @@ class MusicItem {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.videoId }.firstOrNull()
-        value0?.let { mVideoId = it }
+        value0?.let { videoIdValue = it }
         val value1 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.playlistId }.firstOrNull()
-        value1?.let { mPlaylistId = it }
+        value1?.let { playlistIdValue = it }
         val value2 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.index }.firstOrNull()
-        value2?.let { mPlaylistIndex = it }
+        value2?.let { playlistIndexValue = it }
         val value3 = listOf(wire).mapNotNull { it?.thumbnail }.mapNotNull { it?.thumbnails }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
         val value4 = value3?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value4?.let { mThumbnails = it }
+        value4?.let { thumbnailsValue = it }
         val value5 = listOf(wire).mapNotNull { it?.primaryText }.mapNotNull { it?.simpleText }.firstOrNull()
         val value6 = listOf(wire).mapNotNull { it?.primaryText }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.text }.firstOrNull()
         val value7 = value5 ?: value6
-        value7?.let { mTitle = it }
+        value7?.let { titleValue = it }
         val value8 = listOf(wire).mapNotNull { it?.secondaryText }.mapNotNull { it?.simpleText }.firstOrNull()
         val value9 = listOf(wire).mapNotNull { it?.secondaryText }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.text }.firstOrNull()
         val value10 = value8 ?: value9
-        value10?.let { mUserName = it }
+        value10?.let { userNameValue = it }
         val value11 = listOf(wire).mapNotNull { it?.tertiaryText }.mapNotNull { it?.simpleText }.firstOrNull()
-        value11?.let { mViewsAndPublished = it }
+        value11?.let { viewsAndPublishedValue = it }
         val value12 = listOf(wire).mapNotNull { it?.tertiaryText }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.text }.firstOrNull()
-        value12?.let { mViewCountText = it }
+        value12?.let { viewCountTextValue = it }
         val value13 = listOf(wire).mapNotNull { it?.tertiaryText }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(2) }.mapNotNull { it?.text }.firstOrNull()
-        value13?.let { mPublishedText = it }
+        value13?.let { publishedTextValue = it }
         val value14 = listOf(wire).mapNotNull { it?.lengthText }.mapNotNull { it?.simpleText }.firstOrNull()
         val value15 = listOf(wire).mapNotNull { it?.lengthText }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.text }.firstOrNull()
         val value16 = value14 ?: value15
-        value16?.let { mLengthText = it }
+        value16?.let { lengthTextValue = it }
         val value17 = listOf(wire).mapNotNull { it?.lengthText }.mapNotNull { it?.accessibility }.mapNotNull { it?.accessibilityData }.mapNotNull { it?.label }.firstOrNull()
-        value17?.let { mAccessibilityLength = it }
+        value17?.let { accessibilityLengthValue = it }
         val value18 = listOf(wire).mapNotNull { it?.menu }.mapNotNull { it?.menuRenderer }.mapNotNull { it?.items }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.menuNavigationItemRenderer }.mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.browseEndpoint }.mapNotNull { it?.browseId }.firstOrNull()
-        value18?.let { mChannelId = it }
+        value18?.let { channelIdValue = it }
         val value19 = listOf(wire).mapNotNull { it?.thumbnailOverlays }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.thumbnailOverlayResumePlaybackRenderer }.mapNotNull { it?.percentDurationWatched }.firstOrNull()
-        value19?.let { mPercentWatched = it }
+        value19?.let { percentWatchedValue = it }
         val value20 = listOf(wire).mapNotNull { it?.richThumbnail }.mapNotNull { it?.movingThumbnailRenderer }.mapNotNull { it?.movingThumbnailDetails }.mapNotNull { it?.thumbnails }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.url }.firstOrNull()
-        value20?.let { mRichThumbnailUrl = it }
+        value20?.let { richThumbnailUrlValue = it }
     }
 }

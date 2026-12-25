@@ -11,7 +11,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.browse.BrowseApi
 import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultTV
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getShelves
+import com.campsite1191.cove.media.youtubeapi.browse.gen.shelves
 import com.campsite1191.cove.media.youtubeapi.browse.mock.HomeApiMock2
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
@@ -27,7 +27,7 @@ import com.campsite1191.cove.media.youtubeapi.next.mock.MockUtils
 import com.campsite1191.cove.media.youtubeapi.next.mock.WatchNextApiMock3
 import com.campsite1191.cove.media.youtubeapi.search.SearchApi
 import com.campsite1191.cove.media.youtubeapi.search.gen.SearchResult
-import com.campsite1191.cove.media.youtubeapi.search.gen.getSections
+import com.campsite1191.cove.media.youtubeapi.search.gen.sections
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.assertEquals
@@ -136,7 +136,7 @@ class AiSListTest {
         val api = MockUtils.mockWithJson(HomeApiMock2::class.java)
         val browseResult = api.getBrowseResultTV(innertubeRequest(AppClient.TV) {}).execute().body()
 
-        val videos = browseResult?.getShelves()
+        val videos = browseResult?.shelves
             ?.flatMap { ShelfSectionMediaGroup(it!!, MediaGroupOptions.create(MediaGroup.TYPE_HOME)).mediaItems?.filterNotNull() ?: emptyList() }
             ?.filter { it.type == MediaItem.TYPE_VIDEO && it.videoId != null }
 
@@ -161,7 +161,7 @@ class AiSListTest {
     @Test
     fun testThatSuggestionsHaveHandles() {
         val watchNextService = WatchNextService()
-        watchNextService.setWatchNextApi(MockUtils.mockWithJson(WatchNextApiMock3::class.java))
+        watchNextService.updateWatchNextApi(MockUtils.mockWithJson(WatchNextApiMock3::class.java))
 
         val metadata = watchNextService.getMetadata("dQw4w9WgXcQ")
         val handles = metadata?.suggestions?.flatMap { it?.mediaItems?.filterNotNull() ?: emptyList() }?.mapNotNull { it.channelHandle }
@@ -177,7 +177,7 @@ class AiSListTest {
     @Test
     fun testThatCollaborationHasEveryHandle() {
         val watchNextService = WatchNextService()
-        watchNextService.setWatchNextApi(MockUtils.mockWithJson(CollaborationWatchNextApiMock::class.java))
+        watchNextService.updateWatchNextApi(MockUtils.mockWithJson(CollaborationWatchNextApiMock::class.java))
 
         val handles = watchNextService.getChannelHandles("UCgVlHlNWpA")
 
@@ -189,7 +189,7 @@ class AiSListTest {
     @Test
     fun testThatSingleOwnerHasOnlyItsHandle() {
         val watchNextService = WatchNextService()
-        watchNextService.setWatchNextApi(MockUtils.mockWithJson(SingleOwnerWatchNextApiMock::class.java))
+        watchNextService.updateWatchNextApi(MockUtils.mockWithJson(SingleOwnerWatchNextApiMock::class.java))
 
         assertEquals(mapOf("@fexl" to "UCFlnKDqG512KkbDvPa2ybRw"), watchNextService.getChannelHandles("mY8W8kTtIuU"))
     }
@@ -200,7 +200,7 @@ class AiSListTest {
     @Test
     fun testThatSearchChannelHasHandle() {
         val api = MockUtils.mockWithJson(SearchLockupsApiMock::class.java)
-        val items = api.getSearchResult(innertubeRequest(AppClient.TV) {}).execute().body()?.getSections()
+        val items = api.getSearchResult(innertubeRequest(AppClient.TV) {}).execute().body()?.sections
             ?.flatMap { SearchSectionMediaGroup(it!!).mediaItems?.filterNotNull() ?: emptyList() }
 
         assertNotNull(items)

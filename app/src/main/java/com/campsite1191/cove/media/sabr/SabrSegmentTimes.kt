@@ -9,13 +9,13 @@ import androidx.annotation.VisibleForTesting
  * start record tells where each track's first segment began (1K88X8R9 #1: a live seek's audio began 4.9 s past its target, and whether a
  * video segment was skipped wasn't known). By the request's URL, unique by its request number (rn). No Android dependency.
  */
-object SabrSegmentTimes {
+internal object SabrSegmentTimes {
     /**
      * Kept, the oldest dropped past it: one not taken (e.g. its completion told to no one) doesn't pile up
      */
     @VisibleForTesting
     internal const val MAX_REQUESTS = 16
-    private val sStartMs = LinkedHashMap<String, Long>()
+    private val startTimesByUrl = LinkedHashMap<String, Long>()
 
     /**
      * @param startMs where its segment began in the player's time, ignored when negative
@@ -26,10 +26,10 @@ object SabrSegmentTimes {
             return
         }
 
-        sStartMs[requestUrl] = startMs
-        val oldest = sStartMs.keys.iterator()
+        startTimesByUrl[requestUrl] = startMs
+        val oldest = startTimesByUrl.keys.iterator()
 
-        while (sStartMs.size > MAX_REQUESTS && oldest.hasNext()) {
+        while (startTimesByUrl.size > MAX_REQUESTS && oldest.hasNext()) {
             oldest.next()
             oldest.remove()
         }
@@ -41,7 +41,7 @@ object SabrSegmentTimes {
      */
     @Synchronized
     fun take(requestUrl: String?): Long {
-        val startMs = if (requestUrl != null) sStartMs.remove(requestUrl) else null
+        val startMs = if (requestUrl != null) startTimesByUrl.remove(requestUrl) else null
 
         return startMs ?: -1
     }
@@ -49,6 +49,6 @@ object SabrSegmentTimes {
     @Synchronized
     @VisibleForTesting
     fun clearForTesting() {
-        sStartMs.clear()
+        startTimesByUrl.clear()
     }
 }

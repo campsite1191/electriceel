@@ -22,6 +22,8 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.FutureTask
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * The living room (TV) client has its own BotGuard request key and challenge (tv_config).
@@ -30,7 +32,7 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 internal object TvPoTokenProvider {
     private val TAG = TvPoTokenProvider::class.simpleName
-    private val lock = Any()
+    private val lock = ReentrantLock()
     private const val FORCE_ATT_CHALLENGE = true
 
     /**
@@ -117,7 +119,7 @@ internal object TvPoTokenProvider {
     /**
      * Of the attempts' ends (see onAttemptEnded)
      */
-    private val cooldownLock = Any()
+    private val cooldownLock = ReentrantLock()
 
     /**
      * Attempts in a row whose BotGuard couldn't reach its servers (see COOLDOWN_CONNECTION_FAILURES). Under cooldownLock.
@@ -249,10 +251,10 @@ internal object TvPoTokenProvider {
     /**
      * The token, and how it was got: for the timing of the fetch that asked (see PoTokenGate#getPoToken)
      */
-    fun getPoToken(): Taken {
+    val poToken: Taken get() {
         // Not isPotSupported: after one failed web poToken, the TV one wasn't made till the app restarted
         if (!WebPoTokenProvider.isWebViewSupported()) {
-            return Taken(null, Source.NONE, WebPoTokenProvider.getUnsupportedCause())
+            return Taken(null, Source.NONE, WebPoTokenProvider.unsupportedCause)
         }
 
         // Not waiting for the next one made in the background (see refreshPoToken)
@@ -261,9 +263,9 @@ internal object TvPoTokenProvider {
         val endedBefore = endedAttempts
 
         return try {
-            synchronized(lock) {
+            (lock).withLock {
                 // One ended while this call waited for it: its result is this one's too, made or not
-                if (endedAttempts != endedBefore) Taken(validResult(), Source.WAITED) else getPoTokenSync()
+                if (endedAttempts != endedBefore) Taken(validResult(), Source.WAITED) else poTokenSync
             }
         } catch (e: Exception) {
             Log.e(TAG, "Could not obtain TV poToken", e)
@@ -304,7 +306,7 @@ internal object TvPoTokenProvider {
             }
 
             whenIdle {
-                synchronized(lock) {
+                (lock).withLock {
                     // Before it's the result: read without the lock, a result is never newer than this (see taken)
                     refreshedResult = made.result
                     useUnlessReset(made, resetsBefore)
@@ -342,7 +344,7 @@ internal object TvPoTokenProvider {
             }
 
             whenIdle {
-                synchronized(lock) {
+                (lock).withLock {
                     useUnlessReset(made, resetsBefore)
                     onAttemptEnded(null)
                 }
@@ -366,7 +368,7 @@ internal object TvPoTokenProvider {
     private fun onAttemptEnded(error: Throwable?) {
         val isOffline = error != null && isNoNetwork(error, hasActiveNetwork())
 
-        synchronized(cooldownLock) {
+        (cooldownLock).withLock {
             if (isOffline) {
                 if (cooldownRetryAtMs >= 0) {
                     cooldownRetryAtMs = SystemClock.elapsedRealtime() + COOLDOWN_MS
@@ -402,7 +404,7 @@ internal object TvPoTokenProvider {
     private fun hasActiveNetwork(): Boolean {
         return try {
             // Throws while the app's prefs aren't set up (IllegalStateException)
-            val context = AppService.instance().getContext()
+            val context = AppService.instance.contextValue
             val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return true
             manager.activeNetwork != null
         } catch (e: RuntimeException) {
@@ -442,7 +444,7 @@ internal object TvPoTokenProvider {
      */
     private fun taken(valid: PoTokenResult): Taken = Taken(valid, if (valid === refreshedResult) Source.REFRESHED else Source.VALID)
 
-    private fun getPoTokenSync(): Taken {
+    private val poTokenSync: Taken get() {
         validResult()?.let { return taken(it) }
         takeKept()?.let { return Taken(it, Source.KEPT) }
 
@@ -468,7 +470,7 @@ internal object TvPoTokenProvider {
 
         mayTakeKept = false
         val kept = KeptTokens.loadTvPoToken(TvPoTokenWebView4.USER_AGENT) ?: return null
-        val visitorId = KeptTokens.visitorIdOf(AppService.instance().getAppInfo(DefaultHeaders.APP_USER_AGENT)?.getVisitorData())
+        val visitorId = KeptTokens.visitorIdOf(AppService.instance.getAppInfo(DefaultHeaders.APP_USER_AGENT)?.visitorDataProp)
 
         if (visitorId == null || visitorId != KeptTokens.visitorIdOf(kept.visitorData)) {
             Log.d(TAG, "The kept TV poToken is of another visitor")
@@ -534,14 +536,14 @@ internal object TvPoTokenProvider {
      */
     private fun makeNext(beforeGenerator: () -> Unit): Made? {
         // Fetched while BotGuard gets ready: the request key is used last, by GenerateIT, and the /tv page by the token itself
-        val tvConfig = runAsync { AppService.instance().getTvConfig() }
+        val tvConfig = runAsync { AppService.instance.tvConfig }
         // The id and the visitor data should come from the same /tv page
-        val appInfo = runAsync { AppService.instance().getAppInfo(DefaultHeaders.APP_USER_AGENT) }
+        val appInfo = runAsync { AppService.instance.getAppInfo(DefaultHeaders.APP_USER_AGENT) }
         val requestKey = {
-            tvConfig.get()?.getChallengeRequestKey() ?: throw PoTokenException("tv_config doesn't contain the BotGuard request key")
+            tvConfig.get()?.challengeRequestKey ?: throw PoTokenException("tv_config doesn't contain the BotGuard request key")
         }
         // May be absent (e.g. with the Cobalt user agent). Then the program is taken from /att/get.
-        val challenge = if (FORCE_ATT_CHALLENGE) null else tvConfig.get()?.getChallenge()
+        val challenge = if (FORCE_ATT_CHALLENGE) null else tvConfig.get()?.challengeValue
 
         if (challenge == null) {
             Log.w(TAG, "tv_config doesn't contain the BotGuard challenge. Using /att/get")
@@ -549,7 +551,7 @@ internal object TvPoTokenProvider {
 
         beforeGenerator()
 
-        val newGenerator = { TvPoTokenWebView4.newPoTokenGenerator(AppService.instance().getContext(), requestKey, challenge, AppClient.TV) }
+        val newGenerator = { TvPoTokenWebView4.newPoTokenGenerator(AppService.instance.contextValue, requestKey, challenge, AppClient.TV) }
         // BotGuard gets ready while the /tv page comes
         var firstGenerator: PoTokenGenerator? = newGenerator()
         val tvAppInfo = try {
@@ -557,8 +559,8 @@ internal object TvPoTokenProvider {
         } catch (e: ExecutionException) {
             null
         }
-        val livingRoomId = tvAppInfo?.getLivingRoomPoTokenId()
-        val visitorData = tvAppInfo?.getVisitorData()
+        val livingRoomId = tvAppInfo?.livingRoomPoTokenIdProp
+        val visitorData = tvAppInfo?.visitorDataProp
 
         if (livingRoomId == null || visitorData == null) {
             Log.e(TAG, "The /tv page doesn't contain the living room token id or the visitor data")

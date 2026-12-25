@@ -50,10 +50,10 @@ abstract class DialogPanelPreferenceFragment : PreferenceFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        setTitle(preferenceScreen?.title)
+        updateTitle(preferenceScreen?.title)
     }
 
-    open fun setTitle(title: CharSequence?) {
+    open fun updateTitle(title: CharSequence?) {
         view?.findViewById<TextView>(R.id.decor_title)?.text = title
     }
 

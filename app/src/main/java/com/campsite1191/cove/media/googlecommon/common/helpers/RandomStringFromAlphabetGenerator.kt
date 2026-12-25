@@ -1,34 +1,28 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
-import com.campsite1191.cove.util.helpers.Helpers
 import java.security.SecureRandom
-import kotlin.random.Random
+import java.util.function.IntUnaryOperator
+import org.apache.commons.text.RandomStringGenerator
 
 /**
  * Generates a random string from a predefined alphabet.
  */
-object RandomStringFromAlphabetGenerator {
+internal object RandomStringFromAlphabetGenerator {
     private const val CONTENT_PLAYBACK_NONCE_ALPHABET =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
     private val secureRandom = SecureRandom()
 
+    private val normal = RandomStringGenerator.builder()
+        .selectFrom(*CONTENT_PLAYBACK_NONCE_ALPHABET.toCharArray())
+        .build()
+    private val secure = RandomStringGenerator.builder()
+        .selectFrom(*CONTENT_PLAYBACK_NONCE_ALPHABET.toCharArray())
+        .usingRandom(IntUnaryOperator(secureRandom::nextInt))
+        .build()
+
     /**
-     * @param length the length of the returned string (greater than 0)
-     * @param secure use [SecureRandom] instead of the shared random generator
+     * @param length the length of the string to generate (greater than 0)
+     * @param secure use [SecureRandom] instead of the default random generator
      */
-    fun generate(length: Int, secure: Boolean = false): String {
-        val random: Random = Helpers.random
-        val stringBuilder = StringBuilder(length)
-
-        repeat(length) {
-            val index = if (secure) {
-                secureRandom.nextInt(CONTENT_PLAYBACK_NONCE_ALPHABET.length)
-            } else {
-                random.nextInt(CONTENT_PLAYBACK_NONCE_ALPHABET.length)
-            }
-            stringBuilder.append(CONTENT_PLAYBACK_NONCE_ALPHABET[index])
-        }
-
-        return stringBuilder.toString()
-    }
+    fun generate(length: Int, secure: Boolean = false): String = if (secure) this.secure.generate(length) else normal.generate(length)
 }

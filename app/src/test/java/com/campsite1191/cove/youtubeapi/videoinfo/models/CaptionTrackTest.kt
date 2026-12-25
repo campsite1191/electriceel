@@ -14,12 +14,12 @@ import org.junit.Test
 class CaptionTrackTest {
     @After
     fun resetFormat() {
-        CaptionTrack.sFormat = CaptionTrack.CaptionFormat.VTT
+        CaptionTrack.formatValue = CaptionTrack.CaptionFormat.VTT
     }
 
     @Test
     fun theUrlHasTheFormat() {
-        val url = track(BASE_URL).getBaseUrl()!!
+        val url = track(BASE_URL).baseUrlProp!!
 
         assertTrue(url, url.contains("fmt=vtt"))
         assertTrue(url, url.contains("signature=ABC123"))
@@ -30,22 +30,22 @@ class CaptionTrackTest {
     fun theUrlIsBuiltOnce() {
         val track = track(BASE_URL)
 
-        assertSame(track.getBaseUrl(), track.getBaseUrl())
+        assertSame(track.baseUrlProp, track.baseUrlProp)
     }
 
     @Test
     fun anotherFormatBuildsTheUrlAgain() {
         val track = track(BASE_URL)
-        val vtt = track.getBaseUrl()!!
+        val vtt = track.baseUrlProp!!
 
-        CaptionTrack.sFormat = CaptionTrack.CaptionFormat.TTML
-        val ttml = track.getBaseUrl()!!
+        CaptionTrack.formatValue = CaptionTrack.CaptionFormat.TTML
+        val ttml = track.baseUrlProp!!
 
         assertTrue(ttml, ttml.contains("fmt=ttml"))
         assertEquals(vtt.replace("fmt=vtt", "fmt=ttml"), ttml)
 
-        CaptionTrack.sFormat = CaptionTrack.CaptionFormat.VTT
-        assertEquals(vtt, track.getBaseUrl())
+        CaptionTrack.formatValue = CaptionTrack.CaptionFormat.VTT
+        assertEquals(vtt, track.baseUrlProp)
     }
 
     /**
@@ -56,15 +56,15 @@ class CaptionTrackTest {
         val origin = track(BASE_URL)
         val german = TranslatedCaptionTrack(origin, language("de"))
 
-        assertEquals(origin.getBaseUrl() + "&tlang=de", german.getBaseUrl())
+        assertEquals(origin.baseUrlProp + "&tlang=de", german.baseUrlProp)
     }
 
     @Test
     fun aTranslationToTheOriginsLanguageIsTheOrigin() {
         val origin = track(BASE_URL)
-        set(origin, "mLanguageCode", "en")
+        set(origin, "languageCodeValue", "en")
 
-        assertEquals(origin.getBaseUrl(), TranslatedCaptionTrack(origin, language("en")).getBaseUrl())
+        assertEquals(origin.baseUrlProp, TranslatedCaptionTrack(origin, language("en")).baseUrlProp)
     }
 
     /**
@@ -72,20 +72,20 @@ class CaptionTrackTest {
      */
     @Test
     fun aRelativeUrlGetsTheHost() {
-        val url = track("/api/timedtext?v=nP7-2PuUl7o&lang=en").getBaseUrl()!!
+        val url = track("/api/timedtext?v=nP7-2PuUl7o&lang=en").baseUrlProp!!
 
         assertTrue(url, url.startsWith("https://www.youtube.com/api/timedtext?"))
     }
 
     @Test
     fun noBaseUrlHasNoUrl() {
-        assertNull(track(null).getBaseUrl())
+        assertNull(track(null).baseUrlProp)
     }
 
     private fun track(baseUrl: String?): CaptionTrack {
         val track = CaptionTrack()
-        set(track, "mBaseUrl", baseUrl)
-        set(track, "mLanguageCode", "en")
+        set(track, "baseUrlValue", baseUrl)
+        set(track, "languageCodeValue", "en")
         return track
     }
 

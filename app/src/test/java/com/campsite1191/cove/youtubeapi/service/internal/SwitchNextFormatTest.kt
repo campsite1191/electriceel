@@ -21,16 +21,16 @@ import org.robolectric.RobolectricTestRunner
 class SwitchNextFormatTest {
     @Before
     fun setUp() {
-        VideoInfoService.instance().resetClient()
-        setField(VideoInfoService.instance(), "mIsUnplayable", false)
-        setStatic(FormatInfoWrapper::class.java, "mTryInnertubeFirst", false)
-        setStatic(PoTokenGate::class.java, "mTvPotRejected", false)
+        VideoInfoService.instance.resetClient()
+        setField(VideoInfoService.instance, "isUnplayableValue", false)
+        setStatic(FormatInfoWrapper::class.java, "tryInnertubeFirst", false)
+        setStatic(PoTokenGate::class.java, "tvPotRejected", false)
     }
 
     @After
     fun tearDown() {
-        VideoInfoService.instance().resetClient()
-        setStatic(PoTokenGate::class.java, "mTvCacheResetTimeMs", -1L)
+        VideoInfoService.instance.resetClient()
+        setStatic(PoTokenGate::class.java, "tvCacheResetTimeMs", -1L)
     }
 
     /**
@@ -39,11 +39,11 @@ class SwitchNextFormatTest {
     @Test
     fun aPoTokenMadeAgainKeepsTheClient() {
         assumeTrue(AppClient.valueOf(getOrder()[0]).isTvPotRequired)
-        setStatic(PoTokenGate::class.java, "mTvCacheResetTimeMs", -1L)
-        val before = FormatInfoWrapper.getClientName()
+        setStatic(PoTokenGate::class.java, "tvCacheResetTimeMs", -1L)
+        val before = FormatInfoWrapper.clientName
 
-        assertNull(YouTubeServiceManager.instance().switchNextClientOrPoToken())
-        assertEquals(before, FormatInfoWrapper.getClientName())
+        assertNull(YouTubeServiceManager.instance.switchNextClientOrPoToken())
+        assertEquals(before, FormatInfoWrapper.clientName)
     }
 
     /**
@@ -51,10 +51,10 @@ class SwitchNextFormatTest {
      */
     @Test
     fun aSwitchNamesTheNextClient() {
-        setStatic(PoTokenGate::class.java, "mTvCacheResetTimeMs", Long.MAX_VALUE)
+        setStatic(PoTokenGate::class.java, "tvCacheResetTimeMs", Long.MAX_VALUE)
 
-        assertEquals(getOrder()[1], YouTubeServiceManager.instance().switchNextClientOrPoToken())
-        assertEquals(getOrder()[1], FormatInfoWrapper.getClientName())
+        assertEquals(getOrder()[1], YouTubeServiceManager.instance.switchNextClientOrPoToken())
+        assertEquals(getOrder()[1], FormatInfoWrapper.clientName)
     }
 
     /**
@@ -62,12 +62,12 @@ class SwitchNextFormatTest {
      */
     @Test
     fun aForcedSwitchNamesTheNextClient() {
-        setStatic(PoTokenGate::class.java, "mTvCacheResetTimeMs", -1L)
+        setStatic(PoTokenGate::class.java, "tvCacheResetTimeMs", -1L)
 
         assertEquals(getOrder()[1], FormatInfoWrapper.switchNextFormat(true))
     }
 
-    private fun getOrder(): List<String> = MediaServiceData.instance().getClientOrder()
+    private fun getOrder(): List<String> = MediaServiceData.instance.clientOrder
 
     private fun setField(target: Any, name: String, value: Any?) {
         val field = target.javaClass.getDeclaredField(name)

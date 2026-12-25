@@ -24,8 +24,8 @@ class AutoFrameRateSettingsPresenter @Inject constructor(
     }
 
     fun show(onFinish: Runnable) {
-        AppDialogEntryPoint.from(context!!).showPanel(
-            context!!.getString(R.string.auto_frame_rate),
+        AppDialogEntryPoint.from(requireNotNull(context)).showPanel(
+            requireNotNull(context).getString(R.string.auto_frame_rate),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@AutoFrameRateSettingsPresenter.appendRows(rows)
@@ -41,24 +41,24 @@ class AutoFrameRateSettingsPresenter @Inject constructor(
     fun appendRows(settingsPresenter: SettingsRows) {
         appendAutoFrameRateCategory(settingsPresenter)
         appendAutoFrameRatePauseCategory(settingsPresenter)
-        settingsPresenter.appendCategory(AutoFrameRateController.createAutoFrameRateKeepModeCategory(context!!, playerData))
-        settingsPresenter.appendCategory(AutoFrameRateController.createAutoFrameRateSkipFrameRatesCategory(context!!, playerData))
-        settingsPresenter.appendCategory(AutoFrameRateController.createAutoFrameRateSkipRefreshRatesCategory(context!!, playerData))
+        settingsPresenter.appendCategory(AutoFrameRateController.createAutoFrameRateKeepModeCategory(requireNotNull(context), playerData))
+        settingsPresenter.appendCategory(AutoFrameRateController.createAutoFrameRateSkipFrameRatesCategory(requireNotNull(context), playerData))
+        settingsPresenter.appendCategory(AutoFrameRateController.createAutoFrameRateSkipRefreshRatesCategory(requireNotNull(context), playerData))
         appendAutoFrameRateModesCategory(settingsPresenter)
     }
 
     private fun appendAutoFrameRateCategory(settingsPresenter: SettingsRows) {
-        val category: OptionCategory = AutoFrameRateController.createAutoFrameRateCategory(context!!, playerData)
+        val category: OptionCategory = AutoFrameRateController.createAutoFrameRateCategory(requireNotNull(context), playerData)
         settingsPresenter.appendCategory(category)
     }
 
     private fun appendAutoFrameRatePauseCategory(settingsPresenter: SettingsRows) {
-        val category: OptionCategory = AutoFrameRateController.createAutoFrameRatePauseCategory(context!!, playerData)
+        val category: OptionCategory = AutoFrameRateController.createAutoFrameRatePauseCategory(requireNotNull(context), playerData)
         settingsPresenter.appendCategory(category)
     }
 
     private fun appendAutoFrameRateModesCategory(settingsPresenter: SettingsRows) {
-        val category: OptionCategory = AutoFrameRateController.createAutoFrameRateModesCategory(context!!)
+        val category: OptionCategory = AutoFrameRateController.createAutoFrameRateModesCategory(requireNotNull(context))
         settingsPresenter.appendCategory(category)
     }
 }

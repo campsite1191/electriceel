@@ -5,7 +5,7 @@ package com.campsite1191.cove.playback.models.controllers
  * One rule for the jump to it (Next and the live indicator itself, clicked: see [VideoStateController]) and the player's live
  * indicator, so the indicator reads "behind" exactly when they would jump.
  */
-object LiveEdge {
+internal object LiveEdge {
     private const val OFFICIAL_LIVE_BUFFER_MS = 15_000L // Official app buffer
     private const val LIVE_BUFFER_MS = OFFICIAL_LIVE_BUFFER_MS
     private const val SHORT_LIVE_BUFFER_MS = 0L // Note, on buffer lower than the 60sec you'll notice segment skip

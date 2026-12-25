@@ -30,7 +30,7 @@ class FilteringSettingsPresenter @Inject constructor(
         // The caller's context localizes the panel it opens (see BasePresenter.context)
         appDialogPresenter.context = context
         appDialogPresenter.showPanel(
-            context!!.getString(R.string.content_filtering_filtering),
+            requireNotNull(context).getString(R.string.content_filtering_filtering),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@FilteringSettingsPresenter.appendRows(rows)
@@ -49,56 +49,56 @@ class FilteringSettingsPresenter @Inject constructor(
             createMenuItem(
                 R.string.collaborations,
                 R.string.collaborations_desc,
-                { sectionFilterSettingsPresenter.collaborations(context!!).show() },
-                settingsPanel { rows -> sectionFilterSettingsPresenter.collaborations(context!!).appendRows(rows) }
+                { sectionFilterSettingsPresenter.collaborations(requireNotNull(context)).show() },
+                settingsPanel { rows -> sectionFilterSettingsPresenter.collaborations(requireNotNull(context)).appendRows(rows) }
             )
         )
         options.add(
             createMenuItem(
                 R.string.watch_later,
                 R.string.watch_later_desc,
-                { sectionFilterSettingsPresenter.watchLater(context!!).show() },
-                settingsPanel { rows -> sectionFilterSettingsPresenter.watchLater(context!!).appendRows(rows) }
+                { sectionFilterSettingsPresenter.watchLater(requireNotNull(context)).show() },
+                settingsPanel { rows -> sectionFilterSettingsPresenter.watchLater(requireNotNull(context)).appendRows(rows) }
             )
         )
         options.add(
             createMenuItem(
                 R.string.shows,
                 R.string.shows_desc,
-                { sectionFilterSettingsPresenter.shows(context!!).show() },
-                settingsPanel { rows -> sectionFilterSettingsPresenter.shows(context!!).appendRows(rows) }
+                { sectionFilterSettingsPresenter.shows(requireNotNull(context)).show() },
+                settingsPanel { rows -> sectionFilterSettingsPresenter.shows(requireNotNull(context)).appendRows(rows) }
             )
         )
         options.add(
             createMenuItem(
                 R.string.members,
                 R.string.members_desc,
-                { sectionFilterSettingsPresenter.members(context!!).show() },
-                settingsPanel { rows -> sectionFilterSettingsPresenter.members(context!!).appendRows(rows) }
+                { sectionFilterSettingsPresenter.members(requireNotNull(context)).show() },
+                settingsPanel { rows -> sectionFilterSettingsPresenter.members(requireNotNull(context)).appendRows(rows) }
             )
         )
         options.add(
             createMenuItem(
                 R.string.streamed,
                 R.string.streamed_desc,
-                { sectionFilterSettingsPresenter.streamed(context!!).show() },
-                settingsPanel { rows -> sectionFilterSettingsPresenter.streamed(context!!).appendRows(rows) }
+                { sectionFilterSettingsPresenter.streamed(requireNotNull(context)).show() },
+                settingsPanel { rows -> sectionFilterSettingsPresenter.streamed(requireNotNull(context)).appendRows(rows) }
             )
         )
         options.add(
             createMenuItem(
                 R.string.top_channels,
                 R.string.top_channels_desc,
-                { sectionFilterSettingsPresenter.topChannels(context!!).show() },
-                settingsPanel { rows -> sectionFilterSettingsPresenter.topChannels(context!!).appendRows(rows) }
+                { sectionFilterSettingsPresenter.topChannels(requireNotNull(context)).show() },
+                settingsPanel { rows -> sectionFilterSettingsPresenter.topChannels(requireNotNull(context)).appendRows(rows) }
             )
         )
         options.add(
             createMenuItem(
                 R.string.explore_topics,
                 R.string.explore_topics_desc,
-                { sectionFilterSettingsPresenter.exploreTopics(context!!).show() },
-                settingsPanel { rows -> sectionFilterSettingsPresenter.exploreTopics(context!!).appendRows(rows) }
+                { sectionFilterSettingsPresenter.exploreTopics(requireNotNull(context)).show() },
+                settingsPanel { rows -> sectionFilterSettingsPresenter.exploreTopics(requireNotNull(context)).appendRows(rows) }
             )
         )
 
@@ -111,7 +111,7 @@ class FilteringSettingsPresenter @Inject constructor(
         options.add(categories)
         appendCategoriesKeyNote(categories, options)
 
-        val title = context!!.getString(R.string.content_filtering_filtering)
+        val title = requireNotNull(context).getString(R.string.content_filtering_filtering)
         presenter.appendCheckedCategory(title, options)
     }
 
@@ -122,7 +122,7 @@ class FilteringSettingsPresenter @Inject constructor(
         // The caller's context localizes the panel it opens (see BasePresenter.context)
         appDialogPresenter.context = context
         appDialogPresenter.showPanel(
-            context!!.getString(R.string.hide_content_categories),
+            requireNotNull(context).getString(R.string.hide_content_categories),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@FilteringSettingsPresenter.appendCategoriesMenuRows(rows)
@@ -143,22 +143,22 @@ class FilteringSettingsPresenter @Inject constructor(
                 createMenuItem(
                     data.titleResId,
                     data.descResId,
-                    { sectionFilterSettingsPresenter.category(context!!, data).show() },
-                    settingsPanel { rows -> sectionFilterSettingsPresenter.category(context!!, data).appendRows(rows) }
+                    { sectionFilterSettingsPresenter.category(requireNotNull(context), data).show() },
+                    settingsPanel { rows -> sectionFilterSettingsPresenter.category(requireNotNull(context), data).appendRows(rows) }
                 )
             )
         }
 
-        presenter.appendCheckedCategory(context!!.getString(R.string.hide_content_categories), options)
+        presenter.appendCheckedCategory(requireNotNull(context).getString(R.string.hide_content_categories), options)
     }
 
     /**
      * @param panel the rows of the menu, for the settings search
      */
     private fun createMenuItem(titleResId: Int, descriptionResId: Int, onSelect: Runnable, panel: SettingsPanel): OptionItem {
-        val item = UiOptionItem.from(context!!.getString(titleResId), context!!.getString(descriptionResId)) { onSelect.run() }
-        item.setMenu(true)
-        item.setPanel(panel)
+        val item = UiOptionItem.from(requireNotNull(context).getString(titleResId), requireNotNull(context).getString(descriptionResId)) { onSelect.run() }
+        item.updateMenu(true)
+        item.updatePanel(panel)
         return item
     }
 
@@ -171,9 +171,9 @@ class FilteringSettingsPresenter @Inject constructor(
             return
         }
 
-        categories.setEnabled(false)
-        val note = UiOptionItem.from(context!!.getString(R.string.hide_content_categories_needs_key))
-        note.setNote(true)
+        categories.updateEnabled(false)
+        val note = UiOptionItem.from(requireNotNull(context).getString(R.string.hide_content_categories_needs_key))
+        note.updateNote(true)
         options.add(note)
     }
 }

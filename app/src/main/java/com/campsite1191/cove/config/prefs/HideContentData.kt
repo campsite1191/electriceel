@@ -1,7 +1,6 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.DataChangeBase
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
@@ -46,28 +45,28 @@ class HideContentData @Inject constructor(
         appPrefs.addListener(this)
     }
 
-    fun setContentHidden(content: Int, hide: Boolean) {
-        MediaServiceData.instance().setContentHidden(content, hide)
+    fun updateContentHidden(content: Int, hide: Boolean) {
+        MediaServiceData.instance.updateContentHidden(content, hide)
         persistState()
     }
 
     fun applyShortsQuickToggleEnabled(enable: Boolean) {
-        MediaServiceData.instance().setShortsQuickToggleEnabled(enable)
+        MediaServiceData.instance.updateShortsQuickToggleEnabled(enable)
         persistState()
     }
 
     fun applyShortsQuickToggleHiding(hide: Boolean) {
-        MediaServiceData.instance().setShortsQuickToggleHiding(hide)
+        MediaServiceData.instance.updateShortsQuickToggleHiding(hide)
         persistState()
     }
 
     fun applyWatchedQuickToggleEnabled(enable: Boolean) {
-        MediaServiceData.instance().setWatchedQuickToggleEnabled(enable)
+        MediaServiceData.instance.updateWatchedQuickToggleEnabled(enable)
         persistState()
     }
 
     fun applyWatchedQuickToggleHiding(hide: Boolean) {
-        MediaServiceData.instance().setWatchedQuickToggleHiding(hide)
+        MediaServiceData.instance.updateWatchedQuickToggleHiding(hide)
         persistState()
     }
 
@@ -92,26 +91,26 @@ class HideContentData @Inject constructor(
         val isShortsQuickToggleHiding = Helpers.parseBoolean(split, 2, false)
         val isWatchedQuickToggleEnabled = Helpers.parseBoolean(split, 3, false)
         val isWatchedQuickToggleHiding = Helpers.parseBoolean(split, 4, false)
-        val data = MediaServiceData.instance()
+        val data = MediaServiceData.instance
 
-        if (data.getHiddenContentInSettings() != hiddenContent) {
-            data.setHiddenContentInSettings(hiddenContent)
+        if (data.hiddenContentInSettings != hiddenContent) {
+            data.updateHiddenContentInSettings(hiddenContent)
         }
 
         if (data.isShortsQuickToggleEnabled() != isShortsQuickToggleEnabled) {
-            data.setShortsQuickToggleEnabled(isShortsQuickToggleEnabled)
+            data.updateShortsQuickToggleEnabled(isShortsQuickToggleEnabled)
         }
 
         if (data.isShortsQuickToggleHiding() != isShortsQuickToggleHiding) {
-            data.setShortsQuickToggleHiding(isShortsQuickToggleHiding)
+            data.updateShortsQuickToggleHiding(isShortsQuickToggleHiding)
         }
 
         if (data.isWatchedQuickToggleEnabled() != isWatchedQuickToggleEnabled) {
-            data.setWatchedQuickToggleEnabled(isWatchedQuickToggleEnabled)
+            data.updateWatchedQuickToggleEnabled(isWatchedQuickToggleEnabled)
         }
 
         if (data.isWatchedQuickToggleHiding() != isWatchedQuickToggleHiding) {
-            data.setWatchedQuickToggleHiding(isWatchedQuickToggleHiding)
+            data.updateWatchedQuickToggleHiding(isWatchedQuickToggleHiding)
         }
     }
 
@@ -143,10 +142,10 @@ class HideContentData @Inject constructor(
 
         private val currentData: String
             get() {
-                val data = MediaServiceData.instance()
+                val data = MediaServiceData.instance
 
                 return Helpers.mergeData(
-                    data.getHiddenContentInSettings(),
+                    data.hiddenContentInSettings,
                     data.isShortsQuickToggleEnabled(),
                     data.isShortsQuickToggleHiding(),
                     data.isWatchedQuickToggleEnabled(),

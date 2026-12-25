@@ -97,10 +97,10 @@ class DialogPageViewTest {
         assertTrue("Shown", presenter.isDialogShown())
 
         // As DialogActivity.onPause
-        page.setPaused(true)
+        page.updatePaused(true)
         assertFalse("Under another screen", presenter.isDialogShown())
 
-        page.setPaused(false)
+        page.updatePaused(false)
         assertTrue("In front again", presenter.isDialogShown())
     }
 
@@ -136,7 +136,7 @@ class DialogPageViewTest {
          */
         private fun scheme(name: String, id: Int, inUse: Boolean): OptionItem {
             val item = UiOptionItem.from(name, OptionCallback { }, inUse)
-            item.setSwatchId(id)
+            item.updateSwatchId(id)
             return item
         }
 

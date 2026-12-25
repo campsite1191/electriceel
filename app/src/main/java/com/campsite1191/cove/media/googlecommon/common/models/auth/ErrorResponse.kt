@@ -8,13 +8,13 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = ErrorResponse.JsonSerializer2::class)
 open class ErrorResponse {
-    protected var mError: String? = null
+    protected var errorValue: String? = null
 
-    protected var mErrorDescription: String? = null
+    protected var errorDescriptionValue: String? = null
 
-    fun getError(): String? = mError
+    val errorProp: String? get() = errorValue
 
-    fun getErrorDescription(): String? = mErrorDescription
+    val errorDescription: String? get() = errorDescriptionValue
 
     @Serializable
     internal data class JsonWire(
@@ -32,8 +32,8 @@ open class ErrorResponse {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.error }.firstOrNull()
-        value0?.let { mError = it }
+        value0?.let { errorValue = it }
         val value1 = listOf(wire).mapNotNull { it?.error_description }.firstOrNull()
-        value1?.let { mErrorDescription = it }
+        value1?.let { errorDescriptionValue = it }
     }
 }

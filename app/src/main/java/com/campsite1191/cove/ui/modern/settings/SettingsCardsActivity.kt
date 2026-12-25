@@ -23,7 +23,7 @@ class SettingsCardsActivity : LeanbackActivity() {
         if (savedInstanceState == null) {
             fragment = SettingsCardsFragment()
             supportFragmentManager.beginTransaction()
-                .replace(R.id.settings_cards_content, fragment!!)
+                .replace(R.id.settings_cards_content, requireNotNull(fragment))
                 .commitNow()
         } else {
             fragment = supportFragmentManager.findFragmentById(R.id.settings_cards_content) as? SettingsCardsFragment

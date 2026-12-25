@@ -2,7 +2,6 @@ package com.campsite1191.cove.playback.exoplayer.dash
 
 import android.text.TextUtils
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.DrmInitData
 import androidx.media3.common.DrmInitData.SchemeData
@@ -32,6 +31,7 @@ import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.MediaFormatUt
 import com.campsite1191.cove.util.helpers.Helpers
 import java.util.TreeSet
 import kotlin.math.ceil
+import kotlin.properties.Delegates
 
 /**
  * Builds the DASH manifest of a YouTube video from the formats the media service fetched: there is
@@ -39,7 +39,7 @@ import kotlin.math.ceil
  */
 open class YouTubeDashManifestFactory {
     private var nextId = 0
-    private lateinit var formatInfo: MediaItemFormatInfo
+    private var formatInfo: MediaItemFormatInfo by Delegates.notNull()
     private var mp4Videos: MutableSet<MediaFormat> = TreeSet()
     private var webmVideos: MutableSet<MediaFormat> = TreeSet()
     private var mp4Audios: MutableMap<String, MutableSet<MediaFormat>> = HashMap()
@@ -242,7 +242,7 @@ open class YouTubeDashManifestFactory {
             segmentDurationUs = format.targetDurationSec * 1_000_000
         }
 
-        var lengthSeconds = Integer.parseInt(formatInfo.lengthSeconds!!)
+        var lengthSeconds = Integer.parseInt(requireNotNull(formatInfo.lengthSeconds))
 
         if (formatInfo.isLive || lengthSeconds <= 0) {
             // For premiere streams (length > 0) or regular streams (length == 0) set window that exceeds normal limits - 48hrs

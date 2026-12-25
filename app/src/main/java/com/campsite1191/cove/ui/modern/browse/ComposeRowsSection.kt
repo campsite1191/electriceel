@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,7 +35,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.model.Video
@@ -49,6 +49,7 @@ import com.campsite1191.cove.ui.modern.widgets.VideoCardView as LegacyCard
 import com.campsite1191.cove.util.RowContinuation
 import java.util.IdentityHashMap
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -101,14 +102,16 @@ class ComposeRowsSection(
     private val _state = MutableStateFlow(RowsState())
     val state: StateFlow<RowsState> = _state.asStateFlow()
     internal val focusRequests = MutableStateFlow<FocusRequest?>(null)
-    internal var firstShelfHeaderInTopBar = false
-    internal var onFirstShelfTitleChanged: (String?) -> Unit = {}
+    internal var shelfHeaderInTopBar = false
+    internal var onActiveShelfTitleChanged: (String?) -> Unit = {}
+    internal var tileSizeScale = 1f
     private var contentLeftPx by mutableStateOf(resources.getDimensionPixelSize(R.dimen.content_left))
     private var enlargeShelf by mutableStateOf(false)
     private var pendingPosition = -1
     private var pendingFocusWhenReady = false
     private var focusGeneration = 0L
     private var focusedShelfIndex = 0
+    private var visibleShelfIndex = 0
     private var focusedItemIndex = 0
     private var focusedCardKey: String? = null
     private val lastFocusedItemByShelf = mutableMapOf<Int, Int>()
@@ -129,7 +132,9 @@ class ComposeRowsSection(
 
     private fun createScope() = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    override fun getView(): View = this
+    override val view: View get() = this
+
+    internal fun scaleTileSize(pixels: Int): Int = (pixels * tileSizeScale).roundToInt()
 
     override fun update(group: VideoGroup?) {
         if (group == null) {
@@ -145,7 +150,7 @@ class ComposeRowsSection(
         publish()
 
         if (pendingPosition != -1 && pendingPosition < model.size()) {
-            setPosition(pendingPosition)
+            updatePosition(pendingPosition)
         }
     }
 
@@ -174,9 +179,9 @@ class ComposeRowsSection(
 
     override fun isEmpty(): Boolean = model.isEmpty()
 
-    override fun getPosition(): Int = _state.value.focusedShelf
+    override val positionValue: Int get() = _state.value.focusedShelf
 
-    override fun setPosition(index: Int) {
+    override fun updatePosition(index: Int) {
         if (index < 0) {
             return
         }
@@ -212,11 +217,11 @@ class ComposeRowsSection(
     /**
      * Pages without the navigation rail keep the same tile size in every shelf.
      */
-    fun setEnlargeFocusedShelf(enlarge: Boolean) {
+    fun updateEnlargeFocusedShelf(enlarge: Boolean) {
         enlargeShelf = enlarge
     }
 
-    fun setContentLeft(contentLeft: Int) {
+    fun updateContentLeft(contentLeft: Int) {
         contentLeftPx = contentLeft
     }
 
@@ -306,6 +311,17 @@ class ComposeRowsSection(
         return true
     }
 
+    internal fun onVisibleShelfChanged(index: Int) {
+        visibleShelfIndex = index.coerceAtLeast(0)
+        notifyActiveShelfTitleChanged()
+    }
+
+    private fun notifyActiveShelfTitleChanged() {
+        val state = _state.value
+        val index = visibleShelfIndex.coerceIn(0, state.shelves.lastIndex.coerceAtLeast(0))
+        onActiveShelfTitleChanged(state.shelves.getOrNull(index)?.title)
+    }
+
     private fun publishFromModel() {
         if (!applyingModel) {
             publish()
@@ -330,8 +346,6 @@ class ComposeRowsSection(
                 )
             }
 
-            val previousFirstShelfTitle = _state.value.shelves.firstOrNull()?.title
-            val firstShelfTitle = shelves.firstOrNull()?.title
             _state.update { previous ->
                 val focusedShelf = if (shelves.isEmpty()) 0 else previous.focusedShelf.coerceIn(0, shelves.lastIndex)
                 previous.copy(
@@ -340,9 +354,7 @@ class ComposeRowsSection(
                     revision = previous.revision + 1
                 )
             }
-            if (firstShelfTitle != previousFirstShelfTitle) {
-                onFirstShelfTitleChanged(firstShelfTitle)
-            }
+            notifyActiveShelfTitleChanged()
 
             if (pendingFocusWhenReady && shelves.isNotEmpty()) {
                 pendingFocusWhenReady = false
@@ -370,6 +382,11 @@ internal fun RowsContent(section: ComposeRowsSection) {
     val state by section.state.collectAsState()
     val focusRequest by section.focusRequests.collectAsState()
     val listState = rememberLazyListState()
+    val visibleShelfIndex by remember(listState, state.focusedShelf) {
+        derivedStateOf {
+            listState.layoutInfo.visibleItemsInfo.firstOrNull { it.size > 0 }?.index ?: state.focusedShelf
+        }
+    }
     val context = LocalContext.current
     val density = LocalDensity.current
     val shelfSpacing = with(density) { context.resources.getDimension(R.dimen.shelf_spacing).toDp() }
@@ -379,6 +396,10 @@ internal fun RowsContent(section: ComposeRowsSection) {
             val target = state.focusedShelf.coerceIn(0, state.shelves.lastIndex)
             listState.animateScrollToItem(target)
         }
+    }
+
+    LaunchedEffect(visibleShelfIndex, state.shelves) {
+        section.onVisibleShelfChanged(visibleShelfIndex)
     }
 
     LazyColumn(
@@ -396,6 +417,7 @@ internal fun RowsContent(section: ComposeRowsSection) {
                 shelf = shelf,
                 shelfIndex = index,
                 enlargeRow = index == state.focusedShelf && section.enlargeFocused,
+                hideShelfHeader = section.shelfHeaderInTopBar && (index == 0 || index == visibleShelfIndex),
                 revision = state.revision,
                 focusRequest = focusRequest
             )
@@ -409,6 +431,7 @@ private fun ShelfRow(
     shelf: ComposeShelf,
     shelfIndex: Int,
     enlargeRow: Boolean,
+    hideShelfHeader: Boolean,
     revision: Long,
     focusRequest: FocusRequest?
 ) {
@@ -441,9 +464,9 @@ private fun ShelfRow(
         }
     }
 
-    val thumbnailSlotHeight = remember(context, shelfVideos, shorts, enlargeRow, density) {
+    val thumbnailSlotHeight = remember(context, shelfVideos, shorts, enlargeRow, section.tileSizeScale, density) {
         shelfVideos.maxOfOrNull { video ->
-            with(density) { Tiles.size(context, thumbnailHeightResource(video)).toDp() }
+            with(density) { section.scaleTileSize(Tiles.size(context, thumbnailHeightResource(video))).toDp() }
         } ?: 0.dp
     }
     val kind = shelf.videos.firstOrNull()?.let { LegacyCard.kindOf(it) } ?: LegacyCard.KIND_VIDEO
@@ -473,7 +496,7 @@ private fun ShelfRow(
 
     Column(modifier = Modifier.fillMaxWidth()) {
         val title = shelf.title
-        if (title != null && !(section.firstShelfHeaderInTopBar && shelfIndex == 0)) {
+        if (title != null && !hideShelfHeader) {
             Text(
                 text = title.sentenceCase() ?: "",
                 style = MaterialTheme.typography.titleLargeEmphasized,
@@ -513,8 +536,8 @@ private fun ShelfRow(
                     else -> R.dimen.tile_width_row
                 }
                 val heightRes = thumbnailHeightResource(video)
-                val cardWidth = with(density) { Tiles.size(context, widthRes).toDp() }
-                val thumbHeight = with(density) { Tiles.size(context, heightRes).toDp() }
+                val cardWidth = with(density) { section.scaleTileSize(Tiles.size(context, widthRes)).toDp() }
+                val thumbHeight = with(density) { section.scaleTileSize(Tiles.size(context, heightRes)).toDp() }
                 val requesterKey = "${shelf.key}:$itemIndex"
                 val requester = remember(requesterKey) { FocusRequester() }
                 val isTarget = focusRequest?.key == requesterKey

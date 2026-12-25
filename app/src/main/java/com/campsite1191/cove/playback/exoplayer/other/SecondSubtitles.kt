@@ -1,6 +1,5 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
-import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
@@ -32,7 +31,7 @@ import okhttp3.Request
  * #load), and the first's subtitle shows both (see Merged, SentenceSubtitles#setSecond). Only whole files: a live stream's
  * subtitles come in segments.
  */
-object SecondSubtitles {
+internal object SecondSubtitles {
     /**
      * Loads and decodes a whole subtitle file, on the caller's thread
      *
@@ -59,7 +58,7 @@ object SecondSubtitles {
         var data = ByteArray(0)
 
         try {
-            OkHttpManager.instance().client.newCall(request).execute().use { response ->
+            OkHttpManager.instance.client.newCall(request).execute().use { response ->
                 val body = response.body
                 code = response.code
                 data = body?.bytes() ?: ByteArray(0)

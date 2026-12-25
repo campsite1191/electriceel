@@ -18,7 +18,7 @@ import org.robolectric.shadows.ShadowLooper
 class FrameRateMeterTest {
     @After
     fun tearDown() {
-        FrameRateMeter.setOnMeasured(null)
+        FrameRateMeter.updateOnMeasured(null)
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
@@ -70,7 +70,7 @@ class FrameRateMeterTest {
     fun a60VideoWithBFramesStays60OverALongRun() {
         val told = ArrayList<Float>()
         val meter = FrameRateMeter()
-        FrameRateMeter.setOnMeasured { told.add(meter.getFrameRate("299", 60f)) }
+        FrameRateMeter.updateOnMeasured { told.add(meter.getFrameRate("299", 60f)) }
 
         for (i in 0 until 3_000 step 100) {
             queue(meter, FORMAT_60, 60f, i, i + 100, false, true)
@@ -198,7 +198,7 @@ class FrameRateMeterTest {
     @Test
     fun theListenerIsToldOnceARateIsKnown() {
         val told = ArrayList<Boolean>()
-        FrameRateMeter.setOnMeasured { told.add(true) }
+        FrameRateMeter.updateOnMeasured { told.add(true) }
         val meter = FrameRateMeter()
 
         queue(meter, FORMAT_60, NTSC_60, 0, 80, false, false)

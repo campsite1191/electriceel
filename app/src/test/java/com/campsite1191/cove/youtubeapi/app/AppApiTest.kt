@@ -27,36 +27,36 @@ class AppApiTest {
 
     @Test
     fun testThatAppInfoContainsAllRequiredFields() {
-        val playerUrl = mAppServiceCore.getPlayerUrl()
+        val playerUrl = mAppServiceCore.playerUrlProp
         assertTrue("Player url should ends with js", playerUrl!!.endsWith(".js"))
     }
 
     @Ignore("Robolectric doesn't support loading native libraries (*.so)")
     @Test
     fun testThatDecipherFunctionIsValid() {
-        val playerUrl = mAppServiceCore.getPlayerUrl()
+        val playerUrl = mAppServiceCore.playerUrlProp
 
         mAppServiceCore.getPlayerDataExtractor(playerUrl)!!.validate()
     }
 
     @Test
     fun testThatClientIdAndSecretNotEmpty() {
-        val clientData = getClientData()
+        val clientData = clientDataProp
 
-        assertNotNull("Client id not empty", clientData.getClientId())
-        assertNotNull("Client secret not empty", clientData.getClientSecret())
+        assertNotNull("Client id not empty", clientData.clientId)
+        assertNotNull("Client secret not empty", clientData.clientSecret)
     }
 
-    private fun getBaseUrl(): String? {
-        val baseUrl = mAppServiceCore.getClientUrl()
+    private val baseUrlProp: String? get() {
+        val baseUrl = mAppServiceCore.clientUrlProp
 
         assertNotNull("Base url not null", baseUrl)
 
         return baseUrl
     }
 
-    private fun getClientData(): ClientData {
-        val baseUrl = getBaseUrl()
+    private val clientDataProp: ClientData get() {
+        val baseUrl = baseUrlProp
 
         val clientData = mAppServiceCore.getClientData(baseUrl)
 

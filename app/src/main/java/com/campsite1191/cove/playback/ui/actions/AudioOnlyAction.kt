@@ -20,6 +20,6 @@ class AudioOnlyAction(context: Context) :
         // Note, labels denote the action taken when clicked
         labels[TwoStateAction.INDEX_OFF] = label
         labels[TwoStateAction.INDEX_ON] = label
-        setLabels(labels)
+        updateLabels(labels)
     }
 }

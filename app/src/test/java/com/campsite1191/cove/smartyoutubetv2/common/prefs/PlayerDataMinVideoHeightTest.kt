@@ -22,7 +22,7 @@ import org.robolectric.shadows.ShadowLooper
 class PlayerDataMinVideoHeightTest {
     @After
     fun tearDown() {
-        getData().minVideoHeight = PlayerData.MIN_VIDEO_HEIGHT_DEFAULT
+        dataProp.minVideoHeight = PlayerData.MIN_VIDEO_HEIGHT_DEFAULT
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
@@ -31,7 +31,7 @@ class PlayerDataMinVideoHeightTest {
      */
     @Test
     fun minVideoHeight_defaultsTo720p() {
-        val data = getData()
+        val data = dataProp
         val older = arrayOfNulls<String>(66)
         older[12] = "1"
         AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData(*older))
@@ -43,7 +43,7 @@ class PlayerDataMinVideoHeightTest {
 
     @Test
     fun minVideoHeight_isSaved() {
-        val data = getData()
+        val data = dataProp
         data.minVideoHeight = 1080
 
         ShadowLooper.shadowMainLooper().idle() // saved
@@ -70,5 +70,5 @@ class PlayerDataMinVideoHeightTest {
         assertEquals(-1, TrackSelectorUtil.getQualityHeight(-1, -1))
     }
 
-    private fun getData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: PlayerData get() = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
 }

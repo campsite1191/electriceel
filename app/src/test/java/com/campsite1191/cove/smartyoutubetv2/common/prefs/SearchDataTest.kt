@@ -36,15 +36,15 @@ class SearchDataTest {
 
     @Test
     fun keyboardShowsAutomaticallyByDefault() {
-        assertTrue(getData().isKeyboardAutoShowEnabled)
+        assertTrue(dataProp.isKeyboardAutoShowEnabled)
     }
 
     @Test
     fun keyboardAutoShowOffSurvivesRestart() {
-        getData().isKeyboardAutoShowEnabled = false
+        dataProp.isKeyboardAutoShowEnabled = false
         restart()
 
-        assertFalse(getData().isKeyboardAutoShowEnabled)
+        assertFalse(dataProp.isKeyboardAutoShowEnabled)
     }
 
     /**
@@ -52,24 +52,24 @@ class SearchDataTest {
      */
     @Test
     fun keyboardAutoShowStaysOnWhenAnotherValueIsSaved() {
-        getData().isFocusOnResultsEnabled = false
+        dataProp.isFocusOnResultsEnabled = false
         restart()
 
-        assertTrue(getData().isKeyboardAutoShowEnabled)
-        assertFalse(getData().isFocusOnResultsEnabled)
+        assertTrue(dataProp.isKeyboardAutoShowEnabled)
+        assertFalse(dataProp.isFocusOnResultsEnabled)
     }
 
     @Test
     fun typingCorrectionIsOffByDefault() {
-        assertTrue(getData().isTypingCorrectionDisabled)
+        assertTrue(dataProp.isTypingCorrectionDisabled)
     }
 
     @Test
     fun typingCorrectionOnSurvivesRestart() {
-        getData().isTypingCorrectionDisabled = false
+        dataProp.isTypingCorrectionDisabled = false
         restart()
 
-        assertFalse(getData().isTypingCorrectionDisabled)
+        assertFalse(dataProp.isTypingCorrectionDisabled)
     }
 
     /**
@@ -77,16 +77,16 @@ class SearchDataTest {
      */
     @Test
     fun typingCorrectionStaysOffWhenAnotherValueIsSaved() {
-        getData().isFocusOnResultsEnabled = false
+        dataProp.isFocusOnResultsEnabled = false
         restart()
 
-        assertTrue(getData().isTypingCorrectionDisabled)
-        assertFalse(getData().isFocusOnResultsEnabled)
+        assertTrue(dataProp.isTypingCorrectionDisabled)
+        assertFalse(dataProp.isFocusOnResultsEnabled)
     }
 
     @Test
     fun eachAccountHasItsOwnValues() {
-        val data = getData()
+        val data = dataProp
 
         selectAccount(TestAccounts.FIRST)
         data.isKeyboardAutoShowEnabled = false
@@ -117,24 +117,24 @@ class SearchDataTest {
 
         private fun restart() {
             // Reads the saved values again, as the next start does, for the same account
-            getPrefs().onAccountChanged(selectedAccount)
+            prefsValue.onAccountChanged(selectedAccount)
         }
 
         private fun selectAccount(account: Account?) {
             selectedAccount = account
-            getPrefs().onAccountChanged(account)
+            prefsValue.onAccountChanged(account)
         }
 
         /**
          * AppPrefs outlives the test, so do the saved values
          */
         private fun clearSaved() {
-            TestAccounts.clearSaved(getPrefs(), SEARCH_DATA)
-            getPrefs().onAccountChanged(null) // reads the cleared values again
+            TestAccounts.clearSaved(prefsValue, SEARCH_DATA)
+            prefsValue.onAccountChanged(null) // reads the cleared values again
         }
 
-        private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        private fun getData(): SearchData = SearchDataEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val dataProp: SearchData get() = SearchDataEntryPoint.from(RuntimeEnvironment.getApplication())
     }
 }

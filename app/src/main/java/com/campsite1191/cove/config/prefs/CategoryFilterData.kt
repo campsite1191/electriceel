@@ -20,7 +20,7 @@ class CategoryFilterData internal constructor(context: Context, private val inde
      * Hidden while the Hide content option it replaces is checked (each account has its own),
      * shown otherwise: a category is a kind of content someone may want as it is
      */
-    override val defaultMode: Int get() = if (MediaServiceData.instance().isContentHiddenInSettings(HIDDEN_CONTENT[index])) {
+    override val defaultMode: Int get() = if (MediaServiceData.instance.isContentHiddenInSettings(HIDDEN_CONTENT[index])) {
         SectionFilterData.MODE_HIDE
     } else {
         SectionFilterData.MODE_SHOW
@@ -30,8 +30,8 @@ class CategoryFilterData internal constructor(context: Context, private val inde
      * The picked mode is the one in use from now on: the Hide content option it replaces is unchecked
      */
     override fun onModePicked() {
-        if (MediaServiceData.instance().isContentHiddenInSettings(HIDDEN_CONTENT[index])) {
-            HideContentDataEntryPoint.from(appContext).setContentHidden(HIDDEN_CONTENT[index], false)
+        if (MediaServiceData.instance.isContentHiddenInSettings(HIDDEN_CONTENT[index])) {
+            HideContentDataEntryPoint.from(appContext).updateContentHidden(HIDDEN_CONTENT[index], false)
         }
     }
 

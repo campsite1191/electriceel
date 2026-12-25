@@ -28,20 +28,20 @@ class WatchLaterDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @Test
     fun markedByDefaultInEverySection() {
-        val data = getData()
+        val data = dataProp
 
         assertEquals(SectionFilterData.MODE_MARK, data.mode)
         assertEquals(AiSListFilterData.MARK_COLOR_BLUE, data.markColor)
@@ -54,7 +54,7 @@ class WatchLaterDataTest {
 
     @Test
     fun savedApartFromCollaborations() {
-        val watchLater = getData()
+        val watchLater = dataProp
         val collaborations = CollaborationsDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
         watchLater.applyMode(SectionFilterData.MODE_HIDE)
@@ -71,16 +71,16 @@ class WatchLaterDataTest {
 
     @Test
     fun valuesSurviveRestart() {
-        val data = getData()
+        val data = dataProp
 
         data.applyMode(SectionFilterData.MODE_MARK)
         data.setMode(MediaGroup.TYPE_HOME, SectionFilterData.MODE_SHOW)
         data.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_HIDE)
         data.persistNow()
         ShadowLooper.shadowMainLooper().idle()
-        getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
+        prefsValue.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertEquals(SectionFilterData.MODE_HIDE, restored.mode)
         assertEquals(SectionFilterData.MODE_SHOW, restored.getMode(MediaGroup.TYPE_HOME))
@@ -92,12 +92,12 @@ class WatchLaterDataTest {
      * AppPrefs outlives the test, so do the saved values
      */
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), WatchLaterData::class.java.simpleName)
-        TestAccounts.clearSaved(getPrefs(), CollaborationsData::class.java.simpleName)
-        getPrefs().onAccountChanged(null) // reads the cleared values again
+        TestAccounts.clearSaved(prefsValue, WatchLaterData::class.java.simpleName)
+        TestAccounts.clearSaved(prefsValue, CollaborationsData::class.java.simpleName)
+        prefsValue.onAccountChanged(null) // reads the cleared values again
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): WatchLaterData = WatchLaterDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: WatchLaterData get() = WatchLaterDataEntryPoint.from(RuntimeEnvironment.getApplication())
 }

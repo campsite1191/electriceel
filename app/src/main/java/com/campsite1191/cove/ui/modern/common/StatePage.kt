@@ -21,11 +21,17 @@ import com.campsite1191.cove.util.ErrorMessages
 /**
  * Empty, error and sign in states of a page, built from the error data of the presenters.
  */
-object StatePage {
+internal object StatePage {
     /**
      * @param retry loads the page again, null to hide "Try again"
      */
     fun create(context: Context, parent: ViewGroup, data: ErrorFragmentData, retry: Runnable?): View {
+        if (data is SignInError) {
+            return SignInPromptView(context, data.message.orEmpty(), data.actionText.orEmpty(), data::onAction).apply {
+                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            }
+        }
+
         if (data is UpdateFoundData) {
             return createUpdate(context, parent, data)
         }
@@ -40,13 +46,13 @@ object StatePage {
         if (data is SignInError) {
             icon.setImageResource(R.drawable.ic_account_circle)
             title.text = data.message
-            addAction(actions, data.actionText, Runnable { data.onAction() })
+            addAction(actions, data.actionText, { data.onAction() })
         } else if (data is CategoryEmptyError && isEmpty(data.error)) {
             icon.setImageResource(R.drawable.ic_video_library)
             title.setText(CommonR.string.nothing_found)
             addAction(actions, retry?.let { context.getString(CommonR.string.try_again) }, retry)
         } else if (data is CategoryEmptyError) {
-            val error = data.error!!
+            val error = requireNotNull(data.error)
             icon.setImageResource(R.drawable.ic_info)
             icon.rotation = 180f
             val message = context.getString(CommonR.string.msg_cant_load_content).split("\n", limit = 2)
@@ -62,11 +68,11 @@ object StatePage {
                 }
             )
             addAction(actions, retry?.let { context.getString(CommonR.string.try_again) }, retry)
-            addAction(actions, data.actionText, Runnable { data.onAction() })
+            addAction(actions, data.actionText, { data.onAction() })
         } else {
             icon.setImageResource(R.drawable.ic_info)
             title.text = data.message
-            addAction(actions, data.actionText, Runnable { data.onAction() })
+            addAction(actions, data.actionText, { data.onAction() })
         }
 
         if (text.text.isEmpty()) {
@@ -93,7 +99,7 @@ object StatePage {
 
         title.text = data.title
         UpdateChangelog.setChanges(text, data.changesByVersion)
-        val button = addAction(actions, data.actionText, Runnable { data.onAction() })
+        val button = addAction(actions, data.actionText, { data.onAction() })
 
         if (button != null) {
             val params = button.layoutParams as ViewGroup.MarginLayoutParams
@@ -110,6 +116,11 @@ object StatePage {
      * @return true if the page has an action and it took the focus
      */
     fun focus(page: View): Boolean {
+        if (page is SignInPromptView) {
+            page.requestActionFocus()
+            return true
+        }
+
         val actions = page.findViewById<ViewGroup>(R.id.modern_state_actions)
         return actions.isNotEmpty() && actions.getChildAt(0).requestFocus()
     }

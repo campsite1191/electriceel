@@ -5,10 +5,10 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHel
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.browse.BrowseApi
 import com.campsite1191.cove.media.youtubeapi.browse.BrowseApiHelper
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getSuggestToken
+import com.campsite1191.cove.media.youtubeapi.browse.gen.suggestToken
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.search.SearchApiHelper
-import com.campsite1191.cove.media.youtubeapi.search.gen.getNextPageKey
+import com.campsite1191.cove.media.youtubeapi.search.gen.nextPageKey
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
@@ -37,17 +37,17 @@ internal class SearchServiceTest : SearchServiceTestBase() {
         mSearchTagsApi = RetrofitHelper.create(SearchTagsApi::class.java)
         mBrowseApi = RetrofitHelper.create(BrowseApi::class.java)
 
-        authHeaders.put("Authorization", TestHelpers.getAuthorization())
+        authHeaders.put("Authorization", TestHelpers.authorizationValue)
     }
 
     @Test
     fun testThatSearchResultIsValid() {
-        var wrapper = mSearchApi.getSearchResult(SearchApiHelper.getSearchQuery(SEARCH_TEXT), TestHelpers.getAuthorization())
+        var wrapper = mSearchApi.getSearchResult(SearchApiHelper.getSearchQuery(SEARCH_TEXT), TestHelpers.authorizationValue)
         var searchResult = RetrofitHelper.get(wrapper)
 
         checkSearchResult(searchResult)
 
-        wrapper = mSearchApi.getSearchResult(SearchApiHelper.getSearchQuery(SEARCH_TEXT_SPECIAL_CHAR), TestHelpers.getAuthorization())
+        wrapper = mSearchApi.getSearchResult(SearchApiHelper.getSearchQuery(SEARCH_TEXT_SPECIAL_CHAR), TestHelpers.authorizationValue)
         searchResult = RetrofitHelper.get(wrapper)
 
         checkSearchResult(searchResult)
@@ -55,11 +55,11 @@ internal class SearchServiceTest : SearchServiceTestBase() {
 
     @Test
     fun testThatContinuationResultIsValid() {
-        val wrapper = mSearchApi.getSearchResult(SearchApiHelper.getSearchQuery(SEARCH_TEXT), TestHelpers.getAuthorization())
+        val wrapper = mSearchApi.getSearchResult(SearchApiHelper.getSearchQuery(SEARCH_TEXT), TestHelpers.authorizationValue)
         val result = RetrofitHelper.get(wrapper)
         checkSearchResult(result)
 
-        val nextPageKey = result!!.getNextPageKey()
+        val nextPageKey = result!!.nextPageKey
         val wrapper2 = mSearchApi.continueSearchResult(SearchApiHelper.getContinuationQuery(nextPageKey))
         val result2 = RetrofitHelper.get(wrapper2)
         checkSearchResultContinuation(result2)
@@ -69,7 +69,7 @@ internal class SearchServiceTest : SearchServiceTestBase() {
     fun testThatSearchTagsNotEmpty() {
         val wrapper = mSearchTagsApi.getSearchTags(
             "bc",
-            getSuggestToken()
+            suggestToken
         )
         val searchTags = RetrofitHelper.get(wrapper)
 
@@ -81,7 +81,7 @@ internal class SearchServiceTest : SearchServiceTestBase() {
     fun testThatSearchTagsHistoryNotEmpty() {
         val wrapper = mSearchTagsApi.getSearchTags(
             "",
-            getSuggestToken()
+            suggestToken
         )
         val searchTags = RetrofitHelper.get(wrapper)
 
@@ -112,8 +112,8 @@ internal class SearchServiceTest : SearchServiceTestBase() {
         Assert.assertTrue("Finds similar channels too", (sidemen?.size ?: 0) > 3)
     }
 
-    private fun getSuggestToken(): String? {
+    private val suggestToken: String? get() {
         val guide = RetrofitHelper.get(mBrowseApi.getGuideResult(BrowseApiHelper.getGuideQuery(AppClient.TV)))
-        return guide?.getSuggestToken()
+        return guide?.suggestToken
     }
 }

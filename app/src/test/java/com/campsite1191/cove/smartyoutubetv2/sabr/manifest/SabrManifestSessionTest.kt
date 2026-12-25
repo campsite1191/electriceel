@@ -23,7 +23,7 @@ class SabrManifestSessionTest {
     @Test
     fun eachSessionSaysHowItCame() {
         val manifest = SabrManifestBuilder().build(formatInfo())
-        manifest.setSessionRefresher(
+        manifest.updateSessionRefresher(
             SabrManifest.SessionRefresher { _, callback ->
                 callback.onSession(
                     SabrSession(
@@ -37,17 +37,17 @@ class SabrManifestSessionTest {
             }
         )
 
-        assertEquals(SabrManifest.SESSION_FIRST, manifest.getSessionOrigin())
+        assertEquals(SabrManifest.SESSION_FIRST, manifest.sessionOriginValue)
 
-        manifest.requestSessionRefresh(manifest.getSessionId(), "reload-token")
+        manifest.requestSessionRefresh(manifest.sessionIdValue, "reload-token")
 
-        assertEquals(1, manifest.getSessionId())
-        assertEquals(SabrManifest.SESSION_ASKED_WITH_TOKEN, manifest.getSessionOrigin())
+        assertEquals(1, manifest.sessionIdValue)
+        assertEquals(SabrManifest.SESSION_ASKED_WITH_TOKEN, manifest.sessionOriginValue)
 
         // Fetched again before they expire (see SabrManifestBuilder#refresh)
         manifest.refreshSession("https://media.example/videoplayback?n=3", "Cg==", null)
 
-        assertEquals(SabrManifest.SESSION_REFETCHED, manifest.getSessionOrigin())
+        assertEquals(SabrManifest.SESSION_REFETCHED, manifest.sessionOriginValue)
     }
 
     /**
@@ -57,7 +57,7 @@ class SabrManifestSessionTest {
     @Test
     fun aRenewalForCrawlingRequestsSwapsInANewSession() {
         val manifest = SabrManifestBuilder().build(formatInfo())
-        manifest.setSessionRefresher(
+        manifest.updateSessionRefresher(
             SabrManifest.SessionRefresher { _, callback ->
                 callback.onSession(
                     SabrSession(
@@ -72,8 +72,8 @@ class SabrManifestSessionTest {
         )
 
         assertTrue(manifest.requestSessionRenewal(0))
-        assertEquals(1, manifest.getSessionId())
-        assertEquals(SabrManifest.SESSION_RENEWED, manifest.getSessionOrigin())
+        assertEquals(1, manifest.sessionIdValue)
+        assertEquals(SabrManifest.SESSION_RENEWED, manifest.sessionOriginValue)
         assertFalse(manifest.isSessionRefreshPending())
 
         // A request of the session before: the next one has the new one
@@ -83,7 +83,7 @@ class SabrManifestSessionTest {
 
         SystemClock.sleep(SabrManifest.MIN_RENEWAL_INTERVAL_MS)
         assertTrue(manifest.requestSessionRenewal(1))
-        assertEquals(2, manifest.getSessionId())
+        assertEquals(2, manifest.sessionIdValue)
     }
 
     /**
@@ -93,7 +93,7 @@ class SabrManifestSessionTest {
     @Test
     fun aServersAskSoonAfterARenewalGetsANewSession() {
         val manifest = SabrManifestBuilder().build(formatInfo())
-        manifest.setSessionRefresher(
+        manifest.updateSessionRefresher(
             SabrManifest.SessionRefresher { _, callback ->
                 callback.onSession(
                     SabrSession(
@@ -109,8 +109,8 @@ class SabrManifestSessionTest {
         manifest.requestSessionRenewal(0)
 
         assertTrue(manifest.requestSessionRefresh(1, "reload-token"))
-        assertEquals(2, manifest.getSessionId())
-        assertEquals(SabrManifest.SESSION_ASKED_WITH_TOKEN, manifest.getSessionOrigin())
+        assertEquals(2, manifest.sessionIdValue)
+        assertEquals(SabrManifest.SESSION_ASKED_WITH_TOKEN, manifest.sessionOriginValue)
     }
 
     /**
@@ -119,7 +119,7 @@ class SabrManifestSessionTest {
     @Test
     fun aRenewalWithNoSessionKeepsTheOneInUse() {
         val manifest = SabrManifestBuilder().build(formatInfo())
-        manifest.setSessionRefresher(
+        manifest.updateSessionRefresher(
             SabrManifest.SessionRefresher { token, callback ->
                 callback.onSession(
                     if (token != null) {
@@ -138,11 +138,11 @@ class SabrManifestSessionTest {
         )
 
         assertTrue(manifest.requestSessionRenewal(0))
-        assertEquals(0, manifest.getSessionId())
-        assertEquals(SabrManifest.SESSION_FIRST, manifest.getSessionOrigin())
+        assertEquals(0, manifest.sessionIdValue)
+        assertEquals(SabrManifest.SESSION_FIRST, manifest.sessionOriginValue)
 
         assertTrue(manifest.requestSessionRefresh(0, "reload-token"))
-        assertEquals(1, manifest.getSessionId())
+        assertEquals(1, manifest.sessionIdValue)
     }
 
     @Test

@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.browse
 
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
@@ -19,6 +18,8 @@ import okhttp3.Callback
 import okhttp3.Dispatcher
 import okhttp3.Request
 import okhttp3.Response
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * Asks YouTube whether a video is a short, for the ones its tiles don't mark: www.youtube.com/shorts/<id> answers 200 for a short and
@@ -51,6 +52,7 @@ internal object ShortsProbe {
     private const val CONSENT_COOKIE = "SOCS=CAE="
 
     // The answers by video id, the least recently used dropped first
+    private val keptLock = ReentrantLock()
     private val kept = object : LinkedHashMap<String, Boolean>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>?) = size > KEPT_MAX
     }
@@ -79,7 +81,7 @@ internal object ShortsProbe {
             return
         }
 
-        items?.forEach { if (it is BaseMediaItem && it.videoId in shorts) it.setShorts(true) }
+        items?.forEach { if (it is BaseMediaItem && it.videoId in shorts) it.updateShorts(true) }
     }
 
     /**
@@ -96,7 +98,7 @@ internal object ShortsProbe {
         val result = mutableSetOf<String>()
         val unknown = mutableListOf<String>()
 
-        synchronized(kept) {
+        (keptLock).withLock {
             for (id in ids) {
                 when (kept[id]) {
                     true -> result.add(id)
@@ -113,7 +115,7 @@ internal object ShortsProbe {
 
             val answers = prober(unknown.take(ASKED_MAX))
 
-            synchronized(kept) {
+            (keptLock).withLock {
                 kept.putAll(answers)
             }
 
@@ -135,7 +137,7 @@ internal object ShortsProbe {
      */
     private fun probe(ids: List<String>): Map<String, Boolean> {
         val startMs = System.currentTimeMillis()
-        val client = OkHttpManager.instance().client.newBuilder()
+        val client = OkHttpManager.instance.client.newBuilder()
             .dispatcher(dispatcher)
             .followRedirects(false)
             .followSslRedirects(false)
@@ -216,7 +218,7 @@ internal object ShortsProbe {
      * Forgets the answers, e.g. between tests
      */
     internal fun clear() {
-        synchronized(kept) {
+        (keptLock).withLock {
             kept.clear()
         }
     }

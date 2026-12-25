@@ -10,17 +10,17 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = TextItem.JsonSerializer2::class)
 class TextItem {
-    private var mText1: String? = null
+    private var text1: String? = null
 
-    private var mText2: String? = null
+    private var text2: String? = null
 
-    private var mText3: String? = null
+    private var text3: String? = null
 
-    private var mFullText: String? = null
+    private var fullText: String? = null
 
-    fun getText(): CharSequence? = ServiceHelper.combineText(mText1, mText2, mText3, mFullText)
+    val textValue: CharSequence? get() = ServiceHelper.combineText(text1, text2, text3, fullText)
 
-    override fun toString(): String = Helpers.toString(getText()) ?: ""
+    override fun toString(): String = Helpers.toString(textValue) ?: ""
 
     @Serializable
     internal data class JsonWire(
@@ -44,12 +44,12 @@ class TextItem {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.text }.firstOrNull()
-        value0?.let { mText1 = it }
+        value0?.let { text1 = it }
         val value1 = listOf(wire).mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(1) }.mapNotNull { it?.text }.firstOrNull()
-        value1?.let { mText2 = it }
+        value1?.let { text2 = it }
         val value2 = listOf(wire).mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(2) }.mapNotNull { it?.text }.firstOrNull()
-        value2?.let { mText3 = it }
+        value2?.let { text3 = it }
         val value3 = listOf(wire).mapNotNull { it?.simpleText }.firstOrNull()
-        value3?.let { mFullText = it }
+        value3?.let { fullText = it }
     }
 }

@@ -1,5 +1,4 @@
 package com.campsite1191.cove.ui.modern.playback
-
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
@@ -7,6 +6,7 @@ import android.widget.FrameLayout
 import androidx.core.view.isGone
 import com.campsite1191.cove.R
 import kotlin.math.max
+
 
 /**
  * Root of the modern controls row: the title and metadata card spans the row between the row's margins.

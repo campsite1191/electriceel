@@ -5,11 +5,11 @@ import kotlinx.coroutines.flow.Flow
 interface SignInService {
     fun signOut()
     fun isSigned(): Boolean
-    fun getAccounts(): List<Account>
-    fun getSelectedAccount(): Account?
+    val accountsProp: List<Account>
+    val selectedAccountValue: Account?
     fun selectAccount(account: Account?)
     fun removeAccount(account: Account?)
-    fun setOnChange(onChange: Runnable?)
+    fun updateOnChange(onChange: Runnable?)
 
     // Flow interfaces
 
@@ -20,5 +20,5 @@ interface SignInService {
     fun signInObserve(): Flow<SignInCode>
     fun signOutObserve(): Flow<Unit>
     fun isSignedObserve(): Flow<Boolean>
-    fun getAccountsObserve(): Flow<List<Account>>
+    val accountsObserve: Flow<List<Account>>
 }

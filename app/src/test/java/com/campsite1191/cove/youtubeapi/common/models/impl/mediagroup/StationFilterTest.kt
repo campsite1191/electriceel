@@ -4,7 +4,7 @@ import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultTV
 import com.campsite1191.cove.media.youtubeapi.browse.gen.Shelf
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getShelves
+import com.campsite1191.cove.media.youtubeapi.browse.gen.shelves
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLive
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isStation
@@ -32,7 +32,7 @@ import org.robolectric.RobolectricTestRunner
 class StationFilterTest {
     @After
     fun tearDown() {
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_STATIONS, false)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_STATIONS, false)
     }
 
     /**
@@ -74,7 +74,7 @@ class StationFilterTest {
 
     @Test
     fun stationsAreHiddenFromHome() {
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_STATIONS, true)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_STATIONS, true)
 
         val row = row(MediaGroup.TYPE_HOME, VIDEO_TILE, STATION_TILE, LIVE_TILE)
 
@@ -83,7 +83,7 @@ class StationFilterTest {
 
     @Test
     fun stationsAreHiddenFromSearch() {
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_STATIONS, true)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_STATIONS, true)
 
         val row = row(MediaGroup.TYPE_SEARCH, STATION_LOCKUP, VIDEO_LOCKUP)
 
@@ -106,7 +106,7 @@ class StationFilterTest {
         val shown = homeRows().map { row -> row.mediaItems?.map { it?.title } }
         assertTrue(shown.any { !it.isNullOrEmpty() })
 
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_STATIONS, true)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_STATIONS, true)
 
         assertEquals(shown, homeRows().map { row -> row.mediaItems?.map { it?.title } })
     }
@@ -135,7 +135,7 @@ class StationFilterTest {
 
     private fun items() = APP_JSON.parseToJsonElement(TestHelpers.readResource(ITEMS)).jsonArray
 
-    private fun homeRows() = APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(HOME_ROWS)).getShelves()!!
+    private fun homeRows() = APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(HOME_ROWS)).shelves!!
         .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
     /**

@@ -40,13 +40,13 @@ internal object PlaylistItemInfo {
     /**
      * Video ids, the ones of them the player may look up -> what's found
      */
-    private var mLookup: (List<String>, Collection<String>) -> Map<String, VideoCardDetails> = VideoCategoryService::getVideoCardDetails
+    private var lookup: (List<String>, Collection<String>) -> Map<String, VideoCardDetails> = VideoCategoryService::getVideoCardDetails
 
     /**
      * The videos looked up that have no date (e.g. deleted, private): not looked up again till the app starts again, else each
      * opening of the playlist would wait for them. A failed lookup isn't one: it's done again.
      */
-    private val mUndatable: MutableSet<String> = Collections.synchronizedSet(HashSet())
+    private val undatable: MutableSet<String> = Collections.synchronizedSet(HashSet())
 
     /**
      * Looks the videos of the playlist up as they are now: the Data API with the user's own key for all of them (the view counts
@@ -63,10 +63,10 @@ internal object PlaylistItemInfo {
         }
 
         val undated = items.filter { getPublishedMs(it) == null }.mapNotNull { it.videoId }.distinct()
-            .filterNot { mUndatable.contains(it) }.take(MAX_PLAYER_LOOKUPS)
+            .filterNot { undatable.contains(it) }.take(MAX_PLAYER_LOOKUPS)
         val result = lookUp(videoIds, undated)
 
-        undated.filter { result[it]?.let { details -> details.publishedMs == null } == true }.forEach { mUndatable.add(it) }
+        undated.filter { result[it]?.let { details -> details.publishedMs == null } == true }.forEach { undatable.add(it) }
 
         Log.d(TAG, String.format("Playlist %s: %s of %s videos looked up, %s of them without a date before", group.title, result.size, videoIds.size, undated.size))
 
@@ -164,7 +164,7 @@ internal object PlaylistItemInfo {
      * Nothing found when it fails: the playlist still opens, the video is still saved
      */
     private fun lookUp(videoIds: List<String>, playerVideoIds: Collection<String>): Map<String, VideoCardDetails> = try {
-        mLookup(videoIds, playerVideoIds)
+        lookup(videoIds, playerVideoIds)
     } catch (e: Exception) {
         Log.e(TAG, String.format("Can't look the videos up: %s", e.message))
         emptyMap()
@@ -176,7 +176,7 @@ internal object PlaylistItemInfo {
      * Looks up with the given one from now on
      */
     fun resetForTesting(lookup: (List<String>, Collection<String>) -> Map<String, VideoCardDetails>) {
-        mLookup = lookup
-        mUndatable.clear()
+        this.lookup = lookup
+        undatable.clear()
     }
 }

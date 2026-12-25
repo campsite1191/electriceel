@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.browse
 
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
@@ -11,27 +10,27 @@ import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResult
 import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultTV
 import com.campsite1191.cove.media.youtubeapi.browse.gen.GuideResult
 import com.campsite1191.cove.media.youtubeapi.browse.gen.containsShorts
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getChannelBannerUrl
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getChips
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getMembershipChannelIds
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getNestedShelves
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getNotificationPreference
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getParams
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getRecommended
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getRedirectBrowseId
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getRootSection
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getSections
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getShortItems
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getSubscribedChannelId
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getTabs
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getTitle
+import com.campsite1191.cove.media.youtubeapi.browse.gen.channelBannerUrl
+import com.campsite1191.cove.media.youtubeapi.browse.gen.chips
+import com.campsite1191.cove.media.youtubeapi.browse.gen.membershipChannelIds
+import com.campsite1191.cove.media.youtubeapi.browse.gen.nestedShelves
+import com.campsite1191.cove.media.youtubeapi.browse.gen.notificationPreference
+import com.campsite1191.cove.media.youtubeapi.browse.gen.paramsProp
+import com.campsite1191.cove.media.youtubeapi.browse.gen.recommended
+import com.campsite1191.cove.media.youtubeapi.browse.gen.redirectBrowseId
+import com.campsite1191.cove.media.youtubeapi.browse.gen.rootSection
+import com.campsite1191.cove.media.youtubeapi.browse.gen.sections
+import com.campsite1191.cove.media.youtubeapi.browse.gen.shortItems
+import com.campsite1191.cove.media.youtubeapi.browse.gen.subscribedChannelId
+import com.campsite1191.cove.media.youtubeapi.browse.gen.tabs
+import com.campsite1191.cove.media.youtubeapi.browse.gen.titleProp
 import com.campsite1191.cove.media.youtubeapi.browse.gen.isChannelSubscribed
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getCurrentStateIndex
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPlaylistId
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.currentStateIndex
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.playlistIdProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.videoIdProp
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLive
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLoggedIn
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isUpcoming
@@ -63,9 +62,9 @@ import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.Watc
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.BaseMediaItem
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.ShortsMediaItem
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.WrapperMediaItem
-import com.campsite1191.cove.media.youtubeapi.next.gen.getContinuationToken
-import com.campsite1191.cove.media.youtubeapi.next.gen.getItems
-import com.campsite1191.cove.media.youtubeapi.next.gen.getShelves
+import com.campsite1191.cove.media.youtubeapi.next.gen.continuationToken
+import com.campsite1191.cove.media.youtubeapi.next.gen.items
+import com.campsite1191.cove.media.youtubeapi.next.gen.shelves
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -98,14 +97,14 @@ private const val NEWEST_VIDEO_COUNT = 5 // a few, as one can be deleted
 private const val HISTORY_ROWS_MAX_PAGES = 10
 
 internal open class BrowseService {
-    private var mBrowseApi = RetrofitHelper.create(BrowseApi::class.java)
+    private var browseApiClient = RetrofitHelper.create(BrowseApi::class.java)
 
     // fun getHome(): List<MediaGroup?>? {
     //    val home = getBrowseRows(BrowseApiHelper.getHomeQueryWeb(), MediaGroup.TYPE_HOME)
     //    return if (home?.size ?: 0 < 5) listOfNotNull(home, getRecommended()).flatten() else home
     // }
 
-    fun getHome(): Pair<List<MediaGroup?>?, String?>? {
+    val homeValue: Pair<List<MediaGroup?>?, String?>? get() {
         // val rows = getBrowseRows(BrowseApiHelper.getHomeQueryWeb(), MediaGroup.TYPE_HOME)
         //
         // if (rows?.all { it?.isEmpty == true } != false) // in anonymous mode WEB home page is empty
@@ -116,14 +115,14 @@ internal open class BrowseService {
         return getBrowseRowsTV(BrowseApiHelper::getHomeQuery, MediaGroup.TYPE_HOME)
     }
 
-    fun getSports(): Pair<List<MediaGroup?>?, String?>? = getBrowseRowsTV(BrowseApiHelper::getSportsQuery, MediaGroup.TYPE_SPORTS)
+    val sports: Pair<List<MediaGroup?>?, String?>? get() = getBrowseRowsTV(BrowseApiHelper::getSportsQuery, MediaGroup.TYPE_SPORTS)
 
-    fun getLive(): Pair<List<MediaGroup?>?, String?>? = getBrowseRowsTV(BrowseApiHelper::getLiveQuery, MediaGroup.TYPE_LIVE)
+    val liveValue: Pair<List<MediaGroup?>?, String?>? get() = getBrowseRowsTV(BrowseApiHelper::getLiveQuery, MediaGroup.TYPE_LIVE)
 
     /**
      * The videos of the signed-in account, with the private and unlisted ones
      */
-    fun getMyVideos(): MediaGroup? = getBrowseGridTV(BrowseApiHelper::getMyVideosQuery, MediaGroup.TYPE_MY_VIDEOS)
+    val myVideos: MediaGroup? get() = getBrowseGridTV(BrowseApiHelper::getMyVideosQuery, MediaGroup.TYPE_MY_VIDEOS)
 
     /**
      * The TV "Your videos" has no shorts. They're on the channel of the account, the channel of its videos.
@@ -142,11 +141,11 @@ internal open class BrowseService {
      */
     private fun getChannelShortsTV(channelId: String): MediaGroup? {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_MY_VIDEOS)
-        val browseResult = mBrowseApi.getBrowseResultTV(BrowseApiHelper.getChannelShortsQuery(options.clientTV, channelId))
-        val shelf = RetrofitHelper.get(browseResult)?.getShelves()?.firstOrNull { it?.containsShorts() == true }
+        val browseResult = browseApiClient.getBrowseResultTV(BrowseApiHelper.getChannelShortsQuery(options.clientTV, channelId))
+        val shelf = RetrofitHelper.get(browseResult)?.shelves?.firstOrNull { it?.containsShorts() == true }
             ?.let { ShelfSectionMediaGroup(it, options) } ?: return null
 
-        return getShortsPlaylistTV(channelId, options)?.apply { setTitle(shelf.title) } ?: shelf
+        return getShortsPlaylistTV(channelId, options)?.apply { updateTitle(shelf.title) } ?: shelf
     }
 
     /**
@@ -158,24 +157,24 @@ internal open class BrowseService {
         }
 
         val playlistId = "VL" + SHORTS_PLAYLIST_PREFIX + channelId.removePrefix(CHANNEL_ID_PREFIX)
-        val browseResult = mBrowseApi.getBrowseResultTV(BrowseApiHelper.getChannelQuery(options.clientTV, playlistId))
+        val browseResult = browseApiClient.getBrowseResultTV(BrowseApiHelper.getChannelQuery(options.clientTV, playlistId))
 
         return RetrofitHelper.get(browseResult)?.let { BrowseMediaGroupTV(it, options) }?.takeIf { !it.isEmpty() }
     }
 
-    fun getMovies(): Pair<List<MediaGroup?>?, String?>? = getBrowseRowsTV(BrowseApiHelper::getMoviesQuery, MediaGroup.TYPE_MOVIES)
+    val movies: Pair<List<MediaGroup?>?, String?>? get() = getBrowseRowsTV(BrowseApiHelper::getMoviesQuery, MediaGroup.TYPE_MOVIES)
 
-    fun getKidsHome(): List<MediaGroup?>? {
+    val kidsHome: List<MediaGroup?>? get() {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_KIDS_HOME)
-        val kidsResult = mBrowseApi.getBrowseResultKids(BrowseApiHelper.getKidsHomeQuery())
+        val kidsResult = browseApiClient.getBrowseResultKids(BrowseApiHelper.kidsHomeQuery)
 
         return RetrofitHelper.get(kidsResult)?.let {
             val result = mutableListOf<MediaGroup?>()
-            it.getRootSection()?.let { result.add(KidsSectionMediaGroup(it, options)) }
-            it.getSections()?.forEach {
-                if (it?.getItems() == null && it?.getParams() != null) {
-                    val kidsResultNested = mBrowseApi.getBrowseResultKids(BrowseApiHelper.getKidsHomeQuery(it.getParams()!!))
-                    RetrofitHelper.get(kidsResultNested)?.getRootSection()?.let {
+            it.rootSection?.let { result.add(KidsSectionMediaGroup(it, options)) }
+            it.sections?.forEach {
+                if (it?.items == null && it?.paramsProp != null) {
+                    val kidsResultNested = browseApiClient.getBrowseResultKids(BrowseApiHelper.getKidsHomeQuery(requireNotNull(it.paramsProp)))
+                    RetrofitHelper.get(kidsResultNested)?.rootSection?.let {
                         result.add(KidsSectionMediaGroup(it, options))
                     }
                 }
@@ -185,31 +184,31 @@ internal open class BrowseService {
         }
     }
 
-    open fun getSubscriptions(): MediaGroup? = getSubscriptionsTV()
+    open val subscriptionsValue: MediaGroup? get() = subscriptionsTV
 
-    private fun getSubscriptionsWeb(): MediaGroup? {
-        val browseResult = mBrowseApi.getBrowseResult(BrowseApiHelper.getSubscriptionsQuery(AppClient.WEB))
+    private val subscriptionsWeb: MediaGroup? get() {
+        val browseResult = browseApiClient.getBrowseResult(BrowseApiHelper.getSubscriptionsQuery(AppClient.WEB))
 
         return RetrofitHelper.get(browseResult)?.let { BrowseMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_SUBSCRIPTIONS)) }
     }
 
-    private fun getSubscriptionsTV(): MediaGroup? {
+    private val subscriptionsTV: MediaGroup? get() {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_SUBSCRIPTIONS)
-        val browseResult = mBrowseApi.getBrowseResultTV(BrowseApiHelper.getSubscriptionsQuery(options.clientTV))
+        val browseResult = browseApiClient.getBrowseResultTV(BrowseApiHelper.getSubscriptionsQuery(options.clientTV))
 
         return RetrofitHelper.get(browseResult)?.let {
             // Prepare to move LIVE items to the top. Multiple results should be combined first.
-            val (overrideItems, overrideKey) = continueIfNeededTV(it.getItems(), it.getContinuationToken(), options)
+            val (overrideItems, overrideKey) = continueIfNeededTV(it.items, it.continuationToken, options)
 
             BrowseMediaGroupTV(it, options, overrideItems = overrideItems, overrideKey = overrideKey)
         }
     }
 
-    open fun getSubscribedChannels(): MediaGroup? = getSubscribedChannelsTV() ?: getSubscribedChannelsWeb()
+    open val subscribedChannels: MediaGroup? get() = getSubscribedChannelsTV() ?: subscribedChannelsWeb
 
-    private fun getSubscribedChannelsWeb(): MediaGroup? {
+    private val subscribedChannelsWeb: MediaGroup? get() {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)
-        val guideResult = mBrowseApi.getGuideResult(BrowseApiHelper.getGuideQuery(AppClient.WEB))
+        val guideResult = browseApiClient.getGuideResult(BrowseApiHelper.getGuideQuery(AppClient.WEB))
 
         return RetrofitHelper.get(guideResult)?.let { GuideMediaGroup(it, options) }
     }
@@ -218,25 +217,25 @@ internal open class BrowseService {
      * The ids of the subscribed channels: the ones of the Channels section (see [getSubscribedChannelsTV])
      * @return null when they can't be read
      */
-    open fun getSubscribedChannelIds(): List<String>? {
+    open val subscribedChannelIds: List<String>? get() {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)
-        val browseResult = mBrowseApi.getBrowseResultTV(BrowseApiHelper.getSubscriptionsQuery(options.clientTV))
+        val browseResult = browseApiClient.getBrowseResultTV(BrowseApiHelper.getSubscriptionsQuery(options.clientTV))
 
         // A channel is listed again under each sorting
-        return RetrofitHelper.get(browseResult)?.getTabs()?.mapNotNull { it?.getSubscribedChannelId() }?.distinct()
+        return RetrofitHelper.get(browseResult)?.tabs?.mapNotNull { it?.subscribedChannelId }?.distinct()
     }
 
     /**
      * The ids of the channels the account is a member of, as the TV app's left nav lists them (see [GuideResult.getMembershipChannelIds])
      * @return empty when it's a member of none, null when they can't be read
      */
-    open fun getMembershipChannelIds(): List<String>? {
-        val guideResult = mBrowseApi.getGuideResultTV(BrowseApiHelper.getGuideQuery(AppClient.TV))
+    open val membershipChannelIds: List<String>? get() {
+        val guideResult = browseApiClient.getGuideResultTV(BrowseApiHelper.getGuideQuery(AppClient.TV))
 
         // Not the account's guide (e.g. sent without its sign-in), or none: it has no channels either, they aren't known
         return RetrofitHelper.get(guideResult)
             ?.takeIf { it.responseContext?.isLoggedIn() == true && !it.items.isNullOrEmpty() }
-            ?.getMembershipChannelIds()
+            ?.membershipChannelIds
     }
 
     /**
@@ -247,12 +246,12 @@ internal open class BrowseService {
      */
     fun getSubscriptions(channelIds: Set<String>, knownVideoIds: Collection<String> = emptyList()): ChannelSubscriptions? {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_NOTIFICATIONS)
-        val browseResult = mBrowseApi.getBrowseResultTV(BrowseApiHelper.getSubscriptionsQuery(options.clientTV))
+        val browseResult = browseApiClient.getBrowseResultTV(BrowseApiHelper.getSubscriptionsQuery(options.clientTV))
         val firstPage = RetrofitHelper.get(browseResult) ?: return null
-        val firstItems = firstPage.getItems()
-        val firstKey = firstPage.getContinuationToken()
+        val firstItems = firstPage.items
+        val firstKey = firstPage.continuationToken
         val newestVideoIds = firstItems.orEmpty()
-            .mapNotNull { if (it == null || it.isLive() || it.isUpcoming()) null else it.getVideoId() }.take(NEWEST_VIDEO_COUNT)
+            .mapNotNull { if (it == null || it.isLive() || it.isUpcoming()) null else it.videoIdProp }.take(NEWEST_VIDEO_COUNT)
 
         if (knownVideoIds.isNotEmpty()) {
             readDownToKnownTV(firstItems, firstKey, knownVideoIds, channelIds, newestVideoIds, options)?.let { return it }
@@ -288,7 +287,7 @@ internal open class BrowseService {
         var pages = 1
 
         while (true) {
-            val knownIndex = items.orEmpty().indexOfFirst { it?.getVideoId() in knownVideoIds }
+            val knownIndex = items.orEmpty().indexOfFirst { it?.videoIdProp in knownVideoIds }
 
             if (knownIndex != -1) {
                 channelItems.addAll(items.orEmpty().take(knownIndex).ofChannels(channelIds))
@@ -302,12 +301,12 @@ internal open class BrowseService {
             }
 
             val continuationResult =
-                mBrowseApi.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(options.clientTV, key))
+                browseApiClient.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(options.clientTV, key))
             val continuation = RetrofitHelper.get(continuationResult)
                 ?: return ChannelSubscriptions(channelItems, newestVideoIds, isKnownReached = false, isComplete = false)
 
-            items = continuation.getItems()
-            key = continuation.getContinuationToken()
+            items = continuation.items
+            key = continuation.continuationToken
             pages++
         }
     }
@@ -370,11 +369,11 @@ internal open class BrowseService {
 
         while (nextKey != null && pages < maxPages) {
             val continuationResult =
-                mBrowseApi.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(options.clientTV, nextKey))
+                browseApiClient.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(options.clientTV, nextKey))
             val continuation = RetrofitHelper.get(continuationResult) ?: return PagesRead(channelItems, isComplete = false, isEnded = false)
 
-            channelItems.addAll(continuation.getItems().ofChannels(channelIds))
-            nextKey = continuation.getContinuationToken()
+            channelItems.addAll(continuation.items.ofChannels(channelIds))
+            nextKey = continuation.continuationToken
             pages++
 
             val nextTime = nextKey?.let { SubscriptionsCursor.getTime(it) }
@@ -403,17 +402,17 @@ internal open class BrowseService {
      * @return null when it can't be read, e.g. the channel isn't subscribed
      */
     open fun getNotificationStateIndex(channelId: String): Int? {
-        val browseResult = mBrowseApi.getChannelBellResultTV(BrowseApiHelper.getChannelQuery(AppClient.TV, channelId))
+        val browseResult = browseApiClient.getChannelBellResultTV(BrowseApiHelper.getChannelQuery(AppClient.TV, channelId))
 
-        return RetrofitHelper.get(browseResult)?.getNotificationPreference()?.getCurrentStateIndex()
+        return RetrofitHelper.get(browseResult)?.notificationPreference?.currentStateIndex
     }
 
     private fun getSubscribedChannelsTV(sortByName: Boolean = false, withChannelIds: Boolean = false): MediaGroup? {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)
-        val browseResult = mBrowseApi.getBrowseResultTV(BrowseApiHelper.getSubscriptionsQuery(options.clientTV))
+        val browseResult = browseApiClient.getBrowseResultTV(BrowseApiHelper.getSubscriptionsQuery(options.clientTV))
 
         return RetrofitHelper.get(browseResult)?.let {
-            it.getTabs()?.let {
+            it.tabs?.let {
                 ChannelListMediaGroup(it, options, if (sortByName) SORT_BY_NAME else SORT_DEFAULT, withChannelIds)
             }
         }
@@ -423,69 +422,69 @@ internal open class BrowseService {
      * The subscribed channels by name, each with its channel id (unlike [getSubscribedChannelsByName], whose cards open the
      * channel's tab of the Subscriptions)
      */
-    open fun getSubscribedChannelsWithIds(): MediaGroup? = getSubscribedChannelsTV(sortByName = true, withChannelIds = true) ?: getSubscribedChannelsByNameWeb()
+    open val subscribedChannelsWithIds: MediaGroup? get() = getSubscribedChannelsTV(sortByName = true, withChannelIds = true) ?: subscribedChannelsByNameWeb
 
-    open fun getSubscribedChannelsByName(): MediaGroup? = getSubscribedChannelsTV(sortByName = true) ?: getSubscribedChannelsByNameWeb()
+    open val subscribedChannelsByName: MediaGroup? get() = getSubscribedChannelsTV(sortByName = true) ?: subscribedChannelsByNameWeb
 
-    private fun getSubscribedChannelsByNameWeb(): MediaGroup? {
+    private val subscribedChannelsByNameWeb: MediaGroup? get() {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)
-        val guideResult = mBrowseApi.getGuideResult(BrowseApiHelper.getGuideQuery(AppClient.WEB))
+        val guideResult = browseApiClient.getGuideResult(BrowseApiHelper.getGuideQuery(AppClient.WEB))
 
         return RetrofitHelper.get(guideResult)?.let { GuideMediaGroup(it, options, SORT_BY_NAME) }
     }
 
-    open fun getSubscribedChannelsByNewContent(): MediaGroup? = getSubscribedChannelsByNewContentTV()
+    open val subscribedChannelsByNewContent: MediaGroup? get() = subscribedChannelsByNewContentTV
 
-    private fun getSubscribedChannelsByNewContentTV(): MediaGroup? {
+    private val subscribedChannelsByNewContentTV: MediaGroup? get() {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)
-        val browseResult = mBrowseApi.getBrowseResultTV(BrowseApiHelper.getSubscriptionsQuery(options.clientTV))
+        val browseResult = browseApiClient.getBrowseResultTV(BrowseApiHelper.getSubscriptionsQuery(options.clientTV))
 
-        return RetrofitHelper.get(browseResult)?.let { it.getTabs()?.let { ChannelListMediaGroup(it, options, SORT_BY_NEW_CONTENT) } }
+        return RetrofitHelper.get(browseResult)?.let { it.tabs?.let { ChannelListMediaGroup(it, options, SORT_BY_NEW_CONTENT) } }
     }
 
-    fun getShorts(): MediaGroup? = getShortsTV() ?: getShortsWeb()
+    val shortsValue: MediaGroup? get() = shortsTV ?: getShortsWeb()
 
-    fun getShorts2(): MediaGroup? = getShortsWeb()
+    val shorts2: MediaGroup? get() = getShortsWeb()
 
     private fun getShortsWeb(auth: Boolean = false): MediaGroup? {
-        val firstResult = mBrowseApi.getReelResult(BrowseApiHelper.getReelQuery())
+        val firstResult = browseApiClient.getReelResult(BrowseApiHelper.reelQuery)
 
         return RetrofitHelper.get(firstResult, auth) ?.let { firstItem ->
-            val result = continueShortsWeb(firstItem.getContinuationToken(), auth)
+            val result = continueShortsWeb(firstItem.continuationToken, auth)
             (result?.mediaItems as? MutableList<MediaItem?>)?.add(0, ShortsMediaItem(null, firstItem))
 
             if (auth) {
-                getSubscribedShortsWeb()?.let { (result?.mediaItems as? MutableList<MediaItem?>)?.addAll(0, it) }
+                subscribedShortsWeb?.let { (result?.mediaItems as? MutableList<MediaItem?>)?.addAll(0, it) }
             }
 
             return result
         }
     }
 
-    private fun getShortsTV(): MediaGroup? {
+    private val shortsTV: MediaGroup? get() {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_SHORTS)
-        val browseResult = mBrowseApi.getBrowseResultTV(BrowseApiHelper.getSubscriptionsQuery(options.clientTV))
+        val browseResult = browseApiClient.getBrowseResultTV(BrowseApiHelper.getSubscriptionsQuery(options.clientTV))
 
         return RetrofitHelper.get(browseResult)?.let {
-            it.getShortItems()?.let { SubscribedShortsMediaGroup(it) }
+            it.shortItems?.let { SubscribedShortsMediaGroup(it) }
         }
     }
 
-    fun getMusic(): Pair<List<MediaGroup?>?, String?>? = getBrowseRowsTV(BrowseApiHelper::getMusicQuery, MediaGroup.TYPE_MUSIC)
+    val music: Pair<List<MediaGroup?>?, String?>? get() = getBrowseRowsTV(BrowseApiHelper::getMusicQuery, MediaGroup.TYPE_MUSIC)
 
-    fun getLikedMusic(): MediaGroup? = getLikedMusicTV() ?: getLikedMusicWeb()
+    val likedMusic: MediaGroup? get() = likedMusicTV ?: likedMusicWeb
 
-    fun getNews(): Pair<List<MediaGroup?>?, String?>? = getBrowseRowsTV(BrowseApiHelper::getNewsQuery, MediaGroup.TYPE_NEWS)
+    val news: Pair<List<MediaGroup?>?, String?>? get() = getBrowseRowsTV(BrowseApiHelper::getNewsQuery, MediaGroup.TYPE_NEWS)
 
-    fun getGaming(): Pair<List<MediaGroup?>?, String?>? = getBrowseRowsTV(BrowseApiHelper::getGamingQuery, MediaGroup.TYPE_GAMING)
+    val gaming: Pair<List<MediaGroup?>?, String?>? get() = getBrowseRowsTV(BrowseApiHelper::getGamingQuery, MediaGroup.TYPE_GAMING)
 
-    fun getHistory(): MediaGroup? = getBrowseGridTV(BrowseApiHelper::getMyHistoryQuery, MediaGroup.TYPE_HISTORY)
+    val history: MediaGroup? get() = getBrowseGridTV(BrowseApiHelper::getMyHistoryQuery, MediaGroup.TYPE_HISTORY)
 
     /**
      * The videos of History without its shorts, as a grid: the row of videos of getHistoryRows on its own. Its next pages keep
      * leaving the shorts out (see MediaGroupOptions.part).
      */
-    fun getHistoryVideos(): MediaGroup? = getBrowseGridTV(BrowseApiHelper::getMyHistoryQuery, MediaGroup.TYPE_HISTORY, part = FeedPart.VIDEOS)
+    val historyVideos: MediaGroup? get() = getBrowseGridTV(BrowseApiHelper::getMyHistoryQuery, MediaGroup.TYPE_HISTORY, part = FeedPart.VIDEOS)
 
     /**
      * History as two rows, like My videos: its videos, then its shorts. Both are made of the same pages of the history, in its
@@ -494,15 +493,15 @@ internal open class BrowseService {
      * one popping in under the other: a row without one by then is left out.<br/>
      * The shorts are the kept ones when they're still those of History (see HistoryShortsCache): only the row of videos reads pages then.
      */
-    fun getHistoryRows(): List<MediaGroup>? {
+    val historyRows: List<MediaGroup>? get() {
         val videosOptions = MediaGroupOptions.create(MediaGroup.TYPE_HISTORY, FeedPart.VIDEOS)
         val shortsOptions = MediaGroupOptions.create(MediaGroup.TYPE_HISTORY, FeedPart.SHORTS)
-        val firstPage = RetrofitHelper.get(mBrowseApi.getBrowseResultTV(BrowseApiHelper.getMyHistoryQuery(videosOptions.clientTV))) ?: return null
+        val firstPage = RetrofitHelper.get(browseApiClient.getBrowseResultTV(BrowseApiHelper.getMyHistoryQuery(videosOptions.clientTV))) ?: return null
 
-        var items: List<ItemWrapper?>? = firstPage.getItems()
-        var key: String? = firstPage.getContinuationToken()
+        var items: List<ItemWrapper?>? = firstPage.items
+        var key: String? = firstPage.continuationToken
         var pageCount = 1
-        val pageIds = items.orEmpty().mapNotNull { it?.getVideoId() }
+        val pageIds = items.orEmpty().mapNotNull { it?.videoIdProp }
         val kept = HistoryShortsCache.get()
         val keptShorts = kept?.let { getKeptHistoryShorts(it, firstPage, shortsOptions) }
 
@@ -512,12 +511,12 @@ internal open class BrowseService {
         // False when there's no next page, or it isn't read (e.g. the load is cancelled)
         fun readNextPage(): Boolean {
             val nextKey = key ?: return false
-            val page = RetrofitHelper.get(mBrowseApi.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(videosOptions.clientTV, nextKey))) ?: return false
+            val page = RetrofitHelper.get(browseApiClient.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(videosOptions.clientTV, nextKey))) ?: return false
             // Read as the next pages of the rows are (see WatchNexContinuationMediaGroup of continueGroupTV)
-            val lastShelf = page.getShelves()?.lastOrNull()
+            val lastShelf = page.shelves?.lastOrNull()
 
-            items = (items ?: emptyList()) + (page.getItems() ?: lastShelf?.getItems() ?: emptyList())
-            key = page.getContinuationToken() ?: lastShelf?.getContinuationToken()
+            items = (items ?: emptyList()) + (page.items ?: lastShelf?.items ?: emptyList())
+            key = page.continuationToken ?: lastShelf?.continuationToken
             pageCount++
 
             return true
@@ -538,7 +537,7 @@ internal open class BrowseService {
             shorts = shortsRow()
         }
 
-        HistoryShortsCache.put(HistoryShortsCache.Entry(shorts.getKeptItemWrappers(), shorts.nextPageKey, pageIds))
+        HistoryShortsCache.put(HistoryShortsCache.Entry(shorts.keptItemWrappers, shorts.nextPageKey, pageIds))
 
         return listOf(videos, shorts).filter { !it.isEmpty() }
     }
@@ -548,10 +547,10 @@ internal open class BrowseService {
      * History (see HistoryShortsCache), else the shorts of its first page, continued with the shorts of the next pages (see
      * MediaGroupOptions.part). The pages read are kept for the next time as getHistoryRows keeps them.
      */
-    fun getHistoryShorts(): MediaGroup? {
+    val historyShorts: MediaGroup? get() {
         val shortsOptions = MediaGroupOptions.create(MediaGroup.TYPE_HISTORY, FeedPart.SHORTS)
-        val firstPage = RetrofitHelper.get(mBrowseApi.getBrowseResultTV(BrowseApiHelper.getMyHistoryQuery(shortsOptions.clientTV))) ?: return null
-        val pageIds = firstPage.getItems().orEmpty().mapNotNull { it?.getVideoId() }
+        val firstPage = RetrofitHelper.get(browseApiClient.getBrowseResultTV(BrowseApiHelper.getMyHistoryQuery(shortsOptions.clientTV))) ?: return null
+        val pageIds = firstPage.items.orEmpty().mapNotNull { it?.videoIdProp }
         val kept = HistoryShortsCache.get()
         val keptShorts = kept?.let { getKeptHistoryShorts(it, firstPage, shortsOptions) }
 
@@ -561,7 +560,7 @@ internal open class BrowseService {
             BrowseMediaGroupTV(firstPage, shortsOptions, isLiveFirst = false)
         }
 
-        HistoryShortsCache.put(HistoryShortsCache.Entry(shorts.getKeptItemWrappers(), shorts.nextPageKey, pageIds))
+        HistoryShortsCache.put(HistoryShortsCache.Entry(shorts.keptItemWrappers, shorts.nextPageKey, pageIds))
 
         return shorts
     }
@@ -573,13 +572,13 @@ internal open class BrowseService {
      * The videos at the bottom of the page that keep the order they had on that page weren't watched since. The ones above them were.
      */
     private fun getKeptHistoryShorts(kept: HistoryShortsCache.Entry, firstPage: BrowseResultTV, shortsOptions: MediaGroupOptions): List<ItemWrapper?>? {
-        val page = firstPage.getItems().orEmpty().filter { it?.getVideoId() != null }
+        val page = firstPage.items.orEmpty().filter { it?.videoIdProp != null }
         val keptIndexById = kept.pageIds.withIndex().associate { it.value to it.index }
         var watchedCount = page.size
         var keptIndex = Int.MAX_VALUE
 
         while (watchedCount > 0) {
-            val index = page[watchedCount - 1]?.getVideoId()?.let { keptIndexById[it] } ?: break
+            val index = page[watchedCount - 1]?.videoIdProp?.let { keptIndexById[it] } ?: break
 
             if (index >= keptIndex) {
                 break
@@ -594,9 +593,9 @@ internal open class BrowseService {
         }
 
         val watchedShorts = BrowseMediaGroupTV(firstPage, shortsOptions, overrideItems = page.subList(0, watchedCount), isLiveFirst = false)
-            .getKeptItemWrappers()
-        val watchedIds = watchedShorts.mapNotNull { it.getVideoId() }.toSet()
-        val shorts = watchedShorts + kept.shorts.filter { short -> short?.getVideoId().let { it == null || it !in watchedIds } }
+            .keptItemWrappers
+        val watchedIds = watchedShorts.mapNotNull { it.videoIdProp }.toSet()
+        val shorts = watchedShorts + kept.shorts.filter { short -> short?.videoIdProp.let { it == null || it !in watchedIds } }
 
         return shorts.takeIf { it.size <= HistoryShortsCache.MAX_SHORTS }
     }
@@ -604,18 +603,18 @@ internal open class BrowseService {
     /**
      * The playlist opened as a channel, like [getWatchLaterVideoIds]
      */
-    fun getWatchLater(): MediaGroup? = getWatchLater(FeedPart.ALL)
+    val watchLaterValue: MediaGroup? get() = getWatchLater(FeedPart.ALL)
 
     /**
      * The videos of Watch later without its shorts, as a grid: each page without the shorts, its next pages too (see
      * MediaGroupOptions.part)
      */
-    fun getWatchLaterVideos(): MediaGroup? = getWatchLater(FeedPart.VIDEOS)
+    val watchLaterVideos: MediaGroup? get() = getWatchLater(FeedPart.VIDEOS)
 
     /**
      * The shorts of Watch later, as a grid: each page with its shorts only, its next pages too
      */
-    fun getWatchLaterShorts(): MediaGroup? = getWatchLater(FeedPart.SHORTS)
+    val watchLaterShorts: MediaGroup? get() = getWatchLater(FeedPart.SHORTS)
 
     private fun getWatchLater(part: FeedPart): MediaGroup? = getBrowseGridTV(
         { BrowseApiHelper.getChannelQuery(it, BrowseApiHelper.WATCH_LATER_CHANNEL_ID) },
@@ -633,28 +632,28 @@ internal open class BrowseService {
         }
     }
 
-    private fun getLikedMusicWeb(): MediaGroup? {
+    private val likedMusicWeb: MediaGroup? get() {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_MUSIC)
-        val result = mBrowseApi.getBrowseResult(BrowseApiHelper.getLikedMusicQuery(AppClient.WEB))
+        val result = browseApiClient.getBrowseResult(BrowseApiHelper.getLikedMusicQuery(AppClient.WEB))
 
         return RetrofitHelper.get(result)?.let { BrowseMediaGroup(it, options) }
     }
 
-    private fun getLikedMusicTV(): MediaGroup? {
+    private val likedMusicTV: MediaGroup? get() {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_MUSIC)
-        val result = mBrowseApi.getContinuationResultTV(BrowseApiHelper.getLikedMusicContinuation(options.clientTV))
+        val result = browseApiClient.getContinuationResultTV(BrowseApiHelper.getLikedMusicContinuation(options.clientTV))
 
         return RetrofitHelper.get(result)?.let { WatchNexContinuationMediaGroup(it, options) }
     }
 
-    fun getNewMusicAlbums(): MediaGroup? {
-        val result = mBrowseApi.getBrowseResult(BrowseApiHelper.getNewMusicAlbumsQuery())
+    val newMusicAlbums: MediaGroup? get() {
+        val result = browseApiClient.getBrowseResult(BrowseApiHelper.newMusicAlbumsQuery)
 
         return RetrofitHelper.get(result, false)?.let { BrowseMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_MUSIC)) }
     }
 
-    fun getNewMusicVideos(): MediaGroup? {
-        val result = mBrowseApi.getBrowseResult(BrowseApiHelper.getNewMusicVideosQuery())
+    val newMusicVideos: MediaGroup? get() {
+        val result = browseApiClient.getBrowseResult(BrowseApiHelper.newMusicVideosQuery)
 
         return RetrofitHelper.get(result, false)?.let { BrowseMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_MUSIC)) }
     }
@@ -662,16 +661,16 @@ internal open class BrowseService {
     /**
      * The Playlists section: Watch later and Liked videos on top, then by title, so that they don't move around
      */
-    open fun getMyPlaylists(): MediaGroup? = getMyPlaylistsTV(playlistsByTitle = true)
+    open val myPlaylists: MediaGroup? get() = getMyPlaylistsTV(playlistsByTitle = true)
 
     /**
      * The Playlists section as YouTube gives it, the latest edited first
      */
-    open fun getMyPlaylistsByLastEdited(): MediaGroup? = getMyPlaylistsTV(playlistsByTitle = false)
+    open val myPlaylistsByLastEdited: MediaGroup? get() = getMyPlaylistsTV(playlistsByTitle = false)
 
     private fun getMyPlaylistsTV(playlistsByTitle: Boolean): MediaGroup? {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_USER_PLAYLISTS, playlistsByTitle = playlistsByTitle)
-        val result = mBrowseApi.getBrowseResultTV(BrowseApiHelper.getMyPlaylistQuery(options.clientTV))
+        val result = browseApiClient.getBrowseResultTV(BrowseApiHelper.getMyPlaylistQuery(options.clientTV))
 
         return RetrofitHelper.get(result)?.let {
             BrowseMediaGroupTV(it, options)
@@ -696,7 +695,7 @@ internal open class BrowseService {
     /**
      * The ids of every video in the signed-in account's Watch later (see [getPlaylistVideoIds])
      */
-    fun getWatchLaterVideoIds(): List<String>? = getPlaylistVideoIds(BrowseApiHelper.WATCH_LATER_CHANNEL_ID)
+    val watchLaterVideoIds: List<String>? get() = getPlaylistVideoIds(BrowseApiHelper.WATCH_LATER_CHANNEL_ID)
 
     /**
      * The ids of every video in a playlist, page after page. Nothing is filtered out (e.g. shorts or watched videos).
@@ -713,11 +712,11 @@ internal open class BrowseService {
     open fun getPlaylistVideos(playlistId: String): MediaGroup? = getPlaylistItems("VL$playlistId")?.let { items ->
         // Marked as the grids mark them, with the guess for the tiles of the client they're read with (see BaseMediaGroup)
         val isLegacyUI = MediaGroupOptions.create(MediaGroup.TYPE_UNDEFINED).enableLegacyUI
-        items.forEach { if (it is BaseMediaItem && YouTubeHelper.isShort(it, isLegacyUI)) it.setShorts(true) }
+        items.forEach { if (it is BaseMediaItem && YouTubeHelper.isShort(it, isLegacyUI)) it.updateShorts(true) }
         // A search tells the shorts from the videos as the grids of the playlist do (see probeWatchLaterShorts and
         // ContentService.markShortsObserve): only a playlist with the Videos/Shorts toggle is searched
         ShortsProbe.markShorts(items, isLegacyUI)
-        YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL_UPLOADS).apply { setMediaItems(items) }
+        YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL_UPLOADS).apply { updateMediaItems(items) }
     }
 
     /**
@@ -728,14 +727,14 @@ internal open class BrowseService {
     fun getPlaylistItems(channelId: String): List<MediaItem>? {
         val startTimeMs = System.currentTimeMillis()
         val options = MediaGroupOptions.create(MediaGroup.TYPE_UNDEFINED)
-        val browseResult = mBrowseApi.getBrowseResultTV(BrowseApiHelper.getChannelQuery(options.clientTV, channelId))
+        val browseResult = browseApiClient.getBrowseResultTV(BrowseApiHelper.getChannelQuery(options.clientTV, channelId))
         val firstPage = RetrofitHelper.get(browseResult) ?: return null
         val result = mutableListOf<MediaItem>()
 
-        firstPage.getItems()?.forEach { addPlaylistItem(result, it) }
-        val nextKey = firstPage.getContinuationToken() ?: return result
+        firstPage.items?.forEach { addPlaylistItem(result, it) }
+        val nextKey = firstPage.continuationToken ?: return result
 
-        val pagesAtOnce = readPlaylistPagesAtOnce(nextKey, firstPage.getItems()?.size ?: 0, options)
+        val pagesAtOnce = readPlaylistPagesAtOnce(nextKey, firstPage.items?.size ?: 0, options)
         val pages = if (pagesAtOnce != null) pagesAtOnce.items else readPlaylistPagesInOrder(nextKey, options)
 
         Log.d(TAG, String.format("Playlist %s: %s videos in %s ms, %s", channelId, pages?.let { result.size + it.size }, System.currentTimeMillis() - startTimeMs, if (pagesAtOnce != null) "${pagesAtOnce.pageCount} pages at once" else "one page after another"))
@@ -757,11 +756,11 @@ internal open class BrowseService {
                 return result
             }
 
-            val continuation = mBrowseApi.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(options.clientTV, nextKey))
+            val continuation = browseApiClient.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(options.clientTV, nextKey))
             val page = RetrofitHelper.get(continuation) ?: return null
 
-            page.getItems()?.forEach { addPlaylistItem(result, it) }
-            nextKey = page.getContinuationToken()
+            page.items?.forEach { addPlaylistItem(result, it) }
+            nextKey = page.continuationToken
         }
 
         return result
@@ -887,7 +886,7 @@ internal open class BrowseService {
 
         // A request of the several at once failing doesn't fail the playlist at once
         repeat(2) {
-            val continuation = mBrowseApi.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(options.clientTV, pageKey))
+            val continuation = browseApiClient.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(options.clientTV, pageKey))
             // A network error (e.g. a timeout) is thrown rather than null (see RetrofitHelper.getResponse)
             val page = try {
                 RetrofitHelper.get(continuation)
@@ -897,9 +896,9 @@ internal open class BrowseService {
             } ?: return@repeat
             val items = mutableListOf<MediaItem>()
 
-            page.getItems()?.forEach { addPlaylistItem(items, it) }
-            val end = page.getContinuationToken()?.let { PlaylistCursor.getPosition(it) ?: return PlaylistPage.NOT_UNDERSTOOD }
-            val size = page.getItems()?.size ?: 0
+            page.items?.forEach { addPlaylistItem(items, it) }
+            val end = page.continuationToken?.let { PlaylistCursor.getPosition(it) ?: return PlaylistPage.NOT_UNDERSTOOD }
+            val size = page.items?.size ?: 0
 
             // Its cards are of the entries from its start on. One that YouTube read from elsewhere (e.g. as the first one) ends before:
             // known at once rather than once every page is read, as none would be the last one.
@@ -970,7 +969,7 @@ internal open class BrowseService {
     }
 
     private fun addPlaylistItem(result: MutableList<MediaItem>, item: ItemWrapper?) {
-        if (item?.getVideoId() != null) {
+        if (item?.videoIdProp != null) {
             result.add(WrapperMediaItem(item))
         }
     }
@@ -980,14 +979,14 @@ internal open class BrowseService {
             return null
         }
 
-        val continuation = mBrowseApi?.getReelContinuationResult(BrowseApiHelper.getReelContinuationQuery(AppClient.WEB, continuationKey))
+        val continuation = browseApiClient?.getReelContinuationResult(BrowseApiHelper.getReelContinuationQuery(AppClient.WEB, continuationKey))
 
         return RetrofitHelper.get(continuation, auth)?.let {
             val result = mutableListOf<MediaItem?>()
 
-            it.getItems()?.forEach {
+            it.items?.forEach {
                 if (it?.videoId != null && it.params != null) {
-                    val details = mBrowseApi?.getReelResult(BrowseApiHelper.getReelDetailsQuery(AppClient.WEB, it.videoId, it.params))
+                    val details = browseApiClient?.getReelResult(BrowseApiHelper.getReelDetailsQuery(AppClient.WEB, it.videoId, it.params))
 
                     RetrofitHelper.get(details, auth)?.let { info ->
                         result.add(ShortsMediaItem(it, info))
@@ -995,7 +994,7 @@ internal open class BrowseService {
                 }
             }
 
-            ShortsMediaGroup(result, it.getContinuationToken(), MediaGroupOptions.create(MediaGroup.TYPE_SHORTS))
+            ShortsMediaGroup(result, it.continuationToken, MediaGroupOptions.create(MediaGroup.TYPE_SHORTS))
         }
     }
 
@@ -1023,8 +1022,8 @@ internal open class BrowseService {
         }
 
         val options = MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)
-        val videos = mBrowseApi.getBrowseResult(BrowseApiHelper.getChannelVideosQuery(AppClient.WEB, channelId))
-        val live = mBrowseApi.getBrowseResult(BrowseApiHelper.getChannelLiveQuery(AppClient.WEB, channelId))
+        val videos = browseApiClient.getBrowseResult(BrowseApiHelper.getChannelVideosQuery(AppClient.WEB, channelId))
+        val live = browseApiClient.getBrowseResult(BrowseApiHelper.getChannelLiveQuery(AppClient.WEB, channelId))
 
         RetrofitHelper.get(videos, auth)?.let { return BrowseMediaGroup(it, options, RetrofitHelper.get(live)) }
 
@@ -1057,7 +1056,7 @@ internal open class BrowseService {
 
         val options = MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)
         val playlistId = "VL" + prefix + channelId.removePrefix(CHANNEL_ID_PREFIX)
-        val browseResult = mBrowseApi.getBrowseResultTV(BrowseApiHelper.getChannelQuery(options.clientTV, playlistId))
+        val browseResult = browseApiClient.getBrowseResultTV(BrowseApiHelper.getChannelQuery(options.clientTV, playlistId))
 
         val response = try {
             RetrofitHelper.getAuthResponse(browseResult, true)
@@ -1069,7 +1068,7 @@ internal open class BrowseService {
             return emptyList()
         }
 
-        return response?.body()?.let { it.getItems().orEmpty() }
+        return response?.body()?.let { it.items.orEmpty() }
     }
 
     fun getChannelAsGridOld(channelId: String?): MediaGroup? {
@@ -1077,7 +1076,7 @@ internal open class BrowseService {
             return null
         }
 
-        val videos = mBrowseApi.getBrowseResult(BrowseApiHelper.getChannelVideosQuery(AppClient.WEB, channelId))
+        val videos = browseApiClient.getBrowseResult(BrowseApiHelper.getChannelVideosQuery(AppClient.WEB, channelId))
 
         return RetrofitHelper.get(videos)?.let { BrowseMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)) }
     }
@@ -1087,7 +1086,7 @@ internal open class BrowseService {
             return null
         }
 
-        val live = mBrowseApi.getBrowseResult(BrowseApiHelper.getChannelLiveQuery(AppClient.WEB, channelId))
+        val live = browseApiClient.getBrowseResult(BrowseApiHelper.getChannelLiveQuery(AppClient.WEB, channelId))
 
         return RetrofitHelper.get(live)?.let { LiveMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)) }
     }
@@ -1100,7 +1099,7 @@ internal open class BrowseService {
         }
 
         val options = MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)
-        val search = mBrowseApi.getBrowseResult(BrowseApiHelper.getChannelSearchQuery(AppClient.WEB, channelId, query))
+        val search = browseApiClient.getBrowseResult(BrowseApiHelper.getChannelSearchQuery(AppClient.WEB, channelId, query))
 
         return RetrofitHelper.get(search, auth)?.let { BrowseMediaGroup(it, options) }
     }
@@ -1119,10 +1118,10 @@ internal open class BrowseService {
         }
 
         val options = MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)
-        val videos = mBrowseApi.getBrowseResult(BrowseApiHelper.getChannelVideosQuery(AppClient.WEB, channelId))
+        val videos = browseApiClient.getBrowseResult(BrowseApiHelper.getChannelVideosQuery(AppClient.WEB, channelId))
 
         return RetrofitHelper.get(videos, auth)?.let {
-            it.getChips()?.mapNotNull { if (it != null) ChipMediaGroup(it, options) else null }
+            it.chips?.mapNotNull { if (it != null) ChipMediaGroup(it, options) else null }
         }
     }
 
@@ -1138,20 +1137,20 @@ internal open class BrowseService {
         val result = mutableListOf<MediaGroup>()
 
         val homeResult = getBrowseRedirect(channelId) {
-            val home = mBrowseApi.getBrowseResult(BrowseApiHelper.getChannelHomeQuery(AppClient.WEB, it))
+            val home = browseApiClient.getBrowseResult(BrowseApiHelper.getChannelHomeQuery(AppClient.WEB, it))
             RetrofitHelper.get(home, auth)
         }
 
         var shortTab: MediaGroup? = null
 
         homeResult?.let {
-            it.getTabs()?.drop(1)?.forEach {
+            it.tabs?.drop(1)?.forEach {
                 // skip first tab - Home (repeats Videos)
                 if (it?.title?.contains("Shorts") == true) { // move Shorts tab lower
                     shortTab = TabMediaGroup(it, channelOptions)
                     return@forEach
                 }
-                val title = it?.getTitle()
+                val title = it?.titleProp
                 if (title != null && result.firstOrNull { it.title == title } == null) {
                     // only unique rows
                     result.add(TabMediaGroup(it, channelOptions))
@@ -1162,8 +1161,8 @@ internal open class BrowseService {
         shortTab?.let { result.add(it) } // move Shorts tab lower
 
         homeResult?.let {
-            it.getNestedShelves()?.forEach {
-                val title = it?.getTitle()
+            it.nestedShelves?.forEach {
+                val title = it?.titleProp
                 if (it != null && result.firstOrNull { it.title == title } == null) {
                     // only unique rows
                     result.add(ItemSectionMediaGroup(it, if (title == null) uploadOptions else channelOptions))
@@ -1172,9 +1171,9 @@ internal open class BrowseService {
         } // playlists don't have a title
 
         if (result.isEmpty()) {
-            val playlist = mBrowseApi.getBrowseResult(BrowseApiHelper.getChannelQuery(AppClient.WEB, channelId))
+            val playlist = browseApiClient.getBrowseResult(BrowseApiHelper.getChannelQuery(AppClient.WEB, channelId))
             RetrofitHelper.get(playlist, auth)?.let {
-                if (it.getTitle() != null) result.add(BrowseMediaGroup(it, uploadOptions))
+                if (it.titleProp != null) result.add(BrowseMediaGroup(it, uploadOptions))
             }
         }
 
@@ -1229,12 +1228,12 @@ internal open class BrowseService {
 
         val options = MediaGroupOptions.create(groupType)
         val continuationResult =
-            mBrowseApi.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(options.clientTV, nextPageKey))
+            browseApiClient.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(options.clientTV, nextPageKey))
 
         return RetrofitHelper.get(continuationResult)?.let {
             val result = mutableListOf<MediaGroup?>()
-            it.getShelves()?.forEach { if (it != null) addOrMerge(result, ShelfSectionMediaGroup(it, options)) }
-            Pair(result, it.getContinuationToken())
+            it.shelves?.forEach { if (it != null) addOrMerge(result, ShelfSectionMediaGroup(it, options)) }
+            Pair(result, it.continuationToken)
         }
     }
 
@@ -1245,9 +1244,9 @@ internal open class BrowseService {
 
         val options = MediaGroupOptions.create(group.type)
         val browseResult =
-            mBrowseApi.getBrowseResult(BrowseApiHelper.getChannelQuery(AppClient.WEB, group.channelId!!, group.params))
+            browseApiClient.getBrowseResult(BrowseApiHelper.getChannelQuery(AppClient.WEB, requireNotNull(group.channelId), group.params))
 
-        return RetrofitHelper.get(browseResult, auth)?.let { BrowseMediaGroup(it, options).apply { setTitle(group.title) } }
+        return RetrofitHelper.get(browseResult, auth)?.let { BrowseMediaGroup(it, options).apply { updateTitle(group.title) } }
     }
 
     /**
@@ -1260,13 +1259,13 @@ internal open class BrowseService {
 
         val options = MediaGroupOptions.create(group.type)
         val continuationResult =
-            mBrowseApi.getContinuationResult(BrowseApiHelper.getContinuationQuery(AppClient.WEB, group.nextPageKey!!))
+            browseApiClient.getContinuationResult(BrowseApiHelper.getContinuationQuery(AppClient.WEB, requireNotNull(group.nextPageKey)))
 
         return RetrofitHelper.get(continuationResult, auth)?.let {
             val result = mutableListOf<MediaGroup?>()
 
-            result.add(ContinuationMediaGroup(it, options).apply { setTitle(group.title) })
-            it.getSections()?.forEach { if (it != null) result.add(RichSectionMediaGroup(it, options)) }
+            result.add(ContinuationMediaGroup(it, options).apply { updateTitle(group.title) })
+            it.sections?.forEach { if (it != null) result.add(RichSectionMediaGroup(it, options)) }
 
             result
         }
@@ -1285,13 +1284,13 @@ internal open class BrowseService {
             (group as? BaseMediaGroup)?.playlistsByTitle ?: true
         )
         val continuationResult =
-            mBrowseApi.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(options.clientTV, group.nextPageKey!!))
+            browseApiClient.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(options.clientTV, requireNotNull(group.nextPageKey)))
 
         val result = RetrofitHelper.get(continuationResult)?.let {
             // Prepare to move LIVE items to the top. Multiple results should be combined first.
-            val (overrideItems, overrideKey) = if (continueIfNeeded) continueIfNeededTV(it.getItems(), it.getContinuationToken(), options) else Pair(null, null)
+            val (overrideItems, overrideKey) = if (continueIfNeeded) continueIfNeededTV(it.items, it.continuationToken, options) else Pair(null, null)
 
-            WatchNexContinuationMediaGroup(it, options, overrideItems = overrideItems, overrideKey = overrideKey).apply { setTitle(group.title) }
+            WatchNexContinuationMediaGroup(it, options, overrideItems = overrideItems, overrideKey = overrideKey).apply { updateTitle(group.title) }
         }
 
         result?.let { probeWatchLaterShorts(it) }
@@ -1303,9 +1302,9 @@ internal open class BrowseService {
             } else {
                 // Not the shorts the row has already (see HistoryShortsCache.getKeptIds)
                 HistoryShortsCache.getKeptIds(group.nextPageKey)?.let { keptIds ->
-                    result.setMediaItems(result.mediaItems?.filter { it?.videoId == null || it.videoId !in keptIds })
+                    result.updateMediaItems(result.mediaItems?.filter { it?.videoId == null || it.videoId !in keptIds })
                 }
-                HistoryShortsCache.append(group.nextPageKey, result.getKeptItemWrappers(), result.nextPageKey)
+                HistoryShortsCache.append(group.nextPageKey, result.keptItemWrappers, result.nextPageKey)
             }
         }
 
@@ -1315,11 +1314,11 @@ internal open class BrowseService {
     private fun getBrowseRowsTV(query: (AppClient) -> InnertubeRequest, sectionType: Int, gridType: Int = MediaGroup.TYPE_UNDEFINED): Pair<List<MediaGroup?>?, String?>? {
         val rowsOptions = MediaGroupOptions.create(sectionType)
         val gridOptions = MediaGroupOptions.create(gridType)
-        val browseResult = mBrowseApi.getBrowseResultTV(query(rowsOptions.clientTV))
+        val browseResult = browseApiClient.getBrowseResultTV(query(rowsOptions.clientTV))
 
         return RetrofitHelper.get(browseResult)?.let {
             val result = mutableListOf<MediaGroup?>()
-            it.getShelves()?.forEach { if (it != null) addOrMerge(result, ShelfSectionMediaGroup(it, rowsOptions)) }
+            it.shelves?.forEach { if (it != null) addOrMerge(result, ShelfSectionMediaGroup(it, rowsOptions)) }
 
             if (result.isEmpty()) {
                 // playlist
@@ -1327,16 +1326,16 @@ internal open class BrowseService {
             }
 
             // A channel's page: the art of the channel behind it, and whether the account is subscribed to it
-            val bannerUrl = it.getChannelBannerUrl()
+            val bannerUrl = it.channelBannerUrl
             val isSubscribed = it.isChannelSubscribed()
             result.forEach { group ->
                 (group as? BaseMediaGroup)?.apply {
-                    setChannelBannerUrl(bannerUrl)
-                    setChannelSubscribed(isSubscribed)
+                    updateChannelBannerUrl(bannerUrl)
+                    updateChannelSubscribed(isSubscribed)
                 }
             }
 
-            Pair(result, it.getContinuationToken())
+            Pair(result, it.continuationToken)
         }
     }
 
@@ -1350,13 +1349,13 @@ internal open class BrowseService {
         part: FeedPart = FeedPart.ALL
     ): MediaGroup? {
         val options = MediaGroupOptions.create(sectionType, part)
-        val browseResult = mBrowseApi.getBrowseResultTV(query(options.clientTV))
+        val browseResult = browseApiClient.getBrowseResultTV(query(options.clientTV))
 
         return RetrofitHelper.get(browseResult)?.let {
             // Prepare to move LIVE items to the top. Multiple results should be combined first.
             var continuation: Pair<List<ItemWrapper?>?, String?>? = null
             if (shouldContinue) {
-                continuation = continueIfNeededTV(it.getItems(), it.getContinuationToken(), options)
+                continuation = continueIfNeededTV(it.items, it.continuationToken, options)
             }
 
             BrowseMediaGroupTV(it, options, overrideItems = continuation?.first, overrideKey = continuation?.second)
@@ -1368,32 +1367,32 @@ internal open class BrowseService {
         result.add(group)
     }
 
-    private fun getRecommendedWeb(): List<MediaGroup?>? {
+    private val recommendedWeb: List<MediaGroup?>? get() {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_HOME)
-        val guideResult = mBrowseApi.getGuideResult(BrowseApiHelper.getGuideQuery(AppClient.WEB))
+        val guideResult = browseApiClient.getGuideResult(BrowseApiHelper.getGuideQuery(AppClient.WEB))
 
         return RetrofitHelper.get(guideResult)?.let {
             val result = mutableListOf<MediaGroup?>()
 
-            it.getRecommended()?.forEach { if (it != null) result.add(RecommendedMediaGroup(it, options)) }
+            it.recommended?.forEach { if (it != null) result.add(RecommendedMediaGroup(it, options)) }
 
             result
         }
     }
 
-    private fun getSubscribedShortsWeb(): List<MediaItem?>? {
-        val browseResult = mBrowseApi.getBrowseResult(BrowseApiHelper.getSubscriptionsQuery(AppClient.WEB))
+    private val subscribedShortsWeb: List<MediaItem?>? get() {
+        val browseResult = browseApiClient.getBrowseResult(BrowseApiHelper.getSubscriptionsQuery(AppClient.WEB))
 
-        return RetrofitHelper.get(browseResult)?.let { it.getShortItems()?.let { SubscribedShortsMediaGroup(it) } }?.mediaItems
+        return RetrofitHelper.get(browseResult)?.let { it.shortItems?.let { SubscribedShortsMediaGroup(it) } }?.mediaItems
     }
 
     private fun getBrowseRedirect(browseId: String, browseExpression: (String) -> BrowseResult?): BrowseResult? {
         val result = browseExpression(browseId)
-        return if (result?.getRedirectBrowseId() != null) browseExpression(result.getRedirectBrowseId()!!) else result
+        return if (result?.redirectBrowseId != null) browseExpression(requireNotNull(result.redirectBrowseId)) else result
     }
 
-    fun setBrowseApi(browseApi: BrowseApi) {
-        mBrowseApi = browseApi
+    fun updateBrowseApi(browseApi: BrowseApi) {
+        browseApiClient = browseApi
     }
 
     private fun continueIfNeededTV(items: List<ItemWrapper?>?, continuationKey: String?, options: MediaGroupOptions): Pair<List<ItemWrapper?>?, String?> {
@@ -1406,13 +1405,13 @@ internal open class BrowseService {
             }
 
             val result =
-                mBrowseApi.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(options.clientTV, combinedKey))
+                browseApiClient.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(options.clientTV, combinedKey))
 
             combinedKey = null
 
             RetrofitHelper.get(result)?.let {
-                combinedItems = (combinedItems ?: emptyList()) + (it.getItems() ?: emptyList())
-                combinedKey = it.getContinuationToken()
+                combinedItems = (combinedItems ?: emptyList()) + (it.items ?: emptyList())
+                combinedKey = it.continuationToken
             }
         }
 

@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.block.data
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -15,9 +14,9 @@ import kotlinx.serialization.json.JsonElement
  */
 @Serializable(with = HashedSegmentList.JsonSerializer::class)
 class HashedSegmentList {
-    private var mEntries: List<HashedSegments>? = null
+    private var entries: List<HashedSegments>? = null
 
-    fun getEntries(): List<HashedSegments>? = mEntries
+    val entriesValue: List<HashedSegments>? get() = entries
 
     internal object JsonSerializer : KSerializer<HashedSegmentList> {
         override val descriptor: SerialDescriptor = JsonElement.serializer().descriptor
@@ -29,7 +28,7 @@ class HashedSegmentList {
                 val list = element.mapNotNull { item ->
                     runCatching { APP_JSON.decodeFromJsonElement(HashedSegments.serializer(), item) }.getOrNull()
                 }
-                if (list.isNotEmpty()) result.mEntries = list
+                if (list.isNotEmpty()) result.entries = list
             }
             return result
         }

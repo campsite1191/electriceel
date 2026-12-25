@@ -48,7 +48,7 @@ internal class PoToken {
             """.trimIndent()
         )
 
-        val poToken = V8Runtime.instance().evaluate(script.joinToString(""))
+        val poToken = V8Runtime.instance.evaluate(script.joinToString(""))
 
         return Result(poToken, bgResult.integrityTokenData)
     }
@@ -109,7 +109,7 @@ internal class PoToken {
             "result.toString();"
         )
 
-        val result = V8Runtime.instance().evaluate(script) ?: return null
+        val result = V8Runtime.instance.evaluate(script) ?: return null
         // val result = V8Runtime.instance().evaluate(script.joinToString(""))
 
         val (postProcessFunction, payload) = result.split(RESULT_DELIM)

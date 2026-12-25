@@ -15,15 +15,16 @@ import com.campsite1191.cove.presenter.WebBrowserPresenter
 import com.campsite1191.cove.view.WebBrowserView
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlin.properties.Delegates
 
 @AndroidEntryPoint
 class WebBrowserFragment :
     Fragment(),
     WebBrowserView {
-    private lateinit var webView: WebView
+    private var webView: WebView by Delegates.notNull()
 
-    @Inject
-    lateinit var webBrowserPresenter: WebBrowserPresenter
+    @JvmField @Inject var webBrowserPresenterBacking: WebBrowserPresenter? = null
+    val webBrowserPresenter: WebBrowserPresenter get() = requireNotNull(webBrowserPresenterBacking)
 
     override fun onCreate(@Nullable savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,6 +58,13 @@ class WebBrowserFragment :
         // No caching
         // webSettings.setAppCacheEnabled(false);
         webSettings.cacheMode = WebSettings.LOAD_NO_CACHE
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (!webBrowserPresenter.isReplacedView(this)) {
+            webBrowserPresenter.onViewDestroyed()
+        }
     }
 
     override fun onActivityCreated(@Nullable savedInstanceState: Bundle?) {

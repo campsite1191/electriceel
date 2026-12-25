@@ -18,7 +18,7 @@ class ChatAction(context: Context) :
 
     init {
         // Note, labels denote the action taken when clicked
-        setLabels(arrayOf(label, label))
+        updateLabels(arrayOf(label, label))
     }
 
     /**
@@ -27,7 +27,7 @@ class ChatAction(context: Context) :
      * @param count null for none (e.g. a live stream)
      * @return the label changed, so the button is to be drawn again
      */
-    fun setCount(count: String?): Boolean {
+    fun updateCount(count: String?): Boolean {
         if (Helpers.equals(count, this.count)) {
             return false
         }
@@ -36,9 +36,9 @@ class ChatAction(context: Context) :
         val newLabel = if (count != null) "$label ${Video.TERTIARY_TEXT_DELIM} $count" else label
 
         // Setting the labels goes back to the first state
-        val index = getIndex()
-        setLabels(arrayOf(newLabel, newLabel))
-        setIndex(index)
+        val index = indexProp
+        updateLabels(arrayOf(newLabel, newLabel))
+        updateIndex(index)
 
         return true
     }

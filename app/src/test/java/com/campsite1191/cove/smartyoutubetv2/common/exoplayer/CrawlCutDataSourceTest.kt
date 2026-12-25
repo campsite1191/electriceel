@@ -255,14 +255,14 @@ class CrawlCutDataSourceTest {
             override fun moveToNextHost(unansweredUrl: String): String? = null
         }
 
-        (source as SabrNextHost.Receiver).setNextHost(nextHost)
+        (source as SabrNextHost.Receiver).updateNextHost(nextHost)
 
         assertSame(nextHost, upstream.passedNextHost)
     }
 
     private fun renew(): FakeRenewal {
         val renewal = FakeRenewal()
-        (source as SabrSessionRenewal.Receiver).setSessionRenewal(renewal)
+        (source as SabrSessionRenewal.Receiver).updateSessionRenewal(renewal)
 
         return renewal
     }
@@ -316,9 +316,9 @@ class CrawlCutDataSourceTest {
         var isAskTaken = true
         val asks = ArrayList<Int>()
 
-        override fun getSessionId(): Int = session
+        override val sessionIdValue: Int get() = session
 
-        override fun getRequestSessionId(): Int = requestSession
+        override val requestSessionId: Int get() = requestSession
 
         override fun renewSession(requestSessionId: Int): Boolean {
             asks.add(requestSessionId)
@@ -347,7 +347,7 @@ class CrawlCutDataSourceTest {
             readsLeft = reads
         }
 
-        override fun setNextHost(nextHost: SabrNextHost?) {
+        override fun updateNextHost(nextHost: SabrNextHost?) {
             this.passedNextHost = nextHost
         }
 

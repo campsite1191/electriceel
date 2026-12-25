@@ -1,5 +1,4 @@
 package com.campsite1191.cove.ui.modern.dialogs
-
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
@@ -28,7 +27,6 @@ import androidx.annotation.NonNull
 import androidx.core.content.ContextCompat
 import androidx.core.view.OneShotPreDrawListener
 import androidx.core.view.ViewCompat
-import androidx.core.view.isNotEmpty
 import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -51,6 +49,7 @@ import com.campsite1191.cove.view.AppDialogView
 import java.util.Collections
 import kotlin.math.max
 import kotlin.math.min
+
 
 /**
  * Settings rendered as a page: its rows in the end column, beside the search bar of the start one, in their order: switches,
@@ -126,7 +125,7 @@ class DialogPageView(
     /**
      * Held here: the states of the buttons' work hold it weakly (see BusyState#addListener)
      */
-    private val onBusyChange = Runnable { onBusyChange() }
+    private val onBusyChange = { onBusyChange() }
     private var reorderPicked: OptionItem? = null
 
     /**
@@ -243,7 +242,7 @@ class DialogPageView(
          */
         var checked: Boolean? = null
         var role = OptionRow.ROLE_NONE
-        var onClick: Runnable? = null
+        var onClick: (() -> Unit)? = null
         var category: OptionCategory? = null
 
         /**
@@ -336,7 +335,7 @@ class DialogPageView(
         // Up from its top: the search bar, as from a first row. Left and Right go nowhere, as from a row.
         text.setOnKeyListener { _, keyCode, event ->
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP && !text.canScrollVertically(-1)) {
-                return@setOnKeyListener searchBar != null && searchBar!!.onGridKey(event, true)
+                return@setOnKeyListener searchBar != null && requireNotNull(searchBar).onGridKey(event, true)
             }
             keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
         }
@@ -508,7 +507,7 @@ class DialogPageView(
             }
         }
 
-        lines.add(line!!)
+        lines.add(requireNotNull(line))
 
         // Each one on one line, as the title lays them out
         return if (lines.size <= 2 && titleLayout(TextUtils.join("\n", lines), size, width).lineCount == lines.size) lines else null
@@ -541,7 +540,7 @@ class DialogPageView(
      *
      * @return taken
      */
-    private fun toSearchBar(event: KeyEvent, adapter: RowAdapter, position: Int): Boolean = searchBar != null && position == focusable(adapter, 0) && searchBar!!.onGridKey(event, true)
+    private fun toSearchBar(event: KeyEvent, adapter: RowAdapter, position: Int): Boolean = searchBar != null && position == focusable(adapter, 0) && requireNotNull(searchBar).onGridKey(event, true)
 
     // AppDialogView
 
@@ -706,7 +705,7 @@ class DialogPageView(
      */
     override fun goBack() {
         endSwatchPreview()
-        while (pages.isNotEmpty() && top()!!.isOwn) {
+        while (pages.isNotEmpty() && requireNotNull(top()).isOwn) {
             pages.removeAt(pages.size - 1)
         }
 
@@ -764,7 +763,7 @@ class DialogPageView(
         refresh()
     }
 
-    fun setPaused(paused: Boolean) {
+    fun updatePaused(paused: Boolean) {
         this.paused = paused
     }
 
@@ -804,7 +803,7 @@ class DialogPageView(
         fitTitle()
         val rows = createRows(page)
         page.isMenus = isMenus(rows)
-        menusAdapter.setRows(if (page.isMenus) rows else emptyList())
+        menusAdapter.changeRows(if (page.isMenus) rows else emptyList())
         menuPreview.visibility = if (page.isMenus) View.VISIBLE else View.GONE
         val swatchList = !page.isMenus && page.list != null && isSwatchList(page.list)
         isSwatchList = swatchList
@@ -815,7 +814,7 @@ class DialogPageView(
         if (!swatchList) {
             endSwatchPreview()
         }
-        optionsAdapter.setRows(if (page.isMenus) emptyList() else rows)
+        optionsAdapter.changeRows(if (page.isMenus) emptyList() else rows)
 
         if (showText(page)) {
             return
@@ -973,17 +972,17 @@ class DialogPageView(
 
             val last = if (titles.isEmpty()) null else titles[titles.size - 1].sentenceCase()
 
-            if (last != null && title!!.equals(last, ignoreCase = true)) {
+            if (last != null && requireNotNull(title).equals(last, ignoreCase = true)) {
                 // Not twice: a panel titled as its card (e.g. Misc options)
                 continue
             }
 
-            if (last != null && (startsWithIgnoreCase(title!!, last + TITLE_SEPARATOR) || startsWithIgnoreCase(title, last + " ("))) {
+            if (last != null && (startsWithIgnoreCase(requireNotNull(title), last + TITLE_SEPARATOR) || startsWithIgnoreCase(title, last + " ("))) {
                 // Titled as the row it's opened from, and more (e.g. "Android channels - <account>", "Country (Default - ...)"):
                 // in its place. Not a row of its own named after it (e.g. Screen dimming amount, in Screen dimming).
                 titles[titles.size - 1] = title
             } else {
-                titles.add(title!!)
+                titles.add(requireNotNull(title))
             }
         }
 
@@ -1016,30 +1015,30 @@ class DialogPageView(
                 row.summary = summary(category)
                 row.opens = true
                 row.indicator = R.drawable.ic_chevron_right
-                row.onClick = Runnable { openList(category) }
+                row.onClick = { openList(category) }
             } else if (category.type == OptionCategory.TYPE_SINGLE_SWITCH && items.isNotEmpty()) {
                 val item = items[0]
                 row.item = item
-                row.summary = item.getDescription()
+                row.summary = item.description
                 row.disabled = isDisabled(item)
                 row.checked = item.isSelected()
                 row.role = OptionRow.ROLE_SWITCH
-                row.onClick = Runnable {
+                row.onClick = {
                     item.onSelect(!item.isSelected())
                     onOptionsChanged { refresh() }
                 }
             } else if (category.type == OptionCategory.TYPE_SINGLE_BUTTON && items.isNotEmpty()) {
                 val item = items[0]
                 row.item = item
-                row.summary = item.getDescription()
+                row.summary = item.description
                 row.note = item.isNote()
                 row.disabled = isDisabled(item)
                 // Opens a menu (e.g. Order of the Home rows)
                 row.opens = item.isMenu()
                 row.indicator = if (item.isMenu()) R.drawable.ic_chevron_right else 0
-                row.onClick = if (item.isNote()) null else Runnable { item.onSelect(true) }
+                row.onClick = if (item.isNote()) null else ({ item.onSelect(true) })
                 // Its work running (e.g. Check for updates): the page is told when it starts and ends
-                val busyState = item.getBusyState()
+                val busyState = item.busyState
 
                 if (busyState != null) {
                     busyState.addListener(onBusyChange)
@@ -1061,7 +1060,7 @@ class DialogPageView(
             for (item in categoryItems) {
                 val row = Row()
                 row.item = item
-                row.title = item.getTitle()
+                row.title = item.titleProp
                 rows.add(row)
             }
             return rows
@@ -1072,8 +1071,8 @@ class DialogPageView(
         for (item in items) {
             val row = Row()
             row.item = item
-            row.title = item.getTitle()
-            row.summary = item.getDescription()
+            row.title = item.titleProp
+            row.summary = item.description
 
             if (item.isNote()) {
                 row.note = true
@@ -1104,7 +1103,7 @@ class DialogPageView(
             if (item.isMenu()) {
                 row.opens = true
                 row.indicator = R.drawable.ic_chevron_right
-                row.onClick = Runnable { item.onSelect(false) }
+                row.onClick = { item.onSelect(false) }
                 rows.add(row)
                 continue
             }
@@ -1114,16 +1113,16 @@ class DialogPageView(
                     row.indicator = if (item === radioSelected(category)) R.drawable.ic_check else 0
                     row.checked = item === radioSelected(category)
                     row.role = OptionRow.ROLE_RADIO
-                    row.swatchId = item.getSwatchId()
+                    row.swatchId = item.swatchId
                     // Tentative while it runs (e.g. "Subtitles disabled" while subtitles are looked for): the spinner in the place
                     // of its check
-                    val radioBusy = item.getBusyState()
+                    val radioBusy = item.busyState
 
                     if (radioBusy != null) {
                         radioBusy.addListener(onBusyChange)
                         row.busy = radioBusy.isBusy()
                     }
-                    row.onClick = Runnable {
+                    row.onClick = {
                         radioSelection[category] = item
                         item.onSelect(true)
                         onOptionsChanged(onChanged)
@@ -1131,7 +1130,7 @@ class DialogPageView(
                 }
 
                 OptionCategory.TYPE_CHECKBOX_LIST -> {
-                    if (item.getRadio() != null) {
+                    if (item.radio != null) {
                         // One of a group in the list: checked, it unchecks the others (see toggle)
                         row.role = OptionRow.ROLE_RADIO
                         row.indicator = if (item.isSelected()) R.drawable.ic_check else 0
@@ -1140,7 +1139,7 @@ class DialogPageView(
                         row.role = if (item.isToggle()) OptionRow.ROLE_SWITCH else OptionRow.ROLE_CHECKBOX
                     }
                     row.checked = item.isSelected()
-                    row.onClick = Runnable {
+                    row.onClick = {
                         toggle(item, categoryItems)
                         onOptionsChanged(onChanged)
                     }
@@ -1154,7 +1153,7 @@ class DialogPageView(
                     } else {
                         R.drawable.dialog_list_preference_item_reorder_handle
                     }
-                    row.onClick = Runnable {
+                    row.onClick = {
                         reorderPicked = if (isPicked) null else item
                         onOptionsChanged(onChanged)
                     }
@@ -1162,7 +1161,7 @@ class DialogPageView(
                 }
 
                 else -> { // strings, buttons
-                    row.onClick = Runnable {
+                    row.onClick = {
                         toggle(item, categoryItems)
                         onOptionsChanged(onChanged)
                     }
@@ -1182,17 +1181,17 @@ class DialogPageView(
         val selected = !item.isSelected()
 
         if (selected) {
-            val requiredItems = item.getRequired()
+            val requiredItems = item.required
 
             if (requiredItems != null) {
                 for (requiredItem in requiredItems) {
                     if (!requiredItem.isSelected()) {
-                        MessageHelpers.showMessage(context, context.getString(com.campsite1191.cove.R.string.require_checked, requiredItem.getTitle()))
+                        MessageHelpers.showMessage(context, context.getString(com.campsite1191.cove.R.string.require_checked, requiredItem.titleProp))
                     }
                 }
             }
 
-            val radioItems = item.getRadio()
+            val radioItems = item.radio
 
             if (radioItems != null) {
                 for (radioItem in radioItems) {
@@ -1204,7 +1203,7 @@ class DialogPageView(
         item.onSelect(selected)
 
         // An "All" row checks or unchecks its rows with it, and it's checked while they all are (see OptionItem.setSelectAll)
-        val selectAll = item.getSelectAll()
+        val selectAll = item.selectAll
 
         if (selectAll != null) {
             for (other in selectAll) {
@@ -1214,7 +1213,7 @@ class DialogPageView(
             }
         } else if (options != null) {
             for (all in options) {
-                val allItems = all.getSelectAll() ?: continue
+                val allItems = all.selectAll ?: continue
 
                 if (!listOf(*allItems).contains(item)) {
                     continue
@@ -1236,7 +1235,7 @@ class DialogPageView(
     /**
      * Greyed out as in the side panel: not enabled, or its master checked (see DependentListPreference.isDisabled)
      */
-    private fun isDisabled(item: OptionItem): Boolean = !item.isEnabled() || (item.getDisabledBy() != null && item.getDisabledBy()!!.isSelected())
+    private fun isDisabled(item: OptionItem): Boolean = !item.isEnabled() || (item.disabledBy != null && requireNotNull(item.disabledBy).isSelected())
 
     /**
      * The items of a reorder list in their order as moved here
@@ -1308,7 +1307,7 @@ class DialogPageView(
         if (rows.size == adapter.itemCount) {
             adapter.updateRows(rows)
         } else {
-            adapter.setRows(rows)
+            adapter.changeRows(rows)
         }
     }
 
@@ -1345,8 +1344,8 @@ class DialogPageView(
 
         val lines = ArrayList<CharSequence>()
 
-        for (item in list!!.options!!) {
-            item.getTitle()?.let { lines.add(it) }
+        for (item in requireNotNull(requireNotNull(list).options)) {
+            item.titleProp?.let { lines.add(it) }
         }
 
         textContent.text = joinLines(lines)
@@ -1389,7 +1388,7 @@ class DialogPageView(
     private fun radioSelected(category: OptionCategory): OptionItem? {
         radioSelection[category]?.let { return it }
 
-        for (item in category.options!!) {
+        for (item in requireNotNull(category.options)) {
             if (item.isSelected()) {
                 return item
             }
@@ -1400,10 +1399,10 @@ class DialogPageView(
 
     private fun firstSelected(category: OptionCategory): Int {
         if (category.type == OptionCategory.TYPE_RADIO_LIST) {
-            return category.options!!.indexOf(radioSelected(category))
+            return requireNotNull(category.options).indexOf(radioSelected(category))
         }
 
-        val items = category.options!!
+        val items = requireNotNull(category.options)
         for (i in items.indices) {
             if (items[i].isSelected()) {
                 return i
@@ -1416,8 +1415,8 @@ class DialogPageView(
      * The choice a list's page shows first: its radio choice, or its first item checked
      */
     private fun firstSelectedItem(category: OptionCategory): OptionItem? {
-        val selected = if (category.options != null && category.options!!.isNotEmpty()) firstSelected(category) else -1
-        return if (selected >= 0) category.options!![selected] else null
+        val selected = if (category.options != null && requireNotNull(category.options).isNotEmpty()) firstSelected(category) else -1
+        return if (selected >= 0) requireNotNull(category.options)[selected] else null
     }
 
     private fun summary(category: OptionCategory): CharSequence? {
@@ -1430,7 +1429,7 @@ class DialogPageView(
         return when (category.type) {
             OptionCategory.TYPE_RADIO_LIST -> {
                 val selected = firstSelected(category)
-                if (selected != -1) items[selected].getTitle() else null
+                if (selected != -1) items[selected].titleProp else null
             }
 
             OptionCategory.TYPE_CHECKBOX_LIST -> {
@@ -1443,7 +1442,7 @@ class DialogPageView(
                     }
                     hasChecks = true
                     if (item.isSelected()) {
-                        titles.add(item.getTitle()!!)
+                        titles.add(requireNotNull(item.titleProp))
                     }
                 }
                 if (!hasChecks) {
@@ -1456,7 +1455,7 @@ class DialogPageView(
             }
 
             OptionCategory.TYPE_SINGLE_BUTTON -> // Its description under it, as in the side panel
-                items[0].getDescription()
+                items[0].description
 
             else -> null
         }
@@ -1473,7 +1472,7 @@ class DialogPageView(
         val rows = ArrayList<Row>()
 
         @SuppressLint("NotifyDataSetChanged") // a new page: every row changes
-        fun setRows(rows: List<Row>) {
+        fun changeRows(rows: List<Row>) {
             this.rows.clear()
             this.rows.addAll(rows)
             notifyDataSetChanged()
@@ -1546,7 +1545,7 @@ class DialogPageView(
             view.setOnClickListener {
                 val row = adapter.getRow(bindingAdapterPosition)
                 if (row?.onClick != null && !row.disabled) {
-                    row.onClick!!.run()
+                    requireNotNull(row.onClick)()
                 }
             }
 
@@ -1669,7 +1668,7 @@ class DialogPageView(
             view.setOnClickListener {
                 val row = adapter.getRow(bindingAdapterPosition)
                 if (row?.onClick != null) {
-                    row.onClick!!.run()
+                    requireNotNull(row.onClick)()
                 }
             }
 
@@ -1689,7 +1688,7 @@ class DialogPageView(
                 val column = position % SWATCH_COLUMNS
 
                 if (keyCode == KeyEvent.KEYCODE_DPAD_UP && position < SWATCH_COLUMNS) {
-                    if (searchBar != null && searchBar!!.onGridKey(event, true)) {
+                    if (searchBar != null && requireNotNull(searchBar).onGridKey(event, true)) {
                         // As the focus goes up to the bar, on the key's down: its up also comes to a tile Up has just focused
                         // from the row under it (the bar swallows both), whose preview stays
                         if (event.action == KeyEvent.ACTION_DOWN) {
@@ -1877,7 +1876,7 @@ class DialogPageView(
             if (category.title != null) {
                 return category.title
             }
-            return if (category.options != null && category.options!!.isNotEmpty()) category.options!![0].getTitle() else null
+            return if (category.options != null && requireNotNull(category.options).isNotEmpty()) requireNotNull(category.options)[0].titleProp else null
         }
 
         private fun startsWithIgnoreCase(text: String, prefix: String): Boolean = text.regionMatches(0, prefix, 0, prefix.length, true)
@@ -1940,7 +1939,7 @@ class DialogPageView(
             }
 
             for (item in items) {
-                if (item.getSwatchId() == -1) {
+                if (item.swatchId == -1) {
                     return false
                 }
             }

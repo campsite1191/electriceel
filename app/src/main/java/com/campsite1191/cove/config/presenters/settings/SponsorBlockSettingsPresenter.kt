@@ -29,7 +29,7 @@ class SponsorBlockSettingsPresenter @Inject constructor(
 
     fun show(onFinish: Runnable?) {
         AppDialogEntryPoint.from(context).showPanel(
-            context!!.getString(R.string.content_block_provider),
+            requireNotNull(context).getString(R.string.content_block_provider),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@SponsorBlockSettingsPresenter.appendRows(rows)
@@ -74,34 +74,34 @@ class SponsorBlockSettingsPresenter @Inject constructor(
                         val nestedOptions = mutableListOf<OptionItem>()
                         nestedOptions.add(
                             UiOptionItem.from(
-                                context!!.getString(R.string.content_block_action_none),
+                                requireNotNull(context).getString(R.string.content_block_action_none),
                                 { _ -> sponsorBlockData.setAction(action.segmentCategory, SponsorBlockData.ACTION_DO_NOTHING) },
                                 action.actionType == SponsorBlockData.ACTION_DO_NOTHING
                             )
                         )
                         nestedOptions.add(
                             UiOptionItem.from(
-                                context!!.getString(R.string.content_block_action_only_skip),
+                                requireNotNull(context).getString(R.string.content_block_action_only_skip),
                                 { _ -> sponsorBlockData.setAction(action.segmentCategory, SponsorBlockData.ACTION_SKIP_ONLY) },
                                 action.actionType == SponsorBlockData.ACTION_SKIP_ONLY
                             )
                         )
                         nestedOptions.add(
                             UiOptionItem.from(
-                                context!!.getString(R.string.content_block_action_toast),
+                                requireNotNull(context).getString(R.string.content_block_action_toast),
                                 { _ -> sponsorBlockData.setAction(action.segmentCategory, SponsorBlockData.ACTION_SKIP_WITH_TOAST) },
                                 action.actionType == SponsorBlockData.ACTION_SKIP_WITH_TOAST
                             )
                         )
                         nestedOptions.add(
                             UiOptionItem.from(
-                                context!!.getString(R.string.content_block_action_dialog),
+                                requireNotNull(context).getString(R.string.content_block_action_dialog),
                                 { _ -> sponsorBlockData.setAction(action.segmentCategory, SponsorBlockData.ACTION_SHOW_DIALOG) },
                                 action.actionType == SponsorBlockData.ACTION_SHOW_DIALOG
                             )
                         )
 
-                        val title = context!!.getString(sponsorBlockData.getLocalizedRes(action.segmentCategory))
+                        val title = requireNotNull(context).getString(sponsorBlockData.getLocalizedRes(action.segmentCategory))
 
                         dialogPresenter.appendRadioCategory(title, nestedOptions)
                         dialogPresenter.showDialog(title)
@@ -110,7 +110,7 @@ class SponsorBlockSettingsPresenter @Inject constructor(
             )
         }
 
-        settingsPresenter.appendStringsCategory(context!!.getString(R.string.content_block_action_type), options)
+        settingsPresenter.appendStringsCategory(requireNotNull(context).getString(R.string.content_block_action_type), options)
     }
 
     private fun appendColorMarkersCategory(settingsPresenter: SettingsRows) {
@@ -135,22 +135,22 @@ class SponsorBlockSettingsPresenter @Inject constructor(
             )
         }
 
-        settingsPresenter.appendToggleCategory(context!!.getString(R.string.sponsor_color_markers), options)
+        settingsPresenter.appendToggleCategory(requireNotNull(context).getString(R.string.sponsor_color_markers), options)
     }
 
     private fun appendIgnoreShortSegmentsCategory(settingsPresenter: SettingsRows) {
-        val category: OptionCategory = AppDialogUtil.createIgnoreShortSegmentsCategory(context!!)
+        val category: OptionCategory = AppDialogUtil.createIgnoreShortSegmentsCategory(requireNotNull(context))
         settingsPresenter.appendCategory(category)
     }
 
     private fun appendLinks(settingsPresenter: SettingsRows) {
         val statsCheckOption: OptionItem = UiOptionItem.from(
-            context!!.getString(R.string.content_block_status)
-        ) { Utils.openLink(context, context!!.getString(R.string.content_block_status_url)) }
+            requireNotNull(context).getString(R.string.content_block_status)
+        ) { Utils.openLink(context, requireNotNull(context).getString(R.string.content_block_status_url)) }
 
         val webSiteOption: OptionItem = UiOptionItem.from(
-            context!!.getString(R.string.about_sponsorblock)
-        ) { Utils.openLink(context, context!!.getString(R.string.content_block_provider_url)) }
+            requireNotNull(context).getString(R.string.about_sponsorblock)
+        ) { Utils.openLink(context, requireNotNull(context).getString(R.string.content_block_provider_url)) }
 
         settingsPresenter.appendSingleButton(statsCheckOption)
         settingsPresenter.appendSingleButton(webSiteOption)
@@ -161,7 +161,7 @@ class SponsorBlockSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.paid_content_notification),
+                requireNotNull(context).getString(R.string.paid_content_notification),
                 { optionItem -> sponsorBlockData.applyPaidContentNotificationEnabled(optionItem.isSelected()) },
                 sponsorBlockData.isPaidContentNotificationEnabled()
             )
@@ -169,7 +169,7 @@ class SponsorBlockSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.skip_each_segment_once),
+                requireNotNull(context).getString(R.string.skip_each_segment_once),
                 { optionItem -> sponsorBlockData.applyDontSkipSegmentAgainEnabled(optionItem.isSelected()) },
                 sponsorBlockData.isDontSkipSegmentAgainEnabled()
             )
@@ -177,19 +177,19 @@ class SponsorBlockSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.content_block_alt_server),
-                context!!.getString(R.string.content_block_alt_server_desc),
+                requireNotNull(context).getString(R.string.content_block_alt_server),
+                requireNotNull(context).getString(R.string.content_block_alt_server_desc),
                 { optionItem -> sponsorBlockData.enableAltServer(optionItem.isSelected()) },
                 sponsorBlockData.isAltServerEnabled()
             )
         )
 
-        settingsPresenter.appendToggleCategory(context!!.getString(R.string.player_other), options)
+        settingsPresenter.appendToggleCategory(requireNotNull(context).getString(R.string.player_other), options)
     }
 
     private fun getColoredString(strResId: Int, colorResId: Int): CharSequence {
-        val origin = context!!.getString(strResId)
-        val colorMark = Utils.color("●", ContextCompat.getColor(context!!, colorResId))
+        val origin = requireNotNull(context).getString(strResId)
+        val colorMark = Utils.color("●", ContextCompat.getColor(requireNotNull(context), colorResId))
         return TextUtils.concat(colorMark, " ", origin)
     }
 }

@@ -8,18 +8,19 @@ import com.campsite1191.cove.util.prefs.SharedPreferencesBase
  * unasked would write the values never saved (the defaults) too, and the storage sync would take them for changes made here
  * (see AppPrefs.persistPendingData).
  */
-class PendingSave(private val save: Runnable) : Runnable {
+class PendingSave(private val save: Runnable) {
+    private val callback = Runnable(::run)
     @Volatile
     private var isPending = false // set by a save posted from another thread too
 
     fun post() {
         isPending = true
-        Utils.post(this)
+        Utils.post(callback)
     }
 
     fun postDelayed(delayMs: Long) {
         isPending = true
-        Utils.postDelayed(this, delayMs)
+        Utils.postDelayed(callback, delayMs)
     }
 
     /**
@@ -27,7 +28,7 @@ class PendingSave(private val save: Runnable) : Runnable {
      */
     fun cancel() {
         isPending = false
-        Utils.removeCallbacks(this)
+        Utils.removeCallbacks(callback)
     }
 
     /**
@@ -44,7 +45,7 @@ class PendingSave(private val save: Runnable) : Runnable {
      * Its files written on another thread: a slow disk syncing one held the main thread, where this runs, till the app was called not
      * responding (see SharedPreferencesBase.writeInBackground). A flush writes them on the caller's thread.
      */
-    override fun run() {
+    fun run() {
         isPending = false
         SharedPreferencesBase.writeInBackground(save)
     }

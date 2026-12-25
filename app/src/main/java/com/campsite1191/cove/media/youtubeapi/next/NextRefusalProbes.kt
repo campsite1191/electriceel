@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.next
 
 import android.os.SystemClock
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
@@ -55,7 +54,7 @@ internal object NextRefusalProbes {
         }
 
         // The account it was asked with: its thread's own (see RetrofitOkHttpHelper#callWithAuthHeaders), else the selected one's
-        val authHeaders = RetrofitOkHttpHelper.getRequestAuthHeaders().toMap()
+        val authHeaders = RetrofitOkHttpHelper.requestAuthHeadersValue.toMap()
 
         probe(NextExchanges.PURPOSE_PROBE_SAME, videoId, authHeaders, request)
         probe(NextExchanges.PURPOSE_PROBE_CLIENT_HEADERS, videoId, authHeaders, withClientHeaders)
@@ -79,7 +78,7 @@ internal object NextRefusalProbes {
 
     private fun <T> probe(purpose: String, videoId: String?, authHeaders: Map<String, String>, request: () -> Call<T>) {
         runner(
-            Runnable {
+            {
                 try {
                     RetrofitOkHttpHelper.callWithAuthHeaders(authHeaders) {
                         NextExchanges.purpose(purpose, videoId) { RetrofitHelper.get(request()) }

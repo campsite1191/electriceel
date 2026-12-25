@@ -7,7 +7,7 @@ import androidx.core.view.animation.PathInterpolatorCompat
 /**
  * Motion tokens of the modern interface. See docs/modern-ui/tokens.md
  */
-object Theme {
+internal object Theme {
     /** Rail open/close, opacity changes, focus indicator. */
     const val ANIM_FAST_MS = 150
 

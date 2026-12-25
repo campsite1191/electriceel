@@ -26,10 +26,10 @@ import com.campsite1191.cove.playback.exoplayer.selector.SoftwareMediaCodecSelec
  * subtitles one sentence at a time.
  */
 class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) {
-    private val mPlayerData = PlayerDataEntryPoint.from(activity)
-    private val mPlayerTweaksData = PlayerTweaksDataEntryPoint.from(activity)
-    private val mSentenceSubtitles = SentenceSubtitles(activity)
-    private var mVideoRenderer: DebugInfoMediaCodecVideoRenderer? = null
+    private val playerData = PlayerDataEntryPoint.from(activity)
+    private val playerTweaksDataValue = PlayerTweaksDataEntryPoint.from(activity)
+    private val sentenceSubtitlesValue = SentenceSubtitles(activity)
+    private var videoRendererValue: DebugInfoMediaCodecVideoRenderer? = null
 
     init {
         // No extension decoders are packaged (none are published, and the platform's decoders cover the TV's codecs): nothing to load
@@ -41,7 +41,7 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
         // the device's software decoder takes what its hardware decoder won't.
         setEnableDecoderFallback(true)
 
-        if (mPlayerTweaksData.isSWDecoderForced) {
+        if (playerTweaksDataValue.isSWDecoderForced) {
             setMediaCodecSelector(SoftwareMediaCodecSelector())
         }
     }
@@ -79,7 +79,7 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
             out
         )
 
-        if ((mPlayerData.audioDelayMs == 0 || !mPlayerData.isAudioDelayEnabled) && !mPlayerTweaksData.isAudioSyncFixEnabled) {
+        if ((playerData.audioDelayMs == 0 || !playerData.isAudioDelayEnabled) && !playerTweaksDataValue.isAudioSyncFixEnabled) {
             return
         }
 
@@ -92,8 +92,8 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
             audioSink
         )
 
-        audioRenderer.setAudioDelayMs(if (mPlayerData.isAudioDelayEnabled) mPlayerData.audioDelayMs else 0)
-        audioRenderer.enableAudioSyncFix(mPlayerTweaksData.isAudioSyncFixEnabled)
+        audioRenderer.updateAudioDelayMs(if (playerData.isAudioDelayEnabled) playerData.audioDelayMs else 0)
+        audioRenderer.enableAudioSyncFix(playerTweaksDataValue.isAudioSyncFixEnabled)
 
         replaceAudioRenderer(out, audioRenderer)
     }
@@ -128,7 +128,7 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
             allowedVideoJoiningTimeMs
         )
 
-        if (!mPlayerTweaksData.isAmazonFrameDropFixEnabled && !mPlayerTweaksData.isAmlogicFixEnabled) {
+        if (!playerTweaksDataValue.isAmazonFrameDropFixEnabled && !playerTweaksDataValue.isAmlogicFixEnabled) {
             // Improve performance a bit by eliminating some if conditions presented in tweaks.
             // But we need to obtain codec real name somehow. So use interceptor below.
             val videoRenderer = DebugInfoMediaCodecVideoRenderer(builder)
@@ -136,19 +136,19 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
             videoRenderer.enableSetOutputSurfaceWorkaround(true) // Force enable?
 
             replaceVideoRenderer(out, videoRenderer)
-            mVideoRenderer = videoRenderer
+            videoRendererValue = videoRenderer
 
             return
         }
 
         val videoRenderer = TweaksMediaCodecVideoRenderer(builder)
 
-        videoRenderer.enableFrameDropFix(mPlayerTweaksData.isAmazonFrameDropFixEnabled)
-        videoRenderer.enableAmlogicFix(mPlayerTweaksData.isAmlogicFixEnabled)
+        videoRenderer.enableFrameDropFix(playerTweaksDataValue.isAmazonFrameDropFixEnabled)
+        videoRenderer.enableAmlogicFix(playerTweaksDataValue.isAmlogicFixEnabled)
         videoRenderer.enableSetOutputSurfaceWorkaround(true) // Force enable?
 
         replaceVideoRenderer(out, videoRenderer)
-        mVideoRenderer = videoRenderer
+        videoRendererValue = videoRenderer
     }
 
     /**
@@ -161,18 +161,18 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
         extensionRendererMode: Int,
         out: ArrayList<Renderer>
     ) {
-        out.add(mSentenceSubtitles.createRenderer(output, outputLooper))
+        out.add(sentenceSubtitlesValue.createRenderer(output, outputLooper))
     }
 
     /**
      * What shows the subtitles one sentence at a time: once the player has been created with this factory, it's to be given the player.
      */
-    fun getSentenceSubtitles(): SentenceSubtitles = mSentenceSubtitles
+    val sentenceSubtitles: SentenceSubtitles get() = sentenceSubtitlesValue
 
     /**
      * The video renderer built for the player, once the player has been created with this factory.
      */
-    fun getVideoRenderer(): DebugInfoMediaCodecVideoRenderer? = mVideoRenderer
+    val videoRendererProp: DebugInfoMediaCodecVideoRenderer? get() = videoRendererValue
 
     companion object {
         /**

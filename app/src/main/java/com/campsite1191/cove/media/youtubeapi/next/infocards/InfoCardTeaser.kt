@@ -22,44 +22,44 @@ class InfoCardTeaser {
     }
 
     // Every teaser has it: one without anything this reads is still read, so that the teasers pair up with the targets by position
-    private var mTrackingParams: String? = null
+    private var trackingParamsValue: String? = null
 
-    private var mMessage: TextItem? = null
+    private var messageValue: TextItem? = null
 
-    private var mSection: String? = null
+    private var section: String? = null
 
-    private var mStartMs: String? = null
+    private var startMsValue: String? = null
 
     // "0" when the card stays to the end
-    private var mEndMs: String? = null
+    private var endMsValue: String? = null
 
-    private var mTeaserDurationMs: String? = null
+    private var teaserDurationMsValue: String? = null
 
-    fun getMessage(): String? = mMessage?.let { Helpers.toString(it.getText()) }
+    val messageProp: String? get() = messageValue?.let { Helpers.toString(it.textValue) }
 
     /**
      * Opens one of the cards in the description: another teaser (e.g. the corrections of the video) has no card there
      */
-    fun opensInfoCard(): Boolean = INFOCARDS_SECTION == mSection
+    fun opensInfoCard(): Boolean = INFOCARDS_SECTION == section
 
     /**
      * -1 when unknown
      */
-    fun getStartMs(): Long = parseMs(mStartMs)
+    val startMs: Long get() = parseMs(startMsValue)
 
     /**
      * -1 when the card stays to the end
      */
-    fun getEndMs(): Long {
-        val endMs = parseMs(mEndMs)
+    val endMsProp: Long get() {
+        val endMs = parseMs(endMsValue)
 
-        return if (endMs > getStartMs()) endMs else -1
+        return if (endMs > startMs) endMs else -1
     }
 
     /**
      * 0 for a card without a teaser
      */
-    fun getTeaserDurationMs(): Long = Math.max(0, parseMs(mTeaserDurationMs))
+    val teaserDurationMsProp: Long get() = Math.max(0, parseMs(teaserDurationMsValue))
 
     private fun parseMs(ms: String?): Long {
         if (ms == null) {
@@ -129,16 +129,16 @@ class InfoCardTeaser {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.trackingParams }.firstOrNull()
-        value0?.let { mTrackingParams = it }
+        value0?.let { trackingParamsValue = it }
         val value1 = listOf(wire).mapNotNull { it?.teaser }.mapNotNull { it?.simpleCardTeaserRenderer }.mapNotNull { it?.message }.firstOrNull()
-        value1?.let { mMessage = it }
+        value1?.let { messageValue = it }
         val value2 = listOf(wire).mapNotNull { it?.teaser }.mapNotNull { it?.simpleCardTeaserRenderer }.mapNotNull { it?.onTapCommand }.mapNotNull { it?.showEngagementPanelEndpoint }.mapNotNull { it?.engagementPanelExtras }.mapNotNull { it?.sectionListEngagementPanelExtras }.mapNotNull { it?.scrollToItemSectionIdentifier }.firstOrNull()
-        value2?.let { mSection = it }
+        value2?.let { section = it }
         val value3 = listOf(wire).mapNotNull { it?.cueRanges }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.startCardActiveMs }.firstOrNull()
-        value3?.let { mStartMs = it }
+        value3?.let { startMsValue = it }
         val value4 = listOf(wire).mapNotNull { it?.cueRanges }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.endCardActiveMs }.firstOrNull()
-        value4?.let { mEndMs = it }
+        value4?.let { endMsValue = it }
         val value5 = listOf(wire).mapNotNull { it?.cueRanges }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.teaserDurationMs }.firstOrNull()
-        value5?.let { mTeaserDurationMs = it }
+        value5?.let { teaserDurationMsValue = it }
     }
 }

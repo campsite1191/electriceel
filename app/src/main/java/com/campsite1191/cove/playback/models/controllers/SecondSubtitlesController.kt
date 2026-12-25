@@ -37,30 +37,30 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 class SecondSubtitlesController :
     BasePlayerController(),
     OnDataChange {
-    private var mData: SecondSubtitlesData? = null
-    private var mVideoId: String? = null
+    private var dataValue: SecondSubtitlesData? = null
+    private var videoIdValue: String? = null
 
     // Of mVideoId, as the player has them
     @Nullable
-    private var mSubtitles: List<MediaSubtitle>? = null
-    private var mIsLive = false
+    private var subtitlesValue: List<MediaSubtitle>? = null
+    private var isLiveValue = false
 
     // Of mVideoId's formats: sent with the request, as the player's (see SecondSubtitles#load)
     @Nullable
-    private var mVisitorCookie: String? = null
+    private var visitorCookieValue: String? = null
 
     // The subtitles the player shows, as their track names them (see Format#language), null when not known
     @Nullable
-    private var mFirstLanguage: String? = null
+    private var firstLanguageValue: String? = null
 
     // Of the second subtitles shown or loading: the first's language and theirs. Null for none.
     @Nullable
-    private var mKey: String? = null
+    private var keyValue: String? = null
 
     // Of mKey, null till loaded
     @Nullable
-    private var mLoaded: Subtitle? = null
-    private var mLoadAction: Job? = null
+    private var loaded: Subtitle? = null
+    private var loadAction: Job? = null
 
     /**
      * A language the second subtitles can be shown in
@@ -115,8 +115,8 @@ class SecondSubtitlesController :
     }
 
     override fun onInit() {
-        mData = SecondSubtitlesDataEntryPoint.from(getContext())
-        mData?.registerOnChange(this)
+        dataValue = SecondSubtitlesDataEntryPoint.from(contextValue)
+        dataValue?.registerOnChange(this)
     }
 
     /**
@@ -124,19 +124,19 @@ class SecondSubtitlesController :
      * SubtitlesLookupController#onFormatInfo)
      */
     fun onFormatInfo(video: Video, formatInfo: MediaItemFormatInfo) {
-        if (!Helpers.equals(mVideoId, video.videoId)) {
+        if (!Helpers.equals(videoIdValue, video.videoId)) {
             reset(video.videoId)
         }
 
-        mSubtitles = formatInfo.subtitles
-        mIsLive = formatInfo.isLive
-        mVisitorCookie = formatInfo.visitorCookie
+        subtitlesValue = formatInfo.subtitles
+        isLiveValue = formatInfo.isLive
+        visitorCookieValue = formatInfo.visitorCookie
         update(false)
     }
 
     override fun onNewVideo(item: Video?) {
         // Another video: the second subtitles of the one before aren't shown under its subtitles
-        if (item == null || !Helpers.equals(item.videoId, mVideoId)) {
+        if (item == null || !Helpers.equals(item.videoId, videoIdValue)) {
             reset(null)
         }
     }
@@ -144,7 +144,7 @@ class SecondSubtitlesController :
     override fun onTrackChanged(track: FormatItem?) {
         // Not a metadata track (e.g. emsg), taken for a subtitle one (see ExoFormatItem#getType): it has no language
         if (track != null && track.type == FormatItem.TYPE_SUBTITLE && track.language != null) {
-            mFirstLanguage = track.language
+            firstLanguageValue = track.language
             update(false)
         }
     }
@@ -162,17 +162,17 @@ class SecondSubtitlesController :
     /**
      * The languages the video's second subtitles can be in, by name
      */
-    fun getLanguages(): List<Language> = listLanguages(mSubtitles)
+    val languagesValue: List<Language> get() = listLanguages(subtitlesValue)
 
     private fun reset(@Nullable videoId: String?) {
-        Coroutines.disposeActions(mLoadAction)
-        mVideoId = videoId
-        mSubtitles = null
-        mIsLive = false
-        mVisitorCookie = null
-        mFirstLanguage = null
-        mKey = null
-        mLoaded = null
+        Coroutines.disposeActions(loadAction)
+        videoIdValue = videoId
+        subtitlesValue = null
+        isLiveValue = false
+        visitorCookieValue = null
+        firstLanguageValue = null
+        keyValue = null
+        loaded = null
         apply()
     }
 
@@ -180,14 +180,14 @@ class SecondSubtitlesController :
      * @param retry second subtitles that failed to load are loaded again
      */
     private fun update(retry: Boolean) {
-        val language = mData?.language
-        val source = if (mIsLive) null else findSource(mSubtitles, mFirstLanguage, language)
+        val language = dataValue?.language
+        val source = if (isLiveValue) null else findSource(subtitlesValue, firstLanguageValue, language)
 
         if (source == null) {
-            if (mKey != null) {
-                Coroutines.disposeActions(mLoadAction)
-                mKey = null
-                mLoaded = null
+            if (keyValue != null) {
+                Coroutines.disposeActions(loadAction)
+                keyValue = null
+                loaded = null
                 apply()
             }
 
@@ -195,30 +195,30 @@ class SecondSubtitlesController :
         }
 
         // The video's loaded again (e.g. the error fixer's reload): the second subtitles are the same, with other URLs
-        val key = mFirstLanguage + "|" + language
+        val key = firstLanguageValue + "|" + language
 
-        if (key == mKey && (mLoaded != null || Coroutines.isAnyActionRunning(mLoadAction) || !retry)) {
+        if (key == keyValue && (loaded != null || Coroutines.isAnyActionRunning(loadAction) || !retry)) {
             return
         }
 
-        Coroutines.disposeActions(mLoadAction)
+        Coroutines.disposeActions(loadAction)
 
         // Not under other first subtitles than theirs
-        if (key != mKey && mLoaded != null) {
-            mLoaded = null
+        if (key != keyValue && loaded != null) {
+            loaded = null
             apply()
         }
 
-        mKey = key
-        val videoId = mVideoId
-        val visitorCookie = mVisitorCookie
-        val context = getContext()
+        keyValue = key
+        val videoId = videoIdValue
+        val visitorCookie = visitorCookieValue
+        val context = contextValue
 
-        mLoadAction = Coroutines.fromCallable { load(source, visitorCookie) }
+        loadAction = Coroutines.fromCallable { load(source, visitorCookie) }
             .subscribe(
                 { subtitle ->
                     Log.d(TAG, String.format("%s: %s second subtitle events", videoId, subtitle.eventTimeCount))
-                    mLoaded = subtitle
+                    loaded = subtitle
                     apply()
                 },
                 { error ->
@@ -234,9 +234,9 @@ class SecondSubtitlesController :
     }
 
     private fun apply() {
-        val player: PlaybackView = getPlayer() ?: return
+        val player: PlaybackView = playerProp ?: return
 
-        player.setSecondSubtitles(mLoaded)
+        player.updateSecondSubtitles(loaded)
     }
 
     companion object {

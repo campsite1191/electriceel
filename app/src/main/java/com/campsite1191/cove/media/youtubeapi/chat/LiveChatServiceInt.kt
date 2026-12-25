@@ -4,15 +4,15 @@ import android.util.Log
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChatItem
 import com.campsite1191.cove.media.youtubeapi.chat.gen.LiveChatResult
-import com.campsite1191.cove.media.youtubeapi.chat.gen.getActions
-import com.campsite1191.cove.media.youtubeapi.chat.gen.getContinuation
+import com.campsite1191.cove.media.youtubeapi.chat.gen.actions
+import com.campsite1191.cove.media.youtubeapi.chat.gen.continuation
 import com.campsite1191.cove.media.youtubeapi.chat.impl.ChatItemImpl
 import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 
 internal object LiveChatServiceInt {
     private val TAG = LiveChatServiceInt::class.simpleName
-    private val mApi = RetrofitHelper.create(LiveChatApi::class.java)
+    private val api = RetrofitHelper.create(LiveChatApi::class.java)
 
     fun openLiveChat(chatKey: String, onChatItem: OnChatItem) {
         // It's common to stream to be interrupted multiple times
@@ -50,11 +50,11 @@ internal object LiveChatServiceInt {
             }
 
             val chatResult = getLiveChatResult(continuationKey)
-            val continuation = chatResult?.getContinuation()
+            val continuation = chatResult?.continuation
             continuationKey = continuation?.continuation
             timeoutMs = continuation?.timeoutMs
 
-            val actions = chatResult?.getActions()
+            val actions = chatResult?.actions
             actions?.forEach { it?.let { onChatItem.onChatItem(ChatItemImpl(it)) } }
 
             timeoutMs?.run { Thread.sleep(timeoutMs.toLong()) }
@@ -63,7 +63,7 @@ internal object LiveChatServiceInt {
 
     private fun getLiveChatResult(chatKey: String): LiveChatResult? {
         val chatQuery = LiveChatApiParams.getLiveChatQuery(chatKey)
-        val wrapper = mApi.getLiveChat(chatQuery)
+        val wrapper = api.getLiveChat(chatQuery)
         return RetrofitHelper.get(wrapper)
     }
 

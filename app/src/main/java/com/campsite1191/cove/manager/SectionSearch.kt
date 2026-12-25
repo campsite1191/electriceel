@@ -59,7 +59,7 @@ class SectionSearch {
     /**
      * The page the next one is read from, null before the first
      */
-    fun getLastPage(): MediaGroup? = lastPage
+    val lastPageValue: MediaGroup? get() = lastPage
 
     /**
      * The videos read so far

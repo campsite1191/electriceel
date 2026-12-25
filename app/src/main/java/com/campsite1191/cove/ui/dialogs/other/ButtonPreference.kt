@@ -32,7 +32,7 @@ class ButtonPreference(context: Context) : Preference(context) {
     /**
      * Held here: the state holds it weakly (see BusyState#addListener)
      */
-    private val onBusyChange = Runnable { showBusy() }
+    private val onBusyChange = { showBusy() }
 
     /**
      * The spinner of the row last bound to this button: shown or hidden in place as the work starts and ends, the row not bound
@@ -44,7 +44,7 @@ class ButtonPreference(context: Context) : Preference(context) {
      * A spinner at the end of the row while the work runs (e.g. Check for updates), its place kept while it doesn't (see
      * preference_widget_busy). Before the button is added to its screen: the row's layout is picked then.
      */
-    fun setBusyState(state: BusyState) {
+    fun updateBusyState(state: BusyState) {
         busyState = state
         setWidgetLayoutResource(R.layout.preference_widget_busy)
         state.addListener(onBusyChange)
@@ -62,7 +62,7 @@ class ButtonPreference(context: Context) : Preference(context) {
      * The row starts with the image, round and bigger than the layout's icons. A circle shows until it's loaded, so the row
      * never moves when it comes.
      */
-    fun setAvatarUrl(url: String?) {
+    fun updateAvatarUrl(url: String?) {
         val context = context
         val size = context.resources.getDimensionPixelSize(R.dimen.preference_avatar_size)
 

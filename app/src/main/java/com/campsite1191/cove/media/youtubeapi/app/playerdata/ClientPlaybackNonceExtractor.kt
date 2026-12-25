@@ -14,7 +14,7 @@ internal object ClientPlaybackNonceExtractor {
      * Note: [\S\s]* - match any char (including new lines) after getRandomValues<br/>
      * Player url example: <b>https://www.youtube.com/s/player/e49bfb00/tv-player-ias.vflset/tv-player-ias.js</b>
      */
-    private val mClientPlaybackNonceFunctionV1 = Regex(
+    private val clientPlaybackNonceFunctionV1 = Regex(
         ";function [$\\w]+\\([\\w]?\\)\\{if\\(window\\.crypto&&window\\.crypto\\.getRandomValues[\\S\\s]*?" +
             "function [$\\w]+\\(\\)\\{for\\(var .*[\\w]\\.push\\(\".*\"\\.charAt\\(.*\\)\\);return [\\w]\\.join\\(\"\"\\)\\}"
     )
@@ -26,7 +26,7 @@ internal object ClientPlaybackNonceExtractor {
      * Note: [\S\s]* - match any char (including new lines) after getRandomValues<br/>
      * Player url example: <b>https://www.youtube.com/s/player/e49bfb00/tv-player-ias.vflset/tv-player-ias.js</b>
      */
-    private val mClientPlaybackNonceFunctionV2 = Regex(
+    private val clientPlaybackNonceFunctionV2 = Regex(
         "function [$\\w]+\\([\\w]?\\)\\{if\\(window\\.crypto&&window\\.crypto\\.getRandomValues[\\S\\s]*?" +
             "function [$\\w]+\\([\\w]?\\)\\{.*for\\(\\w+ .*[\\w]\\.push\\(\".*\"\\.charAt\\(.*\\)\\);return [\\w]\\.join\\(\"\"\\)\\}"
     )
@@ -35,10 +35,10 @@ internal object ClientPlaybackNonceExtractor {
 
     fun extractClientPlaybackNonceCode(jsCode: String): String? = extractRawClientPlaybackNonceFunction(jsCode)?.let { "${FUNCTION_RANDOM_BYTES}${it}getClientPlaybackNonce();" }
 
-    fun createClientPlaybackNonce(clientPlaybackNonceCode: String): String? = V8Runtime.instance().evaluate(clientPlaybackNonceCode)
+    fun createClientPlaybackNonce(clientPlaybackNonceCode: String): String? = V8Runtime.instance.evaluate(clientPlaybackNonceCode)
 
     private fun extractRawClientPlaybackNonceFunction(jsCode: String): String? {
-        val matchV2 = mClientPlaybackNonceFunctionV2.find(jsCode)
+        val matchV2 = clientPlaybackNonceFunctionV2.find(jsCode)
 
         if (matchV2 != null) {
             return Helpers.replace(
@@ -48,7 +48,7 @@ internal object ClientPlaybackNonceExtractor {
             )
         }
 
-        val matchV1 = mClientPlaybackNonceFunctionV1.find(jsCode)
+        val matchV1 = clientPlaybackNonceFunctionV1.find(jsCode)
 
         if (matchV1 != null) {
             return Helpers.replace(matchV1.value, SIGNATURE_CLIENT_PLAYBACK_NONCE_V1, "function getClientPlaybackNonce()")

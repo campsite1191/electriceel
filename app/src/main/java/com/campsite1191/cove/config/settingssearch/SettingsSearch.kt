@@ -1,7 +1,6 @@
 package com.campsite1191.cove.config.settingssearch
 
 import android.text.TextUtils
-import androidx.core.view.isNotEmpty
 import java.text.Normalizer
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -25,25 +24,9 @@ private const val TWO_TYPOS_LENGTH = 9
 private val ONE_TYPO = DamerauLevenshteinDistance(1)
 private val TWO_TYPOS = DamerauLevenshteinDistance(2)
 
-private fun startsWith(texts: List<String>, text: String): Boolean {
-    for (item in texts) {
-        if (item.startsWith(text)) {
-            return true
-        }
-    }
+private fun List<String>.startsWithText(text: String): Boolean = any { it.startsWith(text) }
 
-    return false
-}
-
-private fun contains(texts: List<String>, text: String): Boolean {
-    for (item in texts) {
-        if (item.contains(text)) {
-            return true
-        }
-    }
-
-    return false
-}
+private fun List<String>.containsText(text: String): Boolean = any { it.contains(text) }
 
 /**
  * The typos a word of this length may have
@@ -82,11 +65,7 @@ class SettingsSearch private constructor() {
 
             val parsed = Query(query)
             // Each rank twice: found in the language of the app, then by the English name only
-            val groups: MutableList<MutableList<SettingEntry>> = ArrayList()
-
-            for (i in 0 until NO_MATCH * 2) {
-                groups.add(ArrayList())
-            }
+            val groups = List(NO_MATCH * 2) { mutableListOf<SettingEntry>() }
 
             for (entry in entries) {
                 val rank = match(entry.texts, parsed)
@@ -108,7 +87,7 @@ class SettingsSearch private constructor() {
                 }
             }
 
-            val result = ArrayList<SettingEntry>()
+            val result = mutableListOf<SettingEntry>()
             val shown = HashSet<String>()
 
             for (group in groups) {
@@ -130,11 +109,11 @@ class SettingsSearch private constructor() {
         private fun match(texts: Texts, query: Query): Int {
             val text = query.text
 
-            if (startsWith(texts.titles, text)) {
+            if (texts.titles.startsWithText(text)) {
                 return TITLE_STARTS
             }
 
-            if (contains(texts.titles, text)) {
+            if (texts.titles.containsText(text)) {
                 return TITLE_HAS
             }
 
@@ -146,9 +125,9 @@ class SettingsSearch private constructor() {
 
             for (i in 0 until count) {
                 val word = query.words[i]
-                inTitle[i] = contains(texts.titles, word)
-                inChoice[i] = !inTitle[i] && contains(texts.choices, word)
-                inPath[i] = !inTitle[i] && !inChoice[i] && contains(texts.paths, word)
+                inTitle[i] = texts.titles.containsText(word)
+                inChoice[i] = !inTitle[i] && texts.choices.containsText(word)
+                inPath[i] = !inTitle[i] && !inChoice[i] && texts.paths.containsText(word)
                 isAllInTitle = isAllInTitle && inTitle[i]
             }
 
@@ -156,7 +135,7 @@ class SettingsSearch private constructor() {
                 return WORDS_IN_TITLE
             }
 
-            if (contains(texts.choices, text)) {
+            if (texts.choices.containsText(text)) {
                 return CHOICE_HAS
             }
 
@@ -168,17 +147,7 @@ class SettingsSearch private constructor() {
                 return WORDS_FOUND
             }
 
-            var isTitleByTypo = true
-
-            for (i in 0 until count) {
-                if (!isTitleByTypo) {
-                    break
-                }
-
-                isTitleByTypo = inTitle[i] || query.isNear(i, texts.titleWords)
-            }
-
-            if (isTitleByTypo) {
+            if ((0 until count).all { i -> inTitle[i] || query.isNear(i, texts.titleWords) }) {
                 return TYPOS_IN_TITLE
             }
 
@@ -202,61 +171,27 @@ class SettingsSearch private constructor() {
         /**
          * Each word found, one of them at least in the name or a choice
          */
-        private fun isFound(inTitle: BooleanArray, inChoice: BooleanArray, inPath: BooleanArray): Boolean {
-            var isNamed = false
-
-            for (i in inTitle.indices) {
-                if (!inTitle[i] && !inChoice[i] && !inPath[i]) {
-                    return false
-                }
-
-                isNamed = isNamed || inTitle[i] || inChoice[i]
-            }
-
-            return isNamed
-        }
+        private fun isFound(inTitle: BooleanArray, inChoice: BooleanArray, inPath: BooleanArray): Boolean = inTitle.indices.any { inTitle[it] || inChoice[it] } && inTitle.indices.all { inTitle[it] || inChoice[it] || inPath[it] }
 
         /**
          * Lower case, without accents, spaces as one, e.g. " Vidéo  buffer" → "video buffer"
          */
-        fun normalize(text: String?): String {
-            if (text == null) {
-                return ""
-            }
-
-            val result = MARKS.replace(Normalizer.normalize(text, Normalizer.Form.NFD), "").lowercase(Locale.ROOT)
-
-            return SPACES.replace(result, " ").trim()
-        }
+        fun normalize(text: String?): String = text?.let {
+            val result = MARKS.replace(Normalizer.normalize(it, Normalizer.Form.NFD), "").lowercase(Locale.ROOT)
+            SPACES.replace(result, " ").trim()
+        } ?: ""
 
         /**
          * Its words, once each: split on anything that isn't a letter or a digit, e.g. "auto-frame rate" → auto, frame, rate
          */
-        internal fun getWords(texts: List<String>): List<String> {
-            val words = LinkedHashSet<String>()
-
-            for (text in texts) {
-                for (word in NOT_WORD.split(text)) {
-                    if (word.isNotEmpty()) {
-                        words.add(word)
-                    }
-                }
-            }
-
-            return ArrayList(words)
-        }
+        internal fun getWords(texts: List<String>): List<String> = texts.flatMap { NOT_WORD.split(it) }.filterTo(LinkedHashSet()) { it.isNotEmpty() }.toList()
 
         /**
          * The title and the place of the setting, the place without a last part named as the setting (e.g. the untitled list of
          * the Video buffer card is Player, Video buffer, Video buffer: the same as the card)
          */
         internal fun getSameKey(searchTitle: String, path: List<String>): String {
-            val remainingPath = if (path.isNotEmpty() && normalize(path[path.size - 1]) == searchTitle) {
-                path.subList(0, path.size - 1)
-            } else {
-                path
-            }
-
+            val remainingPath = if (path.isNotEmpty() && normalize(path.last()) == searchTitle) path.dropLast(1) else path
             return searchTitle + "\n" + normalize(TextUtils.join("\n", remainingPath))
         }
     }
@@ -273,23 +208,13 @@ class SettingsSearch private constructor() {
         val choiceWords: List<String> = SettingsSearch.getWords(choices)
         val pathWords: List<String> = SettingsSearch.getWords(paths)
 
-        fun plus(texts: Texts): Texts = Texts(concat(titles, texts.titles), concat(choices, texts.choices), concat(paths, texts.paths))
+        fun plus(texts: Texts): Texts = Texts(titles + texts.titles, choices + texts.choices, paths + texts.paths)
 
         companion object {
             /**
              * @return null when there are none
              */
-            fun of(titles: List<String>, choices: List<String>, paths: List<String>): Texts? = if (titles.isEmpty() && choices.isEmpty() && paths.isEmpty()) {
-                null
-            } else {
-                Texts(titles, choices, paths)
-            }
-
-            private fun concat(list1: List<String>, list2: List<String>): List<String> {
-                val result = ArrayList<String>(list1)
-                result.addAll(list2)
-                return result
-            }
+            fun of(titles: List<String>, choices: List<String>, paths: List<String>): Texts? = if (titles.isEmpty() && choices.isEmpty() && paths.isEmpty()) null else Texts(titles, choices, paths)
         }
     }
 
@@ -300,56 +225,26 @@ class SettingsSearch private constructor() {
     private class Query(typed: String) {
         val text: String = typed
         val words: List<String> = SettingsSearch.getWords(listOf(text))
-        private val mLetters: Array<Letters>
-        private val mLimits: IntArray
-        private val mNear: MutableList<MutableMap<String, Boolean>> = ArrayList()
+        private val queryLetters: Array<Letters> = Array(words.size) { i ->
+            val word = words[i]
+            Letters(Letters.of(word), word.length)
+        }
+        private val limits: IntArray = IntArray(words.size) { i -> getTypoLimit(words[i].length) }
+        private val nearCache = List(words.size) { HashMap<String, Boolean>() }
 
         /**
          * The letters of a word already paired with a letter typed (see countMissing)
          */
-        private var mPaired = BooleanArray(0)
-
-        init {
-            mLetters = Array(words.size) { i ->
-                val word = words[i]
-                Letters(Letters.of(word), word.length)
-            }
-            mLimits = IntArray(words.size) { i -> getTypoLimit(words[i].length) }
-
-            for (i in words.indices) {
-                mNear.add(HashMap())
-            }
-        }
+        private var pairedLetters = BooleanArray(0)
 
         /**
          * The word typed is one of them, or the start of one (as it's typed, e.g. "subtitel": subtitles), with no more typos
          * than its length allows
          */
-        fun isNear(index: Int, words: List<String>): Boolean {
-            if (mLimits[index] == 0) {
-                return false
-            }
-
-            val near = mNear[index]
-
-            for (word in words) {
-                var isNear = near[word]
-
-                if (isNear == null) {
-                    isNear = isNear(index, word)
-                    near[word] = isNear
-                }
-
-                if (isNear == true) {
-                    return true
-                }
-            }
-
-            return false
-        }
+        fun isNear(index: Int, words: List<String>): Boolean = limits[index] != 0 && words.any { word -> nearCache[index].getOrPut(word) { isNear(index, word) } }
 
         private fun isNear(index: Int, word: String): Boolean {
-            val limit = mLimits[index]
+            val limit = limits[index]
             val text = words[index]
 
             // Shorter than the word typed by more than its typos: neither the word nor the start of one
@@ -364,7 +259,7 @@ class SettingsSearch private constructor() {
             }
 
             val distance = if (limit == 1) ONE_TYPO else TWO_TYPOS
-            val typed = mLetters[index]
+            val typed = queryLetters[index]
             val letters = Letters.of(word)
 
             // Over the limit: -1
@@ -388,11 +283,11 @@ class SettingsSearch private constructor() {
          * max
          */
         private fun countMissing(text: String, word: String, length: Int, max: Int): Int {
-            if (mPaired.size < length) {
-                mPaired = BooleanArray(length)
+            if (pairedLetters.size < length) {
+                pairedLetters = BooleanArray(length)
             }
 
-            mPaired.fill(false, 0, length)
+            pairedLetters.fill(false, 0, length)
             var missing = 0
 
             for (i in text.indices) {
@@ -400,8 +295,8 @@ class SettingsSearch private constructor() {
                 var isPaired = false
 
                 for (j in 0 until length) {
-                    if (!mPaired[j] && word[j] == letter) {
-                        mPaired[j] = true
+                    if (!pairedLetters[j] && word[j] == letter) {
+                        pairedLetters[j] = true
                         isPaired = true
                         break
                     }
@@ -423,14 +318,14 @@ class SettingsSearch private constructor() {
          * The text typed or one of its words is in them, exact or with typos
          */
         fun isIn(texts: Texts): Boolean {
-            if (contains(texts.titles, text) || contains(texts.choices, text)) {
+            if (texts.titles.containsText(text) || texts.choices.containsText(text)) {
                 return true
             }
 
             for (i in words.indices) {
                 val word = words[i]
 
-                if (contains(texts.titles, word) || contains(texts.choices, word) || contains(texts.paths, word) ||
+                if (texts.titles.containsText(word) || texts.choices.containsText(word) || texts.paths.containsText(word) ||
                     isNear(i, texts.titleWords) || isNear(i, texts.choiceWords) || isNear(i, texts.pathWords)
                 ) {
                     return true
@@ -445,10 +340,10 @@ class SettingsSearch private constructor() {
      * The letters of a word for DamerauLevenshteinDistance, the same letter always the same object. commons-text 1.15.0 compares
      * the letters with ==, so boxed letters past ASCII never matched (e.g. "субтитр" to "субтитры" was 8 edits, not 1).
      */
-    private class Letters(private val mLetters: Array<Any?>, private val mLength: Int) : SimilarityInput<Character> {
-        override fun at(index: Int): Character = cast(mLetters[index])
+    private class Letters(private val queryLetters: Array<Any?>, private val letterCount: Int) : SimilarityInput<Character> {
+        override fun at(index: Int): Character = cast(queryLetters[index])
 
-        override fun length(): Int = mLength
+        override fun length(): Int = letterCount
 
         companion object {
             private val SHARED: ConcurrentHashMap<Char, Any> = ConcurrentHashMap()

@@ -75,13 +75,13 @@ class NavRailTest {
         root.addView(content, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
         rail = NavRail(activity)
-        rail.setListener(Listener(clicks))
+        rail.updateListener(Listener(clicks))
         val model = RailModel()
         for (id in sectionIds) {
             model.add(-1, BrowseSection(id, "Section $id", BrowseSection.TYPE_GRID, 0))
         }
-        rail.setModel(model)
-        rail.setSelectedSection(sectionIds[0])
+        rail.updateModel(model)
+        rail.updateSelectedSection(sectionIds[0])
         root.addView(rail)
 
         activity.setContentView(root)

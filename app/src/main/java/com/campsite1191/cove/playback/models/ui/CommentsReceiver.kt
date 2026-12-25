@@ -26,7 +26,7 @@ interface CommentsReceiver {
     fun addError(reason: String?)
     fun loadBackup(backup: Backup?)
     fun sync(commentItem: CommentItem?)
-    fun setCallback(callback: Callback?)
+    fun updateCallback(callback: Callback?)
     fun onLoadMore(commentGroup: CommentGroup?)
     fun onStart()
     fun onCommentClicked(commentItem: CommentItem?)

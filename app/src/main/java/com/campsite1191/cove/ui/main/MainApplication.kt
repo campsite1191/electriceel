@@ -44,7 +44,6 @@ import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.SearchView
 import com.campsite1191.cove.view.SettingsCardsView
 import com.campsite1191.cove.view.SignInView
-import com.campsite1191.cove.view.SplashView
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.view.WebBrowserView
 import dagger.hilt.android.HiltAndroidApp
@@ -54,7 +53,8 @@ import javax.inject.Inject
 class MainApplication :
     Application(),
     SingletonImageLoader.Factory {
-    @Inject lateinit var viewManager: ViewManager
+    @JvmField @Inject var viewManagerBacking: ViewManager? = null
+    private val viewManager: ViewManager get() = requireNotNull(viewManagerBacking)
 
     override fun onCreate() {
         super.onCreate()
@@ -73,9 +73,9 @@ class MainApplication :
 
         // A change of what the filters hide or mark shows at once on the cards of every screen (see ShownVideoFilter)
         val shownVideoFilter = ShownVideoFilterEntryPoint.from(this)
-        shownVideoFilter.setApplier(VideoGroupObjectAdapter::refilterAll)
+        shownVideoFilter.updateApplier(VideoGroupObjectAdapter::refilterAll)
         // A change of Watch later too
-        WatchLaterEntryPoint.from(this).setOnChanged { shownVideoFilter.apply() }
+        WatchLaterEntryPoint.from(this).updateOnChanged { shownVideoFilter.apply() }
         // A live stream with only a SABR URL is asked its head over it, before the player exists (e.g. a prefetch)
         PlayerMediaSourceFactory.installSabrLiveHead()
     }
@@ -105,9 +105,8 @@ class MainApplication :
      */
     private fun setupViewManager() {
         viewManager.unregisterAll()
-        viewManager.setRoot(BrowseActivity::class.java)
+        viewManager.updateRoot(BrowseActivity::class.java)
 
-        viewManager.register(SplashView::class.java, SplashActivity::class.java, null) // no parent, because it's root activity
         viewManager.register(BrowseView::class.java, BrowseActivity::class.java, null) // no parent, because it's root activity
         viewManager.register(PlaybackView::class.java, ModernPlaybackActivity::class.java, BrowseActivity::class.java)
         viewManager.register(AppDialogView::class.java, DialogActivity::class.java, BrowseActivity::class.java)

@@ -8,102 +8,102 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.NotificationState
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 
 class YouTubeMediaItemMetadata : MediaItemMetadata {
-    private var mTitle: String? = null
-    private var mSecondTitle: CharSequence? = null
-    private var mSecondTitleAlt: CharSequence? = null
-    private var mDescription: String? = null
-    private var mAuthor: String? = null
-    private var mAuthorImageUrl: String? = null
-    private var mIsAuthorVerified: Boolean = false
-    private var mViewCount: String? = null
-    private var mLikesCount: String? = null
-    private var mDislikesCount: String? = null
-    private var mPublishedDate: String? = null
-    private var mIsSubscribed: Boolean = false
-    private var mLikeStatus: Int = 0
-    private var mVideoId: String? = null
-    private var mChannelId: String? = null
-    private var mParams: String? = null
-    private var mPercentWatched: Int = 0
-    private var mNextVideo: MediaItem? = null
-    private var mSuggestions: MutableList<MediaGroup?>? = null
-    private var mIsLive: Boolean = false
-    private var mIsUpcoming: Boolean = false
-    private var mPlaylistInfo: PlaylistInfo? = null
+    private var titleValue: String? = null
+    private var secondTitleValue: CharSequence? = null
+    private var secondTitleAlt: CharSequence? = null
+    private var descriptionValue: String? = null
+    private var authorValue: String? = null
+    private var authorImageUrlValue: String? = null
+    private var isAuthorVerifiedValue: Boolean = false
+    private var viewCountValue: String? = null
+    private var likesCount: String? = null
+    private var dislikesCount: String? = null
+    private var publishedDateValue: String? = null
+    private var isSubscribedValue: Boolean = false
+    private var likeStatusValue: Int = 0
+    private var videoIdValue: String? = null
+    private var channelIdValue: String? = null
+    private var paramsValue: String? = null
+    private var percentWatchedValue: Int = 0
+    private var nextVideoValue: MediaItem? = null
+    private var suggestionsValue: MutableList<MediaGroup?>? = null
+    private var isLiveValue: Boolean = false
+    private var isUpcomingValue: Boolean = false
+    private var playlistInfoValue: PlaylistInfo? = null
 
-    override val title: String? get() = mTitle
+    override val title: String? get() = titleValue
 
-    fun setTitle(title: String?) {
-        mTitle = title
+    fun updateTitle(title: String?) {
+        titleValue = title
     }
 
-    override val secondTitle: CharSequence? get() = mSecondTitle
+    override val secondTitle: CharSequence? get() = secondTitleValue
 
-    fun setSecondTitle(secondTitle: CharSequence?) {
-        mSecondTitle = secondTitle
+    fun updateSecondTitle(secondTitle: CharSequence?) {
+        secondTitleValue = secondTitle
     }
 
-    override val description: String? get() = mDescription
+    override val description: String? get() = descriptionValue
 
-    override val author: String? get() = mAuthor
+    override val author: String? get() = authorValue
 
-    override val isAuthorVerified: Boolean get() = mIsAuthorVerified
+    override val isAuthorVerified: Boolean get() = isAuthorVerifiedValue
 
-    override val authorImageUrl: String? get() = mAuthorImageUrl
+    override val authorImageUrl: String? get() = authorImageUrlValue
 
-    override val viewCount: String? get() = mViewCount
+    override val viewCount: String? get() = viewCountValue
 
-    override val likeCount: String? get() = mLikesCount
+    override val likeCount: String? get() = likesCount
 
-    override val dislikeCount: String? get() = mDislikesCount
+    override val dislikeCount: String? get() = dislikesCount
 
     override val subscriberCount: String? get() = null
 
-    override val publishedDate: String? get() = mPublishedDate
+    override val publishedDate: String? get() = publishedDateValue
 
-    override val videoId: String? get() = mVideoId
+    override val videoId: String? get() = videoIdValue
 
-    fun setVideoId(videoId: String?) {
-        mVideoId = videoId
+    fun updateVideoId(videoId: String?) {
+        videoIdValue = videoId
     }
 
-    override val nextVideo: MediaItem? get() = mNextVideo
+    override val nextVideo: MediaItem? get() = nextVideoValue
 
-    fun setNextVideo(nextVideo: MediaItem?) {
-        mNextVideo = nextVideo
+    fun updateNextVideo(nextVideo: MediaItem?) {
+        nextVideoValue = nextVideo
     }
 
     override val shuffleVideo: MediaItem? get() = null
 
-    override val isSubscribed: Boolean get() = mIsSubscribed
+    override val isSubscribed: Boolean get() = isSubscribedValue
 
-    override val isLive: Boolean get() = mIsLive
+    override val isLive: Boolean get() = isLiveValue
 
     override val liveChatKey: String? get() = null
 
     override val commentsKey: String? get() = null
 
-    override val isUpcoming: Boolean get() = mIsUpcoming
+    override val isUpcoming: Boolean get() = isUpcomingValue
 
-    override val channelId: String? get() = mChannelId
+    override val channelId: String? get() = channelIdValue
 
-    override val params: String? get() = mParams
+    override val params: String? get() = paramsValue
 
-    override val percentWatched: Int get() = mPercentWatched
+    override val percentWatched: Int get() = percentWatchedValue
 
-    override val likeStatus: Int get() = mLikeStatus
+    override val likeStatus: Int get() = likeStatusValue
 
-    override val suggestions: List<MediaGroup?>? get() = mSuggestions
+    override val suggestions: List<MediaGroup?>? get() = suggestionsValue
 
-    fun setSuggestions(suggestions: List<MediaGroup?>?) {
+    fun applySuggestions(suggestions: List<MediaGroup?>?) {
         @Suppress("UNCHECKED_CAST")
-        mSuggestions = suggestions as MutableList<MediaGroup?>?
+        suggestionsValue = suggestions as MutableList<MediaGroup?>?
     }
 
-    override val playlistInfo: PlaylistInfo? get() = mPlaylistInfo
+    override val playlistInfo: PlaylistInfo? get() = playlistInfoValue
 
-    fun setPlaylistInfo(playlistInfo: PlaylistInfo?) {
-        mPlaylistInfo = playlistInfo
+    fun updatePlaylistInfo(playlistInfo: PlaylistInfo?) {
+        playlistInfoValue = playlistInfo
     }
 
     override val chapters: List<ChapterItem>? get() = null

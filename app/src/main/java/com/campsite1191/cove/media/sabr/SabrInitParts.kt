@@ -8,13 +8,13 @@ import androidx.annotation.VisibleForTesting
  * first init answers were 1 KB loaded each track's init twice more, 1-3 s each on its network, and nothing told what the first answers
  * held instead of an init segment (PB228QS1, six starts). By the request's URL, unique by its request number (rn). No Android dependency.
  */
-object SabrInitParts {
+internal object SabrInitParts {
     /**
      * Kept, the oldest dropped past it: one not taken (e.g. its completion told to no one) doesn't pile up
      */
     @VisibleForTesting
     internal const val MAX_REQUESTS = 16
-    private val sParts = LinkedHashMap<String, String>()
+    private val partsByUrl = LinkedHashMap<String, String>()
 
     @Synchronized
     internal fun put(requestUrl: String?, parts: String?) {
@@ -22,10 +22,10 @@ object SabrInitParts {
             return
         }
 
-        sParts[requestUrl] = parts
-        val oldest = sParts.keys.iterator()
+        partsByUrl[requestUrl] = parts
+        val oldest = partsByUrl.keys.iterator()
 
-        while (sParts.size > MAX_REQUESTS && oldest.hasNext()) {
+        while (partsByUrl.size > MAX_REQUESTS && oldest.hasNext()) {
             oldest.next()
             oldest.remove()
         }
@@ -36,11 +36,11 @@ object SabrInitParts {
      * Taken: asked again, null.
      */
     @Synchronized
-    fun take(requestUrl: String?): String? = if (requestUrl != null) sParts.remove(requestUrl) else null
+    fun take(requestUrl: String?): String? = if (requestUrl != null) partsByUrl.remove(requestUrl) else null
 
     @Synchronized
     @VisibleForTesting
     fun clearForTesting() {
-        sParts.clear()
+        partsByUrl.clear()
     }
 }

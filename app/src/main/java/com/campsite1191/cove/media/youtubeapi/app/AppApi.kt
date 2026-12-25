@@ -41,7 +41,7 @@ interface AppApi {
      * Same endpoint the official TV app queries on startup.
      */
     @GET("https://www.youtube.com/tv_config?action_get_config=true&client=lb4&theme=cl")
-    fun getTvConfig(): Call<TvConfig>
+    fun tvConfig(): Call<TvConfig>
 
     /**
      * Contains constants used in Auth<br></br>

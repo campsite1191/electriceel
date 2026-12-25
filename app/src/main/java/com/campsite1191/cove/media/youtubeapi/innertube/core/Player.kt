@@ -33,7 +33,7 @@ internal class Player private constructor(
 ) {
     private val tag = Player::class.simpleName
 
-    private val appService by lazy { AppService.instance() }
+    private val appService by lazy { AppService.instance }
     private val dashInfoApi by lazy { RetrofitHelper.create(DashInfoApi::class.java) }
     private val fileApi by lazy { RetrofitHelper.create(FileApi::class.java) }
 
@@ -51,7 +51,7 @@ internal class Player private constructor(
             formatInfo.sync(getDashInfo(formatInfo))
         }
 
-        formatInfo.setVisitorCookie(MediaServiceData.instance().getVisitorCookie())
+        formatInfo.updateVisitorCookie(MediaServiceData.instance.visitorCookie)
         // formatInfo.setClient(getClient())
     }
 
@@ -88,13 +88,13 @@ internal class Player private constructor(
         applyClientVer(urlHolders)
 
         val poToken = PoTokenGate.getPoToken(formatInfo.clientInfo, formatInfo.videoId)
-        formatInfo.setPoToken(poToken)
+        formatInfo.updatePoToken(poToken)
         applySessionPoToken(urlHolders, poToken)
     }
 
-    private fun extractSParams(urlHolders: List<VideoUrlHolder>): List<String?> = urlHolders.map { it.getSParam() }
+    private fun extractSParams(urlHolders: List<VideoUrlHolder>): List<String?> = urlHolders.map { it.signatureParam }
 
-    private fun extractNParams(urlHolders: List<VideoUrlHolder>): List<String?> = urlHolders.map { it.getNParam() } // All throttled strings has same values
+    private fun extractNParams(urlHolders: List<VideoUrlHolder>): List<String?> = urlHolders.map { it.nParam } // All throttled strings has same values
 
     private fun applyNParams(urlHolders: List<VideoUrlHolder>, nParams: List<String?>?) {
         if (nParams == null || nParams.isEmpty()) {
@@ -105,7 +105,7 @@ internal class Player private constructor(
         val sameSize = nParams.size == urlHolders.size
 
         for (i in urlHolders.indices) {
-            urlHolders[i].setNParam(nParams[if (sameSize) i else 0])
+            urlHolders[i].updateNParam(nParams[if (sameSize) i else 0])
         }
     }
 
@@ -119,7 +119,7 @@ internal class Player private constructor(
         }
 
         for (i in urlHolders.indices) {
-            urlHolders[i].setSignature(signatures[i])
+            urlHolders[i].updateSignature(signatures[i])
         }
     }
 
@@ -149,7 +149,7 @@ internal class Player private constructor(
         }
 
         for (i in urlHolders.indices) {
-            urlHolders[i].setPoToken(poToken)
+            urlHolders[i].updatePoToken(poToken)
         }
     }
 
@@ -165,7 +165,7 @@ internal class Player private constructor(
 
         // Do retry. Sometimes the previous try failed? Not after a SABR head that timed out (see VideoInfoServiceBase#getDashInfo).
         if (!probe.isTimedOut &&
-            (info == null || info.getSegmentDurationUs() <= 0 || info.getStartTimeMs() <= 0 || info.getStartSegmentNum() < 0)
+            (info == null || info.segmentDurationUsProp <= 0 || info.startTimeMsValue <= 0 || info.startSegmentNumProp < 0)
         ) {
             info = getCumulativeDashInfo(formatInfo, probe)
         }
@@ -204,12 +204,12 @@ internal class Player private constructor(
     }
 
     private fun getDashInfoSabr(formatInfo: MediaItemFormatInfoImpl, audio: MediaFormatImpl, probe: SabrHeadProbe): DashInfo? {
-        val source = SabrLiveHead.getSource() ?: return null
+        val source = SabrLiveHead.source ?: return null
         val sabrUrl = formatInfo.serverAbrStreamingUrl ?: return null
         val ustreamerConfig = formatInfo.videoPlaybackUstreamerConfig ?: return null
         val clientInfo = formatInfo.clientInfo ?: return null
 
-        val video = formatInfo.adaptiveFormats?.lastOrNull { item -> MediaFormatUtils.isVideo(item!!.mimeType) } // smallest format
+        val video = formatInfo.adaptiveFormats?.lastOrNull { item -> MediaFormatUtils.isVideo(requireNotNull(item).mimeType) } // smallest format
 
         // A first try that times out is made again at once, with longer (see VideoInfoServiceBase#getDashInfoSabr)
         for (timeoutMs in SABR_HEAD_TRY_TIMEOUTS_MS) {
@@ -255,7 +255,7 @@ internal class Player private constructor(
     }
 
     private fun getSmallestAudio(formatInfo: MediaItemFormatInfoImpl): MediaFormatImpl? {
-        val format = formatInfo.adaptiveFormats?.firstOrNull { item -> MediaFormatUtils.isAudio(item!!.mimeType) } // smallest format
+        val format = formatInfo.adaptiveFormats?.firstOrNull { item -> MediaFormatUtils.isAudio(requireNotNull(item).mimeType) } // smallest format
         return format
     }
 
@@ -298,18 +298,18 @@ internal class Player private constructor(
         private val SABR_HEAD_TRY_TIMEOUTS_MS = longArrayOf(2_500, 5_000)
 
         fun create(poToken: String?, playerId: String?): Player {
-            val realPLayerId = playerId ?: getPlayerId()
+            val realPLayerId = playerId ?: playerId
             val playerUrl = realPLayerId?.let { getPlayerUrl(it) }
             // val js = getPlayerJs(playerUrl)
 
             return Player(playerUrl)
         }
 
-        fun getPlayerId(): String? {
+        val playerId: String? get() {
             val fileApi = RetrofitHelper.create(FileApi::class.java)
             val js = RetrofitHelper.get(fileApi.getContent("${URLS.YT_BASE}/iframe_api"))
 
-            return getStringBetweenStrings(js!!.content!!, "player\\/", "\\/")
+            return getStringBetweenStrings(requireNotNull(requireNotNull(js).content), "player\\/", "\\/")
         }
 
         fun getPlayerJs(playerUrl: String): FileContent? {

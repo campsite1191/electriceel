@@ -57,7 +57,7 @@ class LiveCaptionChunkTest {
 
         // Cue times are the segment's plus the document's
         assertEquals(SEGMENT_START_US, subtitle.getEventTime(0))
-        assertEquals(SEGMENT_START_US + 5_000_000, subtitle.getEventTime(subtitle.getEventTimeCount() - 1))
+        assertEquals(SEGMENT_START_US + 5_000_000, subtitle.getEventTime(subtitle.eventTimeCount - 1))
         assertEquals("REPORTING FROM BANGOR", text(subtitle.getCues(SEGMENT_START_US + 1_000_000)))
         assertEquals("MAINE", text(subtitle.getCues(SEGMENT_START_US + 3_000_000)))
     }

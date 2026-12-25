@@ -24,11 +24,11 @@ internal object WatchNextApiHelper {
      * NOTE: Sometimes "params" presents too. E.g.: "params":"OAI%3D"
      */
     fun getWatchNextQuery(client: AppClient, videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): InnertubeRequest = QueryBuilder(client)
-        .setType(PostDataType.Browse)
-        .setVideoId(videoId ?: "") // To load next data by index, videoId should be empty
-        .setPlaylistId(playlistId)
-        .setPlaylistIndex(playlistIndex)
-        .setParams(playlistParams) // Sometimes "params" presents too. E.g.: "params":"OAI%3D"
+        .updateType(PostDataType.Browse)
+        .updateVideoId(videoId ?: "") // To load next data by index, videoId should be empty
+        .updatePlaylistId(playlistId)
+        .updatePlaylistIndex(playlistIndex)
+        .updateParams(playlistParams) // Sometimes "params" presents too. E.g.: "params":"OAI%3D"
         .build()
 
     fun getUnlocalizedTitleQuery(videoId: String): String = "https://www.youtube.com/watch?v=$videoId"

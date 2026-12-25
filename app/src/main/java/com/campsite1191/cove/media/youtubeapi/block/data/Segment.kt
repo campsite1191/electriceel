@@ -8,25 +8,25 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = Segment.JsonSerializer2::class)
 class Segment {
-    private var mCategory: String? = null
+    private var categoryValue: String? = null
 
-    private var mActionType: String? = null
+    private var actionTypeValue: String? = null
 
-    private var mStart: Float = 0f
+    private var start: Float = 0f
 
-    private var mEnd: Float = 0f
+    private var end: Float = 0f
 
-    private var mUuid: String? = null
+    private var uuid: String? = null
 
-    fun getCategory(): String? = mCategory
+    val categoryProp: String? get() = categoryValue
 
-    fun getStart(): Float = mStart
+    val startValue: Float get() = start
 
-    fun getEnd(): Float = mEnd
+    val endValue: Float get() = end
 
-    fun getUuid(): String? = mUuid
+    val uuidValue: String? get() = uuid
 
-    fun getActionType(): String? = mActionType
+    val actionTypeProp: String? get() = actionTypeValue
 
     @Serializable
     internal data class JsonWire(
@@ -46,14 +46,14 @@ class Segment {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.category }.firstOrNull()
-        value0?.let { mCategory = it }
+        value0?.let { categoryValue = it }
         val value1 = listOf(wire).mapNotNull { it?.actionType }.firstOrNull()
-        value1?.let { mActionType = it }
+        value1?.let { actionTypeValue = it }
         val value2 = listOf(wire).mapNotNull { it?.segment }.mapNotNull { it?.getOrNull(0) }.firstOrNull()
-        value2?.let { mStart = it }
+        value2?.let { start = it }
         val value3 = listOf(wire).mapNotNull { it?.segment }.mapNotNull { it?.getOrNull(1) }.firstOrNull()
-        value3?.let { mEnd = it }
+        value3?.let { end = it }
         val value4 = listOf(wire).mapNotNull { it?.UUID }.firstOrNull()
-        value4?.let { mUuid = it }
+        value4?.let { uuid = it }
     }
 }

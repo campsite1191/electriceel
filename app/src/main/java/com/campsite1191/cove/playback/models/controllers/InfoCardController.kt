@@ -27,23 +27,23 @@ import kotlinx.coroutines.Job
 class InfoCardController :
     BasePlayerController(),
     OnDataChange {
-    private var mData: InfoCardData? = null
-    private var mVideoId: String? = null
+    private var dataValue: InfoCardData? = null
+    private var videoIdValue: String? = null
 
     // Of mVideoId, null while not known
-    private var mItems: List<InfoCardItem>? = null
-    private var mIsFetchStarted = false
+    private var items: List<InfoCardItem>? = null
+    private var isFetchStarted = false
 
-    private var mShown: InfoCardItem? = null
+    private var shown: InfoCardItem? = null
 
     // Of mVideoId
-    private var mTeaserTimer = TeaserTimer()
-    private var mPollAction: Job? = null
-    private var mFetchAction: Job? = null
+    private var teaserTimer = TeaserTimer()
+    private var pollAction: Job? = null
+    private var fetchAction: Job? = null
 
     override fun onInit() {
-        mData = InfoCardDataEntryPoint.from(getContext())
-        mData?.registerOnChange(this)
+        dataValue = InfoCardDataEntryPoint.from(contextValue)
+        dataValue?.registerOnChange(this)
     }
 
     override fun onNewVideo(item: Video?) {
@@ -54,7 +54,7 @@ class InfoCardController :
     }
 
     override fun onVideoLoaded(item: Video?) {
-        if (item != null && !Helpers.equals(mVideoId, item.videoId)) {
+        if (item != null && !Helpers.equals(videoIdValue, item.videoId)) {
             reset(item.videoId)
         }
 
@@ -76,7 +76,7 @@ class InfoCardController :
         }
 
         if (item.type == InfoCardItem.TYPE_LINK) {
-            Utils.openLink(getContext(), item.url)
+            Utils.openLink(contextValue, item.url)
             return
         }
 
@@ -84,7 +84,7 @@ class InfoCardController :
         val video = toVideo(item)
 
         if (video != null) {
-            getMainController()?.onSuggestionItemClicked(video)
+            mainController?.onSuggestionItemClicked(video)
         }
     }
 
@@ -92,19 +92,19 @@ class InfoCardController :
      * Of the video loaded (see onVideoLoaded): live and shorts are known from its formats by then
      */
     private fun isEnabled(): Boolean {
-        val video = getVideo() ?: return false
-        val data = mData ?: return false
+        val video = videoProp ?: return false
+        val data = dataValue ?: return false
 
         return !video.isLive && !video.isShorts && !video.belongsToShortsGroup() && data.isShowEnabled &&
-            !getGeneralData().isChildModeEnabled && !isEmbedPlayer()
+            !generalData.isChildModeEnabled && !isEmbedPlayer()
     }
 
     private fun reset(videoId: String?) {
-        Coroutines.disposeActions(mFetchAction)
-        mVideoId = videoId
-        mItems = null
-        mIsFetchStarted = false
-        mTeaserTimer = TeaserTimer()
+        Coroutines.disposeActions(fetchAction)
+        videoIdValue = videoId
+        items = null
+        isFetchStarted = false
+        teaserTimer = TeaserTimer()
     }
 
     /**
@@ -115,67 +115,67 @@ class InfoCardController :
         stopPolling()
 
         // Not outside the player (e.g. the setting changed with the account): the next video starts it
-        val player = getPlayer()
-        val items = mItems
+        val player = playerProp
+        val items = items
 
-        if (player == null || !player.isEngineInitialized() || !isEnabled() || mVideoId == null ||
+        if (player == null || !player.isEngineInitialized() || !isEnabled() || videoIdValue == null ||
             (items != null && items.isEmpty())
         ) {
             show(null)
             return
         }
 
-        if (mItems == null) {
+        if (items == null) {
             fetch()
         }
 
-        mPollAction = Coroutines.interval(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS)
+        pollAction = Coroutines.interval(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS)
             .subscribe({ update() }, { error -> Log.e(TAG, String.format("Poll error: %s", error.message)) })
         update()
     }
 
     private fun stopPolling() {
-        Coroutines.disposeActions(mPollAction)
+        Coroutines.disposeActions(pollAction)
     }
 
     private fun isPolling(): Boolean {
-        val action = mPollAction
+        val action = pollAction
         return action != null && !action.isActive
     }
 
     private fun update() {
-        val player: PlaybackView = getPlayer() ?: return
-        val video: Video = getVideo() ?: return
+        val player: PlaybackView = playerProp ?: return
+        val video: Video = videoProp ?: return
 
         // The player may still play the video before while the next one loads
-        if (!Helpers.equals(video.videoId, mVideoId)) {
+        if (!Helpers.equals(video.videoId, videoIdValue)) {
             return
         }
 
-        val items = mItems ?: return
+        val items = items ?: return
 
-        val positionMs = player.getPositionMs()
-        val item = mTeaserTimer.update(items, positionMs, SystemClock.elapsedRealtime(), player.isInfoCardShown())
+        val positionMs = player.positionMsValue
+        val item = teaserTimer.update(items, positionMs, SystemClock.elapsedRealtime(), player.isInfoCardShown())
         show(item)
     }
 
     private fun fetch() {
-        if (mIsFetchStarted) {
+        if (isFetchStarted) {
             return
         }
 
-        mIsFetchStarted = true
-        val videoId = mVideoId
+        isFetchStarted = true
+        val videoId = videoIdValue
 
-        mFetchAction = getMediaItemService().getInfoCardsObserve(videoId)
+        fetchAction = mediaItemService.getInfoCardsObserve(videoId)
             .subscribe(
                 { items ->
-                    if (!Helpers.equals(videoId, mVideoId)) {
+                    if (!Helpers.equals(videoId, videoIdValue)) {
                         return@subscribe
                     }
 
                     val cards = filterCards(items)
-                    mItems = cards
+                    this@InfoCardController.items = cards
                     Log.d(TAG, String.format("%s: %s info cards", videoId, cards.size))
 
                     if (cards.isEmpty()) {
@@ -188,8 +188,8 @@ class InfoCardController :
                 { error ->
                     Log.e(TAG, String.format("%s: can't load the info cards: %s", videoId, error.message))
 
-                    if (Helpers.equals(videoId, mVideoId)) {
-                        mItems = emptyList()
+                    if (Helpers.equals(videoId, videoIdValue)) {
+                        items = emptyList()
                         stopPolling()
                     }
                 }
@@ -197,13 +197,13 @@ class InfoCardController :
     }
 
     private fun show(item: InfoCardItem?) {
-        if (item === mShown) {
+        if (item === shown) {
             return
         }
 
-        mShown = item
+        shown = item
 
-        getPlayer()?.setInfoCard(item)
+        playerProp?.updateInfoCard(item)
     }
 
     /**
@@ -216,13 +216,13 @@ class InfoCardController :
      */
     class TeaserTimer {
         // The cards shown since the position came where YouTube shows their teaser
-        private val mShownItems = HashSet<InfoCardItem>()
+        private val shownItems = HashSet<InfoCardItem>()
 
-        private var mItem: InfoCardItem? = null
+        private var itemValue: InfoCardItem? = null
 
         // How long mItem's teaser could be seen so far, and when that was last counted
-        private var mSeenMs = 0L
-        private var mCountedAtMs = 0L
+        private var seenMs = 0L
+        private var countedAtMs = 0L
 
         /**
          * @param nowMs real time, e.g. SystemClock#elapsedRealtime
@@ -235,38 +235,38 @@ class InfoCardController :
             for (item in items) {
                 if (!isTeaserTime(item, positionMs)) {
                     // Played into again, it shows again
-                    mShownItems.remove(item)
+                    shownItems.remove(item)
                     continue
                 }
 
-                if (mShownItems.add(item)) {
+                if (shownItems.add(item)) {
                     hasNew = true
                 }
 
-                if (latest == null || item.startMs > latest!!.startMs) {
+                if (latest == null || item.startMs > requireNotNull(latest).startMs) {
                     latest = item
                 }
             }
 
-            val shownItem = mItem
+            val shownItem = itemValue
 
             if (hasNew) {
-                mItem = latest
-                mSeenMs = 0
-                mCountedAtMs = nowMs
+                itemValue = latest
+                seenMs = 0
+                countedAtMs = nowMs
             } else if (shownItem != null) {
                 if (isSeen) {
-                    mSeenMs += nowMs - mCountedAtMs
+                    seenMs += nowMs - countedAtMs
                 }
 
-                mCountedAtMs = nowMs
+                countedAtMs = nowMs
 
-                if (mSeenMs >= SHOW_MS || !isActive(shownItem, positionMs)) {
-                    mItem = null
+                if (seenMs >= SHOW_MS || !isActive(shownItem, positionMs)) {
+                    itemValue = null
                 }
             }
 
-            return mItem
+            return itemValue
         }
 
         /**

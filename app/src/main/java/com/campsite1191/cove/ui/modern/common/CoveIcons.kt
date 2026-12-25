@@ -10,7 +10,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
  * Navigation icons of the modern interface (Material Symbols Rounded).
  * Selected sections use the filled variant.
  */
-object CoveIcons {
+internal object CoveIcons {
     private val sectionIcons = HashMap<Int, IntArray>()
     private val settingsIcons = HashMap<Int, Int>()
 
@@ -34,7 +34,6 @@ object CoveIcons {
         put(MediaGroup.TYPE_HIDDEN_VIDEOS, R.drawable.ic_visibility_off, R.drawable.ic_visibility_off_filled)
         put(MediaGroup.TYPE_KIDS_HOME, R.drawable.ic_child_care, R.drawable.ic_child_care_filled)
         put(MediaGroup.TYPE_BLOCKED_CHANNELS, R.drawable.ic_block, R.drawable.ic_block_filled)
-        put(MediaGroup.TYPE_BLOCKED_AI_CHANNELS, R.drawable.ic_block, R.drawable.ic_block_filled)
         put(MediaGroup.TYPE_SETTINGS, R.drawable.ic_settings, R.drawable.ic_settings_filled)
 
         settingsIcons[CommonR.drawable.settings_account] = R.drawable.ic_account_circle

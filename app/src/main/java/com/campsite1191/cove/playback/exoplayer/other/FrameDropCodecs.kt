@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.edit
-import androidx.core.view.isNotEmpty
 import java.util.Locale
 
 /**
@@ -29,7 +28,7 @@ import java.util.Locale
  * and 720p30 on the Skyworth (MGVXCBXR #2, #3), and, most likely from such a burst, a VP9 720p kind of 30 fps or less sent the
  * Proeletronic's 720p60 to AVC 720p30 over VP9 720p30 (H39TZ5YD #1, EQ82C19S #2, #3).
  */
-object FrameDropCodecs {
+internal object FrameDropCodecs {
     private const val PREFS = "frame_drop_kinds"
 
     /**

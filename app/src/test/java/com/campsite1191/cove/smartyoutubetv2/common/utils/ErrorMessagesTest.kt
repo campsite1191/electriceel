@@ -101,7 +101,7 @@ class ErrorMessagesTest {
 
         assertEquals("Server asked to back off for 20000 ms", ErrorMessages.describe(backoff))
 
-        backoff.setHost(GOOGLEVIDEO)
+        backoff.updateHost(GOOGLEVIDEO)
 
         assertEquals(
             "Server asked to back off for 20000 ms ($GOOGLEVIDEO)",

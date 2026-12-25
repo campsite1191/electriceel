@@ -16,92 +16,94 @@ import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.Helpers
 import java.util.Locale
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 internal open class AppServiceCoreCached : AppServiceCore() {
     /**
      * Read without the lock too (see isPlayerDataWarm, isPlayerDataToRefresh)
      */
     @Volatile
-    private var mAppInfo: AppInfoCached? = null
-    private var mClientData: ClientDataCached? = null
+    private var appInfoValue: AppInfoCached? = null
+    private var clientDataValue: ClientDataCached? = null
 
     @Volatile
-    private var mWebPlayerDataExtractor: PlayerDataExtractor? = null
+    private var webPlayerDataExtractor: PlayerDataExtractor? = null
 
     @Volatile
-    private var mTclPlayerDataExtractor: PlayerDataExtractor? = null
+    private var tclPlayerDataExtractor: PlayerDataExtractor? = null
 
     @Volatile
-    private var mAppInfoUpdateTimeMs: Long = 0
+    private var appInfoUpdateTimeMs: Long = 0
 
     @Volatile
-    private var mRefreshFailedMs: Long = -1
+    private var refreshFailedMs: Long = -1
 
     /**
      * Got ahead of the refresh, which puts it in use (see preparePlayerDataRefresh). Null for none. Under mAppInfoSync.
      */
-    private var mPendingAppInfo: AppInfoCached? = null
+    private var pendingAppInfo: AppInfoCached? = null
 
     /**
      * The url of the TV player stood in for (see getStandIn), null for none. Set under mTclPlayerSync, cleared by the swap.
      */
     @Volatile
-    private var mStandInFor: String? = null
+    private var standInForValue: String? = null
 
     /**
      * The client the stand-in was for: the swap loads its player (see refreshPlayerData)
      */
     @Volatile
-    private var mStandInClient: AppClient? = null
+    private var standInClientValue: AppClient? = null
 
     /**
      * The url stood in for last: its load isn't put off twice (see getStandIn)
      */
     @Volatile
-    private var mStandInUsedFor: String? = null
+    private var standInUsedFor: String? = null
 
     /**
      * The url whose preprocess ahead ended, for the stand-in (see getStandIn): its swap is due while it's the one stood in for
      */
     @Volatile
-    private var mStandInReadyFor: String? = null
+    private var standInReadyFor: String? = null
 
-    private val mAppInfoSync = Any()
+    private val appInfoSync = ReentrantLock()
 
     /**
      * One lock per player: a load of the TV (TCL) one and of the web one don't wait for each other. On the emulator's cold start with a
      * new player, the subtitles' web player waited 8.5 s for the TV one's load.
      */
-    private val mTclPlayerSync = Any()
-    private val mWebPlayerSync = Any()
+    private val tclPlayerSync = ReentrantLock()
+    private val webPlayerSync = ReentrantLock()
 
     /**
      * What the two players' loads share: the app info that worked, and the one that failed (see firstValidExtractor)
      */
-    private val mFallbackSync = Any()
-    private val mClientDataSync = Any()
+    private val fallbackSync = ReentrantLock()
+    private val clientDataSync = ReentrantLock()
 
     /**
      * The app info's player whose source couldn't be got (see PlayerDataExtractor#isPlayerMissing), one per player, under its lock: the
      * one loaded instead goes on, and it's loaded again once REFRESH_RETRY_MS have passed (see firstValidExtractor)
      */
-    private val mTclMissing = MissingPlayer()
-    private val mWebMissing = MissingPlayer()
+    private val tclMissing = MissingPlayer()
+    private val webMissing = MissingPlayer()
 
     /**
      * The player of a call with no client is this one's (e.g. extractNSig)
      */
     @Volatile
-    private var mRecentClient: AppClient? = null
+    private var recentClient: AppClient? = null
 
     override fun getAppInfo(userAgent: String?): AppInfo? {
-        synchronized(mAppInfoSync) {
+        (appInfoSync).withLock {
             return getAppInfoSync(userAgent)
         }
     }
 
     private fun getAppInfoSync(userAgent: String?): AppInfo? {
-        val appInfo = mAppInfo
+        val appInfo = appInfoValue
         if (appInfo != null && !isAppInfoExpired()) {
             return appInfo
         }
@@ -110,13 +112,13 @@ internal open class AppServiceCoreCached : AppServiceCore() {
 
         val fetchedAppInfo = fetchAppInfo(userAgent)
 
-        mAppInfo = AppInfoCached.from(fetchedAppInfo)
-        mAppInfoUpdateTimeMs = System.currentTimeMillis()
+        appInfoValue = AppInfoCached.from(fetchedAppInfo)
+        appInfoUpdateTimeMs = System.currentTimeMillis()
 
-        return mAppInfo
+        return appInfoValue
     }
 
-    private fun isAppInfoExpired(): Boolean = System.currentTimeMillis() - mAppInfoUpdateTimeMs >= CACHE_REFRESH_PERIOD_MS
+    private fun isAppInfoExpired(): Boolean = System.currentTimeMillis() - appInfoUpdateTimeMs >= CACHE_REFRESH_PERIOD_MS
 
     override fun isPlayerDataToRefresh(): Boolean = isAppInfoToRefresh() || isStandInToSwap()
 
@@ -126,17 +128,17 @@ internal open class AppServiceCoreCached : AppServiceCore() {
     private fun isAppInfoToRefresh(): Boolean {
         val nowMs = System.currentTimeMillis()
 
-        return mAppInfo != null && nowMs - mAppInfoUpdateTimeMs >= CACHE_REFRESH_PERIOD_MS - REFRESH_AHEAD_MS &&
-            (mRefreshFailedMs < 0 || nowMs - mRefreshFailedMs >= REFRESH_RETRY_MS)
+        return appInfoValue != null && nowMs - appInfoUpdateTimeMs >= CACHE_REFRESH_PERIOD_MS - REFRESH_AHEAD_MS &&
+            (refreshFailedMs < 0 || nowMs - refreshFailedMs >= REFRESH_RETRY_MS)
     }
 
     /**
      * The new TV player stood in for was preprocessed ahead (see getStandIn): it's swapped in by the refresh
      */
     private fun isStandInToSwap(): Boolean {
-        val standInFor = mStandInFor
+        val standInFor = standInForValue
 
-        return standInFor != null && standInFor == mStandInReadyFor
+        return standInFor != null && standInFor == standInReadyFor
     }
 
     /**
@@ -145,9 +147,9 @@ internal open class AppServiceCoreCached : AppServiceCore() {
      * lock (see FormatInfoWrapper#refreshPlayerDataLater), between fetches.
      */
     override fun refreshPlayerData(client: AppClient?) {
-        synchronized(mAppInfoSync) {
-            val pending = mPendingAppInfo
-            mPendingAppInfo = null
+        (appInfoSync).withLock {
+            val pending = pendingAppInfo
+            pendingAppInfo = null
 
             // Done meanwhile (e.g. it expired, and a call got it again)
             if (!isPlayerDataToRefresh()) {
@@ -160,11 +162,11 @@ internal open class AppServiceCoreCached : AppServiceCore() {
                 // Got ahead, with its player made ready then (see preparePlayerDataRefresh)
                 val appInfo = pending ?: AppInfoCached.from(fetchAppInfo(DefaultHeaders.APP_USER_AGENT))
 
-                if (appInfo != null && appInfo.getPlayerUrl() != null) {
-                    mAppInfo = appInfo
-                    mAppInfoUpdateTimeMs = System.currentTimeMillis()
+                if (appInfo != null && appInfo.playerUrlProp != null) {
+                    appInfoValue = appInfo
+                    appInfoUpdateTimeMs = System.currentTimeMillis()
                 } else {
-                    mRefreshFailedMs = System.currentTimeMillis()
+                    refreshFailedMs = System.currentTimeMillis()
 
                     // The stand-in's swap is made all the same
                     if (!isStandInToSwap()) {
@@ -200,29 +202,29 @@ internal open class AppServiceCoreCached : AppServiceCore() {
      * refresh then takes both: a fetch running meanwhile goes on with the player before.
      */
     override fun preparePlayerDataRefresh(client: AppClient?) {
-        val appInfo: AppInfoCached = synchronized(mAppInfoSync) {
-            if (!isAppInfoToRefresh() || mPendingAppInfo != null) {
+        val appInfo: AppInfoCached = (appInfoSync).withLock {
+            if (!isAppInfoToRefresh() || pendingAppInfo != null) {
                 return
             }
 
             val fetched = AppInfoCached.from(fetchAppInfo(DefaultHeaders.APP_USER_AGENT))
 
-            if (fetched == null || fetched.getPlayerUrl() == null) {
-                mRefreshFailedMs = System.currentTimeMillis()
+            if (fetched == null || fetched.playerUrlProp == null) {
+                refreshFailedMs = System.currentTimeMillis()
                 return
             }
 
-            mPendingAppInfo = fetched
+            pendingAppInfo = fetched
             fetched
         }
 
         // As the refresh's load goes (see getPlayerDataExtractorSync)
-        val actual = client ?: mRecentClient
+        val actual = client ?: recentClient
         val loaded = restoreExtractor(actual)
 
         // The same player: nothing to make ready
-        if (isTcl(actual) && (loaded == null || !Helpers.equals(loaded.playerUrl, appInfo.getPlayerUrl()))) {
-            preprocessPlayerAhead(appInfo.getPlayerUrl()!!)
+        if (isTcl(actual) && (loaded == null || !Helpers.equals(loaded.playerUrl, appInfo.playerUrlProp))) {
+            preprocessPlayerAhead(requireNotNull(appInfo.playerUrlProp))
         }
     }
 
@@ -237,7 +239,7 @@ internal open class AppServiceCoreCached : AppServiceCore() {
     override fun getPlayerDataExtractor(playerUrl: String?): PlayerDataExtractor? = getPlayerDataExtractorSync(null, playerUrl)
 
     override fun getPlayerDataExtractor(client: AppClient?): PlayerDataExtractor = FetchStages.time("player JS", null) {
-        val playerUrl = FetchStages.time("app info", null) { getPlayerUrl() }
+        val playerUrl = FetchStages.time("app info", null) { playerUrlProp }
 
         getPlayerDataExtractorSync(client, playerUrl)
     }
@@ -248,9 +250,9 @@ internal open class AppServiceCoreCached : AppServiceCore() {
         // Before the lock: it's the player's
         var actual = client
         if (actual == null) {
-            actual = mRecentClient
+            actual = recentClient
         } else {
-            mRecentClient = actual
+            recentClient = actual
         }
 
         val lockWait = FetchStages.begin("lock wait")
@@ -259,53 +261,53 @@ internal open class AppServiceCoreCached : AppServiceCore() {
         // Before it may wait: a fetch given up in the wait says what it waited for (C4JB8CZX: 13.5 s with no holder named)
         lockWait.describe(holder)
 
-        synchronized(if (isTcl(actual)) mTclPlayerSync else mWebPlayerSync) {
+        (if (isTcl(actual)) tclPlayerSync else webPlayerSync).withLock {
             lockWait.end(holder)
 
-            val appInfo = getData().getAppInfo()
+            val appInfo = dataProp.appInfo
             return firstValidExtractor(
                 actual,
                 playerUrl,
-                if (check(appInfo)) appInfo!!.getPlayerUrl() else null,
+                if (check(appInfo)) requireNotNull(appInfo).playerUrlProp else null,
                 AppConstants.playerUrls[0]
             )
         }
     }
 
     override fun getClientData(clientUrl: String?): ClientData? {
-        synchronized(mClientDataSync) {
+        (clientDataSync).withLock {
             return getClientDataSync(clientUrl)
         }
     }
 
     private fun getClientDataSync(clientUrl: String?): ClientData? {
-        val clientData = mClientData
-        if (clientData != null && Helpers.equals(clientUrl, clientData.getClientUrl())) {
+        val clientData = clientDataValue
+        if (clientData != null && Helpers.equals(clientUrl, clientData.clientUrlProp)) {
             return clientData
         }
 
-        val clientDataCached = getData().getClientData()
+        val clientDataCached = dataProp.clientDataProp
 
-        if (clientDataCached != null && Helpers.equals(clientUrl, clientDataCached.getClientUrl())) {
-            mClientData = clientDataCached
-            return mClientData
+        if (clientDataCached != null && Helpers.equals(clientUrl, clientDataCached.clientUrlProp)) {
+            clientDataValue = clientDataCached
+            return clientDataValue
         }
 
         Log.d(TAG, "updateClientData")
 
         val fetchedClientData = super.getClientData(clientUrl)
 
-        mClientData = ClientDataCached.from(clientUrl, fetchedClientData)
+        clientDataValue = ClientDataCached.from(clientUrl, fetchedClientData)
 
-        if (check(mClientData)) {
-            getData().setClientData(mClientData)
+        if (check(clientDataValue)) {
+            dataProp.updateClientData(clientDataValue)
         }
 
-        return mClientData
+        return clientDataValue
     }
 
     override fun invalidateCache() {
-        mAppInfo = null
+        appInfoValue = null
         // Don't reset Player's cache. It's too heavy to recreate often.
         // Better do it inside MediaServiceData after the update
     }
@@ -315,19 +317,19 @@ internal open class AppServiceCoreCached : AppServiceCore() {
         val extractor = restoreExtractor(client)
 
         // Past its refresh, the app info is got again by the next fetch, and the player of a new url loaded then
-        return extractor != null && extractor.isWarm() && !(mAppInfo != null && isAppInfoExpired())
+        return extractor != null && extractor.isWarm() && !(appInfoValue != null && isAppInfoExpired())
     }
 
     override fun isPlayerCacheActual(): Boolean {
         // Without the locks: a load of either player isn't waited for
-        return mWebPlayerDataExtractor != null || mTclPlayerDataExtractor != null
+        return webPlayerDataExtractor != null || tclPlayerDataExtractor != null
     }
 
     private fun check(appInfo: AppInfoCached?): Boolean = appInfo != null && appInfo.validate()
 
     private fun check(clientData: ClientDataCached?): Boolean = clientData != null && clientData.validate()
 
-    private fun getFailedPlayerUrl(): String? = getData().getFailedAppInfo()?.getPlayerUrl()
+    private val failedPlayerUrl: String? get() = dataProp.failedAppInfo?.playerUrlProp
 
     /**
      * @param client the one whose player it is, its lock held (see getPlayerDataExtractorSync)
@@ -340,13 +342,13 @@ internal open class AppServiceCoreCached : AppServiceCore() {
         if (playerDataExtractor != null && Helpers.equalsAny(
                 playerUrls[MAIN],
                 playerDataExtractor.playerUrl,
-                getFailedPlayerUrl()
+                failedPlayerUrl
             )
         ) {
             return playerDataExtractor
         }
 
-        val missing = if (isTcl(client)) mTclMissing else mWebMissing
+        val missing = if (isTcl(client)) tclMissing else webMissing
 
         // Its source couldn't be got a while ago (e.g. its download failed): the one loaded instead goes on till it's tried again
         if (playerDataExtractor != null && missing.isOnHold(playerUrls[MAIN], REFRESH_RETRY_MS)) {
@@ -390,13 +392,13 @@ internal open class AppServiceCoreCached : AppServiceCore() {
                 load.end(reason)
             }
 
-            if (FetchStages.time("player JS check", null) { playerDataExtractor!!.validate() }) {
+            if (FetchStages.time("player JS check", null) { requireNotNull(playerDataExtractor).validate() }) {
                 // Both at once: the other player's load may write them meanwhile
-                synchronized(mFallbackSync) {
+                (fallbackSync).withLock {
                     when (idx) {
                         MAIN -> {
-                            getData().setAppInfo(mAppInfo)
-                            getData().setFailedAppInfo(null)
+                            dataProp.updateAppInfo(appInfoValue)
+                            dataProp.updateFailedAppInfo(null)
                             missing.url = null
                         }
 
@@ -409,19 +411,19 @@ internal open class AppServiceCoreCached : AppServiceCore() {
                                 missing.sinceMs = System.currentTimeMillis()
 
                                 // Under the TV player's lock, as it's set
-                                if (isTcl(client) && Helpers.equals(playerUrls[MAIN], mStandInUsedFor)) {
-                                    mStandInUsedFor = null
+                                if (isTcl(client) && Helpers.equals(playerUrls[MAIN], standInUsedFor)) {
+                                    standInUsedFor = null
                                 }
                             } else {
-                                getData().setFailedAppInfo(mAppInfo)
-                                getData().setAppInfo(null)
+                                dataProp.updateFailedAppInfo(appInfoValue)
+                                dataProp.updateAppInfo(null)
                             }
                         }
                     }
                 }
 
                 if (actualTimestamp != null) {
-                    playerDataExtractor!!.setSignatureTimestamp(actualTimestamp)
+                    requireNotNull(playerDataExtractor).updateSignatureTimestamp(actualTimestamp)
                 }
 
                 break
@@ -430,13 +432,13 @@ internal open class AppServiceCoreCached : AppServiceCore() {
             // Try to fetch the actual timestamp for old players. Needed for history (tracking) and possibly more.
             // NOTE: the older player may not work on newer timestamp
             if (idx == MAIN) {
-                actualTimestamp = playerDataExtractor!!.getSignatureTimestamp()
-                isMainMissing = playerDataExtractor!!.isPlayerMissing()
+                actualTimestamp = requireNotNull(playerDataExtractor).signatureTimestampProp
+                isMainMissing = requireNotNull(playerDataExtractor).isPlayerMissing()
             }
         }
 
         // The app's own url is a constant, never null: the loop loads a player
-        return playerDataExtractor!!
+        return requireNotNull(playerDataExtractor)
     }
 
     /**
@@ -448,11 +450,11 @@ internal open class AppServiceCoreCached : AppServiceCore() {
         }
 
         // Standing in already: till the swap
-        if (loaded != null && playerUrl == mStandInFor) {
+        if (loaded != null && playerUrl == standInForValue) {
             return loaded
         }
 
-        if (playerUrl == mStandInUsedFor || getFailedPlayerUrl() != null) {
+        if (playerUrl == standInUsedFor || failedPlayerUrl != null) {
             return null
         }
 
@@ -461,7 +463,7 @@ internal open class AppServiceCoreCached : AppServiceCore() {
             return null
         }
 
-        val standInUrl = if (loaded != null) loaded.playerUrl else getLastTclPlayerUrl()
+        val standInUrl = if (loaded != null) loaded.playerUrl else lastTclPlayerUrl
 
         // Nothing ready to stand in, or the same player: it's preprocessed now, and the stage says why
         if (standInUrl == null || standInUrl == playerUrl || !isPlayerPreprocessed(standInUrl)) {
@@ -480,7 +482,7 @@ internal open class AppServiceCoreCached : AppServiceCore() {
 
         // From disk, the last one that worked: its timestamp and nonce kept, its n-function loaded from the cache
         val standIn = loaded ?: newPlayerDataExtractor(client, standInUrl)
-        val ageDays = getPlayerAgeDays(standIn.getSignatureTimestamp(), System.currentTimeMillis())
+        val ageDays = getPlayerAgeDays(standIn.signatureTimestampProp, System.currentTimeMillis())
         val isValid = standIn.validate() && ageDays >= 0
 
         if (!isValid || ageDays > STAND_IN_MAX_AGE_DAYS) {
@@ -491,10 +493,10 @@ internal open class AppServiceCoreCached : AppServiceCore() {
             return null
         }
 
-        mStandInFor = playerUrl
-        mStandInUsedFor = playerUrl
-        mStandInClient = client
-        mStandInReadyFor = null
+        standInForValue = playerUrl
+        standInUsedFor = playerUrl
+        standInClientValue = client
+        standInReadyFor = null
 
         if (loaded == null) {
             persistExtractor(client, standIn)
@@ -509,8 +511,8 @@ internal open class AppServiceCoreCached : AppServiceCore() {
                 preprocessPlayerAhead(playerUrl)
             } finally {
                 // Not one stood in for since (e.g. YouTube changed the player again meanwhile)
-                if (playerUrl == mStandInFor) {
-                    mStandInReadyFor = playerUrl
+                if (playerUrl == standInForValue) {
+                    standInReadyFor = playerUrl
                     requestPlayerDataRefresh()
                 }
             }
@@ -531,15 +533,15 @@ internal open class AppServiceCoreCached : AppServiceCore() {
         }
 
         // As getStandIn sets them: a stand-in begun meanwhile for the app info's next player isn't cleared with this one
-        synchronized(mTclPlayerSync) {
+        (tclPlayerSync).withLock {
             if (!isStandInToSwap()) {
                 return null
             }
 
-            val client = mStandInClient
-            mStandInFor = null
-            mStandInReadyFor = null
-            mStandInClient = null
+            val client = standInClientValue
+            standInForValue = null
+            standInReadyFor = null
+            standInClientValue = null
 
             return client
         }
@@ -556,7 +558,7 @@ internal open class AppServiceCoreCached : AppServiceCore() {
      * Of the last TV player that worked, its timestamp and nonce kept on disk (see getStandIn). Null for none.
      */
     @VisibleForTesting
-    protected open fun getLastTclPlayerUrl(): String? = TclPlayerDataExtractor.getLastWorkingPlayerUrl()
+    protected open val lastTclPlayerUrl: String? get() = TclPlayerDataExtractor.lastWorkingPlayerUrl
 
     @VisibleForTesting
     protected open fun runInBackground(task: Runnable) {
@@ -581,15 +583,15 @@ internal open class AppServiceCoreCached : AppServiceCore() {
      * Its player loaded (downloaded and made ready, unless it's cached)
      */
     @VisibleForTesting
-    protected open fun newPlayerDataExtractor(client: AppClient?, playerUrl: String): PlayerDataExtractor = super.getPlayerDataExtractor(client, playerUrl)!!
+    protected open fun newPlayerDataExtractor(client: AppClient?, playerUrl: String): PlayerDataExtractor = requireNotNull(super.getPlayerDataExtractor(client, playerUrl))
 
-    private fun restoreExtractor(client: AppClient?): PlayerDataExtractor? = if (isTcl(client)) mTclPlayerDataExtractor else mWebPlayerDataExtractor
+    private fun restoreExtractor(client: AppClient?): PlayerDataExtractor? = if (isTcl(client)) tclPlayerDataExtractor else webPlayerDataExtractor
 
     private fun persistExtractor(client: AppClient?, extractor: PlayerDataExtractor?) {
         if (isTcl(client)) {
-            mTclPlayerDataExtractor = extractor
+            tclPlayerDataExtractor = extractor
         } else {
-            mWebPlayerDataExtractor = extractor
+            webPlayerDataExtractor = extractor
         }
     }
 

@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.comments
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
@@ -10,8 +9,8 @@ import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentsResult
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.next.WatchNextApi
 import com.campsite1191.cove.media.youtubeapi.next.WatchNextApiHelper
-import com.campsite1191.cove.media.youtubeapi.next.gen.getCommentPanel
-import com.campsite1191.cove.media.youtubeapi.next.gen.getTopCommentsToken
+import com.campsite1191.cove.media.youtubeapi.next.gen.commentPanel
+import com.campsite1191.cove.media.youtubeapi.next.gen.topCommentsToken
 import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Test
@@ -42,39 +41,39 @@ class CommentsApiTest {
         val commentsResult = getCommentsResult(getCommentsKey())
 
         assertNotNull("chat result not null", commentsResult)
-        assertNotNull("has actions", commentsResult?.getComments()?.isNotEmpty())
+        assertNotNull("has actions", commentsResult?.comments?.isNotEmpty())
     }
 
     @Test
     fun testThatCommentCanBeContinued() {
         val commentsResult = getCommentsResult(getCommentsKey())
 
-        assertNotNull("Has continuation key", getContinuableComment(commentsResult)?.getContinuationKey())
-        assertNotNull("Has continuation key", commentsResult?.getContinuationKey())
+        assertNotNull("Has continuation key", getContinuableComment(commentsResult)?.continuationKey)
+        assertNotNull("Has continuation key", commentsResult?.continuationKey)
     }
 
     @Test
     fun testThatContinuationIsWorking() {
         val commentsResult = getCommentsResult(getCommentsKey())
 
-        val commentsResultNext = getCommentsResult(commentsResult?.getContinuationKey())
-        assertNotNull("Has continuations", commentsResultNext?.getComments()?.isNotEmpty())
+        val commentsResultNext = getCommentsResult(commentsResult?.continuationKey)
+        assertNotNull("Has continuations", commentsResultNext?.comments?.isNotEmpty())
 
-        val nestedCommentsResult = getCommentsResult(getContinuableComment(commentsResult)?.getContinuationKey())
-        assertNotNull("Has nested comments", nestedCommentsResult?.getComments()?.isNotEmpty())
+        val nestedCommentsResult = getCommentsResult(getContinuableComment(commentsResult)?.continuationKey)
+        assertNotNull("Has nested comments", nestedCommentsResult?.comments?.isNotEmpty())
     }
 
     @Test
     fun testToggleLike() {
-        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
+        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
 
         val commentsResult = getCommentsResult(getCommentsKey())
 
-        val comments = commentsResult?.getComments()
+        val comments = commentsResult?.comments
 
         val first = comments?.get(1)
 
-        val continuationKey = first?.getCommentItem()?.getContinuationKey()
+        val continuationKey = first?.commentItem?.continuationKey
 
         assertNotNull("Has key", continuationKey)
 
@@ -82,7 +81,7 @@ class CommentsApiTest {
 
         assertNotNull("Has body", nestedComments)
 
-        val likeParams = nestedComments?.getActiveCommentItem()?.getLikeParams()
+        val likeParams = nestedComments?.activeCommentItem?.likeParams
 
         assertNotNull("Has like action id", likeParams)
 
@@ -104,14 +103,14 @@ class CommentsApiTest {
     private fun getCommentsKey(): String? {
         val watchNextResult = mWatchNextApi.getWatchNextResult(WatchNextApiHelper.getWatchNextQuery(AppClient.TV, TestHelpers.VIDEO_ID_CAPTIONS))
         val watchNext = watchNextResult.execute().body()
-        val commentsKey = watchNext?.getCommentPanel()?.getTopCommentsToken()
+        val commentsKey = watchNext?.commentPanel?.topCommentsToken
         return commentsKey
     }
 
     private fun getContinuableComment(commentsResult: CommentsResult?): CommentRenderer? {
-        commentsResult?.getComments()?.forEach {
-            val commentItem = it?.getCommentItem()
-            if (commentItem?.getContinuationKey() != null) return commentItem
+        commentsResult?.comments?.forEach {
+            val commentItem = it?.commentItem
+            if (commentItem?.continuationKey != null) return commentItem
         }
 
         return null

@@ -16,12 +16,13 @@ import android.view.Window
 import android.view.WindowManager
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
 import java.lang.ref.WeakReference
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 // Source: https://developer.amazon.com/docs/fire-tv/4k-apis-for-hdmi-mode-switch.html#amazonextension
 
@@ -35,6 +36,7 @@ open class UhdHelper(appContext: Context) {
     private val context: Context = appContext
     private var listener: UhdHelperListener? = null
     private val isSetModeInProgress = AtomicBoolean(false)
+    private val isSetModeInProgressLock = ReentrantLock()
     private val workHandler = WorkHandler(Looper.getMainLooper())
     private val overlayStateChangeReceiver = OverlayStateChangeReceiver()
     private var isReceiversRegistered = false
@@ -55,7 +57,19 @@ open class UhdHelper(appContext: Context) {
     private val displayManager: DisplayManager = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
     private var displayListener: DisplayManager.DisplayListener? = null
 
-    private inner class WorkHandler(looper: Looper) : Handler(looper) {
+    private inner class WorkHandler(looper: Looper) {
+        val handler: Handler = Handler.createAsync(looper, Handler.Callback { msg ->
+            handleMessage(msg)
+            true
+        })
+
+        fun obtainMessage(what: Int): Message = handler.obtainMessage(what)
+        fun obtainMessage(what: Int, arg1: Int, arg2: Int, obj: Any?): Message = handler.obtainMessage(what, arg1, arg2, obj)
+        fun sendMessage(msg: Message) = handler.sendMessage(msg)
+        fun sendMessageDelayed(msg: Message, delayMs: Long) = handler.sendMessageDelayed(msg, delayMs)
+        fun removeMessages(what: Int) = handler.removeMessages(what)
+        fun removeCallbacksAndMessages(token: Any?) = handler.removeCallbacksAndMessages(token)
+
         var requestedModeId = 0
 
         /**
@@ -69,14 +83,14 @@ open class UhdHelper(appContext: Context) {
             requestedMode = mode
         }
 
-        fun setCallbackListener(listener: UhdHelperListener?) {
+        fun updateCallbackListener(listener: UhdHelperListener?) {
             callbackListener = listener
         }
 
-        override fun handleMessage(msg: Message) {
+        private fun handleMessage(msg: Message) {
             when (msg.what) {
                 MODE_CHANGED_MSG -> {
-                    val mode = getCurrentMode()
+                    val mode = currentModeValue
                     if (mode == null) {
                         Log.w(TAG, "Mode query returned null after onDisplayChanged callback")
                         return
@@ -145,7 +159,7 @@ open class UhdHelper(appContext: Context) {
                 currentOverlayStatus = OVERLAY_STATE_DISMISSED
                 hideOptimizingOverlay()
             }
-            synchronized(isSetModeInProgress) {
+            (isSetModeInProgressLock).withLock {
                 // need these to be run in order, tell compiler
                 // not to reorder the instructions.
                 removeMessages(MODE_CHANGE_TIMEOUT_MSG)
@@ -200,7 +214,7 @@ open class UhdHelper(appContext: Context) {
      * @return [Mode]
      * that is currently set on the system or NULL if an error occurred.
      */
-    open fun getCurrentMode(): Mode? {
+    open val currentModeValue: Mode? get() {
         val currentDisplay = currentDisplay ?: return null
 
         try {
@@ -316,7 +330,7 @@ open class UhdHelper(appContext: Context) {
 
         // Let the handler know what listener to use, we will
         // send null callback in case of an error.
-        workHandler.setCallbackListener(listener)
+        workHandler.updateCallbackListener(listener)
 
         val supportedDevice = DisplaySyncHelper.supportsDisplayModeChange()
 
@@ -330,7 +344,7 @@ open class UhdHelper(appContext: Context) {
             // We cannot not show interstitial for Non-Amazon Fire TV devices
             allowOverlayDisplay = false
         }
-        val currentMode = getCurrentMode()
+        val currentMode = currentModeValue
         if (currentMode == null || currentMode.modeId == modeId) {
             Log.i(TAG, "Current mode id same as mode id requested or is Null. Aborting.")
             if (currentMode != null) {
@@ -392,7 +406,7 @@ open class UhdHelper(appContext: Context) {
                 workHandler.obtainMessage(MODE_CHANGED_MSG).sendToTarget()
             }
         }
-        displayListener?.let { displayManager.registerDisplayListener(it, workHandler) }
+        displayListener?.let { displayManager.registerDisplayListener(it, workHandler.handler) }
         isReceiversRegistered = true
 
         this.targetWindow = WeakReference(targetWindow)
@@ -415,7 +429,7 @@ open class UhdHelper(appContext: Context) {
      * How long the switch asked for waits before the window asks for its mode, in ms: Amazon's overlay shown first (see
      * showInterstitial), 0 for none
      */
-    fun getSwitchStartDelayMs(): Long = if (isSetModeInProgress.get() && showInterstitial && !isInterstitialFadeReceived) {
+    val switchStartDelayMs: Long get() = if (isSetModeInProgress.get() && showInterstitial && !isInterstitialFadeReceived) {
         SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS.toLong()
     } else {
         0
@@ -442,7 +456,7 @@ open class UhdHelper(appContext: Context) {
     open fun cancelPendingSwitch() {
         // Messages of the old switch (its timeout, a display change, or a queued early-return result) aren't for the next one
         workHandler.removeCallbacksAndMessages(null)
-        workHandler.setCallbackListener(null)
+        workHandler.updateCallbackListener(null)
 
         if (!isSetModeInProgress.get()) {
             return
@@ -817,7 +831,7 @@ open class UhdHelper(appContext: Context) {
          * size Android gives a refresh rate asked for on its own (see syncPreferredRefreshRate). The UI may be drawn at another size, e.g.
          * 1080p on a display in 4K.
          */
-        fun setDefaultModeSize(mode: Mode?) {
+        fun updateDefaultModeSize(mode: Mode?) {
             if (mode != null) {
                 defaultModeWidth = mode.physicalWidth
                 defaultModeHeight = mode.physicalHeight

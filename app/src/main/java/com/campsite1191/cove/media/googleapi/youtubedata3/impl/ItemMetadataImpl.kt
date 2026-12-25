@@ -2,24 +2,24 @@ package com.campsite1191.cove.media.googleapi.youtubedata3.impl
 
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.*
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.SnippetWrapper
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getChannelId
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getChannelTitle
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getDurationIso
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getItemCount
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getPlaylistId
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getPublishedAt
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getThumbnailUrl
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getTitle
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getVideoId
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.channelIdProp
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.channelTitle
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.durationIso
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.itemCount
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.playlistIdProp
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.publishedAt
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.thumbnailUrl
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.titleProp
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.videoIdProp
 
 internal class ItemMetadataImpl(private val snippetWrapper: SnippetWrapper) : ItemMetadata {
-    override val title: String? by lazy { snippetWrapper.getTitle() }
-    override val cardImageUrl: String? by lazy { snippetWrapper.getThumbnailUrl() }
-    override val channelId: String? by lazy { snippetWrapper.getChannelId() }
-    override val videoId: String? by lazy { snippetWrapper.getVideoId() }
-    override val playlistId: String? by lazy { snippetWrapper.getPlaylistId() }
-    override val channelTitle: String? by lazy { snippetWrapper.getChannelTitle() }
-    override val publishedAt: String? by lazy { snippetWrapper.getPublishedAt() }
-    override val durationIso: String? by lazy { snippetWrapper.getDurationIso() }
-    override val itemCount: Int? by lazy { snippetWrapper.getItemCount() }
+    override val title: String? by lazy { snippetWrapper.titleProp }
+    override val cardImageUrl: String? by lazy { snippetWrapper.thumbnailUrl }
+    override val channelId: String? by lazy { snippetWrapper.channelIdProp }
+    override val videoId: String? by lazy { snippetWrapper.videoIdProp }
+    override val playlistId: String? by lazy { snippetWrapper.playlistIdProp }
+    override val channelTitle: String? by lazy { snippetWrapper.channelTitle }
+    override val publishedAt: String? by lazy { snippetWrapper.publishedAt }
+    override val durationIso: String? by lazy { snippetWrapper.durationIso }
+    override val itemCount: Int? by lazy { snippetWrapper.itemCount }
 }

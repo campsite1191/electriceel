@@ -24,7 +24,7 @@ import okhttp3.Protocol
  * connection never made (its connect or TLS handshake): a path that blocks some handshakes lets a new connection through, and a longer
  * wait only makes each blocked one cost 12 s (see #onError).
  */
-object AdaptiveReadTimeout {
+internal object AdaptiveReadTimeout {
     /**
      * The long limit, of a slow path
      */
@@ -319,7 +319,7 @@ object AdaptiveReadTimeout {
 
         override fun getUri(): Uri? = opened?.getUri()
 
-        override fun getResponseHeaders(): Map<String, List<String>> = opened?.getResponseHeaders() ?: emptyMap()
+        override fun getResponseHeaders(): Map<String, List<String>> = opened?.responseHeaders ?: emptyMap()
 
         override fun close() {
             val source = opened

@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.items
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.googlecommon.common.models.items.TextItem
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
@@ -19,139 +18,139 @@ import kotlinx.serialization.json.JsonElement
  */
 @Serializable(with = VideoItem.JsonSerializer2::class)
 class VideoItem {
-    private var mVideoId: String? = null
+    private var videoIdValue: String? = null
 
-    private var mPlaylistId: String? = null
+    private var playlistIdValue: String? = null
 
-    private var mPlaylistIndex: Int = -1
+    private var playlistIndexValue: Int = -1
 
-    private var mClickTrackingParams: String? = null
+    private var clickTrackingParamsValue: String? = null
 
-    private var mThumbnails: List<Thumbnail>? = null
+    private var thumbnailsValue: List<Thumbnail>? = null
 
-    private var mChannelThumbnail: String? = null
+    private var channelThumbnailValue: String? = null
 
-    private var mTitle: TextItem? = null
+    private var titleValue: TextItem? = null
 
-    private var mUserName: TextItem? = null
+    private var userNameValue: TextItem? = null
 
-    private var mChannelId: String? = null
+    private var channelIdValue: String? = null
 
-    private var mMenuChannelId: List<String>? = null
+    private var menuChannelId: List<String>? = null
 
-    private var mFeedbackToken: List<String>? = null
+    private var feedbackTokenValue: List<String>? = null
 
-    private var mCanonicalChannelUrl: String? = null
+    private var canonicalChannelUrlValue: String? = null
 
-    private var mPublishedTime: String? = null
+    private var publishedTime: String? = null
 
-    private var mViewCountText: TextItem? = null
+    private var viewCountTextValue: TextItem? = null
 
-    private var mShortViewCountText: TextItem? = null
+    private var shortViewCountTextValue: TextItem? = null
 
-    private var mLengthText: TextItem? = null
+    private var lengthTextValue: TextItem? = null
 
-    private var mLengthTextLong: String? = null
+    private var lengthTextLongValue: String? = null
 
-    private var mBadgeText: TextItem? = null
+    private var badgeTextValue: TextItem? = null
 
-    private var mDescBadgeText: String? = null
+    private var descBadgeTextValue: String? = null
 
-    private var mBadges: List<MetadataBadge>? = null
+    private var badgesValue: List<MetadataBadge>? = null
 
     // Sometimes live video contains percent watched as first item
-    private var mBadgeStyle: String? = null
+    private var badgeStyleValue: String? = null
 
-    private var mTrackingParams: String? = null
+    private var trackingParamsValue: String? = null
 
-    private var mPercentWatched: Int = -1
+    private var percentWatchedValue: Int = -1
 
-    private var mStartTimeSeconds: Int = 0
+    private var startTimeSecondsValue: Int = 0
 
-    private var mUpcomingEventText: TextItem? = null
+    private var upcomingEventTextValue: TextItem? = null
 
-    private var mUpcomingEventStartTime: String? = null
+    private var upcomingEventStartTimeValue: String? = null
 
-    private var mRichThumbnailUrl: String? = null
+    private var richThumbnailUrlValue: String? = null
 
-    fun getVideoId(): String? = mVideoId
+    val videoIdProp: String? get() = videoIdValue
 
-    fun getPlaylistIndex(): Int = mPlaylistIndex
+    val playlistIndex: Int get() = playlistIndexValue
 
-    fun getPlaylistId(): String? = mPlaylistId
+    val playlistIdProp: String? get() = playlistIdValue
 
-    fun getThumbnails(): List<Thumbnail>? = mThumbnails
+    val thumbnailsProp: List<Thumbnail>? get() = thumbnailsValue
 
-    fun getChannelThumbnail(): String? = mChannelThumbnail
+    val channelThumbnailProp: String? get() = channelThumbnailValue
 
-    fun getTitle(): String? = mTitle?.let { Helpers.toString(it.getText()) }
+    val titleProp: String? get() = titleValue?.let { Helpers.toString(it.textValue) }
 
-    fun getUserName(): CharSequence? = mUserName?.getText()
+    val userName: CharSequence? get() = userNameValue?.textValue
 
-    fun getChannelId(): String? = mChannelId ?: mMenuChannelId?.get(0)
+    val channelIdProp: String? get() = channelIdValue ?: menuChannelId?.get(0)
 
-    fun getCanonicalChannelUrl(): String? = mCanonicalChannelUrl
+    val canonicalChannelUrl: String? get() = canonicalChannelUrlValue
 
-    fun getPublishedDate(): String? = mPublishedTime
+    val publishedDate: String? get() = publishedTime
 
-    fun getViewCountText(): CharSequence? = mViewCountText?.getText()
+    val viewCountTextProp: CharSequence? get() = viewCountTextValue?.textValue
 
-    fun getShortViewCountText(): CharSequence? = mShortViewCountText?.getText()
+    val shortViewCountTextProp: CharSequence? get() = shortViewCountTextValue?.textValue
 
-    fun getLengthText(): String? = mLengthText?.let { Helpers.toString(it.getText()) }
+    val lengthTextProp: String? get() = lengthTextValue?.let { Helpers.toString(it.textValue) }
 
-    fun getLengthTextLong(): String? = mLengthTextLong
+    val lengthTextLong: String? get() = lengthTextLongValue
 
-    fun getBadgeStyle(): String? = mBadgeStyle
+    val badgeStyle: String? get() = badgeStyleValue
 
-    fun isLive(): Boolean = BADGE_STYLE_LIVE == mBadgeStyle
+    fun isLive(): Boolean = BADGE_STYLE_LIVE == badgeStyleValue
 
-    fun isUpcoming(): Boolean = BADGE_STYLE_UPCOMING == mBadgeStyle
+    fun isUpcoming(): Boolean = BADGE_STYLE_UPCOMING == badgeStyleValue
 
-    fun isMovie(): Boolean = BADGE_STYLE_MOVIE == mBadgeStyle
+    fun isMovie(): Boolean = BADGE_STYLE_MOVIE == badgeStyleValue
 
-    fun getPercentWatched(): Int = mPercentWatched
+    val percentWatched: Int get() = percentWatchedValue
 
-    fun getStartTimeSeconds(): Int = mStartTimeSeconds
+    val startTimeSecondsProp: Int get() = startTimeSecondsValue
 
-    fun getTrackingParams(): String? = mTrackingParams
+    val trackingParamsProp: String? get() = trackingParamsValue
 
-    fun getBadgeText(): String? = mBadgeText?.let { Helpers.toString(it.getText()) }
+    val badgeText: String? get() = badgeTextValue?.let { Helpers.toString(it.textValue) }
 
     // Mostly it's a 4K label
 
     /**
      * Not the members' badge: the card has its own label for it (see #getMembersLabel)
      */
-    fun getDescBadgeText(): String? {
-        val membersLabel = getMembersLabel()
+    val descBadgeText: String? get() {
+        val membersLabel = membersLabelValue
 
-        return if (membersLabel != null && membersLabel == mDescBadgeText) null else mDescBadgeText
+        return if (membersLabel != null && membersLabel == descBadgeTextValue) null else descBadgeTextValue
     }
 
     /**
      * See MediaItem#getMembersLabel
      */
-    fun getMembersLabel(): String? = MetadataBadge.findMembersLabel(mBadges)
+    val membersLabelValue: String? get() = MetadataBadge.findMembersLabel(badgesValue)
 
     /**
      * Example: Premieres 10/8/20, 1:00 AM
      */
-    fun getUpcomingEventText(): CharSequence? = mUpcomingEventText?.getText()
+    val upcomingEventTextProp: CharSequence? get() = upcomingEventTextValue?.textValue
 
     /**
      * Event start time in unix format: 1602108000
      */
-    fun getUpcomingEventStartTime(): String? = mUpcomingEventStartTime
+    val upcomingEventStartTime: String? get() = upcomingEventStartTimeValue
 
     /**
      * Animated thumbnail preview in webp format
      */
-    fun getRichThumbnailUrl(): String? = mRichThumbnailUrl
+    val richThumbnailUrl: String? get() = richThumbnailUrlValue
 
-    fun getFeedbackToken(): String? = mFeedbackToken?.get(0)
+    val feedbackTokenProp: String? get() = feedbackTokenValue?.get(0)
 
-    fun getClickTrackingParams(): String? = mClickTrackingParams
+    val clickTrackingParamsProp: String? get() = clickTrackingParamsValue
 
     companion object {
         private const val BADGE_STYLE_LIVE = "LIVE"
@@ -474,76 +473,76 @@ class VideoItem {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.videoId }.firstOrNull()
-        value0?.let { mVideoId = it }
+        value0?.let { videoIdValue = it }
         val value1 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.playlistId }.firstOrNull()
-        value1?.let { mPlaylistId = it }
+        value1?.let { playlistIdValue = it }
         val value2 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.index }.firstOrNull()
-        value2?.let { mPlaylistIndex = it }
+        value2?.let { playlistIndexValue = it }
         val value3 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.clickTrackingParams }.firstOrNull()
-        value3?.let { mClickTrackingParams = it }
+        value3?.let { clickTrackingParamsValue = it }
         val value4 = listOf(wire).mapNotNull { it?.thumbnail }.mapNotNull { it?.thumbnails }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
         val value5 = value4?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value5?.let { mThumbnails = it }
+        value5?.let { thumbnailsValue = it }
         val value6 = listOf(wire).mapNotNull { it?.channelThumbnail }.mapNotNull { it?.thumbnails }.mapNotNull { it?.getOrNull(0) }.firstOrNull()
-        value6?.let { mChannelThumbnail = it }
+        value6?.let { channelThumbnailValue = it }
         val value7 = listOf(wire).mapNotNull { it?.title }.firstOrNull()
-        value7?.let { mTitle = it }
+        value7?.let { titleValue = it }
         val value8 = listOf(wire).mapNotNull { it?.shortBylineText }.mapNotNull { it?.whole }.firstOrNull()
         val value9 = listOf(wire).mapNotNull { it?.longBylineText }.mapNotNull { it?.whole }.firstOrNull()
         val value10 = value8 ?: value9
-        value10?.let { mUserName = it }
+        value10?.let { userNameValue = it }
         val value11 = listOf(wire).mapNotNull { it?.shortBylineText }.mapNotNull { it?.extra?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.browseEndpoint }.mapNotNull { it?.browseId }.firstOrNull()
         val value12 = listOf(wire).mapNotNull { it?.longBylineText }.mapNotNull { it?.extra?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.browseEndpoint }.mapNotNull { it?.browseId }.firstOrNull()
         val value13 = value11 ?: value12
-        value13?.let { mChannelId = it }
+        value13?.let { channelIdValue = it }
         val value14 = listOf(wire).mapNotNull { it?.menu }.mapNotNull { it?.menuRenderer }.mapNotNull { it?.items }.flatMap { it ?: emptyList() }.mapNotNull { it?.menuNavigationItemRenderer }.mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.browseEndpoint }.mapNotNull { it?.browseId }.takeIf { it.isNotEmpty() }
         val value15 = value14?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value15?.let { mMenuChannelId = it }
+        value15?.let { menuChannelId = it }
         val value16 = listOf(wire).mapNotNull { it?.menu }.mapNotNull { it?.menuRenderer }.mapNotNull { it?.items }.flatMap { it ?: emptyList() }.mapNotNull { it?.menuServiceItemRenderer }.mapNotNull { it?.serviceEndpoint }.mapNotNull { it?.feedbackEndpoint }.mapNotNull { it?.feedbackToken }.takeIf { it.isNotEmpty() }
         val value17 = value16?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value17?.let { mFeedbackToken = it }
+        value17?.let { feedbackTokenValue = it }
         val value18 = listOf(wire).mapNotNull { it?.shortBylineText }.mapNotNull { it?.extra?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.browseEndpoint }.mapNotNull { it?.canonicalBaseUrl }.firstOrNull()
         val value19 = listOf(wire).mapNotNull { it?.longBylineText }.mapNotNull { it?.extra?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.browseEndpoint }.mapNotNull { it?.canonicalBaseUrl }.firstOrNull()
         val value20 = value18 ?: value19
-        value20?.let { mCanonicalChannelUrl = it }
+        value20?.let { canonicalChannelUrlValue = it }
         val value21 = listOf(wire).mapNotNull { it?.publishedTimeText }.mapNotNull { it?.simpleText }.firstOrNull()
         val value22 = listOf(wire).mapNotNull { it?.publishedTimeText }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.text }.firstOrNull()
         val value23 = value21 ?: value22
-        value23?.let { mPublishedTime = it }
+        value23?.let { publishedTime = it }
         val value24 = listOf(wire).mapNotNull { it?.viewCountText }.firstOrNull()
-        value24?.let { mViewCountText = it }
+        value24?.let { viewCountTextValue = it }
         val value25 = listOf(wire).mapNotNull { it?.shortViewCountText }.firstOrNull()
-        value25?.let { mShortViewCountText = it }
+        value25?.let { shortViewCountTextValue = it }
         val value26 = listOf(wire).mapNotNull { it?.lengthText }.mapNotNull { it?.whole }.firstOrNull()
-        value26?.let { mLengthText = it }
+        value26?.let { lengthTextValue = it }
         val value27 = listOf(wire).mapNotNull { it?.lengthText }.mapNotNull { it?.extra?.accessibility }.mapNotNull { it?.accessibilityData }.mapNotNull { it?.label }.firstOrNull()
-        value27?.let { mLengthTextLong = it }
+        value27?.let { lengthTextLongValue = it }
         val value28 = listOf(wire).mapNotNull { it?.thumbnailOverlays }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.thumbnailOverlayTimeStatusRenderer }.mapNotNull { it?.text }.firstOrNull()
         val value29 = listOf(wire).mapNotNull { it?.badges }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.liveBadge }.mapNotNull { it?.label }.firstOrNull()
         val value30 = listOf(wire).mapNotNull { it?.badges }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.upcomingEventBadge }.mapNotNull { it?.label }.firstOrNull()
         val value31 = value28 ?: value29
         val value32 = value31 ?: value30
-        value32?.let { mBadgeText = it }
+        value32?.let { badgeTextValue = it }
         val value33 = listOf(wire).mapNotNull { it?.badges }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.metadataBadgeRenderer }.mapNotNull { it?.extra?.label }.firstOrNull()
-        value33?.let { mDescBadgeText = it }
+        value33?.let { descBadgeTextValue = it }
         val value34 = listOf(wire).mapNotNull { it?.badges }.flatMap { it ?: emptyList() }.mapNotNull { it?.metadataBadgeRenderer }.mapNotNull { it?.whole }.takeIf { it.isNotEmpty() }
         val value35 = value34?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value35?.let { mBadges = it }
+        value35?.let { badgesValue = it }
         val value36 = listOf(wire).mapNotNull { it?.thumbnailOverlays }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.thumbnailOverlayTimeStatusRenderer }.mapNotNull { it?.style }.firstOrNull()
         val value37 = listOf(wire).mapNotNull { it?.thumbnailOverlays }.mapNotNull { it?.getOrNull(1) }.mapNotNull { it?.thumbnailOverlayTimeStatusRenderer }.mapNotNull { it?.style }.firstOrNull()
         val value38 = value36 ?: value37
-        value38?.let { mBadgeStyle = it }
+        value38?.let { badgeStyleValue = it }
         val value39 = listOf(wire).mapNotNull { it?.trackingParams }.firstOrNull()
-        value39?.let { mTrackingParams = it }
+        value39?.let { trackingParamsValue = it }
         val value40 = listOf(wire).mapNotNull { it?.thumbnailOverlays }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.thumbnailOverlayResumePlaybackRenderer }.mapNotNull { it?.percentDurationWatched }.firstOrNull()
-        value40?.let { mPercentWatched = it }
+        value40?.let { percentWatchedValue = it }
         val value41 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.startTimeSeconds }.firstOrNull()
-        value41?.let { mStartTimeSeconds = it }
+        value41?.let { startTimeSecondsValue = it }
         val value42 = listOf(wire).mapNotNull { it?.upcomingEventData }.mapNotNull { it?.upcomingEventText }.firstOrNull()
-        value42?.let { mUpcomingEventText = it }
+        value42?.let { upcomingEventTextValue = it }
         val value43 = listOf(wire).mapNotNull { it?.upcomingEventData }.mapNotNull { it?.startTime }.firstOrNull()
-        value43?.let { mUpcomingEventStartTime = it }
+        value43?.let { upcomingEventStartTimeValue = it }
         val value44 = listOf(wire).mapNotNull { it?.richThumbnail }.mapNotNull { it?.movingThumbnailRenderer }.mapNotNull { it?.movingThumbnailDetails }.mapNotNull { it?.thumbnails }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.url }.firstOrNull()
-        value44?.let { mRichThumbnailUrl = it }
+        value44?.let { richThumbnailUrlValue = it }
     }
 }

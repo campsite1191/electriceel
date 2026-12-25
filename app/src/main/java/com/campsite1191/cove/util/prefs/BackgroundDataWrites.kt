@@ -1,5 +1,6 @@
 package com.campsite1191.cove.util.prefs
 
+import com.campsite1191.cove.util.coroutines.singleThreadExecutor
 import android.util.Log
 import androidx.annotation.Nullable
 import com.campsite1191.cove.util.helpers.FileHelpers
@@ -10,6 +11,8 @@ import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * The data files written on a thread of their own (see SharedPreferencesBase#writeInBackground): one at a time, in the order given, each
@@ -29,14 +32,14 @@ internal class BackgroundDataWrites private constructor() {
          * The data still to write of each file, by its path. Guarded by itself.
          */
         private val pendingWrites: MutableMap<String, Pending> = HashMap()
+        private val pendingWritesLock = ReentrantLock()
 
         /**
          * Held while a file is written, by its path. Guarded by itself.
          */
-        private val fileLocks: MutableMap<String, Any> = HashMap()
-        private val writer: ExecutorService = Executors.newSingleThreadExecutor { runnable ->
-            Thread(runnable, "data-writes").apply { isDaemon = true }
-        }
+        private val fileLocks: MutableMap<String, ReentrantLock> = HashMap()
+        private val fileLocksLock = ReentrantLock()
+        private val writer: ExecutorService = singleThreadExecutor("data-writes", isDaemon = true)
 
         // An exit (Runtime.exit, e.g. electriceel's own after it saved the settings, see its Utils.forceFinishTheApp) waits for the writes given
         // before it, however long they take: they were on the main thread before, ahead of the exit, and one cut short at 3 s on a slow
@@ -54,7 +57,7 @@ internal class BackgroundDataWrites private constructor() {
                 return
             }
 
-            synchronized(pendingWrites) {
+            (pendingWritesLock).withLock {
                 pendingWrites[file.getPath()] = Pending(data)
             }
 
@@ -73,14 +76,14 @@ internal class BackgroundDataWrites private constructor() {
 
             val path = file.getPath()
 
-            synchronized(getLock(file)) {
-                val before = synchronized(pendingWrites) {
+            (getLock(file)).withLock {
+                val before = (pendingWritesLock).withLock {
                     pendingWrites[path]
                 }
 
                 FileHelpers.stringToFileAtomic(data, file)
 
-                synchronized(pendingWrites) {
+                (pendingWritesLock).withLock {
                     // Not data given while it was written: that one is newer, and its own write follows
                     if (pendingWrites[path] === before) {
                         pendingWrites.remove(path)
@@ -97,7 +100,7 @@ internal class BackgroundDataWrites private constructor() {
                 return null
             }
 
-            synchronized(pendingWrites) {
+            (pendingWritesLock).withLock {
                 val pending = pendingWrites[file.getPath()]
 
                 return pending?.data
@@ -130,8 +133,8 @@ internal class BackgroundDataWrites private constructor() {
         private fun writePending(file: File) {
             val path = file.getPath()
 
-            synchronized(getLock(file)) {
-                val pending = synchronized(pendingWrites) {
+            (getLock(file)).withLock {
+                val pending = (pendingWritesLock).withLock {
                     pendingWrites[path]
                 }
 
@@ -142,7 +145,7 @@ internal class BackgroundDataWrites private constructor() {
 
                 FileHelpers.stringToFileAtomic(pending.data, file)
 
-                synchronized(pendingWrites) {
+                (pendingWritesLock).withLock {
                     // Not newer data given meanwhile: its own write follows
                     if (pendingWrites[path] === pending) {
                         pendingWrites.remove(path)
@@ -151,14 +154,14 @@ internal class BackgroundDataWrites private constructor() {
             }
         }
 
-        private fun getLock(file: File): Any = synchronized(fileLocks) {
+        private fun getLock(file: File): ReentrantLock = (fileLocksLock).withLock {
             val path = file.getPath()
             val lock = fileLocks[path]
 
             if (lock != null) {
                 lock
             } else {
-                val newLock = Any()
+                val newLock = ReentrantLock()
                 fileLocks[path] = newLock
                 newLock
             }

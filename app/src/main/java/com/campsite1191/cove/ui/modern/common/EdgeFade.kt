@@ -1,5 +1,4 @@
 package com.campsite1191.cove.ui.modern.common
-
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -14,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.R
 import kotlin.math.max
 import kotlin.math.min
+
 
 /**
  * Lists that scroll under a title fade out at the top and bottom edges instead of being cut.

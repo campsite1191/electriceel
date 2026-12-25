@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.block
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
@@ -13,7 +12,7 @@ import java.security.NoSuchAlgorithmException
 import retrofit2.Call
 
 class SponsorBlockService private constructor() {
-    private val mSponsorBlockApi: SponsorBlockApi = RetrofitHelper.create(SponsorBlockApi::class.java)
+    private val sponsorBlockApi: SponsorBlockApi = RetrofitHelper.create(SponsorBlockApi::class.java)
 
     fun getSegmentList(videoId: String?): SegmentList? = getSegmentList(videoId, null)
 
@@ -22,32 +21,32 @@ class SponsorBlockService private constructor() {
      * the answer of this video only.
      */
     fun getSegmentList(videoId: String?, categories: Set<String>?): SegmentList? {
-        val videoIdHash = sha256Hex(videoId!!)
+        val videoIdHash = sha256Hex(requireNotNull(videoId))
         val hashPrefix = videoIdHash.substring(0, 4)
         val categoriesJsonArray =
             if (categories != null && categories.isNotEmpty()) ServiceHelper.toJsonArrayString(categories) else null
 
         val wrapper: Call<HashedSegmentList> = if (isAltServerEnabled()) {
             if (categoriesJsonArray != null) {
-                mSponsorBlockApi.getSegments2(hashPrefix, categoriesJsonArray)
+                sponsorBlockApi.getSegments2(hashPrefix, categoriesJsonArray)
             } else {
-                mSponsorBlockApi.getSegments2(hashPrefix)
+                sponsorBlockApi.getSegments2(hashPrefix)
             }
         } else {
             if (categoriesJsonArray != null) {
-                mSponsorBlockApi.getSegments(hashPrefix, categoriesJsonArray)
+                sponsorBlockApi.getSegments(hashPrefix, categoriesJsonArray)
             } else {
-                mSponsorBlockApi.getSegments(hashPrefix)
+                sponsorBlockApi.getSegments(hashPrefix)
             }
         }
 
         val hashedSegmentList: HashedSegmentList? = RetrofitHelper.get(wrapper)
-        val entries = hashedSegmentList?.getEntries()
+        val entries = hashedSegmentList?.entriesValue
 
         if (entries != null) {
             for (entry in entries) {
-                if (videoIdHash == entry.getVideoId()) {
-                    return SegmentList.from(entry.getSegments())
+                if (videoIdHash == entry.videoIdProp) {
+                    return SegmentList.from(entry.segmentsProp)
                 }
             }
         }
@@ -64,15 +63,17 @@ class SponsorBlockService private constructor() {
     }
 
     companion object {
-        private var sInstance: SponsorBlockService? = null
+        private var singleton: SponsorBlockService? = null
 
-        fun instance(): SponsorBlockService {
-            if (sInstance == null) {
-                sInstance = SponsorBlockService()
-            }
+        val instance: SponsorBlockService
+            get() {
 
-            return sInstance!!
-        }
+                if (singleton == null) {
+                    singleton = SponsorBlockService()
+                }
+
+                return requireNotNull(singleton)
+                    }
 
         private fun sha256Hex(value: String): String {
             try {

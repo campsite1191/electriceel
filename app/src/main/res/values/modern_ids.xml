@@ -5,6 +5,9 @@
     <item name="channel_container" type="id" />
     <item name="channel_uploads_container" type="id" />
     <item name="settings_container" type="id" />
+    <item name="sign_in_container" type="id" />
+    <item name="keyword_words_container" type="id" />
+    <item name="webbrowser_container" type="id" />
     <item name="action_id" type="id" />
     <item name="action_label" type="id" />
     <item name="action_group" type="id" />

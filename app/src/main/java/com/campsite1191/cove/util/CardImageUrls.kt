@@ -11,23 +11,26 @@ class CardImageUrls {
     private val missingUrls: MutableSet<String> = HashSet()
 
     /**
-     * @param imageUrl the url asked for (e.g. DeArrow's, a short's vertical thumbnail, a frame)
+     * @param deArrowUrl the DeArrow thumbnail, if one was supplied
+     * @param imageUrl the requested image (e.g. a short's vertical thumbnail or a frame)
      * @param originalUrl the url of the feed
      * @param videoId of the video, null for a channel, a chapter...
      * @return each url once, the ones known to be missing left out but the last, so there's always one (null when there's none at all)
      */
-    fun get(imageUrl: String?, originalUrl: String?, videoId: String?): MutableList<String?> {
+    fun get(deArrowUrl: String?, imageUrl: String?, originalUrl: String?, videoId: String?): MutableList<String?> {
         val urls: MutableList<String?> = ArrayList()
 
-        add(urls, imageUrl)
-        add(urls, originalUrl)
+        add(urls, deArrowUrl)
 
-        // Only the thumbnails built here: the feed's and DeArrow's urls are kept as they are
         if (videoId != null) {
             for (url in HD_THUMB_URLS) {
                 add(urls, url.replace("%s", videoId))
             }
         }
+
+        // Prefer the requested image (e.g. a Short's portrait thumbnail) and the feed only after the standard high-resolution variants.
+        add(urls, imageUrl)
+        add(urls, originalUrl)
 
         // A card bound again doesn't wait for the ones that 404. The last is tried anyway: it's the one the card ends with.
         for (i in urls.size - 2 downTo 0) {

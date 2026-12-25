@@ -14,5 +14,5 @@ class SurfaceViewWrapper(context: Context, root: ViewGroup) : SurfaceWrapper {
         false
     ) as SurfaceView
 
-    override fun getSurfaceView(): View = videoSurface
+    override val surfaceView: View get() = videoSurface
 }

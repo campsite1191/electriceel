@@ -91,15 +91,7 @@ open class FileHelpers {
         /**
          * Deletes the directory's children, keeping the directory itself.
          */
-        fun deleteContent(sourceLocation: File?): Boolean {
-            val children = sourceLocation?.listFiles() ?: return false
-
-            var deleted = true
-            for (child in children) {
-                deleted = delete(child) && deleted
-            }
-            return deleted
-        }
+        fun deleteContent(sourceLocation: File?): Boolean = sourceLocation?.listFiles()?.map(::delete)?.all { it } ?: false
 
         fun stringToFile(content: String?, destination: File?) {
             if (content == null || destination == null) {

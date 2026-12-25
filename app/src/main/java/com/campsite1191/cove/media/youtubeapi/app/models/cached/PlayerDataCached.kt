@@ -4,33 +4,33 @@ import com.campsite1191.cove.media.youtubeapi.app.models.PlayerData
 import com.campsite1191.cove.util.helpers.Helpers
 
 class PlayerDataCached(
-    private val mPlayerUrl: String?,
-    private val mClientPlaybackNonceFunction: String?,
-    private val mRawClientPlaybackNonceFunction: String?,
-    private val mDecipherFunction: String?,
-    private val mSignatureTimestamp: String?
+    private val playerUrlValue: String?,
+    private val clientPlaybackNonceFunctionValue: String?,
+    private val rawClientPlaybackNonceFunctionValue: String?,
+    private val decipherFunctionValue: String?,
+    private val signatureTimestampValue: String?
 ) : PlayerData() {
     override fun toString(): String = Helpers.merge(
         DELIM,
-        mPlayerUrl,
-        mClientPlaybackNonceFunction,
-        mRawClientPlaybackNonceFunction,
-        mDecipherFunction,
-        mSignatureTimestamp
+        playerUrlValue,
+        clientPlaybackNonceFunctionValue,
+        rawClientPlaybackNonceFunctionValue,
+        decipherFunctionValue,
+        signatureTimestampValue
     )
 
-    override fun getClientPlaybackNonceFunction(): String? = mClientPlaybackNonceFunction
+    override val clientPlaybackNonceFunction: String? get() = clientPlaybackNonceFunctionValue
 
-    override fun getRawClientPlaybackNonceFunction(): String? = mRawClientPlaybackNonceFunction
+    override val rawClientPlaybackNonceFunction: String? get() = rawClientPlaybackNonceFunctionValue
 
-    override fun getDecipherFunction(): String? = mDecipherFunction
+    override val decipherFunctionProp: String? get() = decipherFunctionValue
 
-    override fun getSignatureTimestamp(): String? = mSignatureTimestamp
+    override val signatureTimestampProp: String? get() = signatureTimestampValue
 
-    fun getPlayerUrl(): String? = mPlayerUrl
+    val playerUrlProp: String? get() = playerUrlValue
 
-    fun validate(): Boolean = mClientPlaybackNonceFunction != null && mRawClientPlaybackNonceFunction != null && mDecipherFunction != null &&
-        mSignatureTimestamp != null
+    fun validate(): Boolean = clientPlaybackNonceFunctionValue != null && rawClientPlaybackNonceFunctionValue != null && decipherFunctionValue != null &&
+        signatureTimestampValue != null
 
     companion object {
         private const val DELIM = "%pdc%"
@@ -58,10 +58,10 @@ class PlayerDataCached(
 
             return PlayerDataCached(
                 playerUrl,
-                playerData.getClientPlaybackNonceFunction(),
-                playerData.getRawClientPlaybackNonceFunction(),
-                playerData.getDecipherFunction(),
-                playerData.getSignatureTimestamp()
+                playerData.clientPlaybackNonceFunction,
+                playerData.rawClientPlaybackNonceFunction,
+                playerData.decipherFunctionProp,
+                playerData.signatureTimestampProp
             )
         }
     }

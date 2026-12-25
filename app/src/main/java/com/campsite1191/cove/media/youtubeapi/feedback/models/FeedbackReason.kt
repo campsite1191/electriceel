@@ -9,13 +9,13 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = FeedbackReason.JsonSerializer2::class)
 class FeedbackReason {
-    private var mTitle: TextItem? = null
+    private var titleValue: TextItem? = null
 
-    private var mToken: String? = null
+    private var tokenValue: String? = null
 
-    fun getTitle(): String? = mTitle?.toString()
+    val titleProp: String? get() = titleValue?.toString()
 
-    fun getToken(): String? = mToken
+    val token: String? get() = tokenValue
 
     @Serializable
     internal data class JsonWire(
@@ -49,8 +49,8 @@ class FeedbackReason {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.dismissalReasonTextRenderer }.mapNotNull { it?.text }.firstOrNull()
-        value0?.let { mTitle = it }
+        value0?.let { titleValue = it }
         val value1 = listOf(wire).mapNotNull { it?.dismissalReasonTextRenderer }.mapNotNull { it?.feedback }.mapNotNull { it?.feedbackEndpoint }.mapNotNull { it?.feedbackToken }.firstOrNull()
-        value1?.let { mToken = it }
+        value1?.let { tokenValue = it }
     }
 }

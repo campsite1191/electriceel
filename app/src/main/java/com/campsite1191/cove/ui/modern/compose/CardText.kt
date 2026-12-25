@@ -27,7 +27,7 @@ import java.util.Locale
  * The text of a card: its second title, the marks of the video and its badge, shared by the Compose cards
  * (and the modern view card).
  */
-object CardText {
+internal object CardText {
 
     /**
      * The second title without the markers: shortened for a short, without the "Streamed" word its marker says instead
@@ -100,7 +100,7 @@ object CardText {
      * As YouTube labels it, "Members only" or "Members first", in the language asked for. The app's "Members only" for a badge without a
      * label.
      */
-    private fun getMembersLabel(context: Context, video: Video): CharSequence = if (!TextUtils.isEmpty(video.membersLabel)) video.membersLabel!! else context.getString(R.string.members_only_label)
+    private fun getMembersLabel(context: Context, video: Video): CharSequence = if (!TextUtils.isEmpty(video.membersLabel)) requireNotNull(video.membersLabel) else context.getString(R.string.members_only_label)
 
     /**
      * The badge on the image: new content, live, a short (not in the Shorts section, where every card is one), else the

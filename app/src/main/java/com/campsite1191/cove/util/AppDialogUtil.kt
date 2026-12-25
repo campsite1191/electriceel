@@ -6,7 +6,6 @@ import android.text.TextUtils
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
@@ -142,7 +141,7 @@ class AppDialogUtil private constructor() {
          */
         fun createHdrNotDecodableNote(context: Context): OptionItem {
             val note = UiOptionItem.from(context.getString(R.string.hdr_not_decodable))
-            note.setNote(true)
+            note.updateNote(true)
             return note
         }
 
@@ -194,34 +193,28 @@ class AppDialogUtil private constructor() {
             val playerData = PlayerDataEntryPoint.from(context)
             val title = context.getString(R.string.audio_language)
 
-            val options: MutableList<OptionItem> = ArrayList()
-
-            val addedCodes: MutableList<String> = ArrayList()
+            val options = mutableListOf<OptionItem>()
             val lastLanguages: List<String> = playerData.lastAudioLanguages
 
-            for (locale in Locale.getAvailableLocales()) {
-                val languageCode = locale.language.lowercase()
-
-                if (addedCodes.contains(languageCode) || lastLanguages.contains(languageCode)) {
-                    continue
+            Locale.getAvailableLocales()
+                .distinctBy { it.language.lowercase() }
+                .filterNot { it.language.lowercase() in lastLanguages }
+                .forEach { locale ->
+                    val languageCode = locale.language.lowercase()
+                    options.add(
+                        UiOptionItem.from(
+                            locale.getDisplayLanguage(),
+                            { _ ->
+                                playerData.applyAudioLanguage(languageCode)
+                                onSetCallback.run()
+                            },
+                            languageCode == playerData.audioLanguage
+                        )
+                    )
                 }
 
-                options.add(
-                    UiOptionItem.from(
-                        locale.getDisplayLanguage(),
-                        { _ ->
-                            playerData.applyAudioLanguage(languageCode)
-                            onSetCallback.run()
-                        },
-                        languageCode == playerData.audioLanguage
-                    )
-                )
-                addedCodes.add(languageCode)
-            }
-
-            // NOTE: Comparator.comparing API >= 24
             // Alphabetical order
-            options.sortWith { o1, o2 -> (o1.getTitle() as String).compareTo(o2.getTitle() as String) }
+            options.sortBy { it.titleProp as String }
 
             var idx = 0
 
@@ -391,7 +384,7 @@ class AppDialogUtil private constructor() {
         }
 
         private fun addPitches(context: Context, options: MutableList<OptionItem>, pitchList: FloatArray) {
-            val playerManager = PlaybackEntryPoint.from(context).getPlayer()
+            val playerManager = PlaybackEntryPoint.from(context).playerProp
             val playerData = PlayerDataEntryPoint.from(context)
 
             for (pitch in pitchList) {
@@ -399,10 +392,10 @@ class AppDialogUtil private constructor() {
                     UiOptionItem.from(
                         Helpers.toString(pitch),
                         { _ ->
-                            playerManager?.setPitch(pitch)
+                            playerManager?.updatePitch(pitch)
                             playerData.pitch = pitch
                         },
-                        playerManager?.let { Helpers.floatEquals(pitch, it.getPitch()) } ?: false
+                        playerManager?.let { Helpers.floatEquals(pitch, it.pitchValue) } ?: false
                     )
                 )
             }
@@ -572,12 +565,12 @@ class AppDialogUtil private constructor() {
                         { _ ->
                             if (playbackController != null) {
                                 // playerData.setSpeed(playbackController.getVideo().channelId, speed);
-                                playbackController.setSpeed(speed)
+                                playbackController.updateSpeed(speed)
                             } else {
                                 playerData.applySpeed(speed)
                             }
                         },
-                        (if (playbackController != null) playbackController.getSpeed() else playerData.speed) == speed
+                        (if (playbackController != null) playbackController.speedValue else playerData.speed) == speed
                     )
                 )
             }
@@ -837,7 +830,7 @@ class AppDialogUtil private constructor() {
                 return
             }
 
-            val itemManager = YouTubeMediaItemService.instance()
+            val itemManager = YouTubeMediaItemService.instance
 
             itemManager.getPlaylistsInfoObserve(video.videoId).subscribe(
                 { videoPlaylistInfos -> showAddToPlaylistDialog(context, video, callback, videoPlaylistInfos, null) },
@@ -887,7 +880,7 @@ class AppDialogUtil private constructor() {
             val options: MutableList<OptionItem> = ArrayList()
             // YouTube never marks Watch later as selected
             val isInWatchLater = WatchLaterEntryPoint.from(context).isInWatchLater(video.videoId)
-            val itemService = YouTubeMediaItemService.instance()
+            val itemService = YouTubeMediaItemService.instance
             var watchLater: OptionItem? = null
 
             // As YouTube gives them, the latest edited first, or by title, so that they don't move around (Sort options). A new list:
@@ -925,7 +918,7 @@ class AppDialogUtil private constructor() {
             if (watchLater != null) {
                 if (options.isNotEmpty()) {
                     val separator = UiOptionItem.from("")
-                    separator.setSeparator(true)
+                    separator.updateSeparator(true)
                     options.add(0, separator)
                 }
 
@@ -945,7 +938,7 @@ class AppDialogUtil private constructor() {
             }
 
             val isInWatchLater = WatchLaterEntryPoint.from(context).isInWatchLater(video.videoId)
-            val itemService = YouTubeMediaItemService.instance()
+            val itemService = YouTubeMediaItemService.instance
 
             for (playlistInfo in playlistInfos) {
                 if (isInPlaylist(itemService, video, playlistInfo, isInWatchLater)) {
@@ -980,10 +973,10 @@ class AppDialogUtil private constructor() {
 
             val playlistId = playlistInfo.playlistId
             // The player keeps the list for the next time
-            setSelected(playlistInfo, add)
+            updateSelected(playlistInfo, add)
 
             val editObserve: Flow<Unit>
-            val itemManager = YouTubeMediaItemService.instance()
+            val itemManager = YouTubeMediaItemService.instance
 
             if (add) {
                 val mediaItem = video.mediaItem ?: SimpleMediaItem.from(video)
@@ -1000,7 +993,7 @@ class AppDialogUtil private constructor() {
             Coroutines.execute(
                 editObserve,
                 { error: Throwable? ->
-                    setSelected(playlistInfo, !add)
+                    updateSelected(playlistInfo, !add)
                     MessageHelpers.showLongMessage(context, ErrorMessages.describe(error))
                 },
                 {
@@ -1010,9 +1003,9 @@ class AppDialogUtil private constructor() {
             )
         }
 
-        private fun setSelected(playlistInfo: PlaylistInfo, isSelected: Boolean) {
+        private fun updateSelected(playlistInfo: PlaylistInfo, isSelected: Boolean) {
             if (playlistInfo is YouTubePlaylistInfo) {
-                playlistInfo.setSelected(isSelected)
+                playlistInfo.updateSelected(isSelected)
             }
         }
 
@@ -1055,7 +1048,7 @@ class AppDialogUtil private constructor() {
                     UiOptionItem.from(context.getString(pair[0])) { optionItem ->
                         if (optionItem.isSelected()) {
                             Coroutines.execute(
-                                YouTubeMediaItemService.instance().setPlaylistOrderObserve(playlistId, pair[1]),
+                                YouTubeMediaItemService.instance.setPlaylistOrderObserve(playlistId, pair[1]),
                                 { error -> MessageHelpers.showMessage(context, R.string.owned_playlist_warning) },
                                 {
                                     generalData.setPlaylistOrder(playlistId, pair[1])
@@ -1084,7 +1077,7 @@ class AppDialogUtil private constructor() {
 
             val options: MutableList<OptionItem> = ArrayList()
 
-            val playlist = Playlist.instance()
+            val playlist = Playlist.instance
 
             for (video in playlist.all) {
                 val title = video.displayTitle()

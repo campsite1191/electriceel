@@ -22,7 +22,7 @@ import kotlinx.coroutines.Dispatchers
  */
 @Module
 @InstallIn(SingletonComponent::class)
-object AppModule {
+internal object AppModule {
     /**
      * Music, gaming, sports, news and tech, in the order of the settings (see CategoryFilterData).
      */
@@ -32,19 +32,19 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideMediaItemService(): MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
+    fun provideMediaItemService(): MediaItemService = YouTubeServiceManager.instance.mediaItemService
 
     @Provides
     @Singleton
-    fun provideSignInService(): SignInService = YouTubeServiceManager.instance().getSignInService()
+    fun provideSignInService(): SignInService = YouTubeServiceManager.instance.signInService
 
     @Provides
     @Singleton
-    fun provideChannelGroupService(): ChannelGroupService = YouTubeServiceManager.instance().getChannelGroupService()
+    fun provideChannelGroupService(): ChannelGroupService = YouTubeServiceManager.instance.channelGroupService
 
     @Provides
     @Singleton
-    fun provideGoogleSignInService(): GoogleSignInService = GoogleSignInService.instance()
+    fun provideGoogleSignInService(): GoogleSignInService = GoogleSignInService.instance
 
     /**
      * The main thread, where the group filler does its short holds (see GroupFiller). Tests pass their own dispatcher.

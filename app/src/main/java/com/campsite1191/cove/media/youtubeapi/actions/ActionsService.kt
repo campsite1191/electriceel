@@ -6,25 +6,25 @@ import com.campsite1191.cove.media.youtubeapi.actions.models.ActionResult
 import retrofit2.Call
 
 open class ActionsService {
-    private val mActionsApi: ActionsApi = RetrofitHelper.create(ActionsApi::class.java)
+    private val actionsApi: ActionsApi = RetrofitHelper.create(ActionsApi::class.java)
 
-    open fun setLike(videoId: String?) {
-        rate(mActionsApi.setLike(ActionsApiHelper.getLikeActionQuery(videoId)))
+    open fun updateLike(videoId: String?) {
+        rate(actionsApi.updateLike(ActionsApiHelper.getLikeActionQuery(videoId)))
     }
 
     open fun removeLike(videoId: String?) {
-        rate(mActionsApi.removeLike(ActionsApiHelper.getLikeActionQuery(videoId)))
+        rate(actionsApi.removeLike(ActionsApiHelper.getLikeActionQuery(videoId)))
     }
 
-    open fun setDislike(videoId: String?) {
-        rate(mActionsApi.setDislike(ActionsApiHelper.getLikeActionQuery(videoId)))
+    open fun updateDislike(videoId: String?) {
+        rate(actionsApi.updateDislike(ActionsApiHelper.getLikeActionQuery(videoId)))
     }
 
     /**
      * With like/removelike, which clears either rating: YouTube has no like/removedislike (HTTP 404), and the dislike stayed
      */
     open fun removeDislike(videoId: String?) {
-        rate(mActionsApi.removeLike(ActionsApiHelper.getLikeActionQuery(videoId)))
+        rate(actionsApi.removeLike(ActionsApiHelper.getLikeActionQuery(videoId)))
     }
 
     /**
@@ -37,7 +37,7 @@ open class ActionsService {
         }
 
         val wrapper: Call<ActionResult> =
-            mActionsApi.subscribe(ActionsApiHelper.getSubscribeActionQuery(channelId, params))
+            actionsApi.subscribe(ActionsApiHelper.getSubscribeActionQuery(channelId, params))
 
         RetrofitHelper.get(wrapper) // ignore result
     }
@@ -49,28 +49,28 @@ open class ActionsService {
         }
 
         val wrapper: Call<ActionResult> =
-            mActionsApi.unsubscribe(ActionsApiHelper.getSubscribeActionQuery(channelId, null))
+            actionsApi.unsubscribe(ActionsApiHelper.getSubscribeActionQuery(channelId, null))
 
         RetrofitHelper.get(wrapper) // ignore result
     }
 
     fun pauseWatchHistory() {
-        val wrapper: Call<Void> = mActionsApi.pauseWatchHistory(ActionsApiHelper.getEmptyQuery())
+        val wrapper: Call<Void> = actionsApi.pauseWatchHistory(ActionsApiHelper.emptyQuery)
         RetrofitHelper.get(wrapper)
     }
 
     fun resumeWatchHistory() {
-        val wrapper: Call<Void> = mActionsApi.resumeWatchHistory(ActionsApiHelper.getEmptyQuery())
+        val wrapper: Call<Void> = actionsApi.resumeWatchHistory(ActionsApiHelper.emptyQuery)
         RetrofitHelper.get(wrapper)
     }
 
     fun clearWatchHistory() {
-        val wrapper: Call<Void> = mActionsApi.clearWatchHistory(ActionsApiHelper.getEmptyQuery())
+        val wrapper: Call<Void> = actionsApi.clearWatchHistory(ActionsApiHelper.emptyQuery)
         RetrofitHelper.get(wrapper)
     }
 
     fun clearSearchHistory() {
-        val wrapper: Call<Void> = mActionsApi.clearSearchHistory(ActionsApiHelper.getEmptyQuery())
+        val wrapper: Call<Void> = actionsApi.clearSearchHistory(ActionsApiHelper.emptyQuery)
         RetrofitHelper.get(wrapper)
     }
 

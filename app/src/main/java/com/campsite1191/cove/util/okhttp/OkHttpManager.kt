@@ -124,15 +124,17 @@ open class OkHttpManager private constructor() {
         private const val TAG = "OkHttpManager"
         private var sharedInstance: OkHttpManager? = null
 
-        fun instance(): OkHttpManager {
-            var result = sharedInstance
-            if (result == null) {
-                result = OkHttpManager()
-                sharedInstance = result
-            }
+        val instance: OkHttpManager
+            get() {
 
-            return result
-        }
+                var result = sharedInstance
+                if (result == null) {
+                    result = OkHttpManager()
+                    sharedInstance = result
+                }
+
+                return result
+                    }
 
         fun unhold() {
             sharedInstance = null

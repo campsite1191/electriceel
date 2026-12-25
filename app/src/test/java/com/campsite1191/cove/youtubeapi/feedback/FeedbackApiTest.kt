@@ -27,7 +27,7 @@ class FeedbackApiTest {
 
         mService = RetrofitHelper.create(FeedbackApi::class.java)
 
-        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
+        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
     }
 
     @Test
@@ -45,8 +45,8 @@ class FeedbackApiTest {
 
         val feedbackResponse = RetrofitHelper.get(wrapper)!!
 
-        assertNotNull("Has dialog title", feedbackResponse.getTitle())
-        assertNotNull("Has reasons", feedbackResponse.getReasons())
+        assertNotNull("Has dialog title", feedbackResponse.titleProp)
+        assertNotNull("Has reasons", feedbackResponse.reasonsProp)
     }
 
     private companion object {

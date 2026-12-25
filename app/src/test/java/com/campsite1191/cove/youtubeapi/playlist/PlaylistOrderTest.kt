@@ -152,7 +152,7 @@ class PlaylistOrderTest {
     private fun sortByEdit(lastAdded: Map<String, Long>, vararg titles: String?): List<String?> = PlaylistOrder.sortByEdit(titles.toList(), { it }, lastAdded, { it == "Watch later" }, { it == "Liked videos" })
 
     private fun item(title: String, channelId: String): YouTubeMediaItem = YouTubeMediaItem().apply {
-        setTitle(title)
-        setChannelId(channelId)
+        updateTitle(title)
+        updateChannelId(channelId)
     }
 }

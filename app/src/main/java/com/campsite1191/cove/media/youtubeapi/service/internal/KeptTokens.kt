@@ -49,7 +49,7 @@ internal object KeptTokens {
      */
     fun loadAuthHeader(refreshToken: String?): AuthHeader? {
         refreshToken ?: return null
-        val kept = load<KeptAuthHeader>(getData()?.keptAuthHeader) ?: return null
+        val kept = load<KeptAuthHeader>(dataProp?.keptAuthHeader) ?: return null
         val header = kept.header ?: return null
 
         return if (kept.account == hash(refreshToken)) AuthHeader(header, kept.createdMs, kept.expiresMs).takeIf { it.isFresh() } else null
@@ -60,14 +60,14 @@ internal object KeptTokens {
             return
         }
 
-        getData()?.keptAuthHeader = toJson(KeptAuthHeader(authHeader.header, hash(refreshToken), authHeader.createdMs, authHeader.expiresMs))
+        dataProp?.keptAuthHeader = toJson(KeptAuthHeader(authHeader.header, hash(refreshToken), authHeader.createdMs, authHeader.expiresMs))
     }
 
     /**
      * E.g. a request with it got 401: the next run doesn't take it. Only when it's the one kept.
      */
     fun clearAuthHeader(header: String) {
-        val data = getData() ?: return
+        val data = dataProp ?: return
 
         if (load<KeptAuthHeader>(data.keptAuthHeader)?.header == header) {
             data.keptAuthHeader = null
@@ -81,18 +81,18 @@ internal object KeptTokens {
      *
      * @param userAgent the one BotGuard runs as now
      */
-    fun loadTvPoToken(userAgent: String): TvPoToken? = load<TvPoToken>(getData()?.keptTvPoToken)
+    fun loadTvPoToken(userAgent: String): TvPoToken? = load<TvPoToken>(dataProp?.keptTvPoToken)
         ?.takeIf { System.currentTimeMillis() < it.expirationMs && it.userAgent == userAgent }
 
     fun storeTvPoToken(poToken: TvPoToken) {
-        getData()?.keptTvPoToken = toJson(poToken)
+        dataProp?.keptTvPoToken = toJson(poToken)
     }
 
     /**
      * E.g. it failed: the next run doesn't take it
      */
     fun clearTvPoToken() {
-        val data = getData() ?: return
+        val data = dataProp ?: return
 
         if (data.keptTvPoToken != null) {
             data.keptTvPoToken = null
@@ -132,7 +132,7 @@ internal object KeptTokens {
 
     private inline fun <reified T> toJson(value: T): String = json.encodeToString(value)
 
-    private fun getData(): MediaServiceData? = if (GlobalPreferencesEntryPoint.isInitialized()) MediaServiceData.instance() else null
+    private val dataProp: MediaServiceData? get() = if (GlobalPreferencesEntryPoint.isInitialized()) MediaServiceData.instance else null
 
     private fun hash(text: String): String = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 }

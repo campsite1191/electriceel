@@ -91,8 +91,8 @@ class AccountListTest {
             account("Nathan", "first@example.com", "token-3", "page-3", "@alice")
         )
 
-        assertEquals("@alice", (accounts[0] as YouTubeAccount).getChannelName())
-        assertEquals("@zed", (accounts[1] as YouTubeAccount).getChannelName())
+        assertEquals("@alice", (accounts[0] as YouTubeAccount).channelNameValue)
+        assertEquals("@zed", (accounts[1] as YouTubeAccount).channelNameValue)
         assertEquals("second@example.com", accounts[2].email)
     }
 
@@ -119,7 +119,7 @@ class AccountListTest {
     fun readAgainMergedAndDuplicatesDropped() {
         val accounts = AccountList()
         val stored = account("Alice", "alice@example.com", "token-a", "page-1")
-        stored.setProfileName("Alice", null)
+        stored.updateProfileName("Alice", null)
         accounts.add(stored)
         accounts.add(account("Bob", "bob@example.com", "token-b", "page-2"))
         // Matches Alice by name only: stored before the page was known
@@ -130,8 +130,8 @@ class AccountListTest {
 
         assertEquals(names("Alice", "Bob"), namesOf(accounts))
         assertSame(readAgain, accounts[0])
-        assertEquals("token-a", readAgain.getRefreshToken())
-        assertEquals("page-1", readAgain.getPageIdToken())
+        assertEquals("token-a", readAgain.refreshTokenValue)
+        assertEquals("page-1", readAgain.pageIdTokenValue)
         assertEquals("Alice", readAgain.profileName)
     }
 
@@ -149,7 +149,7 @@ class AccountListTest {
 
     private fun account(name: String?, email: String?, token: String?, pageId: String?, channelName: String?): YouTubeAccount {
         val account = YouTubeAccount.from(Helpers.mergeData(0, name, null, false, "pending", email, true, pageId, channelName))!!
-        account.setRefreshToken(token)
+        account.updateRefreshToken(token)
         return account
     }
 

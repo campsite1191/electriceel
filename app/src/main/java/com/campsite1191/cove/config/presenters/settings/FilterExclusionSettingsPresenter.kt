@@ -44,14 +44,14 @@ class FilterExclusionSettingsPresenter @Inject constructor(
         for (filter in hidingFilters) {
             options.add(
                 UiOptionItem.from(
-                    context!!.getString(getTitleResId(filter)),
+                    requireNotNull(context).getString(getTitleResId(filter)),
                     { option -> data.setExcluded(filter, channelId, channelName, option.isSelected()) },
                     data.isExcluded(filter, channelId, channelName)
                 )
             )
         }
 
-        val title = context!!.getString(R.string.exclude_channel_from_hiding_title, channelName)
+        val title = requireNotNull(context).getString(R.string.exclude_channel_from_hiding_title, channelName)
         appDialogPresenter.appendCheckedCategory(title, options)
         appDialogPresenter.showDialog(
             title,

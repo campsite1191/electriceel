@@ -4,7 +4,6 @@ import android.content.Context
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextUtils
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
@@ -37,7 +36,7 @@ class ChatItemMessage {
             val chatMessage = chatItem.message
 
             if (chatMessage != null && chatMessage.trim().isNotEmpty()) {
-                message.text = TextUtils.concat(Utils.bold(chatItem.authorName!!), ": ", chatMessage)
+                message.text = TextUtils.concat(Utils.bold(requireNotNull(chatItem.authorName)), ": ", chatMessage)
             }
 
             message.user = ChatItemAuthor.from(chatItem)
@@ -60,7 +59,7 @@ class ChatItemMessage {
                     commentItem.replyCount,
                     if (commentItem.isLiked) "(%s)".format(context.getString(CommonR.string.you_liked)) else null
                 )
-                message.text = TextUtils.concat(Utils.bold(header!!), "\n", Utils.createSmallNewLine(), comment)
+                message.text = TextUtils.concat(Utils.bold(requireNotNull(header)), "\n", Utils.createSmallNewLine(), comment)
             }
 
             message.user = ChatItemAuthor.from(commentItem)

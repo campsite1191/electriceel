@@ -1,5 +1,4 @@
 package com.campsite1191.cove.ui.widgets.shrinkwrap
-
 import android.annotation.SuppressLint
 import android.content.Context
 import android.text.Layout
@@ -7,6 +6,7 @@ import android.util.AttributeSet
 import android.widget.TextView
 import kotlin.math.ceil
 import kotlin.math.max
+
 
 /**
  * A wrap_content text as wide as its widest line. A plain TextView takes all of its width as soon as a line wraps, so the space a

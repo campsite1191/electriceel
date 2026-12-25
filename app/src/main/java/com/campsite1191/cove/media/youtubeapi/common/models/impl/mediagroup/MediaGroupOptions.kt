@@ -25,7 +25,7 @@ internal class MediaGroupOptions private constructor(
          * (see BrowseService.getMyPlaylistsByLastEdited)
          */
         fun create(groupType: Int, part: FeedPart = FeedPart.ALL, playlistsByTitle: Boolean = true): MediaGroupOptions {
-            val data = MediaServiceData.instance()
+            val data = MediaServiceData.instance
             // Not History: its shorts are a row of their own (see BrowseService.getHistoryRows)
             val removeShorts = (MediaGroup.TYPE_SUBSCRIPTIONS == groupType && data.isContentHidden(MediaServiceData.CONTENT_SHORTS_SUBSCRIPTIONS)) ||
                 (MediaGroup.TYPE_HOME == groupType && data.isContentHidden(MediaServiceData.CONTENT_SHORTS_HOME)) ||

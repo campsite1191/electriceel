@@ -24,7 +24,7 @@ class PlaybackIssue private constructor(
         return this
     }
 
-    fun getTs(): Long = ts
+    val tsValue: Long get() = ts
 
     fun video(video: Any?): PlaybackIssue = this
 

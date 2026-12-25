@@ -23,37 +23,37 @@ class AppDataSourceManager private constructor() {
     fun getSettingItems(context: Context): List<SettingsItem> {
         val settingItems: MutableList<SettingsItem> = ArrayList()
 
-        settingItems.add(SettingsItem(context.getString(R.string.settings_accounts), Runnable { AccountSettingsPresenterEntryPoint.from(context).show() }, R.drawable.settings_account))
+        settingItems.add(SettingsItem(context.getString(R.string.settings_accounts), { AccountSettingsPresenterEntryPoint.from(context).show() }, R.drawable.settings_account))
         val systemSectionSettingsPresenter = SystemSectionSettingsPresenterEntryPoint.from(context)
         settingItems.add(
-            SettingsItem(context.getString(R.string.settings_system), Runnable { systemSectionSettingsPresenter.show() }, R.drawable.settings_app)
+            SettingsItem(context.getString(R.string.settings_system), { systemSectionSettingsPresenter.show() }, R.drawable.settings_app)
                 .withCards(systemSectionSettingsPresenter)
         )
         val mainUISectionSettingsPresenter = MainUISectionSettingsPresenterEntryPoint.from(context)
         settingItems.add(
-            SettingsItem(context.getString(R.string.settings_main_ui), Runnable { mainUISectionSettingsPresenter.show() }, R.drawable.settings_main_ui)
+            SettingsItem(context.getString(R.string.settings_main_ui), { mainUISectionSettingsPresenter.show() }, R.drawable.settings_main_ui)
                 .withCards(mainUISectionSettingsPresenter)
         )
         val contentFilteringSettingsPresenter = ContentFilteringSettingsPresenterEntryPoint.from(context)
         settingItems.add(
-            SettingsItem(context.getString(R.string.settings_content_filtering), Runnable { contentFilteringSettingsPresenter.show() }, R.drawable.settings_content_filtering)
+            SettingsItem(context.getString(R.string.settings_content_filtering), { contentFilteringSettingsPresenter.show() }, R.drawable.settings_content_filtering)
                 .withCards(contentFilteringSettingsPresenter)
         )
         val playerSectionSettingsPresenter = PlayerSectionSettingsPresenterEntryPoint.from(context)
         settingItems.add(
-            SettingsItem(context.getString(R.string.settings_player), Runnable { playerSectionSettingsPresenter.show() }, R.drawable.settings_player)
+            SettingsItem(context.getString(R.string.settings_player), { playerSectionSettingsPresenter.show() }, R.drawable.settings_player)
                 .withCards(playerSectionSettingsPresenter)
         )
         val searchSectionSettingsPresenter = SearchSectionSettingsPresenterEntryPoint.from(context)
         settingItems.add(
-            SettingsItem(context.getString(R.string.settings_search), Runnable { searchSectionSettingsPresenter.show() }, R.drawable.settings_search)
+            SettingsItem(context.getString(R.string.settings_search), { searchSectionSettingsPresenter.show() }, R.drawable.settings_search)
                 .withCards(searchSectionSettingsPresenter)
         )
 
         if (Helpers.equalsAny(context.packageName, *Utils.KNOWN_PACKAGES)) {
             val aboutSettingsPresenter = AboutSettingsPresenterEntryPoint.from(context)
             settingItems.add(
-                SettingsItem(context.getString(R.string.settings_about), Runnable { aboutSettingsPresenter.show() }, R.drawable.settings_about)
+                SettingsItem(context.getString(R.string.settings_about), { aboutSettingsPresenter.show() }, R.drawable.settings_about)
                     .withPanel(object : SettingsPanel {
                         override fun appendRows(rows: SettingsRows) {
                             aboutSettingsPresenter.appendRows(rows)
@@ -138,7 +138,7 @@ class AppDataSourceManager private constructor() {
      * The audio formats of the settings, by itag, with its DRC and voice boost copies.<br/>
      * A video without the copy chosen plays the original of the itag.
      */
-    fun getAudioFormats(): List<FormatItem?> {
+    val audioFormats: List<FormatItem?> get() {
         val formats: MutableList<FormatItem?> = ArrayList()
 
         addAudioFormat(formats, "380", "ac-3", 384_000, false)
@@ -153,18 +153,20 @@ class AppDataSourceManager private constructor() {
     }
 
     companion object {
-        private var sInstance: AppDataSourceManager? = null
+        private var singleton: AppDataSourceManager? = null
 
-        fun instance(): AppDataSourceManager {
-            var instance = sInstance
+        val instance: AppDataSourceManager
+            get() {
 
-            if (instance == null) {
-                instance = AppDataSourceManager()
-                sInstance = instance
-            }
+                var currentInstance = singleton
 
-            return instance
-        }
+                if (currentInstance == null) {
+                    currentInstance = AppDataSourceManager()
+                    singleton = currentInstance
+                }
+
+                return currentInstance
+                    }
 
         private fun addAudioFormat(formats: MutableList<FormatItem?>, iTag: String, codecs: String, bitrate: Int, hasCopies: Boolean) {
             formats.add(audioFormat(iTag, codecs, bitrate, false, false))

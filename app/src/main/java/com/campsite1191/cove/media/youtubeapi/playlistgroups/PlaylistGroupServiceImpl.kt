@@ -9,16 +9,21 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.Helpers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.map
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
+import kotlin.properties.Delegates
+
+private val playlistGroupLock = ReentrantLock()
 
 internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListener {
     const val PLAYLIST_GROUP_DATA = "playlist_group_data"
-    private lateinit var mPlaylists: MutableList<ItemGroup>
-    private var mPersistAction: Job? = null
+    private var playlistsValue: MutableList<ItemGroup> by Delegates.notNull()
+    private var persistAction: Job? = null
 
     /**
      * One write of the playlists at a time (see persistDataReal), apart from the lock of the playlists
      */
-    private val mWriteLock = Any()
+    private val writeLock = ReentrantLock()
 
     var cachedItem: MediaItem? = null
 
@@ -49,19 +54,19 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
             return
         }
 
-        synchronized(PlaylistGroupServiceImpl) {
+        (playlistGroupLock).withLock {
             // Move to the top
             (group as ItemGroupImpl).onChange = { persistData() }
-            mPlaylists.remove(group)
-            mPlaylists.add(0, group)
+            playlistsValue.remove(group)
+            playlistsValue.add(0, group)
         }
 
         persistData()
     }
 
     fun removePlaylistGroup(group: ItemGroup) {
-        synchronized(PlaylistGroupServiceImpl) {
-            mPlaylists.remove(group)
+        (playlistGroupLock).withLock {
+            playlistsValue.remove(group)
         }
 
         persistData()
@@ -72,7 +77,7 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
             return
         }
 
-        val result = synchronized(PlaylistGroupServiceImpl) { mPlaylists.removeAll { ItemGroupImpl.hasId(it, id) } }
+        val result = (playlistGroupLock).withLock { playlistsValue.removeAll { ItemGroupImpl.hasId(it, id) } }
         if (result) {
             persistData()
         }
@@ -98,7 +103,7 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
     /**
      * A copy (see addPlaylistGroup)
      */
-    fun getPlaylistGroups(): List<ItemGroup> = synchronized(PlaylistGroupServiceImpl) { ArrayList(mPlaylists) }
+    val playlistGroups: List<ItemGroup> get() = (playlistGroupLock).withLock { ArrayList(playlistsValue) }
 
     fun findPlaylistGroup(id: String?): ItemGroup? {
         if (id == null) {
@@ -106,8 +111,8 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
         }
 
         // Else by an id the playlist had before its id came from its title: a reference made before, here or on another device
-        return synchronized(PlaylistGroupServiceImpl) {
-            mPlaylists.firstOrNull { it.id == id } ?: mPlaylists.firstOrNull { ItemGroupImpl.hasId(it, id) }
+        return (playlistGroupLock).withLock {
+            playlistsValue.firstOrNull { it.id == id } ?: playlistsValue.firstOrNull { ItemGroupImpl.hasId(it, id) }
         }
     }
 
@@ -130,8 +135,8 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
             { !RANDOM_ID.matches(it.id.orEmpty()) }
         ) { title, groupOf -> ItemGroupImpl.playlistGroupId(title, groupOf) }
 
-        mPlaylists = playlists
-        mPlaylists.forEach {
+        playlistsValue = playlists
+        playlistsValue.forEach {
             it as ItemGroupImpl
             it.onChange = { persistData() }
         }
@@ -180,15 +185,15 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
     }
 
     private fun persistData() {
-        Coroutines.disposeActions(mPersistAction)
-        mPersistAction = Coroutines.runAsync(::persistDataReal)
+        Coroutines.disposeActions(persistAction)
+        persistAction = Coroutines.runAsync(::persistDataReal)
     }
 
     // One write at a time, each taking the groups as they are when it starts: the one that runs last writes the newest. The file is
     // written outside the lock of the playlists (see addPlaylistGroup): a lookup on the main thread doesn't wait for the disk.
     private fun persistDataReal() {
-        synchronized(mWriteLock) {
-            val data = synchronized(PlaylistGroupServiceImpl) { Helpers.mergeData(mPlaylists) }
+        (writeLock).withLock {
+            val data = (playlistGroupLock).withLock { Helpers.mergeData(playlistsValue) }
             MediaServicePrefs.setProfileData(PLAYLIST_GROUP_DATA, data)
         }
     }

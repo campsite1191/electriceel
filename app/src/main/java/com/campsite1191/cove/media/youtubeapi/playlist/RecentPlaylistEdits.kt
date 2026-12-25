@@ -11,8 +11,8 @@ import java.util.concurrent.atomic.AtomicLong
  * so these come before what it tells, until another account is picked.
  */
 internal class RecentPlaylistEdits {
-    private val mEdits: ConcurrentHashMap<String, Edit> = ConcurrentHashMap()
-    private val mLastSequence: AtomicLong = AtomicLong()
+    private val edits: ConcurrentHashMap<String, Edit> = ConcurrentHashMap()
+    private val lastSequence: AtomicLong = AtomicLong()
 
     internal class Edit internal constructor(
         internal val playlistId: String?,
@@ -27,8 +27,8 @@ internal class RecentPlaylistEdits {
      * @return the edit, to {@link #undo} it with when it can't be saved
      */
     fun put(playlistId: String?, videoId: String?, isAdded: Boolean): Edit {
-        val edit = Edit(playlistId, isAdded, mLastSequence.incrementAndGet())
-        mEdits[getKey(playlistId, videoId)] = edit
+        val edit = Edit(playlistId, isAdded, lastSequence.incrementAndGet())
+        edits[getKey(playlistId, videoId)] = edit
         return edit
     }
 
@@ -36,14 +36,14 @@ internal class RecentPlaylistEdits {
      * Forgets the edit, unless a later one took its place
      */
     fun undo(playlistId: String?, videoId: String?, edit: Edit) {
-        mEdits.remove(getKey(playlistId, videoId), edit)
+        edits.remove(getKey(playlistId, videoId), edit)
     }
 
     /**
      * @return added (true), removed (false) or not edited (null)
      */
     fun get(playlistId: String?, videoId: String?): Boolean? {
-        val edit = mEdits[getKey(playlistId, videoId)]
+        val edit = edits[getKey(playlistId, videoId)]
         return edit?.isAdded
     }
 
@@ -59,7 +59,7 @@ internal class RecentPlaylistEdits {
             val isAdded = get(playlistInfo.playlistId, videoId)
 
             if (isAdded != null && playlistInfo is YouTubePlaylistInfo) {
-                playlistInfo.setSelected(isAdded)
+                playlistInfo.updateSelected(isAdded)
             }
         }
     }
@@ -68,10 +68,10 @@ internal class RecentPlaylistEdits {
      * The playlists a video was added to, each with its latest add, a later one greater. Removals don't count: Add to playlist
      * puts first the ones videos were last added to (see PlaylistOrder.sortByEdit).
      */
-    fun getLastAdded(): Map<String, Long> {
+    val lastAdded: Map<String, Long> get() {
         val result: MutableMap<String, Long> = HashMap()
 
-        for (edit in mEdits.values) {
+        for (edit in edits.values) {
             val playlistId = edit.playlistId ?: continue
             val last = result[playlistId]
 
@@ -88,11 +88,11 @@ internal class RecentPlaylistEdits {
      */
     fun forgetAdded(playlistId: String?) {
         val prefix = getKey(playlistId, "")
-        mEdits.entries.removeAll { entry -> entry.key.startsWith(prefix) && entry.value.isAdded }
+        edits.entries.removeAll { entry -> entry.key.startsWith(prefix) && entry.value.isAdded }
     }
 
     fun clear() {
-        mEdits.clear()
+        edits.clear()
     }
 
     companion object {

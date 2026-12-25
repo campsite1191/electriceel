@@ -1,7 +1,9 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    androidx.tv.material3.ExperimentalTvMaterial3Api::class
+)
 
 package com.campsite1191.cove.ui.modern.compose
-
 import android.content.Context
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -61,6 +64,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.tv.material3.Button as TvButton
+import androidx.tv.material3.ButtonDefaults as TvButtonDefaults
+import androidx.tv.material3.Icon as TvIcon
+import androidx.tv.material3.IconButton as TvIconButton
+import androidx.tv.material3.IconButtonDefaults as TvIconButtonDefaults
+import androidx.tv.material3.SelectableSurfaceDefaults
+import androidx.tv.material3.Surface as TvSurface
+import androidx.tv.material3.Text as TvText
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.ui.modern.common.CoveIcons
@@ -80,7 +91,7 @@ data class ShellSection(val id: Int, val title: String)
 class ShellState {
     var sections by mutableStateOf<List<ShellSection>>(emptyList())
     var selectedId by mutableStateOf(-1)
-    var firstShelfTitle by mutableStateOf<String?>(null)
+    var activeShelfTitle by mutableStateOf<String?>(null)
     var accountName by mutableStateOf("")
     var accountVisible by mutableStateOf(true)
     var searchGroupVisible by mutableStateOf(true)
@@ -348,7 +359,7 @@ private fun TopBar(
     val kindFirst = kindVisible
     val quickFirst = !kindVisible && quickVisible
     val backgroundFirst = !kindVisible && !quickVisible && backgroundTitle != null
-    val selectedTitle = state.firstShelfTitle
+    val selectedTitle = state.activeShelfTitle
         ?.takeIf { it.isNotEmpty() }
         ?.sentenceCase()
         ?: state.sections.firstOrNull { it.id == state.selectedId }?.title?.sentenceCase()
@@ -444,69 +455,37 @@ private fun TopBarCircle(
     requester: FocusRequester? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val motionScheme = MaterialTheme.motionScheme
-    var focused by remember { mutableStateOf(false) }
-
-    val container by animateColorAsState(
-        targetValue = if (focused) colorScheme.inverseSurface else colorScheme.surfaceContainerHigh,
-        animationSpec = motionScheme.defaultEffectsSpec(),
-        label = "topBarCircleContainer"
-    )
-    val tint by animateColorAsState(
-        targetValue = if (focused) colorScheme.inverseOnSurface else colorScheme.onSurfaceVariant,
-        animationSpec = motionScheme.defaultEffectsSpec(),
-        label = "topBarCircleTint"
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (focused) FOCUSED_CONTROL_SCALE else 1f,
-        animationSpec = motionScheme.fastSpatialSpec(),
-        label = "topBarCircleScale"
-    )
-
-    Surface(
+    TvIconButton(
+        onClick = onClick,
         modifier = Modifier
             .size(Tokens.Control.height)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                enabled = enabled,
-                onClick = onClick
-            )
             .onKeyEvent { event ->
                 if (!enabled || event.type != KeyEventType.KeyDown) {
                     return@onKeyEvent false
                 }
-
-                when (event.key) {
-                    Key.DirectionDown -> {
-                        onDown()
-                        true
-                    }
-
-                    else -> false
+                if (event.key == Key.DirectionDown) {
+                    onDown()
+                    true
+                } else {
+                    false
                 }
             },
-        shape = MaterialShapes.Circle.toShape(),
-        color = container,
-        contentColor = tint
+        enabled = enabled,
+        shape = TvIconButtonDefaults.shape(shape = MaterialShapes.Circle.toShape()),
+        colors = TvIconButtonDefaults.colors(
+            containerColor = colorScheme.surfaceContainerHigh,
+            contentColor = colorScheme.onSurfaceVariant,
+            focusedContainerColor = colorScheme.inverseSurface,
+            focusedContentColor = colorScheme.inverseOnSurface
+        ),
+        scale = TvIconButtonDefaults.scale(focusedScale = FOCUSED_CONTROL_SCALE)
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(iconRes),
-                contentDescription = description,
-                tint = tint,
-                modifier = Modifier.size(Tokens.Icon.inline)
-            )
-        }
+        TvIcon(
+            painter = painterResource(iconRes),
+            contentDescription = description,
+            modifier = Modifier.size(Tokens.Icon.inline)
+        )
     }
 }
 
@@ -519,74 +498,46 @@ private fun BackgroundVideoPill(
     requester: FocusRequester? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val motionScheme = MaterialTheme.motionScheme
-    var focused by remember { mutableStateOf(false) }
-
-    val container by animateColorAsState(
-        targetValue = if (focused) colorScheme.inverseSurface else colorScheme.surfaceContainerHigh,
-        animationSpec = motionScheme.defaultEffectsSpec(),
-        label = "backgroundPillContainer"
-    )
-    val tint by animateColorAsState(
-        targetValue = if (focused) colorScheme.inverseOnSurface else colorScheme.onSurfaceVariant,
-        animationSpec = motionScheme.defaultEffectsSpec(),
-        label = "backgroundPillContent"
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (focused) 1.04f else 1f,
-        animationSpec = motionScheme.fastSpatialSpec(),
-        label = "backgroundPillScale"
-    )
-
-    Surface(
+    TvButton(
+        onClick = onClick,
         modifier = Modifier
             .heightIn(min = Tokens.Control.height)
             .widthIn(max = Tokens.Control.maxWidth)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                enabled = enabled,
-                onClick = onClick
-            )
             .onKeyEvent { event ->
                 if (!enabled || event.type != KeyEventType.KeyDown) {
                     return@onKeyEvent false
                 }
-
-                when (event.key) {
-                    Key.DirectionDown -> {
-                        onDown()
-                        true
-                    }
-
-                    else -> false
+                if (event.key == Key.DirectionDown) {
+                    onDown()
+                    true
+                } else {
+                    false
                 }
             },
-        shape = MaterialTheme.shapes.extraLarge,
-        color = container,
-        contentColor = tint
+        enabled = enabled,
+        shape = TvButtonDefaults.shape(shape = MaterialTheme.shapes.extraLarge),
+        colors = TvButtonDefaults.colors(
+            containerColor = colorScheme.surfaceContainerHigh,
+            contentColor = colorScheme.onSurfaceVariant,
+            focusedContainerColor = colorScheme.inverseSurface,
+            focusedContentColor = colorScheme.inverseOnSurface
+        ),
+        scale = TvButtonDefaults.scale(focusedScale = 1.04f),
+        contentPadding = PaddingValues(horizontal = Tokens.Control.padding, vertical = Tokens.Control.textInset)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = Tokens.Control.padding, vertical = Tokens.Control.textInset),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Tokens.Control.iconGap)
         ) {
-            Icon(
+            TvIcon(
                 painter = painterResource(R.drawable.ic_picture_in_picture),
                 contentDescription = null,
-                tint = tint,
                 modifier = Modifier.size(Tokens.Icon.inline)
             )
-            Text(
+            TvText(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = tint,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -594,6 +545,10 @@ private fun BackgroundVideoPill(
     }
 }
 
+/**
+ * NavigationRail/WideNavigationRail don't animate the label overlay, rail shift and per-section focus requesters;
+ * the entries themselves use TV Material's selectable Surface.
+ */
 @Composable
 private fun Rail(
     context: Context,
@@ -630,12 +585,12 @@ private fun Rail(
             .fillMaxHeight()
             .width(Tokens.Rail.width)
     ) {
-        // The rail background: transparent collapsed, the brand color expanded
+        // Keep the rail background transparent in both collapsed and expanded states
         Surface(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer { alpha = expandFraction },
-            color = MaterialTheme.colorScheme.secondaryContainer
+            color = Color.Transparent
         ) {
         }
 
@@ -783,37 +738,16 @@ private fun RailItem(
     requester: FocusRequester? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val motionScheme = MaterialTheme.motionScheme
+    val baseContent = if (expanded || filled) colorScheme.onSurface else colorScheme.onSurfaceVariant
+    val pillContainer = if (pill) colorScheme.inverseSurface else Color.Transparent
+    val pillContent = if (pill) colorScheme.inverseOnSurface else baseContent
 
-    val container by animateColorAsState(
-        targetValue = if (pill) colorScheme.inverseSurface else Color.Transparent,
-        animationSpec = motionScheme.defaultEffectsSpec(),
-        label = "railItemContainer"
-    )
-    val tint by animateColorAsState(
-        targetValue = when {
-            pill -> colorScheme.inverseOnSurface
-            expanded || filled -> colorScheme.onSurface
-            else -> colorScheme.onSurfaceVariant
-        },
-        animationSpec = motionScheme.defaultEffectsSpec(),
-        label = "railItemIcon"
-    )
-    val labelColor by animateColorAsState(
-        targetValue = if (pill) colorScheme.inverseOnSurface else colorScheme.onSurface,
-        animationSpec = motionScheme.defaultEffectsSpec(),
-        label = "railItemLabel"
-    )
-
-    Surface(
+    TvSurface(
+        selected = filled,
+        onClick = onClick,
         modifier = modifier
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .onFocusChanged { onFocusChanged(it.isFocused) }
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick
-            )
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) {
                     return@onKeyEvent false
@@ -834,29 +768,36 @@ private fun RailItem(
                     else -> false
                 }
             },
-        shape = MaterialTheme.shapes.small,
-        color = container,
-        contentColor = tint
+        shape = SelectableSurfaceDefaults.shape(shape = MaterialTheme.shapes.small),
+        colors = SelectableSurfaceDefaults.colors(
+            containerColor = Color.Transparent,
+            contentColor = baseContent,
+            focusedContainerColor = pillContainer,
+            focusedContentColor = pillContent,
+            selectedContainerColor = Color.Transparent,
+            selectedContentColor = colorScheme.onSurface,
+            focusedSelectedContainerColor = pillContainer,
+            focusedSelectedContentColor = if (pill) colorScheme.inverseOnSurface else colorScheme.onSurface
+        ),
+        scale = SelectableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
         Box {
-            Icon(
+            TvIcon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
-                tint = tint,
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .padding(start = iconStart)
                     .size(iconSize)
             )
 
-            Text(
+            TvText(
                 text = label,
                 style = if (pill || filled) {
                     MaterialTheme.typography.labelLargeEmphasized
                 } else {
                     MaterialTheme.typography.labelLarge
                 },
-                color = labelColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier

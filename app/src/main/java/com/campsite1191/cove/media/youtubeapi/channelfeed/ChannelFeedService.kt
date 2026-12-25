@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.channelfeed
 
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
@@ -36,7 +35,7 @@ internal object ChannelFeedService {
     private const val MAX_DATE_LOOKUPS = 200
     private const val DAY_MS = 24 * 60 * 60 * 1_000L
     private const val EXACT_DATE_MAX_AGE_MS = 30 * DAY_MS // the older ones are put in order by their age (e.g. "2 months ago")
-    private var mBrowseService: BrowseService = BrowseServiceWrapper
+    private var channelBrowseService: BrowseService = BrowseServiceWrapper
 
     /**
      * A channel's videos and live streams, each newest first: from its playlists
@@ -61,15 +60,15 @@ internal object ChannelFeedService {
 
             val all = order(channels, System.currentTimeMillis())
             // Only the stations are hidden in the feed: not what else a channel's page found its items to be (see readChannel)
-            all.forEach { (it as? BaseMediaItem)?.setContentFlags(it.contentFlags and MediaItem.CONTENT_FLAG_STATION) }
+            all.forEach { (it as? BaseMediaItem)?.updateContentFlags(it.contentFlags and MediaItem.CONTENT_FLAG_STATION) }
             // The stations when they're hidden (see MediaServiceData.CONTENT_STATIONS), kept so they can show without a reload
             val hiddenFlags = ContentFilter.getHiddenFlags(type)
             val shown = all.filter { (it.contentFlags and hiddenFlags) == 0 }
 
             YouTubeMediaGroup(type).apply {
-                setMediaItems(shown)
+                updateMediaItems(shown)
 
-                if (shown.size != all.size) setAllMediaItems(all)
+                if (shown.size != all.size) updateAllMediaItems(all)
             }
         } catch (e: InterruptedException) {
             // Left, e.g. another section was opened
@@ -94,12 +93,12 @@ internal object ChannelFeedService {
      */
     private fun readChannel(channelId: String): ChannelItems? {
         return try {
-            val playlistVideos = readTwice { mBrowseService.getChannelVideos(channelId) }?.let { toItems(it, channelId) }
+            val playlistVideos = readTwice { channelBrowseService.getChannelVideos(channelId) }?.let { toItems(it, channelId) }
             val videos = playlistVideos
                 // E.g. the id isn't one of a channel ("UC...")
-                ?: mBrowseService.getChannelAsGrid(channelId)?.mediaItems?.filterNotNull()
+                ?: channelBrowseService.getChannelAsGrid(channelId)?.mediaItems?.filterNotNull()
                     ?.filter { it.videoId != null && !YouTubeHelper.isShort(it, isLegacyUI) }
-            val liveStreams = readTwice { mBrowseService.getChannelLiveStreams(channelId) }?.let { toItems(it, channelId) }
+            val liveStreams = readTwice { channelBrowseService.getChannelLiveStreams(channelId) }?.let { toItems(it, channelId) }
 
             if (videos == null && liveStreams == null) {
                 Log.e(TAG, String.format("Can't read the channel %s", channelId))
@@ -123,7 +122,7 @@ internal object ChannelFeedService {
      * them out (see MediaGroupOptions.removeStations), so the feed hides them while they're hidden (see getFeed)
      */
     private fun toItems(items: List<ItemWrapper?>, channelId: String): List<MediaItem> = items.mapNotNull { wrapper ->
-        wrapper?.let { ChannelFeedMediaItem(it, channelId).apply { if (it.isStation()) setContentFlags(MediaItem.CONTENT_FLAG_STATION) } }
+        wrapper?.let { ChannelFeedMediaItem(it, channelId).apply { if (it.isStation()) updateContentFlags(MediaItem.CONTENT_FLAG_STATION) } }
     }.filter { it.videoId != null && !YouTubeHelper.isShort(it, isLegacyUI) }
 
     // The channel's pages are read with the legacy UI's client while it's on, whose tiles mark no short (see YouTubeHelper.isShort)
@@ -241,7 +240,7 @@ internal object ChannelFeedService {
         return result
     }
 
-    fun setBrowseService(browseService: BrowseService) {
-        mBrowseService = browseService
+    fun updateBrowseService(browseService: BrowseService) {
+        channelBrowseService = browseService
     }
 }

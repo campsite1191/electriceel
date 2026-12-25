@@ -5,10 +5,8 @@ import android.hardware.display.DisplayManager
 import android.media.MediaCodecInfo.CodecProfileLevel
 import android.os.Build
 import android.text.TextUtils
-import android.util.Pair as AndroidPair
 import android.view.Display
 import androidx.annotation.VisibleForTesting
-import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
@@ -25,7 +23,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import java.util.Locale
 import kotlin.math.abs
 
-object TrackSelectorUtil {
+internal object TrackSelectorUtil {
     private const val CODEC_PREFIX_AV1 = "av01"
     private const val CODEC_PREFIX_AVC = "avc"
     private const val CODEC_PREFIX_VP9 = "vp9"
@@ -435,7 +433,7 @@ object TrackSelectorUtil {
     /**
      * The voice boost mark is a word, not an acronym, so it comes from the string resources.
      */
-    fun setVoiceBoostMark(mark: String?) {
+    fun updateVoiceBoostMark(mark: String?) {
         voiceBoostMark = mark ?: ""
     }
 
@@ -1047,15 +1045,15 @@ object TrackSelectorUtil {
         else -> null
     }
 
-    private fun getResolutionPrefixAndHeight(format: Format?): AndroidPair<String, String>? {
+    private fun getResolutionPrefixAndHeight(format: Format?): Pair<String, String>? {
         val originHeight = getRealHeight(format)
 
         if (originHeight == -1) {
             return null
         }
 
-        val prefix = getResolutionPrefix(originHeight)
+        val prefix = getResolutionPrefix(originHeight) ?: return null
 
-        return AndroidPair(prefix, originHeight.toString())
+        return Pair(prefix, originHeight.toString())
     }
 }

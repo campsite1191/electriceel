@@ -24,7 +24,7 @@ import javax.inject.Singleton
 @Singleton
 class AccountSelectionPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val signInService: SignInService,
+    override val signInService: SignInService,
     private val mediaServiceManager: MediaServiceManager,
     private val accountsData: AccountsData,
     private val accountSettingsPresenter: AccountSettingsPresenter
@@ -41,8 +41,8 @@ class AccountSelectionPresenter @Inject constructor(
 
         IconFetcher.fetchDrawables(
             requireContext(),
-            signInService.getAccounts()?.map { account -> account.avatarImageUrl },
-            { icons -> createAndShowDialog(signInService.getAccounts(), icons, force) }
+            signInService.accountsProp?.map { account -> account.avatarImageUrl },
+            { icons -> createAndShowDialog(signInService.accountsProp, icons, force) }
         )
     }
 

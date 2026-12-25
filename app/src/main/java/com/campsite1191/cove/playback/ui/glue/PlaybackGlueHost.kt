@@ -43,7 +43,7 @@ abstract class PlaybackGlueHost {
         }
     }
 
-    open fun setControlsOverlayAutoHideEnabled(enabled: Boolean) {
+    open fun updateControlsOverlayAutoHideEnabled(enabled: Boolean) {
     }
 
     open fun isControlsOverlayAutoHideEnabled(): Boolean = false
@@ -59,22 +59,22 @@ abstract class PlaybackGlueHost {
     open fun showControlsOverlay(runAnimation: Boolean) {
     }
 
-    open fun setOnKeyInterceptListener(onKeyListener: View.OnKeyListener?) {
+    open fun updateOnKeyInterceptListener(onKeyListener: View.OnKeyListener?) {
     }
 
-    open fun setOnActionClickedListener(listener: OnActionClickedListener?) {
+    open fun updateOnActionClickedListener(listener: OnActionClickedListener?) {
     }
 
-    open fun setHostCallback(callback: HostCallback?) {
+    open fun updateHostCallback(callback: HostCallback?) {
     }
 
     open fun notifyPlaybackRowChanged() {
     }
 
-    open fun setPlaybackRowPresenter(presenter: PlaybackRowPresenter?) {
+    open fun updatePlaybackRowPresenter(presenter: PlaybackRowPresenter?) {
     }
 
-    open fun setPlaybackRow(row: PlaybackControlsRow?) {
+    open fun updatePlaybackRow(row: PlaybackControlsRow?) {
     }
 
     internal fun attachToGlue(glue: PlaybackGlue?) {

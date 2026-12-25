@@ -1,12 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.notifications
 
+import com.campsite1191.cove.util.coroutines.singleThreadExecutor
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.browse.BrowseService
 import com.campsite1191.cove.media.youtubeapi.browse.BrowseServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.browse.ofChannels
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.videoIdProp
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.ItemsMediaGroup
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.MediaGroupOptions
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
@@ -30,21 +31,21 @@ internal object NotificationFeed : MediaServicePrefs.ProfileChangeListener {
     /**
      * Its own thread: leaving the Notifications doesn't stop it
      */
-    private val mRefreshExecutor: ExecutorService by lazy { Executors.newSingleThreadExecutor() }
-    private var mRefresh: Future<*>? = null
-    private var mBrowseService: BrowseService = BrowseServiceWrapper
+    private val refreshExecutor: ExecutorService by lazy { singleThreadExecutor("NotificationFeed") }
+    private var refreshValue: Future<*>? = null
+    private var browseServiceValue: BrowseService = BrowseServiceWrapper
 
     /**
      * The one of the account, once restored
      */
     @Volatile
-    private var mFeed: Feed? = null
+    private var feedValue: Feed? = null
 
     /**
      * Changes with the account, so that a read for another one isn't kept
      */
     @Volatile
-    private var mProfileVersion = 0
+    private var profileVersionValue = 0
 
     /**
      * Read from the stored JSON: any of it can be missing
@@ -63,18 +64,18 @@ internal object NotificationFeed : MediaServicePrefs.ProfileChangeListener {
     }
 
     fun getItems(channelIds: Set<String>): MediaGroup? {
-        val profileVersion = mProfileVersion
-        val feed = getFeed()?.takeIf { it.items != null && it.channelIds?.containsAll(channelIds) == true }
+        val profileVersion = profileVersionValue
+        val feed = feedProp?.takeIf { it.items != null && it.channelIds?.containsAll(channelIds) == true }
         val keptItems = feed?.items.ofChannels(channelIds)
 
         // Offline: the ones read before
-        val result = mBrowseService.getSubscriptions(channelIds, feed?.newestVideoIds.orEmpty()) ?: return feed?.let { createGroup(keptItems) }
+        val result = browseServiceValue.getSubscriptions(channelIds, feed?.newestVideoIds.orEmpty()) ?: return feed?.let { createGroup(keptItems) }
 
         // The new ones on top of the kept ones. Also when a page failed before reaching them, but then not kept: there can be a gap.
         val items = (if (feed != null && (result.isKnownReached || !result.isComplete)) result.items + keptItems else result.items)
-            .distinctBy { it?.getVideoId() ?: it }
+            .distinctBy { it?.videoIdProp ?: it }
 
-        if (result.isComplete && profileVersion == mProfileVersion) {
+        if (result.isComplete && profileVersion == profileVersionValue) {
             val now = System.currentTimeMillis()
             val fullReadTime = if (feed != null && result.isKnownReached) feed.fullReadTime else now
 
@@ -96,24 +97,24 @@ internal object NotificationFeed : MediaServicePrefs.ProfileChangeListener {
      */
     @Synchronized
     private fun startRefresh(channelIds: Set<String>) {
-        if (mRefresh?.isDone == false) {
+        if (refreshValue?.isDone == false) {
             return
         }
 
-        mRefresh = mRefreshExecutor.submit { refresh(channelIds) }
+        refreshValue = refreshExecutor.submit { refresh(channelIds) }
     }
 
     private fun refresh(channelIds: Set<String>) {
-        val profileVersion = mProfileVersion
-        val result = mBrowseService.getSubscriptions(channelIds) ?: return
+        val profileVersion = profileVersionValue
+        val result = browseServiceValue.getSubscriptions(channelIds) ?: return
 
-        if (result.isComplete && profileVersion == mProfileVersion) {
-            setFeed(null, Feed(result.items.distinctBy { it?.getVideoId() ?: it }, result.newestVideoIds, channelIds, System.currentTimeMillis()))
+        if (result.isComplete && profileVersion == profileVersionValue) {
+            setFeed(null, Feed(result.items.distinctBy { it?.videoIdProp ?: it }, result.newestVideoIds, channelIds, System.currentTimeMillis()))
         }
     }
 
-    private fun getFeed(): Feed? {
-        mFeed?.let { return it }
+    private val feedProp: Feed? get() {
+        feedValue?.let { return it }
 
         val data = MediaServicePrefs.getProfileData(NOTIFICATION_FEED) ?: return null
 
@@ -122,7 +123,7 @@ internal object NotificationFeed : MediaServicePrefs.ProfileChangeListener {
         } catch (e: SerializationException) {
             e.printStackTrace()
             null
-        }?.also { mFeed = it }
+        }?.also { feedValue = it }
     }
 
     /**
@@ -131,27 +132,27 @@ internal object NotificationFeed : MediaServicePrefs.ProfileChangeListener {
      */
     @Synchronized
     private fun setFeed(base: Feed?, feed: Feed) {
-        if (base != null && mFeed !== base) {
+        if (base != null && feedValue !== base) {
             return
         }
 
-        mFeed = feed
+        feedValue = feed
         MediaServicePrefs.setProfileData(NOTIFICATION_FEED, APP_JSON.encodeToString(feed))
     }
 
     private fun createGroup(items: List<ItemWrapper?>): MediaGroup = ItemsMediaGroup(items, MediaGroupOptions.create(MediaGroup.TYPE_NOTIFICATIONS))
 
     override fun onProfileChanged() {
-        mProfileVersion++
-        mFeed = null
+        profileVersionValue++
+        feedValue = null
     }
 
-    fun setBrowseService(browseService: BrowseService) {
-        mBrowseService = browseService
+    fun updateBrowseService(browseService: BrowseService) {
+        browseServiceValue = browseService
     }
 
     /**
      * The refresh started last, if any
      */
-    fun getRefresh(): Future<*>? = mRefresh
+    val refresh: Future<*>? get() = refreshValue
 }

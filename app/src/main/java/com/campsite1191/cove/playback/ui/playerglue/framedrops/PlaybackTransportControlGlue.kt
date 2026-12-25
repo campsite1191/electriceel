@@ -18,7 +18,7 @@ package com.campsite1191.cove.playback.ui.playerglue.framedrops
 
 import android.content.Context
 import android.os.Handler
-import android.os.Message
+import android.os.Looper
 import android.util.Log
 import android.view.KeyEvent
 import android.view.View
@@ -26,7 +26,6 @@ import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 import com.campsite1191.cove.playback.ui.glue.AbstractDetailsDescriptionPresenter
 import com.campsite1191.cove.playback.ui.glue.Action
-import com.campsite1191.cove.playback.ui.glue.ArrayObjectAdapter
 import com.campsite1191.cove.playback.ui.glue.PlaybackControlsRow
 import com.campsite1191.cove.playback.ui.glue.PlaybackGlueHost
 import com.campsite1191.cove.playback.ui.glue.PlaybackRowPresenter
@@ -67,31 +66,20 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
     impl: T
 ) : PlaybackBaseControlGlue<T>(context, impl) {
 
-    private var mSeekEnabled = false
+    private var seekEnabledValue = false
 
-    private val mGlueWeakReference: WeakReference<PlaybackBaseControlGlue<*>> =
+    private val glueWeakReference: WeakReference<PlaybackBaseControlGlue<*>> =
         WeakReference(this)
 
-    private class UpdatePlaybackStateHandler : Handler() {
-        override fun handleMessage(msg: Message) {
-            if (msg.what == MSG_UPDATE_PLAYBACK_STATE) {
-                val glue = (msg.obj as WeakReference<PlaybackTransportControlGlue<*>>).get()
-                if (glue != null) {
-                    glue.onUpdatePlaybackState()
-                }
-            }
-        }
-    }
-
-    override fun setControlsRow(controlsRow: PlaybackControlsRow) {
-        super.setControlsRow(controlsRow)
-        sHandler.removeMessages(MSG_UPDATE_PLAYBACK_STATE, mGlueWeakReference)
+    override fun applyControlsRow(controlsRow: PlaybackControlsRow) {
+        super.applyControlsRow(controlsRow)
+        handler.removeMessages(MSG_UPDATE_PLAYBACK_STATE, glueWeakReference)
         onUpdatePlaybackState()
     }
 
-    protected override fun onCreatePrimaryActions(primaryActionsAdapter: ArrayObjectAdapter) {
+    protected override fun onCreatePrimaryActions(primaryActionsAdapter: MutableList<Any>) {
         val playPauseAction = PlaybackControlsRow.PlayPauseAction()
-        mPlayPauseAction = playPauseAction
+        playPauseActionValue = playPauseAction
         primaryActionsAdapter.add(playPauseAction)
     }
 
@@ -119,7 +107,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
                     vh.onKeyListener = null
                 }
             }
-        rowPresenter.setDescriptionPresenter(detailsPresenter)
+        rowPresenter.updateDescriptionPresenter(detailsPresenter)
         return rowPresenter
     }
 
@@ -127,7 +115,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
         super.onAttachedToHost(host)
 
         if (host is PlaybackSeekUi) {
-            host.setPlaybackSeekUiClient(mPlaybackSeekUiClient)
+            host.updatePlaybackSeekUiClient(playbackSeekUiClient)
         }
     }
 
@@ -136,12 +124,12 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
 
         val glueHost = host
         if (glueHost is PlaybackSeekUi) {
-            glueHost.setPlaybackSeekUiClient(null)
+            glueHost.updatePlaybackSeekUiClient(null)
         }
     }
 
     protected override fun onUpdateProgress() {
-        if (!mPlaybackSeekUiClient.mIsSeek) {
+        if (!playbackSeekUiClient.isSeek) {
             super.onUpdateProgress()
         }
     }
@@ -160,7 +148,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
             KeyEvent.KEYCODE_ESCAPE -> return false
         }
 
-        val controlsRow = mControlsRow!!
+        val controlsRow = requireNotNull(controlsRowValue)
         val primaryActionsAdapter = controlsRow.primaryActionsAdapter
         var action = controlsRow.getActionForKeyCode(primaryActionsAdapter, keyCode)
         if (action == null) {
@@ -180,12 +168,12 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
     }
 
     internal fun onUpdatePlaybackStatusAfterUserAction() {
-        updatePlaybackState(mIsPlaying)
+        updatePlaybackState(isPlayingValue)
 
         // Sync playback state after a delay
-        sHandler.removeMessages(MSG_UPDATE_PLAYBACK_STATE, mGlueWeakReference)
-        sHandler.sendMessageDelayed(
-            sHandler.obtainMessage(MSG_UPDATE_PLAYBACK_STATE, mGlueWeakReference),
+        handler.removeMessages(MSG_UPDATE_PLAYBACK_STATE, glueWeakReference)
+        handler.sendMessageDelayed(
+            handler.obtainMessage(MSG_UPDATE_PLAYBACK_STATE, glueWeakReference),
             UPDATE_PLAYBACK_STATE_DELAY_MS.toLong()
         )
     }
@@ -206,11 +194,11 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
             // playing    paused                  paused
             // paused     playing       playing
             // ff/rw      playing       playing   paused
-            if (canPause && mIsPlaying) {
-                mIsPlaying = false
+            if (canPause && isPlayingValue) {
+                isPlayingValue = false
                 pause()
-            } else if (canPlay && !mIsPlaying) {
-                mIsPlaying = true
+            } else if (canPlay && !isPlayingValue) {
+                isPlayingValue = true
                 play()
             }
             onUpdatePlaybackStatusAfterUserAction()
@@ -228,12 +216,12 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
     protected override fun onPlayStateChanged() {
         if (DEBUG) Log.v(TAG, "onStateChanged")
 
-        if (sHandler.hasMessages(MSG_UPDATE_PLAYBACK_STATE, mGlueWeakReference)) {
-            sHandler.removeMessages(MSG_UPDATE_PLAYBACK_STATE, mGlueWeakReference)
-            if (mPlayerAdapter.isPlaying() != mIsPlaying) {
+        if (handler.hasMessages(MSG_UPDATE_PLAYBACK_STATE, glueWeakReference)) {
+            handler.removeMessages(MSG_UPDATE_PLAYBACK_STATE, glueWeakReference)
+            if (playerAdapterValue.isPlaying() != isPlayingValue) {
                 if (DEBUG) Log.v(TAG, "Status expectation mismatch, delaying update")
-                sHandler.sendMessageDelayed(
-                    sHandler.obtainMessage(MSG_UPDATE_PLAYBACK_STATE, mGlueWeakReference),
+                handler.sendMessageDelayed(
+                    handler.obtainMessage(MSG_UPDATE_PLAYBACK_STATE, glueWeakReference),
                     UPDATE_PLAYBACK_STATE_DELAY_MS.toLong()
                 )
             } else {
@@ -248,27 +236,27 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
     }
 
     internal fun onUpdatePlaybackState() {
-        mIsPlaying = mPlayerAdapter.isPlaying()
-        updatePlaybackState(mIsPlaying)
+        isPlayingValue = playerAdapterValue.isPlaying()
+        updatePlaybackState(isPlayingValue)
     }
 
     private fun updatePlaybackState(isPlaying: Boolean) {
-        if (mControlsRow == null) {
+        if (controlsRowValue == null) {
             return
         }
 
         if (!isPlaying) {
             onUpdateProgress()
-            mPlayerAdapter.setProgressUpdatingEnabled(mPlaybackSeekUiClient.mIsSeek)
+            playerAdapterValue.updateProgressUpdatingEnabled(playbackSeekUiClient.isSeek)
         } else {
-            mPlayerAdapter.setProgressUpdatingEnabled(true)
+            playerAdapterValue.updateProgressUpdatingEnabled(true)
         }
 
-        if (mFadeWhenPlaying) {
-            host?.setControlsOverlayAutoHideEnabled(isPlaying)
+        if (fadeWhenPlaying) {
+            host?.updateControlsOverlayAutoHideEnabled(isPlaying)
         }
 
-        val playPauseAction = mPlayPauseAction
+        val playPauseAction = playPauseActionValue
         if (playPauseAction != null) {
             val index = if (!isPlaying) {
                 PlaybackControlsRow.PlayPauseAction.INDEX_PLAY
@@ -277,64 +265,60 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
             }
             if (playPauseAction.index != index) {
                 playPauseAction.index = index
-                notifyItemChanged(
-                    getControlsRow().primaryActionsAdapter!!,
-                    playPauseAction
-                )
             }
         }
     }
 
-    private val mPlaybackSeekUiClient: SeekUiClient = SeekUiClient()
+    private val playbackSeekUiClient: SeekUiClient = SeekUiClient()
 
     inner class SeekUiClient : PlaybackSeekUi.Client() {
-        private var mPausedBeforeSeek = false
-        private var mPositionBeforeSeek = 0L
-        internal var mIsSeek = false
-        private val mPlayerData: PlayerData = PlayerDataEntryPoint.from(context)
+        private var pausedBeforeSeek = false
+        private var positionBeforeSeek = 0L
+        internal var isSeek = false
+        private val playerData: PlayerData = PlayerDataEntryPoint.from(context)
 
         // The bridge PlaybackHostFragment forces: the interface asks for a provider, the
         // storyboard preview is the Compose transport's now, so there is none.
-        override fun getPlaybackSeekDataProvider(): PlaybackSeekDataProvider? = null
+        override val playbackSeekDataProvider: PlaybackSeekDataProvider? get() = null
 
-        override fun isSeekEnabled(): Boolean = mSeekEnabled
+        override fun isSeekEnabled(): Boolean = seekEnabledValue
 
         override fun onSeekStarted() {
-            mIsSeek = true
+            isSeek = true
             // The decoder steps through the seeks faster while the gesture lasts (see ScrubbingMode)
-            val playerAdapter = mPlayerAdapter
+            val playerAdapter = playerAdapterValue
             if (playerAdapter is Media3PlayerAdapter) {
-                playerAdapter.setScrubbingEnabled(true)
+                playerAdapter.updateScrubbingEnabled(true)
             }
-            mPausedBeforeSeek = !isPlaying()
-            mPlayerAdapter.setProgressUpdatingEnabled(true)
+            pausedBeforeSeek = !isPlaying()
+            playerAdapterValue.updateProgressUpdatingEnabled(true)
             // The seek itself moves the player: the original position is kept to restore it on cancel.
             // MOD: the glue's position (a stepped frame may be ahead of the player's)
-            mPositionBeforeSeek = getCurrentPosition()
-            if (!mPlayerData.isSeekConfirmPlayEnabled) {
+            positionBeforeSeek = currentPosition
+            if (!playerData.isSeekConfirmPlayEnabled) {
                 pause()
             }
         }
 
         override fun onSeekPositionChanged(pos: Long) {
             seekTo(pos)
-            mControlsRow?.currentPosition = pos
+            controlsRowValue?.currentPosition = pos
         }
 
         override fun onSeekFinished(cancelled: Boolean) {
             // Before the seek or the resume below: normal playback from now on
-            val playerAdapter = mPlayerAdapter
+            val playerAdapter = playerAdapterValue
             if (playerAdapter is Media3PlayerAdapter) {
-                playerAdapter.setScrubbingEnabled(false)
+                playerAdapter.updateScrubbingEnabled(false)
             }
-            if (cancelled && mPositionBeforeSeek >= 0) {
-                seekTo(mPositionBeforeSeek)
+            if (cancelled && positionBeforeSeek >= 0) {
+                seekTo(positionBeforeSeek)
             }
-            mIsSeek = false
-            if (!mPausedBeforeSeek) {
+            isSeek = false
+            if (!pausedBeforeSeek) {
                 play()
             } else {
-                mPlayerAdapter.setProgressUpdatingEnabled(false)
+                playerAdapterValue.updateProgressUpdatingEnabled(false)
                 // we neeed update UI since PlaybackControlRow still saves previous position.
                 onUpdateProgress()
             }
@@ -346,19 +330,19 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
      *
      * @param seekEnabled True to enable seek, false otherwise
      */
-    fun setSeekEnabled(seekEnabled: Boolean) {
-        mSeekEnabled = seekEnabled
+    fun updateSeekEnabled(seekEnabled: Boolean) {
+        seekEnabledValue = seekEnabled
     }
 
     /**
      * @return True if seek is enabled, false otherwise.
      */
-    fun isSeekEnabled(): Boolean = mSeekEnabled
+    fun isSeekEnabled(): Boolean = seekEnabledValue
 
     /**
      * MOD: Check seek state to prevent UI auto hide
      */
-    fun isSeeking(): Boolean = mPlaybackSeekUiClient.mIsSeek
+    fun isSeeking(): Boolean = playbackSeekUiClient.isSeek
 
     private companion object {
         private const val TAG = "PlaybackTransportGlue"
@@ -367,6 +351,15 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
         private const val MSG_UPDATE_PLAYBACK_STATE = 100
         private const val UPDATE_PLAYBACK_STATE_DELAY_MS = 2000
 
-        private val sHandler: Handler = UpdatePlaybackStateHandler()
+        private val handler: Handler = Handler.createAsync(
+            Looper.getMainLooper(),
+            Handler.Callback { msg ->
+                if (msg.what == MSG_UPDATE_PLAYBACK_STATE) {
+                    val glue = (msg.obj as WeakReference<PlaybackTransportControlGlue<*>>).get()
+                    glue?.onUpdatePlaybackState()
+                }
+                true
+            }
+        )
     }
 }

@@ -109,7 +109,7 @@ class ChannelGroupIdsTest {
 
     private fun create(title: String): ItemGroup = ChannelGroupServiceImpl.createChannelGroup(title, null, emptyList())
 
-    private fun groups(): List<ItemGroup> = ChannelGroupServiceImpl.getChannelGroups()
+    private fun groups(): List<ItemGroup> = ChannelGroupServiceImpl.channelGroups
 
     private fun group(id: String, title: String, vararg channelIds: String): ItemGroup = ItemGroupImpl(id, title, null, channelIds.map { ItemImpl(channelId = it) }.toMutableList<ItemGroup.Item>(), onChange = {})
 

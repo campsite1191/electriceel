@@ -80,7 +80,7 @@ class OldVideoFilter {
 
             val count = Integer.parseInt(match.groupValues[1])
 
-            return when (match.groups[2]!!.value.lowercase(Locale.ROOT)) {
+            return when (requireNotNull(match.groups[2]).value.lowercase(Locale.ROOT)) {
                 "day" -> count
                 "week" -> count * DAYS_IN_WEEK
                 "month" -> count * DAYS_IN_MONTH

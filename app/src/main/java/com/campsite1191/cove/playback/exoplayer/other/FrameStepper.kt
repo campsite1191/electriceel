@@ -1,5 +1,4 @@
 package com.campsite1191.cove.playback.exoplayer.other
-
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -11,16 +10,17 @@ import androidx.media3.exoplayer.SeekParameters
 import com.campsite1191.cove.playback.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer
 import kotlin.math.max
 
+
 /**
  * Steps a paused video forward one frame at a time, by an exact seek to the next frame's time
  * (Media3 has no renderer frame-step message: each step decodes from the previous keyframe).
  * The player's clock moves with the step, so no sync is needed after.
  */
 class FrameStepper(private val listener: Listener) {
-    private val handler = Handler(Looper.getMainLooper())
+    private val handler = Handler.createAsync(Looper.getMainLooper())
     private val period = Timeline.Period()
-    private val waitForStep = Runnable { waitForStep() }
-    private val sync = Runnable { sync() }
+    private val waitForStep: Runnable = { waitForStep() }
+    private val sync: Runnable = { sync() }
     private var player: ExoPlayer? = null
     private var renderer: DebugInfoMediaCodecVideoRenderer? = null
     private var lastRequest = 0
@@ -36,7 +36,7 @@ class FrameStepper(private val listener: Listener) {
         fun onFramePositionChanged(positionMs: Long)
     }
 
-    fun setPlayer(player: ExoPlayer?, renderer: DebugInfoMediaCodecVideoRenderer?) {
+    fun updatePlayer(player: ExoPlayer?, renderer: DebugInfoMediaCodecVideoRenderer?) {
         reset()
         this.player = player
         this.renderer = renderer
@@ -48,7 +48,7 @@ class FrameStepper(private val listener: Listener) {
     fun stepForward() {
         val player = player ?: return
         val renderer = renderer ?: return
-        val frameRate = renderer.getStreamFrameRate()
+        val frameRate = renderer.streamFrameRate
 
         if (frameRate <= 0 ||
             (player.playbackState != Player.STATE_READY && player.playbackState != Player.STATE_BUFFERING)
@@ -80,7 +80,7 @@ class FrameStepper(private val listener: Listener) {
     /**
      * Position of the frame on screen while stepping has moved it past the player's own position, otherwise -1.
      */
-    fun getPositionMs(): Long {
+    val positionMsValue: Long get() {
         val positionUs = windowPositionUs
 
         return if (positionUs != C.TIME_UNSET) positionUs / 1_000 else -1
@@ -121,7 +121,7 @@ class FrameStepper(private val listener: Listener) {
 
         if (collectSteppedFrame()) {
             lastProgressTimeMs = SystemClock.uptimeMillis()
-            listener.onFramePositionChanged(getPositionMs())
+            listener.onFramePositionChanged(positionMsValue)
         }
 
         // Done once the seek landed on the stepped frame and it was collected
@@ -138,7 +138,7 @@ class FrameStepper(private val listener: Listener) {
         }
 
         if (framePresentationTimeUs != C.TIME_UNSET) {
-            if (getPositionMs() - player.currentPosition >= MAX_UNSYNCED_MS) {
+            if (positionMsValue - player.currentPosition >= MAX_UNSYNCED_MS) {
                 sync()
             } else {
                 handler.removeCallbacks(sync)
@@ -162,7 +162,7 @@ class FrameStepper(private val listener: Listener) {
             return false
         }
 
-        if (getPositionMs() < 0 || player.currentPosition < getPositionMs()) {
+        if (positionMsValue < 0 || player.currentPosition < positionMsValue) {
             return false
         }
 

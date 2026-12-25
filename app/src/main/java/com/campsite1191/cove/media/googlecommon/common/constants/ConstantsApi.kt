@@ -8,5 +8,5 @@ import retrofit2.http.GET
 @WithJson
 internal interface ConstantsApi {
     @GET("https://github.com/yuliskov/SmartTube/releases/download/latest/constants.json")
-    fun getConstants(): Call<ConstantsResult?>
+    fun constants(): Call<ConstantsResult?>
 }

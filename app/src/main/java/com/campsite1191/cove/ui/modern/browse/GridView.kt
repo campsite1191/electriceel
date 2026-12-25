@@ -31,7 +31,6 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.core.view.isNotEmpty
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.campsite1191.cove.R
@@ -118,7 +117,7 @@ class GridView(
             Tiles.size(context, R.dimen.tile_width_row),
             Tiles.size(context, R.dimen.tile_thumb_height_row)
         )
-        adapter.setOnFiltered { publish() }
+        adapter.updateOnFiltered { publish() }
         val composeView = ComposeView(context)
         composeView.setContent { CoveTheme { GridContent(this) } }
         addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -132,19 +131,19 @@ class GridView(
         tileHeightPx = thumbHeight
     }
 
-    override fun getView(): View = this
+    override val view: View get() = this
 
     /**
      * Explains the section above its tiles (e.g. Blocked AI Channels), as the classic grid does.
      */
-    fun setMessage(message: String?) {
+    fun updateMessage(message: String?) {
         this.messageText = message
     }
 
     /**
      * Vertical tiles, more columns.
      */
-    fun setShorts(shorts: Boolean) {
+    fun updateShorts(shorts: Boolean) {
         if (!shorts) {
             return
         }
@@ -155,19 +154,19 @@ class GridView(
     /**
      * Width of the columns (tiles and the gaps between them).
      */
-    fun getColumnsWidth(): Int = columns * tileWidthPx + (columns - 1) * gapPx
+    val columnsWidth: Int get() = columns * tileWidthPx + (columns - 1) * gapPx
 
     /**
      * Start of the first column. Call before the first update.
      */
-    fun setContentLeft(contentLeft: Int) {
+    fun updateContentLeft(contentLeft: Int) {
         contentStartPx = contentLeft
     }
 
     /**
      * A replace keeps the old tiles, dimmed, until the new ones arrive (see onLoadFinished).
      */
-    fun setSoftReplace(soft: Boolean) {
+    fun updateSoftReplace(soft: Boolean) {
         softReplace = soft
     }
 
@@ -259,9 +258,9 @@ class GridView(
 
     override fun isEmpty(): Boolean = adapter.size() == 0
 
-    override fun getPosition(): Int = selectedIndex
+    override val positionValue: Int get() = selectedIndex
 
-    override fun setPosition(index: Int) {
+    override fun updatePosition(index: Int) {
         pendingPosition = index
         pendingItem = null
         restorePosition()

@@ -13,19 +13,19 @@ class PlaylistInfoItem {
         private const val CONTAINS_SELECTED_ALL = "ALL"
     }
 
-    private var mPlaylistId: String? = null
+    private var playlistIdValue: String? = null
 
-    private var mTitle: String? = null
+    private var titleValue: String? = null
 
-    private var mContainsSelected: String? = null
+    private var containsSelectedValue: String? = null
 
-    fun getPlaylistId(): String? = mPlaylistId
+    val playlistIdProp: String? get() = playlistIdValue
 
-    fun getTitle(): String? = mTitle
+    val titleProp: String? get() = titleValue
 
-    fun getContainsSelected(): String? = mContainsSelected
+    val containsSelected: String? get() = containsSelectedValue
 
-    fun isSelected(): Boolean = CONTAINS_SELECTED_ALL == mContainsSelected
+    fun isSelected(): Boolean = CONTAINS_SELECTED_ALL == containsSelectedValue
 
     @Serializable
     internal data class JsonWire(
@@ -50,10 +50,10 @@ class PlaylistInfoItem {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.playlistId }.firstOrNull()
-        value0?.let { mPlaylistId = it }
+        value0?.let { playlistIdValue = it }
         val value1 = listOf(wire).mapNotNull { it?.title }.mapNotNull { it?.simpleText }.firstOrNull()
-        value1?.let { mTitle = it }
+        value1?.let { titleValue = it }
         val value2 = listOf(wire).mapNotNull { it?.containsSelectedVideos }.firstOrNull()
-        value2?.let { mContainsSelected = it }
+        value2?.let { containsSelectedValue = it }
     }
 }

@@ -1,5 +1,6 @@
 package com.campsite1191.cove.di
 
+import kotlin.concurrent.thread
 import android.content.Context
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import dagger.hilt.EntryPoint
@@ -7,6 +8,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * Reaches the app-wide preferences from the places Hilt can't inject into: the media models (VideoGroup, Video), the static
@@ -23,8 +26,9 @@ interface GlobalPreferencesEntryPoint {
 
     companion object {
         @Volatile
-        private var sContext: Context? = null
-        private val sOnInit = CopyOnWriteArrayList<Runnable?>()
+        private var contextValue: Context? = null
+        private val onInit = CopyOnWriteArrayList<Runnable?>()
+        private val onInitLock = ReentrantLock()
 
         fun from(context: Context?): GlobalPreferences {
             val appContext = checkNotNull(context) { "No context" }.applicationContext
@@ -32,20 +36,20 @@ interface GlobalPreferencesEntryPoint {
                 appContext,
                 GlobalPreferencesEntryPoint::class.java
             ).globalPreferences()
-            setContext(appContext)
+            updateContext(appContext)
             return preferences
         }
 
-        private fun setContext(context: Context) {
-            synchronized(sOnInit) {
-                sContext = context
-                if (sOnInit.isEmpty()) {
+        private fun updateContext(context: Context) {
+            (onInitLock).withLock {
+                contextValue = context
+                if (onInit.isEmpty()) {
                     return
                 }
-                for (callback in sOnInit) {
-                    Thread(callback).start() // fix network on main thread exception
+                for (callback in onInit) {
+                    thread { callback?.run() } // fix network on main thread exception
                 }
-                sOnInit.clear()
+                onInit.clear()
             }
         }
 
@@ -53,29 +57,29 @@ interface GlobalPreferencesEntryPoint {
          * The app context once the graph is reached, null before. For the callers that only need a context to reach
          * another entry point and have none of their own.
          */
-        fun context(): Context? = sContext
+        fun context(): Context? = contextValue
 
-        fun isInitialized(): Boolean = sContext != null
+        fun isInitialized(): Boolean = contextValue != null
 
         /**
          * Simulates a start before the graph is reached, e.g. for the code that counts an unresolved host as a blocked one.
          */
         @androidx.annotation.VisibleForTesting
         fun clearContextForTesting() {
-            synchronized(sOnInit) {
-                sContext = null
+            (onInitLock).withLock {
+                contextValue = null
             }
         }
 
         /**
          * Runs the callback once the app context is available: the accounts it restores are needed before the app starts.
          */
-        fun setOnInit(callback: Runnable?) {
-            synchronized(sOnInit) {
-                if (sContext == null) {
-                    sOnInit.add(callback)
+        fun updateOnInit(callback: Runnable?) {
+            (onInitLock).withLock {
+                if (contextValue == null) {
+                    onInit.add(callback)
                 } else {
-                    Thread(callback).start() // fix network on main thread exception
+                    thread { callback?.run() } // fix network on main thread exception
                 }
             }
         }

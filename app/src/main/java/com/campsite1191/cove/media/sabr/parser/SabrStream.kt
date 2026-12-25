@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.sabr.parser
 
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import androidx.media3.datasource.HttpDataSource.HttpDataSourceException
 import androidx.media3.extractor.ExtractorInput
 import com.campsite1191.cove.media.sabr.parser.exceptions.BrokenPartError
@@ -164,7 +163,7 @@ class SabrStream(
         var result: SabrPart? = null
 
         try {
-            while (result == null && (multiResult == null || multiResult!!.isEmpty())) {
+            while (result == null && (multiResult == null || requireNotNull(multiResult).isEmpty())) {
                 val part = nextKnownUMPPart(extractorInput)
 
                 if (part == null) {
@@ -180,7 +179,7 @@ class SabrStream(
         } catch (e: BrokenResponseError) {
             // Where in the response it went wrong, told with the error: a first part is a response that isn't UMP, a later one a read
             // that went out of step
-            e.setPartTrail(getPartTrail())
+            e.updatePartTrail(partTrail)
 
             throw e
         }
@@ -190,23 +189,23 @@ class SabrStream(
             segmentSequenceNumber = result.sequenceNumber
         }
 
-        return result ?: if (multiResult != null && !multiResult!!.isEmpty()) multiResult!!.removeAt(0) else null
+        return result ?: if (multiResult != null && !requireNotNull(multiResult).isEmpty()) requireNotNull(multiResult).removeAt(0) else null
     }
 
     /**
      * Itag of the segment whose media is being read, -1 before the first one.
      */
-    fun getSegmentItag(): Int = segmentItag
+    val segmentItagValue: Int get() = segmentItag
 
     /**
      * Sequence number of the segment whose media is being read, -1 before the first one or for an init segment.
      */
-    fun getSegmentSequenceNumber(): Long = segmentSequenceNumber
+    val segmentSequenceNumberValue: Long get() = segmentSequenceNumber
 
     /**
      * The connection broke in the middle of a response, which ended early with the media it had.
      */
-    fun setResponseError(error: IOException) {
+    fun updateResponseError(error: IOException) {
         responseError = error
     }
 
@@ -250,15 +249,15 @@ class SabrStream(
      * A live stream's media headers have no duration: it's estimated from the target duration (see SabrProcessor#processMediaHeader).
      * Known from the format info before the first response, whose live metadata says it too.
      */
-    fun setLive(isLive: Boolean) {
-        processor.setLive(isLive)
+    fun updateLive(isLive: Boolean) {
+        processor.updateLive(isLive)
     }
 
     /**
      * Of the streams fetched again (see SabrManifest#refreshSession, #requestSessionRefresh): the requests from now on send it
      */
-    fun setPoToken(`poToken`: String?) {
-        processor.setPoToken(poToken)
+    fun updatePoToken(`poToken`: String?) {
+        processor.updatePoToken(poToken)
     }
 
     fun isLive(): Boolean = processor.isLive()
@@ -266,16 +265,16 @@ class SabrStream(
     /**
      * Of a live stream, the newest segment the server has (see LiveMetadata), -1 before it says
      */
-    fun getLiveHeadSequenceNumber(): Long = processor.getLiveHeadSequenceNumber()
+    val liveHeadSequenceNumber: Long get() = processor.liveHeadSequenceNumber
 
     fun reset(iTag: Int) {
         processor.reset(iTag)
     }
 
-    fun getFormatSelector(): FormatSelector = processor.getFormatSelector()
+    val formatSelectorValue: FormatSelector get() = processor.formatSelectorValue
 
-    fun setFormatSelector(formatSelector: FormatSelector) {
-        processor.setFormatSelector(formatSelector)
+    fun updateFormatSelector(formatSelector: FormatSelector) {
+        processor.updateFormatSelector(formatSelector)
     }
 
     fun getSegmentStartTimeMs(iTag: Int): Long = processor.getSegmentStartTimeMs(iTag)
@@ -289,26 +288,26 @@ class SabrStream(
      * Currently unused - the fixed constant in DefaultSabrChunkSource was consistently smaller
      * (safer) on tested content. Kept for future use.
      */
-    fun getEndOfStreamSeekToleranceMs(): Long = processor.getLiveSegmentTargetDurationSec() * 1_000L - processor.getLiveSegmentTargetDurationToleranceMs()
+    val endOfStreamSeekToleranceMs: Long get() = processor.liveSegmentTargetDurationSecValue * 1_000L - processor.liveSegmentTargetDurationToleranceMsValue
 
     fun hasSegmentStartTime(iTag: Int): Boolean = processor.hasSegmentStartTime(iTag)
 
     fun getSegmentDurationMs(iTag: Int): Long = processor.getSegmentDurationMs(iTag)
 
-    fun setInitRequest(isInitRequest: Boolean) {
+    fun updateInitRequest(isInitRequest: Boolean) {
         this.isInitRequest = isInitRequest
     }
 
     fun isInitRequest(): Boolean = isInitRequest
 
-    fun getBackoffTimeMs(): Int = processor.getBackoffTimeMs()
+    val backoffTimeMsValue: Int get() = processor.backoffTimeMsValue
 
     /**
      * The NextRequestPolicy parts read so far: compared with the count when a request was made, one came in its answer
      */
-    fun getNextRequestPolicyCount(): Int = nextRequestPolicyCount
+    val nextRequestPolicyCountValue: Int get() = nextRequestPolicyCount
 
-    fun getInitializedFormat(iTag: Int): MediaHeader? = processor.getInitializedFormats()[iTag]
+    fun getInitializedFormat(iTag: Int): MediaHeader? = processor.initializedFormatsValue[iTag]
 
     /**
      * See SabrProcessor#getResponseFirstHeader
@@ -507,7 +506,7 @@ class SabrStream(
         }
 
         val fromUrl = url
-        setUrl(redirectUrl)
+        updateUrl(redirectUrl)
         val listener = redirectListener
 
         if (listener != null) {
@@ -678,14 +677,14 @@ class SabrStream(
      * The parts of the response being read, the last PART_TRAIL_LENGTH of them oldest first, as "id:size", e.g. "35:12 20:1500": the
      * broken part is the last. Only itself for a response whose first part it was.
      */
-    fun getInitResponseParts(): String? = responseDiagnostics.getInitResponseParts()
+    val initResponsePartsValue: String? get() = responseDiagnostics.initResponsePartsValue
 
-    fun getPartTrail(): String = responseDiagnostics.getPartTrail()
+    val partTrail: String get() = responseDiagnostics.partTrail
 
-    fun getUrl(): String = url
+    val urlProp: String get() = url
 
-    fun setServerAbrStreamingUrl(url: String) {
-        setUrl(url)
+    fun updateServerAbrStreamingUrl(url: String) {
+        updateUrl(url)
     }
 
     /**
@@ -699,7 +698,7 @@ class SabrStream(
         return url != null && url.toHttpUrlOrNull()?.queryParameter("id") == this.url.toHttpUrlOrNull()?.queryParameter("id")
     }
 
-    private fun setUrl(url: String) {
+    private fun updateUrl(url: String) {
         Log.d(TAG, String.format("New URL: %s", url))
         val newQueryString = url.toHttpUrlOrNull()
         if (!acceptsUrl(url)) {
@@ -708,7 +707,7 @@ class SabrStream(
         }
         this.url = url
         if (newQueryString?.queryParameter("source") == "yt_live_broadcast") {
-            processor.setLive(true)
+            processor.updateLive(true)
         }
     }
 
@@ -757,21 +756,21 @@ class SabrStream(
         @Volatile
         private var backoffListener: BackoffListener? = null
 
-        fun setBackoffListener(listener: BackoffListener?) {
+        fun updateBackoffListener(listener: BackoffListener?) {
             backoffListener = listener
         }
 
         @Volatile
         private var protectionStatusListener: ProtectionStatusListener? = null
 
-        fun setProtectionStatusListener(listener: ProtectionStatusListener?) {
+        fun updateProtectionStatusListener(listener: ProtectionStatusListener?) {
             protectionStatusListener = listener
         }
 
         @Volatile
         private var redirectListener: RedirectListener? = null
 
-        fun setRedirectListener(listener: RedirectListener?) {
+        fun updateRedirectListener(listener: RedirectListener?) {
             redirectListener = listener
         }
 

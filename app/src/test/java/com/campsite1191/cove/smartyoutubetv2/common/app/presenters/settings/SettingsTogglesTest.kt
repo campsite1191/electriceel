@@ -52,7 +52,7 @@ class SettingsTogglesTest {
         val checkboxLists = setOf(app.getString(R.string.home_rows))
         val walk = Walk(app.getString(R.string.quick_toggle), hideCards, checkboxLists)
 
-        walk.cards(app, AppDataSourceManager.instance().getSettingItems(app), "", false)
+        walk.cards(app, AppDataSourceManager.instance.getSettingItems(app), "", false)
 
         assertTrue(walk.wrong.toString(), walk.wrong.isEmpty())
         // Each kind was looked at: the sweep can't pass on nothing found
@@ -76,7 +76,7 @@ class SettingsTogglesTest {
             assertTrue(list.title.toString(), list.type == OptionCategory.TYPE_CHECKBOX_LIST && !list.options.isNullOrEmpty())
 
             for (item in list.options!!) {
-                assertTrue("${list.title}: ${item.getTitle()}", item.isToggle())
+                assertTrue("${list.title}: ${item.titleProp}", item.isToggle())
             }
         }
     }
@@ -108,22 +108,22 @@ class SettingsTogglesTest {
                 val options = category.options ?: continue
 
                 for (item in options) {
-                    if (item.isMenu() && item.getPanel() != null && depth < MAX_MENU_DEPTH) {
-                        panel(item.getPanel()!!, "$path/${item.getTitle()}", isHide, depth + 1)
+                    if (item.isMenu() && item.panel != null && depth < MAX_MENU_DEPTH) {
+                        panel(item.panel!!, "$path/${item.titleProp}", isHide, depth + 1)
                     }
 
                     if (category.type != OptionCategory.TYPE_CHECKBOX_LIST || !isCheckable(item)) {
                         continue
                     }
 
-                    val where = "$path/${category.title}: ${item.getTitle()}"
+                    val where = "$path/${category.title}: ${item.titleProp}"
                     val isCheckboxList = isHide || checkboxLists.contains(category.title.toString())
 
                     if (item.isToggle()) {
                         switches++
 
                         // Only the quick toggles are switches among what to hide
-                        if (isCheckboxList && quickToggle != item.getTitle()?.toString()) {
+                        if (isCheckboxList && quickToggle != item.titleProp?.toString()) {
                             wrong.add("switch $where")
                         }
                     } else {
@@ -138,7 +138,7 @@ class SettingsTogglesTest {
         }
 
         companion object {
-            private fun isCheckable(item: OptionItem): Boolean = !item.isNote() && !item.isSeparator() && !item.isLabel() && !item.isMenu() && item.getRadio() == null
+            private fun isCheckable(item: OptionItem): Boolean = !item.isNote() && !item.isSeparator() && !item.isLabel() && !item.isMenu() && item.radio == null
         }
     }
 }

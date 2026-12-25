@@ -1,5 +1,6 @@
 package com.campsite1191.cove.util.cronet
 
+import kotlin.concurrent.thread
 import android.content.Context
 import android.util.Log
 import androidx.annotation.OptIn
@@ -8,8 +9,10 @@ import org.chromium.net.CronetEngine
 import org.chromium.net.DnsOptions
 import org.chromium.net.ExperimentalCronetEngine
 import org.chromium.net.impl.NativeCronetProvider
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
-object CronetManager {
+internal object CronetManager {
     private val TAG = CronetManager::class.java.simpleName
 
     /**
@@ -32,7 +35,7 @@ object CronetManager {
     /**
      * Of the engine's making: one thread makes it, the others wait for it (see warmUp)
      */
-    private val lock = Any()
+    private val lock = ReentrantLock()
 
     @Volatile
     private var engine: CronetEngine? = null
@@ -46,7 +49,7 @@ object CronetManager {
      * meanwhile waits for it, no longer than it took to make it itself.
      */
     fun warmUp(context: Context) {
-        synchronized(lock) {
+        (lock).withLock {
             if (engine != null || isWarmUpStarted) {
                 return
             }
@@ -56,23 +59,20 @@ object CronetManager {
 
         val appContext = context.applicationContext
 
-        Thread({
+        thread(name = "CronetWarmUp", isDaemon = true) {
             try {
                 getEngine(appContext)
             } catch (e: Throwable) {
                 // Made when it's asked for, as before: what fails there is told there
                 Log.e(TAG, "Can't make the engine ahead: " + e.message)
             }
-        }, "CronetWarmUp").apply {
-            isDaemon = true
-            start()
         }
     }
 
     fun getEngine(context: Context): CronetEngine? {
         engine?.let { return it }
 
-        return synchronized(lock) { makeEngine(context) }
+        return (lock).withLock { makeEngine(context) }
     }
 
     /**

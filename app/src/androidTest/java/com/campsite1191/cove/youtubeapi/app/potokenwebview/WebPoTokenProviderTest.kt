@@ -79,7 +79,7 @@ class WebPoTokenProviderTest {
     private fun assertPoTokenResponse() {
         val videoIdMusic = TestHelpers.VIDEO_ID_MUSIC_2
 
-        val mediaItemDetails: MediaItemFormatInfo = requireNotNull(YouTubeServiceManager.instance().getMediaItemService().getFormatInfo(videoIdMusic))
+        val mediaItemDetails: MediaItemFormatInfo = requireNotNull(YouTubeServiceManager.instance.mediaItemService.getFormatInfo(videoIdMusic))
 
         val url = requireNotNull(mediaItemDetails.adaptiveFormats)[0].url ?: mediaItemDetails.serverAbrStreamingUrl
 

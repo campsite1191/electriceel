@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.compose.ui.platform.ComposeView
-import androidx.core.view.isNotEmpty
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.preference.DialogPreference
@@ -90,7 +89,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
         messagesList.requestFocus() // hold focus even when there's no messages
         chatState.loadingMessage = receiver.loadingMessage
 
-        receiver.setCallback(object : CommentsReceiver.Callback {
+        receiver.updateCallback(object : CommentsReceiver.Callback {
             override fun onCommentGroup(commentGroup: CommentGroup?) {
                 val comments = commentGroup?.comments
                 if (commentGroup == null || comments == null) {
@@ -100,11 +99,11 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
 
                 for (commentItem in comments) {
                     if (ChatItemMessage.shouldSplit(commentItem)) {
-                        for (splitItem in ChatItemMessage.fromSplit(view.context, commentItem!!)) {
+                        for (splitItem in ChatItemMessage.fromSplit(view.context, requireNotNull(commentItem))) {
                             appendMessage(splitItem)
                         }
                     } else {
-                        appendMessage(ChatItemMessage.from(view.context, commentItem!!))
+                        appendMessage(ChatItemMessage.from(view.context, requireNotNull(commentItem)))
                     }
                 }
 
@@ -145,7 +144,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
             }
 
             override fun onSync(commentItem: CommentItem) {
-                syncMessage(ChatItemMessage.from(view.context, commentItem!!))
+                syncMessage(ChatItemMessage.from(view.context, requireNotNull(commentItem)))
             }
         })
 

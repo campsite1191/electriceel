@@ -37,7 +37,7 @@ class HeaderVideoGroupObjectAdapter : VideoGroupObjectAdapter() {
         allGroupsKept = null
     }
 
-    fun setHeader(header: Any?) {
+    fun applyHeader(header: Any?) {
         if (header == null && this.header != null) {
             notifyItemRangeRemoved(0, 1)
         }
@@ -45,7 +45,7 @@ class HeaderVideoGroupObjectAdapter : VideoGroupObjectAdapter() {
         this.header = header
     }
 
-    fun getHeader(): Any? = header
+    val headerProp: Any? get() = header
 
     /**
      * The header is bound again, e.g. the field that filters the channels shows a text set elsewhere
@@ -71,7 +71,7 @@ class HeaderVideoGroupObjectAdapter : VideoGroupObjectAdapter() {
         }
 
         val result = allItems?.filter { video ->
-            if (text!!.length > 1 || Helpers.isNumeric(text)) {
+            if (requireNotNull(text).length > 1 || Helpers.isNumeric(text)) {
                 Helpers.contains(video.displayTitle(), text)
             } else {
                 Helpers.startsWith(video.displayTitle(), text)
@@ -79,7 +79,7 @@ class HeaderVideoGroupObjectAdapter : VideoGroupObjectAdapter() {
         }?.toMutableList()
 
         // Move 'started with text' channels to the top
-        if (result != null && (text!!.length > 1 || Helpers.isNumeric(text))) {
+        if (result != null && (requireNotNull(text).length > 1 || Helpers.isNumeric(text))) {
             result.sortWith(
                 Comparator { o1, o2 ->
                     val title1 = o1.displayTitle()
@@ -88,7 +88,7 @@ class HeaderVideoGroupObjectAdapter : VideoGroupObjectAdapter() {
                     val starts2 = Helpers.startsWith(title2, text)
 
                     if (starts1 == starts2) {
-                        title1!!.compareTo(title2!!)
+                        requireNotNull(title1).compareTo(requireNotNull(title2))
                     } else if (starts1) {
                         -1
                     } else {

@@ -30,7 +30,7 @@ class DisplaySyncHelperTest {
     @Before
     fun setUp() {
         helper = DisplaySyncHelper(RuntimeEnvironment.getApplication())
-        helper.setDoubleRefreshRateEnabled(true)
+        helper.updateDoubleRefreshRateEnabled(true)
     }
 
     /**
@@ -54,7 +54,7 @@ class DisplaySyncHelperTest {
 
     @Test
     fun filmIsPlayedAtItsRateWithoutTheDoubleRate() {
-        helper.setDoubleRefreshRateEnabled(false)
+        helper.updateDoubleRefreshRateEnabled(false)
         val modes = listOf(MODE_60, MODE_59_94, MODE_48, MODE_47_952, MODE_24, MODE_23_976)
 
         assertSame(MODE_23_976, helper.findCloserMode(modes, 24_000f / 1_001f, null))
@@ -92,7 +92,7 @@ class DisplaySyncHelperTest {
      */
     @Test
     fun aSeamlessModeOfTheSameCadenceGoesFirst() {
-        helper.setDoubleRefreshRateEnabled(false)
+        helper.updateDoubleRefreshRateEnabled(false)
         val mode30 = mode(8, 30f)
         val isSeamless: (Mode) -> Boolean = { mode -> mode == MODE_60 }
 
@@ -123,7 +123,7 @@ class DisplaySyncHelperTest {
      */
     @Test
     fun aSeamlessModeOfAWorseCadenceDoesntGoFirst() {
-        helper.setDoubleRefreshRateEnabled(false)
+        helper.updateDoubleRefreshRateEnabled(false)
         val isSeamless: (Mode) -> Boolean = { mode -> mode == MODE_60 || mode == MODE_24 }
 
         assertSame(MODE_24, helper.findCloserMode(listOf(MODE_60, MODE_24), 24f, isSeamless))
@@ -142,7 +142,7 @@ class DisplaySyncHelperTest {
 
         assertSame(MODE_47_952, helper.findCloserMode(modes, 24f, null))
 
-        helper.setDoubleRefreshRateEnabled(false)
+        helper.updateDoubleRefreshRateEnabled(false)
 
         assertSame(MODE_23_976, helper.findCloserMode(modes, 24f, null))
         // Not for the 60 Hz the display is in, which shows the frames less evenly
@@ -180,7 +180,7 @@ class DisplaySyncHelperTest {
         assertSame(MODE_59_94, helper.findCloserMode(modes, 30f, null))
         assertSame(MODE_59_94, helper.findCloserMode(modes, 60f, null))
 
-        helper.setDoubleRefreshRateEnabled(false)
+        helper.updateDoubleRefreshRateEnabled(false)
 
         assertSame(MODE_59_94, helper.findCloserMode(modes, 30f, null))
         assertSame(MODE_59_94, helper.findCloserMode(modes, 60f, null))

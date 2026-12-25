@@ -8,17 +8,17 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = VideoInfoHls.JsonSerializer2::class)
 class VideoInfoHls {
-    private var mHlsManifestUrl: String? = null
+    private var hlsManifestUrlValue: String? = null
 
-    private var mStoryboardSpec: String? = null
+    private var storyboardSpecValue: String? = null
 
-    private var mDashManifestUrl: String? = null
+    private var dashManifestUrlValue: String? = null
 
-    fun getHlsManifestUrl(): String? = mHlsManifestUrl
+    val hlsManifestUrlProp: String? get() = hlsManifestUrlValue
 
-    fun getStoryboardSpec(): String? = mStoryboardSpec
+    val storyboardSpec: String? get() = storyboardSpecValue
 
-    fun getDashManifestUrl(): String? = mDashManifestUrl
+    val dashManifestUrlProp: String? get() = dashManifestUrlValue
 
     @Serializable
     internal data class JsonWire(
@@ -53,10 +53,10 @@ class VideoInfoHls {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.streamingData }.mapNotNull { it?.hlsManifestUrl }.firstOrNull()
-        value0?.let { mHlsManifestUrl = it }
+        value0?.let { hlsManifestUrlValue = it }
         val value1 = listOf(wire).mapNotNull { it?.storyboards }.mapNotNull { it?.playerStoryboardSpecRenderer }.mapNotNull { it?.spec }.firstOrNull()
-        value1?.let { mStoryboardSpec = it }
+        value1?.let { storyboardSpecValue = it }
         val value2 = listOf(wire).mapNotNull { it?.streamingData }.mapNotNull { it?.dashManifestUrl }.firstOrNull()
-        value2?.let { mDashManifestUrl = it }
+        value2?.let { dashManifestUrlValue = it }
     }
 }

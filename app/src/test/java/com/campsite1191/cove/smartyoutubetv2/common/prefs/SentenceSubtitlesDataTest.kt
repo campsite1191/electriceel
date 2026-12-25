@@ -26,36 +26,36 @@ class SentenceSubtitlesDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
     }
 
     @Test
     fun offByDefault() {
-        assertFalse(getData().isEnabled())
+        assertFalse(dataProp.isEnabled())
     }
 
     @Test
     fun valueSurvivesRestart() {
-        getData().applyEnabled(true)
-        getData().persistNow()
+        dataProp.applyEnabled(true)
+        dataProp.persistNow()
         ShadowLooper.shadowMainLooper().idle()
         restart()
 
-        assertTrue(getData().isEnabled())
+        assertTrue(dataProp.isEnabled())
     }
 
     @Test
     fun eachAccountHasItsOwnValue() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
 
         prefs.onAccountChanged(FIRST_ACCOUNT)
         data.applyEnabled(true)
@@ -76,8 +76,8 @@ class SentenceSubtitlesDataTest {
      */
     @Test
     fun listenersHearChangesAndAccountSwitches() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
         val changes = intArrayOf(0)
         val listener = OnDataChange { changes[0]++ }
         data.registerOnChange(listener)
@@ -91,7 +91,7 @@ class SentenceSubtitlesDataTest {
     }
 
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), SentenceSubtitlesData::class.java.simpleName)
+        TestAccounts.clearSaved(prefsValue, SentenceSubtitlesData::class.java.simpleName)
         restart()
     }
 
@@ -99,12 +99,12 @@ class SentenceSubtitlesDataTest {
      * Reads the saved values again: what the next start does
      */
     private fun restart() {
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): SentenceSubtitlesData = SentenceSubtitlesDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: SentenceSubtitlesData get() = SentenceSubtitlesDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private companion object {
         val FIRST_ACCOUNT: Account = TestAccounts.FIRST

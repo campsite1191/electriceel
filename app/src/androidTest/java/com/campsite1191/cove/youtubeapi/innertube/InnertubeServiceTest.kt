@@ -13,8 +13,8 @@ import com.campsite1191.cove.media.youtubeapi.innertube.impl.MediaItemFormatInfo
 import com.campsite1191.cove.media.youtubeapi.innertube.models.InnertubeContext
 import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult
 import com.campsite1191.cove.media.youtubeapi.innertube.models.SessionArgs
-import com.campsite1191.cove.media.youtubeapi.innertube.utils.getServerAbrStreamingUrl
-import com.campsite1191.cove.media.youtubeapi.innertube.utils.getVideoPlaybackUstreamerConfig
+import com.campsite1191.cove.media.youtubeapi.innertube.utils.serverAbrStreamingUrlProp
+import com.campsite1191.cove.media.youtubeapi.innertube.utils.videoPlaybackUstreamerConfigProp
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.traverseObj
 import com.campsite1191.cove.media.youtubeapi.innertube.ytcfg.YtCfgApi
 import com.campsite1191.cove.util.prefs.GlobalPreferences
@@ -81,14 +81,14 @@ class InnertubeServiceTest {
 
     @Test
     fun testGetPlayerId() {
-        val playerId = Player.getPlayerId()
+        val playerId = Player.playerId
 
         Assert.assertNotNull("playerId not null", playerId)
     }
 
     @Test
     fun testGetPlayerJs() {
-        val playerId = Player.getPlayerId()
+        val playerId = Player.playerId
         val playerUrl = Player.getPlayerUrl(playerId!!)
 
         val js = Player.getPlayerJs(playerUrl)
@@ -102,8 +102,8 @@ class InnertubeServiceTest {
         val playerResult = getPlayerResult(session!!)
 
         Assert.assertNotNull("Player result not null", playerResult!!)
-        Assert.assertNotNull("Player has server abr url", playerResult.getServerAbrStreamingUrl())
-        Assert.assertNotNull("Player has server streaming config", playerResult.getVideoPlaybackUstreamerConfig())
+        Assert.assertNotNull("Player has server abr url", playerResult.serverAbrStreamingUrlProp)
+        Assert.assertNotNull("Player has server streaming config", playerResult.videoPlaybackUstreamerConfigProp)
     }
 
     @Test

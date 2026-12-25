@@ -9,37 +9,39 @@ import com.campsite1191.cove.media.youtubeapi.track.TrackingService
 import retrofit2.Call
 
 class FeedbackService private constructor() {
-    private val mFeedbackApi: FeedbackApi = RetrofitHelper.create(FeedbackApi::class.java)
+    private val feedbackApi: FeedbackApi = RetrofitHelper.create(FeedbackApi::class.java)
 
     fun markAsNotInterested(feedbackToken: String?) {
         val wrapper: Call<FeedbackResponse> =
-            mFeedbackApi.setNotInterested(FeedbackApiHelper.getNotInterestedQuery(feedbackToken))
+            feedbackApi.setNotInterested(FeedbackApiHelper.getNotInterestedQuery(feedbackToken))
         RetrofitHelper.get(wrapper) // ignore result
 
-        TrackingService.instance().clearCache() // fix when a user removed video from history and then play it immediately
+        TrackingService.instance.clearCache() // fix when a user removed video from history and then play it immediately
     }
 
     fun getReasons(feedbackToken: String?): FeedbackReasons {
         val wrapper: Call<FeedbackResponse> =
-            mFeedbackApi.setNotInterested(FeedbackApiHelper.getNotInterestedQuery(feedbackToken))
+            feedbackApi.setNotInterested(FeedbackApiHelper.getNotInterestedQuery(feedbackToken))
         val feedbackResponse: FeedbackResponse? = RetrofitHelper.get(wrapper)
 
         return getFeedbackReasons(feedbackResponse)
     }
 
     companion object {
-        private var sInstance: FeedbackService? = null
+        private var singleton: FeedbackService? = null
 
-        fun instance(): FeedbackService {
-            if (sInstance == null) {
-                sInstance = FeedbackService()
-            }
+        val instance: FeedbackService
+            get() {
 
-            return sInstance!!
-        }
+                if (singleton == null) {
+                    singleton = FeedbackService()
+                }
+
+                return requireNotNull(singleton)
+                    }
 
         private fun getFeedbackReasons(feedbackResponse: FeedbackResponse?): FeedbackReasons {
-            val reasons = feedbackResponse?.getReasons()
+            val reasons = feedbackResponse?.reasonsProp
 
             if (feedbackResponse == null || reasons == null || reasons.isEmpty()) {
                 return emptyReasons()
@@ -48,7 +50,7 @@ class FeedbackService private constructor() {
             val feedbackItems: List<FeedbackItem> = getFeedbackItems(reasons)
 
             return object : FeedbackReasons {
-                override val title: String? get() = feedbackResponse.getTitle()
+                override val title: String? get() = feedbackResponse.titleProp
 
                 override val items: List<FeedbackItem>? get() = feedbackItems
             }
@@ -59,9 +61,9 @@ class FeedbackService private constructor() {
 
             for (reason in reasons) {
                 feedbackItems.add(object : FeedbackItem {
-                    override val title: String? get() = reason.getTitle()
+                    override val title: String? get() = reason.titleProp
 
-                    override val token: String? get() = reason.getToken()
+                    override val token: String? get() = reason.token
                 })
             }
 

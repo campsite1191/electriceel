@@ -17,11 +17,11 @@ class SabrCdnSelectorTest {
     fun startsWithOriginalUrlAndAdvancesOnceToTheFvipHost() {
         val selector = SabrCdnSelector(PRIMARY_URL)
 
-        assertEquals(PRIMARY_URL, selector.getCurrentUrl())
+        assertEquals(PRIMARY_URL, selector.currentUrl)
         assertTrue(selector.maybeAdvance(PRIMARY_URL))
-        assertEquals(FALLBACK_URL, selector.getCurrentUrl())
+        assertEquals(FALLBACK_URL, selector.currentUrl)
         assertFalse(selector.maybeAdvance(FALLBACK_URL))
-        assertEquals(FALLBACK_URL, selector.getCurrentUrl())
+        assertEquals(FALLBACK_URL, selector.currentUrl)
     }
 
     @Test
@@ -29,7 +29,7 @@ class SabrCdnSelectorTest {
         val selector = SabrCdnSelector(PRIMARY_URL)
 
         assertTrue(selector.maybeAdvance(PRIMARY_URL + "&rn=7"))
-        assertEquals(FALLBACK_URL, selector.getCurrentUrl())
+        assertEquals(FALLBACK_URL, selector.currentUrl)
     }
 
     @Test
@@ -38,7 +38,7 @@ class SabrCdnSelectorTest {
 
         assertTrue(selector.maybeAdvance(PRIMARY_URL))
         assertTrue(selector.maybeAdvance(PRIMARY_URL))
-        assertEquals(FALLBACK_URL, selector.getCurrentUrl())
+        assertEquals(FALLBACK_URL, selector.currentUrl)
     }
 
     @Test
@@ -50,9 +50,9 @@ class SabrCdnSelectorTest {
         val selector = SabrCdnSelector(primary)
 
         assertTrue(selector.maybeAdvance(primary))
-        assertEquals(fallback, selector.getCurrentUrl())
+        assertEquals(fallback, selector.currentUrl)
         assertFalse(selector.maybeAdvance(fallback))
-        assertEquals(fallback, selector.getCurrentUrl())
+        assertEquals(fallback, selector.currentUrl)
     }
 
     @Test
@@ -62,7 +62,7 @@ class SabrCdnSelectorTest {
         val selector = SabrCdnSelector(url)
 
         assertFalse(selector.maybeAdvance(url))
-        assertEquals(url, selector.getCurrentUrl())
+        assertEquals(url, selector.currentUrl)
     }
 
     @Test
@@ -71,7 +71,7 @@ class SabrCdnSelectorTest {
         val selector = SabrCdnSelector(url)
 
         assertFalse(selector.maybeAdvance(url))
-        assertEquals(url, selector.getCurrentUrl())
+        assertEquals(url, selector.currentUrl)
     }
 
     @Test
@@ -81,7 +81,7 @@ class SabrCdnSelectorTest {
         val selector = SabrCdnSelector(url)
 
         assertFalse(selector.maybeAdvance(url))
-        assertEquals(url, selector.getCurrentUrl())
+        assertEquals(url, selector.currentUrl)
     }
 
     @Test
@@ -89,7 +89,7 @@ class SabrCdnSelectorTest {
         val selector = SabrCdnSelector(PRIMARY_URL)
 
         assertFalse(selector.maybeAdvance("https://redirect.googlevideo.com/videoplayback"))
-        assertEquals(PRIMARY_URL, selector.getCurrentUrl())
+        assertEquals(PRIMARY_URL, selector.currentUrl)
     }
 
     @Test
@@ -98,7 +98,7 @@ class SabrCdnSelectorTest {
         val selector = SabrCdnSelector(malformedUrl)
 
         assertFalse(selector.maybeAdvance(PRIMARY_URL))
-        assertEquals(malformedUrl, selector.getCurrentUrl())
+        assertEquals(malformedUrl, selector.currentUrl)
     }
 
     @Test
@@ -109,14 +109,14 @@ class SabrCdnSelectorTest {
         // e.g. the engine was restarted: a new manifest is built from the same player response
         val second = SabrCdnSelector(PRIMARY_URL)
 
-        assertEquals(FALLBACK_URL, second.getCurrentUrl())
+        assertEquals(FALLBACK_URL, second.currentUrl)
     }
 
     @Test
     fun newSelectorSkipsANetworkTheDashRequestsMarkedFailed() {
         GoogleVideoHosts.markNetworkFailed("https://rr5---sn-primary.googlevideo.com/videoplayback?itag=137")
 
-        assertEquals(FALLBACK_URL, SabrCdnSelector(PRIMARY_URL).getCurrentUrl())
+        assertEquals(FALLBACK_URL, SabrCdnSelector(PRIMARY_URL).currentUrl)
     }
 
     /**
@@ -130,7 +130,7 @@ class SabrCdnSelectorTest {
 
         val second = SabrCdnSelector(PRIMARY_URL)
 
-        assertEquals(PRIMARY_URL, second.getCurrentUrl())
+        assertEquals(PRIMARY_URL, second.currentUrl)
         assertFalse(GoogleVideoHosts.isNetworkFailed(PRIMARY_URL))
     }
 
@@ -143,7 +143,7 @@ class SabrCdnSelectorTest {
 
         assertFalse(GoogleVideoHosts.isNetworkFailed(PRIMARY_URL))
         assertFalse(GoogleVideoHosts.isNetworkFailed(FALLBACK_URL))
-        assertEquals(PRIMARY_URL, SabrCdnSelector(PRIMARY_URL).getCurrentUrl())
+        assertEquals(PRIMARY_URL, SabrCdnSelector(PRIMARY_URL).currentUrl)
     }
 
     /**
@@ -158,7 +158,7 @@ class SabrCdnSelectorTest {
         assertFalse(first.maybeAdvance(FALLBACK_URL))
 
         assertTrue(GoogleVideoHosts.isNetworkFailed(FALLBACK_URL))
-        assertEquals(PRIMARY_URL, SabrCdnSelector(PRIMARY_URL).getCurrentUrl())
+        assertEquals(PRIMARY_URL, SabrCdnSelector(PRIMARY_URL).currentUrl)
     }
 
     @Test
@@ -169,7 +169,7 @@ class SabrCdnSelectorTest {
         val other = "https://rr3---sn-other.googlevideo.com/videoplayback?" +
             "mn=sn-other%2Csn-secondary&fvip=4&sig=signed"
 
-        assertEquals(other, SabrCdnSelector(other).getCurrentUrl())
+        assertEquals(other, SabrCdnSelector(other).currentUrl)
     }
 
     private companion object {

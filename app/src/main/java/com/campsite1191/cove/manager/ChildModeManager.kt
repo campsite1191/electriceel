@@ -28,33 +28,33 @@ import kotlinx.coroutines.flow.onCompletion
  */
 @Singleton
 class ChildModeManager @Inject constructor(
-    @ApplicationContext private val mContext: Context,
-    private val mMediaServiceManager: MediaServiceManager,
-    private val mGeneralData: GeneralData
+    @ApplicationContext private val context: Context,
+    private val mediaServiceManager: MediaServiceManager,
+    private val generalData: GeneralData
 ) {
-    private var mLoader: Loader = Loader {
-        YouTubeServiceManager.instance().getContentService().getSubscribedChannelIdsObserve()
+    private var loader: Loader = Loader {
+        YouTubeServiceManager.instance.contentService.subscribedChannelIdsObserve
     }
-    private var mAccountSource: AccountSource = AccountSource {
-        WatchLaterManager.getAccountKey(mMediaServiceManager.getSelectedAccount())
+    private var accountSource: AccountSource = AccountSource {
+        WatchLaterManager.getAccountKey(mediaServiceManager.selectedAccountValue)
     }
 
     @Volatile
-    private var mSnapshot: Snapshot? = null // null while no list is known
-    private var mCheckAction: Job? = null
+    private var snapshot: Snapshot? = null // null while no list is known
+    private var checkAction: Job? = null
 
     fun interface Loader {
         /**
          * @return the ids of the subscribed channels, an error when they can't be read
          */
-        fun getChannelIds(): Flow<List<String>>
+        fun channelIdsValue(): Flow<List<String>>
     }
 
     fun interface AccountSource {
         /**
          * @return the signed-in account or null
          */
-        fun getAccount(): String?
+        fun accountValue(): String?
     }
 
     /**
@@ -73,14 +73,14 @@ class ChildModeManager @Inject constructor(
      * A new check drops the one still waiting for the subscriptions.
      */
     fun checkChannel(context: Context?, channelId: String?, onAllowed: Runnable) {
-        Coroutines.disposeActions(mCheckAction)
+        Coroutines.disposeActions(checkAction)
 
         if (!isChecked(channelId)) {
             onAllowed.run()
             return
         }
 
-        val account = mAccountSource.getAccount()
+        val account = accountSource.accountValue()
         val snapshot = getSnapshot(account)
         val isKnown = snapshot != null && channelId != null && snapshot.channelIds.contains(channelId)
         val ageMs = if (snapshot != null) System.currentTimeMillis() - snapshot.loadedTimeMs else Long.MAX_VALUE
@@ -92,7 +92,7 @@ class ChildModeManager @Inject constructor(
 
         LoadingManager.showLoading(context, true)
 
-        mCheckAction = load(account)
+        checkAction = load(account)
             .onCompletion { LoadingManager.showLoading(context, false) }
             .subscribe(
                 { _ ->
@@ -105,10 +105,10 @@ class ChildModeManager @Inject constructor(
     }
 
     private fun isChecked(channelId: String?): Boolean = channelId != null && (channelId.startsWith(CHANNEL_ID_PREFIX) || channelId.startsWith(HANDLE_PREFIX)) &&
-        mGeneralData.isChildModeEnabled
+        generalData.isChildModeEnabled
 
     private fun contains(channelId: String?): Boolean {
-        val snapshot = getSnapshot(mAccountSource.getAccount())
+        val snapshot = getSnapshot(accountSource.accountValue())
 
         return snapshot != null && channelId != null && snapshot.channelIds.contains(channelId)
     }
@@ -117,7 +117,7 @@ class ChildModeManager @Inject constructor(
      * The known subscriptions of the account
      */
     private fun getSnapshot(account: String?): Snapshot? {
-        val snapshot = mSnapshot
+        val snapshot = snapshot
 
         return if (snapshot != null && Helpers.equals(snapshot.account, account)) snapshot else null
     }
@@ -125,11 +125,11 @@ class ChildModeManager @Inject constructor(
     /**
      * Completes with whether they were read. When they weren't, the ones known before stay.
      */
-    private fun load(account: String?): Flow<Boolean> = mLoader.getChannelIds()
+    private fun load(account: String?): Flow<Boolean> = loader.channelIdsValue()
         .map { channelIds ->
             // Another account was picked while it loaded
-            if (Helpers.equals(account, mAccountSource.getAccount())) {
-                mSnapshot = Snapshot(account, HashSet(channelIds).toSet(), System.currentTimeMillis())
+            if (Helpers.equals(account, accountSource.accountValue())) {
+                snapshot = Snapshot(account, HashSet(channelIds).toSet(), System.currentTimeMillis())
             }
 
             true
@@ -143,19 +143,19 @@ class ChildModeManager @Inject constructor(
      * Reads with the given ones from now on and forgets the subscriptions
      */
     fun resetForTesting(loader: Loader, accountSource: AccountSource) {
-        Coroutines.disposeActions(mCheckAction)
-        mLoader = loader
-        mAccountSource = accountSource
-        mSnapshot = null
+        Coroutines.disposeActions(checkAction)
+        this.loader = loader
+        this.accountSource = accountSource
+        snapshot = null
     }
 
     /**
      * Makes the subscriptions look read the given time ago
      */
-    fun setLoadedTimeForTesting(agoMs: Long) {
-        val snapshot = mSnapshot ?: return
+    fun updateLoadedTimeForTesting(agoMs: Long) {
+        val currentSnapshot = snapshot ?: return
 
-        mSnapshot = Snapshot(snapshot.account, snapshot.channelIds, System.currentTimeMillis() - agoMs)
+        snapshot = Snapshot(currentSnapshot.account, currentSnapshot.channelIds, System.currentTimeMillis() - agoMs)
     }
 
     companion object {

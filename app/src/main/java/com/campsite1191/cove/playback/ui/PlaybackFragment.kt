@@ -92,6 +92,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.InputStream
 import javax.inject.Inject
+import kotlin.properties.Delegates
 
 /**
  * Plays selected video, loads playlist and related videos, and delegates playback to
@@ -185,33 +186,36 @@ open class PlaybackFragment :
     private var playerAdapter: Media3PlayerAdapter? = null
     private var player: ExoPlayer? = null
 
-    @Inject
-    lateinit var playbackPresenter: PlaybackPresenter
+    @JvmField @Inject var playbackPresenterBacking: PlaybackPresenter? = null
+    val playbackPresenter: PlaybackPresenter get() = requireNotNull(playbackPresenterBacking)
 
-    @Inject
-    lateinit var appDialogPresenter: AppDialogPresenter
+    @JvmField @Inject var appDialogPresenterBacking: AppDialogPresenter? = null
+    val appDialogPresenter: AppDialogPresenter get() = requireNotNull(appDialogPresenterBacking)
 
-    @Inject
-    lateinit var mPlayerData: PlayerData
+    @JvmField @Inject var playerDataValueBacking: PlayerData? = null
+    val playerDataValue: PlayerData get() = requireNotNull(playerDataValueBacking)
 
-    @Inject
-    lateinit var generalData: GeneralData
+    @JvmField @Inject var generalDataBacking: GeneralData? = null
+    val generalData: GeneralData get() = requireNotNull(generalDataBacking)
 
-    @Inject
-    lateinit var mPlayerTweaksData: PlayerTweaksData
+    @JvmField @Inject var playerTweaksDataValueBacking: PlayerTweaksData? = null
+    val playerTweaksDataValue: PlayerTweaksData get() = requireNotNull(playerTweaksDataValueBacking)
 
-    @Inject
-    lateinit var playerClockData: PlayerClockData
+    @JvmField @Inject var playerClockDataBacking: PlayerClockData? = null
+    val playerClockData: PlayerClockData get() = requireNotNull(playerClockDataBacking)
 
-    private lateinit var exoPlayerController: ExoPlayerController
-    private lateinit var playerInitializer: PlayerFactory
+    private var exoPlayerControllerBacking: ExoPlayerController? = null
+    private var exoPlayerController: ExoPlayerController
+        get() = requireNotNull(exoPlayerControllerBacking)
+        set(value) { exoPlayerControllerBacking = value }
+    private var playerInitializer: PlayerFactory by Delegates.notNull()
     private var subtitleManager: SubtitleManager? = null
 
     /**
      * The player let go had shown subtitles (see showSubtitles): the one made after it shows them at once (see createPlayerObjects)
      */
     private var hadSubtitleManager = false
-    private lateinit var backgroundManager: UriBackgroundManager
+    private var backgroundManager: UriBackgroundManager by Delegates.notNull()
     private var isUIAnimationsEnabled = false
 
     /**
@@ -251,15 +255,15 @@ open class PlaybackFragment :
         }
 
         selectedVideoId = savedInstanceState?.getString(SELECTED_VIDEO_ID, null)
-        backgroundManager = getLeanbackActivity()!!.getBackgroundManager()
-        backgroundManager.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.player_background))
+        backgroundManager = requireNotNull(leanbackActivity).backgroundManagerValue
+        backgroundManager.updateBackgroundColor(ContextCompat.getColor(requireContext(), R.color.player_background))
         playerInitializer = PlayerFactory(requireContext())
 
         playbackPresenter.view = this
         exoPlayerController = ExoPlayerController(requireContext(), playbackPresenter)
 
         // Fix open previous video
-        if (playbackPresenter.getVideo() != null) {
+        if (playbackPresenter.videoProp != null) {
             selectedVideoId = null
         }
     }
@@ -276,22 +280,22 @@ open class PlaybackFragment :
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        val root = super.onCreateView(inflater, container, savedInstanceState)!!
+        val root = requireNotNull(super.onCreateView(inflater, container, savedInstanceState))
         // A new corner, at full alpha
         cornerClocksAlpha = -1f
 
         // We should use internal progress manager because it's used in many places like Exo engine etc.
         // ProgressBar.setRootView already called at this moment.
-        ProgressBarManager.setup(getProgressBarManager(), root as ViewGroup)
+        ProgressBarManager.setup(progressBarManagerValue, root as ViewGroup)
 
         endScreen = root.findViewById(R.id.end_screen)
-        endScreen!!.setFrameView(root.findViewById(R.id.surface_root))
-        endScreen!!.setListener { item -> playbackPresenter.onEndScreenItemClicked(item) }
+        requireNotNull(endScreen).updateFrameView(root.findViewById(R.id.surface_root))
+        requireNotNull(endScreen).updateListener { item -> playbackPresenter.onEndScreenItemClicked(item) }
 
         infoCard = root.findViewById(R.id.info_card)
-        infoCard!!.setFrameView(root.findViewById(R.id.surface_root))
-        infoCard!!.setCornerView(root.findViewById(R.id.player_overlay_wrapper))
-        infoCard!!.setListener { item -> playbackPresenter.onInfoCardClicked(item) }
+        requireNotNull(infoCard).updateFrameView(root.findViewById(R.id.surface_root))
+        requireNotNull(infoCard).updateCornerView(root.findViewById(R.id.player_overlay_wrapper))
+        requireNotNull(infoCard).updateListener { item -> playbackPresenter.onInfoCardClicked(item) }
 
         return root
     }
@@ -300,7 +304,7 @@ open class PlaybackFragment :
         super.onSaveInstanceState(outState)
 
         // Store position in case activity is crashed
-        outState.putString(SELECTED_VIDEO_ID, getVideo()?.videoId)
+        outState.putString(SELECTED_VIDEO_ID, videoProp?.videoId)
     }
 
     /**
@@ -308,13 +312,13 @@ open class PlaybackFragment :
      */
     protected fun updatePlayerBackground() {
         if (isOverlayShown()) {
-            setOverlayBackgroundResource(if (isSuggestionsShown()) getSuggestionsBackgroundResId() else getControlsBackgroundResId())
+            updateOverlayBackgroundResource(if (isSuggestionsShown()) suggestionsBackgroundResId else controlsBackgroundResId)
         }
     }
 
-    protected open fun getControlsBackgroundResId(): Int = R.drawable.player_background_controls
+    protected open val controlsBackgroundResId: Int get() = R.drawable.player_background_controls
 
-    protected open fun getSuggestionsBackgroundResId(): Int = R.drawable.player_background_suggestions
+    protected open val suggestionsBackgroundResId: Int get() = R.drawable.player_background_suggestions
 
     // NOTE: depending of SDK version Start/Stop may be called with delay (SDK_INT > 23) or not called at all (PIP/Dialogs)!
 
@@ -378,7 +382,7 @@ open class PlaybackFragment :
     }
 
     private fun applyTickle(event: MotionEvent) {
-        val view = getView()
+        val view = view
         if (view != null && !isOverlayShown()) {
             view.requestFocus() // fix mouse DPAD emulation on API 28+
         }
@@ -429,14 +433,14 @@ open class PlaybackFragment :
 
         val handled: Boolean
 
-        if (hasEndScreen && endScreen!!.isActive()) {
-            handled = endScreen!!.onActiveKeyDown(event)
-        } else if (hasInfoCard && infoCard!!.isActive()) {
-            handled = infoCard!!.onActiveKeyDown(event)
+        if (hasEndScreen && requireNotNull(endScreen).isActive()) {
+            handled = requireNotNull(endScreen).onActiveKeyDown(event)
+        } else if (hasInfoCard && requireNotNull(infoCard).isActive()) {
+            handled = requireNotNull(infoCard).onActiveKeyDown(event)
         } else {
             // The end screen's cards before a teaser: they're what's left of the video
             handled = keyCode == KeyEvent.KEYCODE_DPAD_UP && !isControlsOverlayVisible() && !isDpadUpRemapped() &&
-                ((hasEndScreen && endScreen!!.enter()) || (hasInfoCard && infoCard!!.enter()))
+                ((hasEndScreen && requireNotNull(endScreen).enter()) || (hasInfoCard && requireNotNull(infoCard).enter()))
         }
 
         if (handled) {
@@ -450,16 +454,16 @@ open class PlaybackFragment :
         val action = generalData.dpadUpDownAction
 
         return action == GeneralData.ACTION_SPEED_UP_DOWN || action == GeneralData.ACTION_VOLUME_UP_DOWN ||
-            getPlayerTweaksData().isQuickSkipVideosAltEnabled || isDpadUpNextChapter()
+            playerTweaksData.isQuickSkipVideosAltEnabled || isDpadUpNextChapter()
     }
 
     /**
      * Up skips to the next chapter: the player controller has it (see PlayerUIController#handleUpSkip)
      */
     protected open fun isDpadUpNextChapter(): Boolean {
-        val video = getVideo()
+        val video = videoProp
 
-        return getPlayerTweaksData().isQuickSkipChaptersEnabled && video != null && !video.belongsToShortsGroup()
+        return playerTweaksData.isQuickSkipChaptersEnabled && video != null && !video.belongsToShortsGroup()
     }
 
     /**
@@ -514,17 +518,17 @@ open class PlaybackFragment :
         playerGlue?.fastForward()
     }
 
-    protected open fun getPlayerRowIndex(): Int = 0
+    protected open val playerRowIndex: Int get() = 0
 
-    protected open fun setPlayerRowIndex(index: Int) {
+    protected open fun updatePlayerRowIndex(index: Int) {
     }
 
     /**
      * A suggestion got the focus: the background follows it (the classic rows and the Compose ones, see
      * ModernPlaybackFragment).
      */
-    protected fun setSuggestionBackground(item: Video) {
-        backgroundManager.setBackgroundFrom(item)
+    protected fun updateSuggestionBackground(item: Video) {
+        backgroundManager.updateBackgroundFrom(item)
     }
 
     override fun restartEngine() {
@@ -582,12 +586,12 @@ open class PlaybackFragment :
         playerAdapter?.release() // its listener and position ticker
         playerAdapter = null
         // pollution exo SegmentBase.SegmentTimelineElement 3 million allocation and grown after the player reinstantiation
-        setPlaybackRow(null)
-        setOnActionClickedListener(null)
-        setHostCallback(null)
-        setPlaybackSeekUiClient(null)
-        setPlaybackRowPresenter(null)
-        setOnKeyInterceptListener(null)
+        updatePlaybackRow(null)
+        updateOnActionClickedListener(null)
+        updateHostCallback(null)
+        updatePlaybackSeekUiClient(null)
+        updatePlaybackRowPresenter(null)
+        updateOnKeyInterceptListener(null)
         val mediaSessionCallback = mediaSessionCallback
         if (mediaSessionCallback != null) {
             // The session itself lives in the service (see PlaybackMediaSessionService): only the callback is this fragment's
@@ -596,9 +600,9 @@ open class PlaybackFragment :
         }
         val playerGlue = playerGlue
         if (playerGlue != null) {
-            (playerGlue.getPlaybackRowPresenter() as PlaybackTransportRowPresenter).setOnActionClickedListener(null)
+            (playerGlue.playbackRowPresenter as PlaybackTransportRowPresenter).updateOnActionClickedListener(null)
             playerGlue.getPlayerAdapter().onDetachedFromHost()
-            playerGlue.setHost(null)
+            playerGlue.updateHost(null)
             this.playerGlue = null
         }
         playerInitializer.release()
@@ -639,14 +643,14 @@ open class PlaybackFragment :
     private fun createPlayer() {
         // Use default or pass your bandwidthMeter here: bandwidthMeter = new DefaultBandwidthMeter.Builder(getContext()).build()
         val trackSelector: DefaultTrackSelector = RestoreTrackSelector(requireContext())
-        exoPlayerController.setTrackSelector(trackSelector)
+        exoPlayerController.updateTrackSelector(trackSelector)
 
         val renderersFactory = TvRenderersFactory(requireContext())
         val newPlayer = playerInitializer.createPlayer(requireContext(), renderersFactory, trackSelector)
         player = newPlayer
         // The video is decoded onto the SurfaceView (or TextureView) of the playback layout: Media3 follows its
         // holder's lifecycle itself (surface made, changed, destroyed)
-        val videoSurface = getSurfaceView()
+        val videoSurface = surfaceView
         if (videoSurface is SurfaceView) {
             newPlayer.setVideoSurfaceView(videoSurface)
         } else if (videoSurface is TextureView) {
@@ -658,10 +662,10 @@ open class PlaybackFragment :
             }
         })
 
-        exoPlayerController.setPlayer(newPlayer)
-        exoPlayerController.setVideoRenderer(renderersFactory.getVideoRenderer())
-        renderersFactory.getSentenceSubtitles().setPlayer(newPlayer)
-        exoPlayerController.setSentenceSubtitles(renderersFactory.getSentenceSubtitles())
+        exoPlayerController.updatePlayer(newPlayer)
+        exoPlayerController.updateVideoRenderer(renderersFactory.videoRendererProp)
+        renderersFactory.sentenceSubtitles.updatePlayer(newPlayer)
+        exoPlayerController.updateSentenceSubtitles(renderersFactory.sentenceSubtitles)
 
         onPlayerCreated(newPlayer)
     }
@@ -695,7 +699,7 @@ open class PlaybackFragment :
      * @return whether it was refused
      */
     private fun refuseRewind(positionMs: Long): Boolean {
-        if (!::exoPlayerController.isInitialized || !exoPlayerController.isRewindRefused(positionMs)) {
+        if (!(exoPlayerControllerBacking != null) || !exoPlayerController.isRewindRefused(positionMs)) {
             return false
         }
 
@@ -707,28 +711,28 @@ open class PlaybackFragment :
     private fun createPlayerGlue() {
         // Its callbacks come from the player's events, and only the position is ticked while playing (see Media3PlayerAdapter):
         // Media3's adapter polls every UPDATE_DELAY_MS for the whole playback.
-        val playerAdapter = Media3PlayerAdapter(player!!)
+        val playerAdapter = Media3PlayerAdapter(requireNotNull(player))
         this.playerAdapter = playerAdapter
         // Its plays, pauses and seeks are told and a rewind past a live stream's start refused by the glue itself (see
         // PlaybackBaseControlGlue): the adapter has no control dispatcher to tell them by.
 
         val playerActionListener: OnActionClickedListener = PlayerActionListener()
         playerGlue = onCreatePlayerGlue(requireContext(), playerAdapter, playerActionListener) // NOTE: possible context memory leak
-        playerGlue!!.setSeekRefuser { positionMs -> refuseRewind(positionMs) }
-        playerGlue!!.setHost(SurfacePlaybackFragmentGlueHost(this))
-        playerGlue!!.setSeekEnabled(true)
-        playerGlue!!.setControlsOverlayAutoHideEnabled(false) // don't show controls on some player events like play/pause/end
+        requireNotNull(playerGlue).updateSeekRefuser { positionMs -> refuseRewind(positionMs) }
+        requireNotNull(playerGlue).updateHost(SurfacePlaybackFragmentGlueHost(this))
+        requireNotNull(playerGlue).updateSeekEnabled(true)
+        requireNotNull(playerGlue).updateControlsOverlayAutoHideEnabled(false) // don't show controls on some player events like play/pause/end
         hideControlsOverlay(true) // fix player ui not synced correctly
 
-        isUIAnimationsEnabled = getPlayerTweaksData().isUIAnimationsEnabled
+        isUIAnimationsEnabled = playerTweaksData.isUIAnimationsEnabled
 
-        exoPlayerController.setPlayerView(playerGlue)
+        exoPlayerController.updatePlayerView(playerGlue)
     }
 
     protected open fun onCreatePlayerGlue(context: Context, playerAdapter: PlayerAdapter, actionListener: OnActionClickedListener): VideoPlayerGlue = VideoPlayerGlue(context, playerAdapter, actionListener)
 
     private fun createSubtitleManager() {
-        val view = getView() ?: return
+        val view = view ?: return
         val player = player ?: return
 
         if (subtitleManager == null) {
@@ -737,7 +741,7 @@ open class PlaybackFragment :
             // subs renderer: Media3 has no text component to add an output to, the player's cue events are forwarded instead
             player.addListener(object : Player.Listener {
                 override fun onCues(cueGroup: CueGroup) {
-                    subtitleManager!!.onCues(cueGroup)
+                    requireNotNull(subtitleManager).onCues(cueGroup)
                 }
             })
         }
@@ -746,11 +750,11 @@ open class PlaybackFragment :
     override fun onDestroyView() {
         super.onDestroyView()
 
-        cornerClocksUpdater?.setEnabled(false)
+        cornerClocksUpdater?.updateEnabled(false)
     }
 
     private fun initializeGlobalClock() {
-        val view = getView() ?: return
+        val view = view ?: return
 
         val clocks: ComposeView? = view.findViewById(R.id.player_corner_clocks)
 
@@ -760,18 +764,18 @@ open class PlaybackFragment :
 
         if (cornerClocksUpdater == null) {
             cornerClocksUpdater = CornerClocksUpdater(requireContext())
-            clocks.setCornerClocksContent(cornerClocksUpdater!!)
+            clocks.setCornerClocksContent(requireNotNull(cornerClocksUpdater))
         }
 
-        cornerClocksUpdater!!.showClock = isCornerClockEnabled()
+        requireNotNull(cornerClocksUpdater).showClock = isCornerClockEnabled()
         updateCornerClocksUpdater()
     }
 
     /** A skin can keep the corner clock on whatever the setting says (see ModernPlaybackFragment). */
-    protected open fun isCornerClockEnabled(): Boolean = getPlayerData().isGlobalClockEnabled
+    protected open fun isCornerClockEnabled(): Boolean = playerData.isGlobalClockEnabled
 
     /** A skin can keep the ending time on whatever the setting says (see ModernPlaybackFragment). */
-    protected open fun isCornerEndingTimeEnabled(): Boolean = getPlayerData().isGlobalEndingTimeEnabled
+    protected open fun isCornerEndingTimeEnabled(): Boolean = playerData.isGlobalEndingTimeEnabled
 
     private fun initializeGlobalEndingTime() {
         val cornerClocksUpdater = cornerClocksUpdater ?: return
@@ -783,7 +787,7 @@ open class PlaybackFragment :
     private fun updateCornerClocksUpdater() {
         val cornerClocksUpdater = cornerClocksUpdater
         if (cornerClocksUpdater != null) {
-            cornerClocksUpdater.setEnabled(cornerClocksUpdater.showClock || cornerClocksUpdater.showEnding)
+            cornerClocksUpdater.updateEnabled(cornerClocksUpdater.showClock || cornerClocksUpdater.showEnding)
         }
     }
 
@@ -810,7 +814,7 @@ open class PlaybackFragment :
      * InfoCardView), stays where it is.
      */
     private fun updateCornerClocks() {
-        val root = getView()
+        val root = view
         val corner: View? = root?.findViewById(R.id.player_overlay_wrapper)
 
         val context = getContext()
@@ -856,13 +860,13 @@ open class PlaybackFragment :
         }
     }
 
-    override fun setCornerClocksAutoHide(autoHide: Boolean) {
+    override fun updateCornerClocksAutoHide(autoHide: Boolean) {
         isCornerClocksAutoHide = autoHide
         updateCornerClocks()
     }
 
     private fun initializePixelRatio() {
-        setPixelRatio(getPlayerTweaksData().pixelRatio)
+        updatePixelRatio(playerTweaksData.pixelRatio)
     }
 
     private fun createMediaSession() {
@@ -872,7 +876,7 @@ open class PlaybackFragment :
 
         // NOTE: No way to disable only a notifications. We need to disable the media session instead: with no session, the
         // system shows none and routes no media keys to this player. Media3's session has no setActive to merely deactivate it.
-        if (getPlayerTweaksData().isPlaybackNotificationsDisabled) {
+        if (playerTweaksData.isPlaybackNotificationsDisabled) {
             return
         }
 
@@ -899,7 +903,7 @@ open class PlaybackFragment :
                     // Fix exoplayer pause when switching AFR. The code seems buggy.
                     // It's tied to activity state transitioning because window has different mode.
                     // NOTE: may be a problems with background playback or bluetooth button events
-                    if (System.currentTimeMillis() - getPlayerData().afrSwitchTimeMs < 5_000) {
+                    if (System.currentTimeMillis() - playerData.afrSwitchTimeMs < 5_000) {
                         return 0
                     }
                 }
@@ -938,8 +942,8 @@ open class PlaybackFragment :
         }
 
         mediaSessionCallback = callback
-        PlaybackMediaSessionService.setCallback(callback)
-        PlaybackMediaSessionService.setPlayer(player!!)
+        PlaybackMediaSessionService.updateCallback(callback)
+        PlaybackMediaSessionService.updatePlayer(requireNotNull(player))
 
         updateMediaSessionMetadata()
     }
@@ -949,9 +953,9 @@ open class PlaybackFragment :
      * PlayerMediaSourceFactory), which the session reads.
      */
     private fun updateMediaSessionMetadata() {
-        val video = getVideo()
+        val video = videoProp
 
-        if (!::exoPlayerController.isInitialized || player == null || video == null) {
+        if (!(exoPlayerControllerBacking != null) || player == null || video == null) {
             return
         }
 
@@ -965,7 +969,7 @@ open class PlaybackFragment :
             builder.setArtworkUri(android.net.Uri.parse(video.preferredImageUrl()))
         }
 
-        player!!.setPlaylistMetadata(builder.build())
+        requireNotNull(player).setPlaylistMetadata(builder.build())
     }
 
     /**
@@ -1037,15 +1041,15 @@ open class PlaybackFragment :
 
     // Begin Ui events
 
-    override fun setVideo(video: Video?) {
-        exoPlayerController.setVideo(video)
+    override fun updateVideo(video: Video?) {
+        exoPlayerController.updateVideo(video)
 
         val playerGlue = playerGlue
         if (playerGlue != null && video != null) {
             // Preserve player formatting. A title held (see #holdTitle) stays.
-            playerGlue.setTitle(heldTitle ?: getVideoTitle(video))
-            playerGlue.setSubtitle(if (video.secondTitleFull != null) createSubtitle(video) else "...")
-            playerGlue.setVideo(video)
+            playerGlue.updateTitle(heldTitle ?: getVideoTitle(video))
+            playerGlue.updateSubtitle(if (video.secondTitleFull != null) createSubtitle(video) else "...")
+            playerGlue.updateVideo(video)
         }
 
         updateMediaSessionMetadata()
@@ -1136,7 +1140,7 @@ open class PlaybackFragment :
                 segments.add(TextUtils.concat(metaIcon(R.drawable.ic_play_arrow), " ", bare.replace(Regex("(?i)[\\s\\u00A0]+views?$"), "")))
             } else if (CompactInfo.hasAge(bare)) {
                 // The date alone, as the full age: the channel and the other segments are left as they are
-                segments.add(CompactInfo.fullAge(bare)!!)
+                segments.add(requireNotNull(CompactInfo.fullAge(bare)))
             } else if (video.isVerified && isChannelSegment(bare, video)) {
                 segments.add(TextUtils.concat(bare, " ", metaIcon(R.drawable.ic_check_circle_filled)))
             } else {
@@ -1269,23 +1273,23 @@ open class PlaybackFragment :
         // NOP
     }
 
-    override fun setTitle(title: String?) {
-        playerGlue?.setTitle(title)
+    override fun updateTitle(title: String?) {
+        playerGlue?.updateTitle(title)
         updateMediaSessionMetadata()
     }
 
     override fun holdTitle(title: String?) {
         heldTitle = title
-        val video = getVideo()
+        val video = videoProp
 
         if (playerGlue == null) {
             return
         }
 
         if (title != null) {
-            playerGlue!!.setTitle(title)
+            requireNotNull(playerGlue).updateTitle(title)
         } else if (video != null) {
-            playerGlue!!.setTitle(getVideoTitle(video))
+            requireNotNull(playerGlue).updateTitle(getVideoTitle(video))
         }
     }
 
@@ -1298,28 +1302,28 @@ open class PlaybackFragment :
         }
 
         if (show) {
-            getProgressBarManager().show()
+            progressBarManagerValue.show()
         } else {
-            getProgressBarManager().hide()
+            progressBarManagerValue.hide()
         }
     }
 
-    override fun setSeekBarSegments(segments: List<SeekBarSegment>?) {
-        playerGlue?.setSeekBarSegments(segments)
+    override fun updateSeekBarSegments(segments: List<SeekBarSegment>?) {
+        playerGlue?.updateSeekBarSegments(segments)
     }
 
-    override fun setEndScreen(items: List<EndScreenItem>?) {
+    override fun updateEndScreen(items: List<EndScreenItem>?) {
         val endScreen = endScreen ?: return
 
         hasEndScreen = !items.isNullOrEmpty()
-        endScreen.setItems(items)
+        endScreen.updateItems(items)
         updateCards(isControlsOverlayVisible())
     }
 
-    override fun setInfoCard(item: InfoCardItem?) {
+    override fun updateInfoCard(item: InfoCardItem?) {
         val infoCard = infoCard ?: return
 
-        infoCard.setItem(item)
+        infoCard.updateItem(item)
         updateCards(isControlsOverlayVisible())
     }
 
@@ -1332,11 +1336,11 @@ open class PlaybackFragment :
         cornerClocksUpdater?.update()
     }
 
-    override fun setChatReceiver(chatReceiver: ChatReceiver?) {
-        val view = getView()
+    override fun updateChatReceiver(chatReceiver: ChatReceiver?) {
+        val view = view
         if (view != null) {
             val liveChat: LiveChatView = view.findViewById(R.id.live_chat)
-            liveChat.setChatReceiver(chatReceiver)
+            liveChat.updateChatReceiver(chatReceiver)
         }
     }
 
@@ -1348,15 +1352,15 @@ open class PlaybackFragment :
         exoPlayerController.openSabr(formatInfo)
     }
 
-    override fun refreshSabr(formatInfo: MediaItemFormatInfo): Boolean = ::exoPlayerController.isInitialized && exoPlayerController.refreshSabr(formatInfo)
+    override fun refreshSabr(formatInfo: MediaItemFormatInfo): Boolean = (exoPlayerControllerBacking != null) && exoPlayerController.refreshSabr(formatInfo)
 
     override fun openDash(formatInfo: MediaItemFormatInfo) {
         exoPlayerController.openDash(formatInfo)
     }
 
-    override fun setVideoFrameRateHint(hint: VideoFrameRateHint?) {
-        if (::exoPlayerController.isInitialized) {
-            exoPlayerController.setVideoFrameRateHint(hint)
+    override fun updateVideoFrameRateHint(hint: VideoFrameRateHint?) {
+        if ((exoPlayerControllerBacking != null)) {
+            exoPlayerController.updateVideoFrameRateHint(hint)
         }
     }
 
@@ -1384,24 +1388,24 @@ open class PlaybackFragment :
         exoPlayerController.openMerged(dashManifest, hlsPlaylistUrl)
     }
 
-    override fun getPositionMs(): Long = exoPlayerController.getPositionMs()
+    override val positionMsValue: Long get() = exoPlayerController.positionMsValue
 
-    override fun setPositionMs(positionMs: Long) {
-        exoPlayerController.setPositionMs(positionMs)
+    override fun updatePositionMs(positionMs: Long) {
+        exoPlayerController.updatePositionMs(positionMs)
     }
 
-    override fun setResumePositionMs(positionMs: Long) {
-        exoPlayerController.setResumePositionMs(positionMs)
+    override fun updateResumePositionMs(positionMs: Long) {
+        exoPlayerController.updateResumePositionMs(positionMs)
     }
 
-    override fun isRewindRefused(positionMs: Long): Boolean = ::exoPlayerController.isInitialized && exoPlayerController.isRewindRefused(positionMs)
+    override fun isRewindRefused(positionMs: Long): Boolean = (exoPlayerControllerBacking != null) && exoPlayerController.isRewindRefused(positionMs)
 
-    override fun getBufferedPositionMs(): Long = exoPlayerController.getBufferedPositionMs()
+    override val bufferedPositionMs: Long get() = exoPlayerController.bufferedPositionMs
 
-    override fun getDurationMs(): Long {
-        var durationMs = exoPlayerController.getDurationMs()
+    override val durationMsValue: Long get() {
+        var durationMs = exoPlayerController.durationMsValue
 
-        val liveDurationMs: Long = if (getVideo() != null) getVideo()!!.liveDurationMs else 0L
+        val liveDurationMs: Long = if (videoProp != null) requireNotNull(videoProp).liveDurationMs else 0L
 
         if (durationMs > Video.MAX_LIVE_DURATION_MS && liveDurationMs != 0L) {
             durationMs = liveDurationMs
@@ -1410,11 +1414,11 @@ open class PlaybackFragment :
         return durationMs
     }
 
-    override fun setPlayWhenReady(play: Boolean) {
-        exoPlayerController.setPlayWhenReady(play)
+    override fun updatePlayWhenReady(play: Boolean) {
+        exoPlayerController.updatePlayWhenReady(play)
     }
 
-    override fun getPlayWhenReady(): Boolean = exoPlayerController.getPlayWhenReady()
+    override val playWhenReady: Boolean get() = exoPlayerController.playWhenReady
 
     override fun nextFrame() {
         exoPlayerController.nextFrame()
@@ -1424,18 +1428,18 @@ open class PlaybackFragment :
 
     override fun isLoading(): Boolean = exoPlayerController.isLoading()
 
-    override fun getVideoFormats(): List<FormatItem> = exoPlayerController.getVideoFormats()
+    override val videoFormats: List<FormatItem> get() = exoPlayerController.videoFormats
 
     override fun hasHiddenHdrFormats(): Boolean = exoPlayerController.hasHiddenHdrFormats()
 
-    override fun getAudioFormats(): List<FormatItem> = exoPlayerController.getAudioFormats()
+    override val audioFormats: List<FormatItem> get() = exoPlayerController.audioFormats
 
-    override fun getSubtitleFormats(): List<FormatItem> = exoPlayerController.getSubtitleFormats()
+    override val subtitleFormats: List<FormatItem> get() = exoPlayerController.subtitleFormats
 
-    override fun setFormat(formatItem: FormatItem) {
+    override fun applyFormat(formatItem: FormatItem) {
         // No video track (audio only): its last frame doesn't stay on the screen
         if (formatItem.type == FormatItem.TYPE_VIDEO) {
-            setSurfaceVisible(!formatItem.isDefault)
+            updateSurfaceVisible(!formatItem.isDefault)
         }
 
         // Android 4.4 fix for format selection dialog (player destroyed when dialog is focused)
@@ -1443,7 +1447,7 @@ open class PlaybackFragment :
     }
 
     override fun selectVideoByPolicy() {
-        setSurfaceVisible(true)
+        updateSurfaceVisible(true)
         exoPlayerController.selectVideoByPolicy()
     }
 
@@ -1451,11 +1455,11 @@ open class PlaybackFragment :
         exoPlayerController.selectAudioByPolicy()
     }
 
-    override fun getVideoFormat(): FormatItem? = exoPlayerController.getVideoFormat()
+    override val videoFormatValue: FormatItem? get() = exoPlayerController.videoFormatValue
 
-    override fun getAudioFormat(): FormatItem? = exoPlayerController.getAudioFormat()
+    override val audioFormat: FormatItem? get() = exoPlayerController.audioFormat
 
-    override fun getSubtitleFormat(): FormatItem? = exoPlayerController.getSubtitleFormat()
+    override val subtitleFormat: FormatItem? get() = exoPlayerController.subtitleFormat
 
     override fun isEngineInitialized(): Boolean = player != null
 
@@ -1467,58 +1471,58 @@ open class PlaybackFragment :
 
     override fun containsMedia(): Boolean = exoPlayerController.containsMedia()
 
-    override fun getSpeed(): Float = exoPlayerController.getSpeed()
+    override val speedValue: Float get() = exoPlayerController.speedValue
 
-    override fun setSpeed(speed: Float) {
-        exoPlayerController.setSpeed(speed)
+    override fun updateSpeed(speed: Float) {
+        exoPlayerController.updateSpeed(speed)
         // NOTE: Real speed isn't changed immediately, so use supplied speed data
         setButtonState(com.campsite1191.cove.R.id.action_video_speed, if (speed != 1.0f) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }
 
-    override fun getPitch(): Float = exoPlayerController.getPitch()
+    override val pitchValue: Float get() = exoPlayerController.pitchValue
 
-    override fun setPitch(pitch: Float) {
-        exoPlayerController.setPitch(pitch)
+    override fun updatePitch(pitch: Float) {
+        exoPlayerController.updatePitch(pitch)
     }
 
-    override fun getVolume(): Float = exoPlayerController.getVolume()
+    override val volumeValue: Float get() = exoPlayerController.volumeValue
 
-    override fun setVolume(volume: Float) {
-        exoPlayerController.setVolume(volume)
+    override fun updateVolume(volume: Float) {
+        exoPlayerController.updateVolume(volume)
     }
 
-    override fun setMuteRanges(ranges: List<Range>?) {
-        exoPlayerController.setMuteRanges(ranges)
+    override fun updateMuteRanges(ranges: List<Range>?) {
+        exoPlayerController.updateMuteRanges(ranges)
     }
 
-    override fun setSecondSubtitles(subtitle: Subtitle?) {
-        exoPlayerController.setSecondSubtitles(subtitle)
+    override fun updateSecondSubtitles(subtitle: Subtitle?) {
+        exoPlayerController.updateSecondSubtitles(subtitle)
     }
 
-    override fun getResizeMode(): Int = getResize()
+    override fun resizeMode(): Int = resize
 
-    override fun setResizeMode(mode: Int) {
-        setResize(mode)
+    override fun updateResizeMode(mode: Int) {
+        updateResize(mode)
     }
 
-    override fun setZoomPercents(percents: Int) {
-        setZoom(percents)
+    override fun updateZoomPercents(percents: Int) {
+        updateZoom(percents)
     }
 
-    override fun setAspectRatio(ratio: Float) {
-        setAspect(ratio)
+    override fun updateAspectRatio(ratio: Float) {
+        updateAspect(ratio)
     }
 
-    override fun setRotationAngle(angle: Int) {
-        setRotation(angle)
+    override fun updateRotationAngle(angle: Int) {
+        updateRotation(angle)
     }
 
-    override fun setVideoFlipEnabled(enabled: Boolean) {
-        setFlipEnabled(enabled)
+    override fun updateVideoFlipEnabled(enabled: Boolean) {
+        updateFlipEnabled(enabled)
     }
 
-    override fun setVideoGravity(gravity: Int) {
-        setGravity(gravity)
+    override fun updateVideoGravity(gravity: Int) {
+        updateGravity(gravity)
     }
 
     // End Engine Events
@@ -1537,16 +1541,16 @@ open class PlaybackFragment :
         }
     }
 
-    override fun getVideo(): Video? {
-        if (!::exoPlayerController.isInitialized) {
+    override val videoProp: Video? get() {
+        if (!(exoPlayerControllerBacking != null)) {
             return null
         }
 
-        return exoPlayerController.getVideo()
+        return exoPlayerController.videoProp
     }
 
     override fun finish() {
-        val activity = getLeanbackActivity()
+        val activity = leanbackActivity
 
         if (activity != null) {
             activity.finish()
@@ -1557,7 +1561,7 @@ open class PlaybackFragment :
      * Force finish (PIP etc)
      */
     override fun finishReally() {
-        val activity = getLeanbackActivity()
+        val activity = leanbackActivity
 
         if (activity != null) {
             activity.finishReally()
@@ -1566,11 +1570,11 @@ open class PlaybackFragment :
 
     override fun isOverlayShown(): Boolean = isControlsOverlayVisible()
 
-    override fun isSuggestionsShown(): Boolean = isControlsOverlayVisible() && getPlayerRowIndex() != 0
+    override fun isSuggestionsShown(): Boolean = isControlsOverlayVisible() && playerRowIndex != 0
 
-    override fun isControlsShown(): Boolean = isControlsOverlayVisible() && getPlayerRowIndex() == 0
+    override fun isControlsShown(): Boolean = isControlsOverlayVisible() && playerRowIndex == 0
 
-    override fun isSeekUiShown(): Boolean = isControlsShown() && playerGlue != null && playerGlue!!.isSeekUiShown()
+    override fun isSeekUiShown(): Boolean = isControlsShown() && playerGlue != null && requireNotNull(playerGlue).isSeekUiShown()
 
     override fun showControlsOverlay(runAnimation: Boolean) {
         super.showControlsOverlay(isUIAnimationsEnabled)
@@ -1578,13 +1582,13 @@ open class PlaybackFragment :
         updateCornerClocks()
 
         // Do throttle. Called so many times. Rely on boxing because initial state is unknown.
-        if (isControlsShownPreviously != null && isControlsShownPreviously!!) {
+        if (isControlsShownPreviously != null && requireNotNull(isControlsShownPreviously)) {
             return
         }
 
         updatePlayerBackground()
 
-        playerGlue?.setControlsVisibility(true)
+        playerGlue?.updateControlsVisibility(true)
 
         playbackPresenter.onControlsShown(true)
 
@@ -1597,11 +1601,11 @@ open class PlaybackFragment :
         updateCornerClocks()
 
         // Do throttle. Called so many times. Rely on boxing because initial state is unknown.
-        if (isControlsShownPreviously != null && !isControlsShownPreviously!!) {
+        if (isControlsShownPreviously != null && !requireNotNull(isControlsShownPreviously)) {
             return
         }
 
-        playerGlue?.setControlsVisibility(false)
+        playerGlue?.updateControlsVisibility(false)
 
         playbackPresenter.onControlsShown(false)
 
@@ -1631,7 +1635,7 @@ open class PlaybackFragment :
         showOverlay(show)
 
         if (show && !isSuggestionsShown() && !isSuggestionsEmpty()) {
-            setPlayerRowIndex(1)
+            updatePlayerRowIndex(1)
         }
     }
 
@@ -1645,7 +1649,7 @@ open class PlaybackFragment :
 
         showOverlay(show)
 
-        setPlayerRowIndex(0)
+        updatePlayerRowIndex(0)
     }
 
     override fun getButtonState(buttonId: Int): Int {
@@ -1653,25 +1657,25 @@ open class PlaybackFragment :
             return -1
         }
 
-        return playerGlue!!.getButtonState(buttonId)
+        return requireNotNull(playerGlue).getButtonState(buttonId)
     }
 
     override fun setButtonState(buttonId: Int, buttonState: Int) {
         playerGlue?.setButtonState(buttonId, buttonState)
     }
 
-    override fun setChannelIcons(iconUrls: List<String>?) {
-        playerGlue?.setChannelIcons(iconUrls)
+    override fun updateChannelIcons(iconUrls: List<String>?) {
+        playerGlue?.updateChannelIcons(iconUrls)
     }
 
-    override fun setSeekPreviewTitle(title: String?) {
-        playerGlue?.setSeekPreviewTitle(title) // seeking ui
+    override fun applySeekPreviewTitle(title: String?) {
+        playerGlue?.applySeekPreviewTitle(title) // seeking ui
         // NOTE: setBody re-renders ui on change
         // mPlayerGlue.setBody(title); // full ui
     }
 
-    override fun setNextTitle(nextVideo: Video?) {
-        playerGlue?.setNextTitle(createNextTitle(nextVideo))
+    override fun updateNextTitle(nextVideo: Video?) {
+        playerGlue?.updateNextTitle(createNextTitle(nextVideo))
     }
 
     override fun showSubtitles(show: Boolean) {
@@ -1700,7 +1704,7 @@ open class PlaybackFragment :
     }
 
     override fun resetSuggestedPosition() {
-        setPlayerRowIndex(0)
+        updatePlayerRowIndex(0)
     }
 
     override fun clearSuggestions() {
@@ -1711,7 +1715,7 @@ open class PlaybackFragment :
 
     /* End PlayerController */
 
-    private fun getLeanbackActivity(): LeanbackActivity? = getActivity() as LeanbackActivity?
+    private val leanbackActivity: LeanbackActivity? get() = activity as LeanbackActivity?
 
     /**
      * Simply recreates exoplayer objects (silently) if prev track (current from this perspective) isn't empty<br></br>
@@ -1723,9 +1727,9 @@ open class PlaybackFragment :
         exoPlayerController.resetPlayerState()
         // Hide last frame of the previous video
         showBackgroundColor(R.color.player_background)
-        setChatReceiver(null)
-        setSeekBarSegments(null)
-        setSeekPreviewTitle(null)
+        updateChatReceiver(null)
+        updateSeekBarSegments(null)
+        applySeekPreviewTitle(null)
 
         // A teaser kept while it's picked (see InfoCardView#setItem) isn't the next video's
         infoCard?.exit()
@@ -1739,7 +1743,7 @@ open class PlaybackFragment :
      * PIP mode fix
      */
     private fun showHideWidgets(show: Boolean) {
-        val root = getView()
+        val root = view
 
         if (root != null) {
             val overlay: View? = root.findViewById(R.id.player_overlay_wrapper)
@@ -1768,11 +1772,11 @@ open class PlaybackFragment :
      */
     private fun forbidShowOverlay(show: Boolean): Boolean {
         val showUiInPip = false
-        val hideUiSeeking = !show && playerGlue != null && playerGlue!!.isSeeking()
+        val hideUiSeeking = !show && playerGlue != null && requireNotNull(playerGlue).isSeeking()
         return showUiInPip || hideUiSeeking
     }
 
-    private fun getPlayerData(): PlayerData = mPlayerData
+    private val playerData: PlayerData get() = playerDataValue
 
-    private fun getPlayerTweaksData(): PlayerTweaksData = mPlayerTweaksData
+    private val playerTweaksData: PlayerTweaksData get() = playerTweaksDataValue
 }

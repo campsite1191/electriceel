@@ -2,7 +2,6 @@ package com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder
 
 import android.util.Log
 import android.util.Xml
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
@@ -16,6 +15,7 @@ import java.io.StringWriter
 import java.util.Locale
 import java.util.TreeSet
 import org.xmlpull.v1.XmlSerializer
+import kotlin.properties.Delegates
 
 /**
  * Demos: https://github.com/Dash-Industry-Forum/dash-live-source-simulator/wiki/Test-URLs
@@ -31,7 +31,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
             val builder: MPDBuilder = YouTubeMPDBuilder(formatInfo)
 
             if (formatInfo.containsDashFormats()) {
-                for (format in formatInfo.adaptiveFormats!!) {
+                for (format in requireNotNull(formatInfo.adaptiveFormats)) {
                     builder.append(format)
                 }
 
@@ -46,57 +46,57 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         }
     }
 
-    private val mInfo: MediaItemFormatInfo = info
-    private lateinit var mXmlSerializer: XmlSerializer
-    private lateinit var mWriter: StringWriter
-    private var mId: Int = 0
-    private val mMP4Videos: MutableSet<MediaFormat>
-    private val mWEBMVideos: MutableSet<MediaFormat>
-    private val mMP4Audios: MutableMap<String, MutableSet<MediaFormat>>
-    private val mWEBMAudios: MutableMap<String, MutableSet<MediaFormat>>
-    private val mSubs: MutableList<MediaSubtitle>
-    private val mSegmentParser: YouTubeOtfSegmentParser
-    private var mLimitVideoCodec: String? = null
-    private var mLimitAudioCodec: String? = null
+    private val infoValue: MediaItemFormatInfo = info
+    private var xmlSerializerValue: XmlSerializer by Delegates.notNull()
+    private var writerValue: StringWriter by Delegates.notNull()
+    private var idValue: Int = 0
+    private val mp4Videos: MutableSet<MediaFormat>
+    private val wEBMVideos: MutableSet<MediaFormat>
+    private val mp4Audios: MutableMap<String, MutableSet<MediaFormat>>
+    private val wEBMAudios: MutableMap<String, MutableSet<MediaFormat>>
+    private val subsValue: MutableList<MediaSubtitle>
+    private val segmentParser: YouTubeOtfSegmentParser
+    private var limitVideoCodecValue: String? = null
+    private var limitAudioCodecValue: String? = null
 
     init {
         val comp = MediaFormatComparator()
-        mMP4Videos = TreeSet(comp)
-        mWEBMVideos = TreeSet(comp)
-        mMP4Audios = HashMap()
-        mWEBMAudios = HashMap()
-        mSubs = ArrayList()
-        mSegmentParser = YouTubeOtfSegmentParser(true)
+        mp4Videos = TreeSet(comp)
+        wEBMVideos = TreeSet(comp)
+        mp4Audios = HashMap()
+        wEBMAudios = HashMap()
+        subsValue = ArrayList()
+        segmentParser = YouTubeOtfSegmentParser(true)
 
         initXmlSerializer()
     }
 
     private fun initXmlSerializer() {
-        mXmlSerializer = Xml.newSerializer()
-        mWriter = StringWriter()
+        xmlSerializerValue = Xml.newSerializer()
+        writerValue = StringWriter()
 
-        setOutput(mXmlSerializer, mWriter)
+        setOutput(xmlSerializerValue, writerValue)
 
-        startDocument(mXmlSerializer)
-        mXmlSerializer.setFeature("http://xmlpull.org/v1/doc/features.html#indent-output", true)
+        startDocument(xmlSerializerValue)
+        xmlSerializerValue.setFeature("http://xmlpull.org/v1/doc/features.html#indent-output", true)
     }
 
     /**
      * The media's length, to the ms (e.g. PT1971.792S, see MediaItemFormatInfo#getMediaDurationMs()). Its whole seconds
      * (lengthSeconds, e.g. 1972) are past its end, where the player doesn't get ready
      */
-    private fun getDurationParam(): String {
-        val durationMs = mInfo.mediaDurationMs
+    private val durationParamValue: String get() {
+        val durationMs = infoValue.mediaDurationMs
 
         if (durationMs <= 0) {
-            return String.format("PT%sS", mInfo.lengthSeconds)
+            return String.format("PT%sS", infoValue.lengthSeconds)
         }
 
         return String.format(Locale.US, "PT%d.%03dS", durationMs / 1_000, durationMs % 1_000)
     }
 
     private fun writePrologue() {
-        val durationParam = getDurationParam()
+        val durationParam = durationParamValue
 
         startTag("", "MPD")
         attribute("", "xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance")
@@ -138,18 +138,18 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         }
 
         // MXPlayer fix: write high quality formats first
-        writeMediaTagsForGroup(mMP4Videos)
-        writeMediaTagsForGroup(mWEBMVideos)
+        writeMediaTagsForGroup(mp4Videos)
+        writeMediaTagsForGroup(wEBMVideos)
 
-        for (formats in mMP4Audios.values) {
+        for (formats in mp4Audios.values) {
             writeMediaTagsForGroup(formats)
         }
 
-        for (formats in mWEBMAudios.values) {
+        for (formats in wEBMAudios.values) {
             writeMediaTagsForGroup(formats)
         }
 
-        writeMediaTagsForGroup(mSubs)
+        writeMediaTagsForGroup(subsValue)
     }
 
     private fun writeLiveHeaderSegmentList() {
@@ -183,15 +183,15 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
 
         val firstItem = filtered[0]
 
-        writeMediaListPrologue((mId++).toString(), MediaFormatUtils.extractMimeType(firstItem), firstItem.language)
+        writeMediaListPrologue((idValue++).toString(), MediaFormatUtils.extractMimeType(firstItem), firstItem.language)
 
         // Representation
         for (item in filtered) {
-            if (mLimitVideoCodec != null && isVideo(item) && item.mimeType?.contains(mLimitVideoCodec!!) != true) {
+            if (limitVideoCodecValue != null && isVideo(item) && item.mimeType?.contains(requireNotNull(limitVideoCodecValue)) != true) {
                 continue
             }
 
-            if (mLimitAudioCodec != null && isAudio(item) && item.mimeType?.contains(mLimitAudioCodec!!) != true) {
+            if (limitAudioCodecValue != null && isAudio(item) && item.mimeType?.contains(requireNotNull(limitAudioCodecValue)) != true) {
                 continue
             }
 
@@ -215,7 +215,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         startTag("", "SegmentTimeline")
 
         // SegmentURL tag
-        for (segment in format.globalSegmentList!!) {
+        for (segment in requireNotNull(format.globalSegmentList)) {
             startTag("", "S")
             attribute("", "d", segment)
             endTag("", "S")
@@ -228,11 +228,11 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
 
     private fun attribute(namespace: String, name: String, value: String?): XmlSerializer {
         if (value == null) {
-            return mXmlSerializer
+            return xmlSerializerValue
         }
 
         try {
-            return mXmlSerializer.attribute(namespace, name, value)
+            return xmlSerializerValue.attribute(namespace, name, value)
         } catch (e: IOException) {
             throw IllegalStateException(e)
         }
@@ -240,7 +240,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
 
     private fun startTag(namespace: String, name: String): XmlSerializer {
         try {
-            return mXmlSerializer.startTag(namespace, name)
+            return xmlSerializerValue.startTag(namespace, name)
         } catch (e: IOException) {
             throw IllegalStateException(e)
         }
@@ -264,7 +264,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
 
     private fun endDocument() {
         try {
-            mXmlSerializer.endDocument()
+            xmlSerializerValue.endDocument()
         } catch (e: IOException) {
             throw IllegalStateException(e)
         }
@@ -272,7 +272,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
 
     private fun endTag(namespace: String, name: String) {
         try {
-            mXmlSerializer.endTag(namespace, name)
+            xmlSerializerValue.endTag(namespace, name)
         } catch (e: IOException) {
             throw IllegalStateException(e)
         }
@@ -294,7 +294,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
     }
 
     private fun writeMediaListPrologue(sub: MediaSubtitle) {
-        val id = (mId++).toString()
+        val id = (idValue++).toString()
 
         startTag("", "AdaptationSet")
         attribute("", "id", id)
@@ -354,8 +354,8 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         val mimeType = MediaFormatUtils.extractMimeType(mediaItem)
         if (mimeType != null) {
             when (mimeType) {
-                MediaFormatUtils.MIME_MP4_VIDEO -> placeholder = mMP4Videos
-                MediaFormatUtils.MIME_WEBM_VIDEO -> placeholder = mWEBMVideos
+                MediaFormatUtils.MIME_MP4_VIDEO -> placeholder = mp4Videos
+                MediaFormatUtils.MIME_WEBM_VIDEO -> placeholder = wEBMVideos
                 MediaFormatUtils.MIME_MP4_AUDIO -> placeholder = getMP4Audios(mediaItem.language)
                 MediaFormatUtils.MIME_WEBM_AUDIO -> placeholder = getWEBMAudios(mediaItem.language)
             }
@@ -367,11 +367,11 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
     }
 
     override fun append(subs: List<MediaSubtitle>) {
-        mSubs.addAll(subs)
+        subsValue.addAll(subs)
     }
 
     override fun append(sub: MediaSubtitle) {
-        mSubs.add(sub)
+        subsValue.add(sub)
     }
 
     private fun writeMediaFormatTag(format: MediaFormat) {
@@ -474,7 +474,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         }
 
         // SegmentURL tag
-        for (url in item.segmentUrlList!!) {
+        for (url in requireNotNull(item.segmentUrlList)) {
             startTag("", "SegmentURL")
             attribute("", "media", url)
             endTag("", "SegmentURL")
@@ -491,16 +491,16 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         val unitsPerSecond = 1_000_000
 
         // Present on live streams only.
-        var segmentDurationUs = mInfo.segmentDurationUs
+        var segmentDurationUs = infoValue.segmentDurationUs
 
         if (segmentDurationUs <= 0) {
             // Inaccurate. Present on past (!) live streams.
             segmentDurationUs = format.targetDurationSec * 1_000_000
         }
 
-        var lengthSeconds = Integer.parseInt(mInfo.lengthSeconds!!)
+        var lengthSeconds = Integer.parseInt(requireNotNull(infoValue.lengthSeconds))
 
-        if (mInfo.isLive || lengthSeconds <= 0) {
+        if (infoValue.isLive || lengthSeconds <= 0) {
             // For premiere streams (length > 0) or regular streams (length == 0) set window that exceeds normal limits - 48hrs
             lengthSeconds = MAX_DURATION_SEC
         }
@@ -509,9 +509,9 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         val segmentDurationUnits = (segmentDurationUs * unitsPerSecond.toLong() / 1_000_000).toInt()
         val segmentCount = Math.ceil(lengthSeconds * unitsPerSecond.toDouble() / segmentDurationUnits).toInt()
         // The start segment's media time: the samples' times less it are the timeline's (see MediaItemFormatInfo#getStartSegmentTimeUs)
-        val startSegmentTimeUs = mInfo.startSegmentTimeUs
+        val startSegmentTimeUs = infoValue.startSegmentTimeUs
         // The units are microseconds (unitsPerSecond): not scaled, the product overflows on a long stream (20 million s)
-        val offsetUnits = if (startSegmentTimeUs >= 0) startSegmentTimeUs else segmentDurationUnits.toLong() * mInfo.startSegmentNum
+        val offsetUnits = if (startSegmentTimeUs >= 0) startSegmentTimeUs else segmentDurationUnits.toLong() * infoValue.startSegmentNum
 
         val segmentDurationUnitsStr = segmentDurationUnits.toString()
         // Use offset to sync player timeline with MPD timeline!!!
@@ -522,7 +522,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         attribute("", "duration", segmentDurationUnitsStr) // segment duration in units (could be safely omitted)
         attribute("", "timescale", unitsPerSecond.toString()) // units per second
         attribute("", "media", format.url + "&sq=\$Number\$")
-        attribute("", "startNumber", mInfo.startSegmentNum.toString())
+        attribute("", "startNumber", infoValue.startSegmentNum.toString())
         // Used in SegmentBase, SegmentTemplate or BaseURL
         attribute("", "presentationTimeOffset", offsetUnitsStr) // in units
 
@@ -551,7 +551,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
 
         startTag("", "Representation")
 
-        attribute("", "id", mId.toString())
+        attribute("", "id", idValue.toString())
 
         attribute("", "bandwidth", bandwidth)
 
@@ -568,11 +568,11 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
 
     private fun isVideo(item: MediaFormat): Boolean = item.width > 0 && item.height > 0
 
-    private fun isAudio(item: MediaFormat): Boolean = item.mimeType != null && item.mimeType!!.contains("audio")
+    private fun isAudio(item: MediaFormat): Boolean = item.mimeType != null && requireNotNull(item.mimeType).contains("audio")
 
     private fun text(url: String?): XmlSerializer {
         try {
-            return mXmlSerializer.text(url)
+            return xmlSerializerValue.text(url)
         } catch (e: IOException) {
             throw IllegalStateException(e)
         }
@@ -591,7 +591,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
      * MPD file is not valid without duration
      */
     private fun ensureLengthIsSet(): Boolean {
-        if (mInfo.lengthSeconds == null) {
+        if (infoValue.lengthSeconds == null) {
             Log.e(TAG, "FormatInfo doesn't contain duration")
             return false
         }
@@ -600,7 +600,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
     }
 
     override fun build(): InputStream? {
-        if (!mInfo.containsDashFormats()) {
+        if (!infoValue.containsDashFormats()) {
             return null
         }
 
@@ -611,33 +611,33 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
 
             writeEpilogue()
 
-            return mWriter.toString().byteInputStream()
+            return writerValue.toString().byteInputStream()
         }
 
         return null
     }
 
     override fun isEmpty(): Boolean = (
-        mMP4Videos.isEmpty() && mWEBMVideos.isEmpty() &&
-            mMP4Audios.isEmpty() && mWEBMAudios.isEmpty()
+        mp4Videos.isEmpty() && wEBMVideos.isEmpty() &&
+            mp4Audios.isEmpty() && wEBMAudios.isEmpty()
         ) || !ensureRequiredFieldsAreSet()
 
     override fun isDynamic(): Boolean = isLive()
 
     override fun limitVideoCodec(codec: String?) {
-        mLimitVideoCodec = codec
+        limitVideoCodecValue = codec
     }
 
     override fun limitAudioCodec(codec: String?) {
-        mLimitAudioCodec = codec
+        limitAudioCodecValue = codec
     }
 
     private fun isLive(): Boolean {
-        for (item in mMP4Videos) {
+        for (item in mp4Videos) {
             return MediaFormatUtils.isLiveMedia(item)
         }
 
-        for (item in mWEBMVideos) {
+        for (item in wEBMVideos) {
             return MediaFormatUtils.isLiveMedia(item)
         }
 
@@ -652,7 +652,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         //  </SegmentTimeline>
         // </SegmentTemplate>
 
-        val segments = mSegmentParser.parse(item.otfInitUrl)
+        val segments = segmentParser.parse(item.otfInitUrl)
 
         writeOtfSegmentTemplate(item.otfTemplateUrl, item.otfInitUrl, "1", segments)
     }
@@ -682,14 +682,14 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
                 startTag("", "S") // segment set
 
                 attribute("", "t", totalTime.toString()) // start time (units)
-                attribute("", "d", segment.getDuration()) // duration (units)
+                attribute("", "d", segment.duration) // duration (units)
 
-                attribute("", "r", segment.getRepeatCount()) // repeat counts
+                attribute("", "r", segment.repeatCount) // repeat counts
 
                 endTag("", "S")
 
-                val segmentDuration = Integer.parseInt(segment.getDuration()!!)
-                val segmentRepeatCount = Integer.parseInt(segment.getRepeatCount()) + 1 // index zero based
+                val segmentDuration = Integer.parseInt(requireNotNull(segment.duration))
+                val segmentRepeatCount = Integer.parseInt(segment.repeatCount) + 1 // index zero based
 
                 totalTime += segmentRepeatCount * segmentDuration
             }
@@ -705,7 +705,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         val result: MutableList<MediaFormat> = ArrayList()
 
         for (item in items) {
-            if (item.isOtf && mSegmentParser.parse(item.otfInitUrl) == null) {
+            if (item.isOtf && segmentParser.parse(item.otfInitUrl) == null) {
                 continue
             }
 
@@ -715,9 +715,9 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         return result
     }
 
-    private fun getMP4Audios(language: String?): MutableSet<MediaFormat> = getFormats(mMP4Audios, language)
+    private fun getMP4Audios(language: String?): MutableSet<MediaFormat> = getFormats(mp4Audios, language)
 
-    private fun getWEBMAudios(language: String?): MutableSet<MediaFormat> = getFormats(mWEBMAudios, language)
+    private fun getWEBMAudios(language: String?): MutableSet<MediaFormat> = getFormats(wEBMAudios, language)
 
     private fun getFormats(formatMap: MutableMap<String, MutableSet<MediaFormat>>, language: String?): MutableSet<MediaFormat> {
         val key = language ?: "default"

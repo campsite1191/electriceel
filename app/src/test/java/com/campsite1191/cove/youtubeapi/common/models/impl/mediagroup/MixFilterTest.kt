@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultTV
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getShelves
+import com.campsite1191.cove.media.youtubeapi.browse.gen.shelves
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.util.TestHelpers
 import org.junit.After
@@ -21,12 +21,12 @@ import org.robolectric.RobolectricTestRunner
 class MixFilterTest {
     @After
     fun tearDown() {
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_MIXES, false)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_MIXES, false)
     }
 
     @Test
     fun mixesAreHidden() {
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_MIXES, true)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_MIXES, true)
 
         val row = mixRow()
 
@@ -49,7 +49,7 @@ class MixFilterTest {
     fun otherRowsKeepTheirTiles() {
         val shown = otherRows().map { row -> row.mediaItems?.map { it?.videoId } }
 
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_MIXES, true)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_MIXES, true)
 
         assertEquals(shown, otherRows().map { row -> row.mediaItems?.map { it?.videoId } })
     }
@@ -58,7 +58,7 @@ class MixFilterTest {
 
     private fun otherRows() = homeRows().filter { it.title != MIX_ROW }
 
-    private fun homeRows() = APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(HOME_ROWS)).getShelves()!!
+    private fun homeRows() = APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(HOME_ROWS)).shelves!!
         .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
     private companion object {

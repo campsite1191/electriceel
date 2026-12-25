@@ -28,7 +28,7 @@ abstract class AbstractDetailsDescriptionPresenter {
     }
 
     fun onBindViewHolder(viewHolder: ViewHolder, item: Any?) {
-        onBindDescription(viewHolder, item!!)
+        onBindDescription(viewHolder, requireNotNull(item))
 
         viewHolder.title.visibility = if (TextUtils.isEmpty(viewHolder.title.text)) View.GONE else View.VISIBLE
         viewHolder.subtitle.visibility = if (TextUtils.isEmpty(viewHolder.subtitle.text)) View.GONE else View.VISIBLE

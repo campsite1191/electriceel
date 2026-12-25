@@ -26,20 +26,20 @@ class TopChannelsDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @Test
     fun shownByDefaultInEverySection() {
-        val data = getData()
+        val data = dataProp
 
         assertEquals(SectionFilterData.MODE_SHOW, data.mode)
         assertEquals(AiSListFilterData.MARK_COLOR_OFF, data.markColor)
@@ -51,7 +51,7 @@ class TopChannelsDataTest {
 
     @Test
     fun savedApartFromShows() {
-        val topChannels = getData()
+        val topChannels = dataProp
         val shows = ShowsDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
         topChannels.applyMode(SectionFilterData.MODE_HIDE)
@@ -72,12 +72,12 @@ class TopChannelsDataTest {
      * AppPrefs outlives the test, so do the saved values
      */
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), TopChannelsData::class.java.simpleName)
-        TestAccounts.clearSaved(getPrefs(), ShowsData::class.java.simpleName)
-        getPrefs().onAccountChanged(null) // reads the cleared values again
+        TestAccounts.clearSaved(prefsValue, TopChannelsData::class.java.simpleName)
+        TestAccounts.clearSaved(prefsValue, ShowsData::class.java.simpleName)
+        prefsValue.onAccountChanged(null) // reads the cleared values again
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): TopChannelsData = TopChannelsDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: TopChannelsData get() = TopChannelsDataEntryPoint.from(RuntimeEnvironment.getApplication())
 }

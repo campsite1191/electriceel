@@ -26,28 +26,28 @@ import org.robolectric.shadows.ShadowLooper
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
 class SubscriptionsManagerTest {
-    private val mContext: Context = RuntimeEnvironment.getApplication()
+    private val context: Context = RuntimeEnvironment.getApplication()
 
     // The subscriptions of each account: the name of each channel by its id
     private val mSubscriptions = HashMap<String, Map<String, String?>>()
     private val mReads = ArrayList<String>() // the account of each read
     private lateinit var mManager: SubscriptionsManager
-    private var mAccount: String? = ACCOUNT
+    private var account: String? = ACCOUNT
     private var mIsNetworkDown = false
     private var mPendingRead: TestSubject<Map<String, String?>>? = null // the next reads end when the test says
 
     @Before
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
-        GlobalPreferencesEntryPoint.from(mContext)
+        GlobalPreferencesEntryPoint.from(context)
         val channels = HashMap<String, String?>()
         channels["UCfexl"] = "Fexl"
         channels["UCfw"] = "Forgotten Weapons"
         channels["UCnoname"] = null
         mSubscriptions[ACCOUNT] = channels
         mSubscriptions[OTHER_ACCOUNT] = mapOf("UCother" to "Other")
-        mManager = SubscriptionsEntryPoint.from(mContext)
-        mManager.resetForTesting({ read() }, { mAccount })
+        mManager = SubscriptionsEntryPoint.from(context)
+        mManager.resetForTesting({ read() }, { account })
     }
 
     @After
@@ -102,7 +102,7 @@ class SubscriptionsManagerTest {
     fun readOnceWhileItsFresh() {
         resolve()
         resolve()
-        mManager.setLoadedTimeForTesting(29 * MINUTE_MS)
+        mManager.updateLoadedTimeForTesting(29 * MINUTE_MS)
         resolve()
 
         assertEquals(1, mReads.size)
@@ -117,7 +117,7 @@ class SubscriptionsManagerTest {
         mSubscriptions[ACCOUNT] = mapOf("UCnew" to "New")
         val read = TestSubject<Map<String, String?>>()
         mPendingRead = read
-        mManager.setLoadedTimeForTesting(31 * MINUTE_MS)
+        mManager.updateLoadedTimeForTesting(31 * MINUTE_MS)
 
         assertTrue(resolve())
         assertTrue(mManager.contains(null, "Fexl"))
@@ -142,7 +142,7 @@ class SubscriptionsManagerTest {
         assertEquals(1, mReads.size)
 
         mIsNetworkDown = false
-        mManager.setFailedTimeForTesting(MINUTE_MS + 1)
+        mManager.updateFailedTimeForTesting(MINUTE_MS + 1)
 
         assertTrue(resolve())
         assertEquals(2, mReads.size)
@@ -156,7 +156,7 @@ class SubscriptionsManagerTest {
     fun failedRefreshKeepsTheList() {
         resolve()
         mIsNetworkDown = true
-        mManager.setLoadedTimeForTesting(31 * MINUTE_MS)
+        mManager.updateLoadedTimeForTesting(31 * MINUTE_MS)
 
         resolve()
 
@@ -167,7 +167,7 @@ class SubscriptionsManagerTest {
     @Test
     fun eachAccountHasItsOwnList() {
         resolve()
-        mAccount = OTHER_ACCOUNT
+        account = OTHER_ACCOUNT
 
         assertFalse(mManager.contains(null, "Fexl"))
 
@@ -180,7 +180,7 @@ class SubscriptionsManagerTest {
 
     @Test
     fun signedOutNothingIsRead() {
-        mAccount = null
+        account = null
 
         assertTrue(resolve())
         assertTrue(mReads.isEmpty())
@@ -197,7 +197,7 @@ class SubscriptionsManagerTest {
         val done = ArrayList<Boolean>()
         TestFlows.subscribe(mManager.resolve()) { done.add(it) }
 
-        mAccount = OTHER_ACCOUNT
+        account = OTHER_ACCOUNT
         read.onNext(mSubscriptions.getValue(ACCOUNT))
         read.onComplete()
 
@@ -304,7 +304,7 @@ class SubscriptionsManagerTest {
     }
 
     private fun read(): Flow<Map<String, String?>> {
-        mReads.add(mAccount!!)
+        mReads.add(account!!)
 
         val pending = mPendingRead
         if (pending != null) {
@@ -315,7 +315,7 @@ class SubscriptionsManagerTest {
             return TestFlows.error(IllegalStateException("No network"))
         }
 
-        return TestFlows.just(mSubscriptions.getValue(mAccount!!))
+        return TestFlows.just(mSubscriptions.getValue(account!!))
     }
 
     companion object {

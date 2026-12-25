@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo
 
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
@@ -31,7 +30,7 @@ internal object TranslationLanguagesCache {
         return try {
             val cached = CacheService.load(SECTION, KEY) ?: return null
 
-            if (cached.version != getLanguage()) {
+            if (cached.version != language) {
                 return null
             }
 
@@ -51,11 +50,11 @@ internal object TranslationLanguagesCache {
 
         try {
             val code = json.encodeToString(languages.map { listOf(it.languageCode, it.languageName) })
-            CacheService.store(SECTION, KEY, CachedData(code, getLanguage()))
+            CacheService.store(SECTION, KEY, CachedData(code, language))
         } catch (e: Exception) {
             Log.e(TAG, String.format("Can't store the translation languages: %s", e.message))
         }
     }
 
-    private fun getLanguage(): String? = LocaleManager.instance().getLanguage()
+    private val language: String? get() = LocaleManager.instance.language
 }

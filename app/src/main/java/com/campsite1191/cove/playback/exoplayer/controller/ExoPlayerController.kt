@@ -1,5 +1,4 @@
 package com.campsite1191.cove.playback.exoplayer.controller
-
 import android.content.Context
 import android.os.Build
 import android.os.SystemClock
@@ -76,21 +75,22 @@ import kotlin.math.max
 import kotlin.math.min
 import org.json.JSONArray
 
+
 class ExoPlayerController(appContext: Context, private val eventListener: PlayerEventListener) : Player.Listener {
     private val context: Context = appContext.applicationContext
     private val mediaSourceFactory = PlayerMediaSourceFactory(appContext)
     private val trackSelectorManager = TrackSelectorManager(appContext)
     private val trackFormatter = TrackInfoFormatter()
     private val trackErrorFixer = TrackErrorFixer(trackSelectorManager).apply {
-        setOnHttpError { responseCode, track, host, failed, switched ->
+        updateOnHttpError { responseCode, track, host, failed, switched ->
             onHttpError(responseCode, track, host, failed, switched)
         }
-        setLiveCheck {
+        updateLiveCheck {
             // Held weakly: read once
-            val video = getVideo()
+            val video = videoProp
             video != null && video.isLive
         }
-        setVideoId { getVideo()?.videoId }
+        updateVideoId { videoProp?.videoId }
     }
     private val frameStepper = FrameStepper { positionMs -> onFramePositionChanged(positionMs) }
     private val rangeMuter = RangeMuter { muted -> onMuteChanged(muted) }
@@ -182,7 +182,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * VideoStarts#onKeyframeResume): a re-check's says it after it
      */
     private var keyframeRechecks = 0
-    private val keyframeRecheck = Runnable { recheckKeyframe() }
+    private val keyframeRecheck: Runnable = { recheckKeyframe() }
 
     /**
      * A live stream's segments answer 404 on both tracks, none loaded since (see #onHttpError). Main thread only.
@@ -243,18 +243,18 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     }
 
     init {
-        mediaSourceFactory.setTrackErrorFixer(trackErrorFixer)
+        mediaSourceFactory.updateTrackErrorFixer(trackErrorFixer)
         // A SABR stream's new session, swapped in while it plays: its formats' streams expire later
-        mediaSourceFactory.setStreamsRefreshListener { formatInfo -> eventListener.onStreamsRefreshed(formatInfo) }
+        mediaSourceFactory.updateStreamsRefreshListener { formatInfo -> eventListener.onStreamsRefreshed(formatInfo) }
 
         applyShield720pFix()
-        TrackSelectorUtil.setVoiceBoostMark(appContext.getString(R.string.audio_voice_boost))
+        TrackSelectorUtil.updateVoiceBoostMark(appContext.getString(R.string.audio_voice_boost))
     }
 
     /**
      * Of the embed player's controller, right after it's made
      */
-    fun setEmbed(isEmbed: Boolean) {
+    fun updateEmbed(isEmbed: Boolean) {
         this.isEmbed = isEmbed
 
         // A card's preview is its video, not audio only (see PlayerData#setVideoOff): the video off was picked in the constructor
@@ -293,7 +293,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * when they aren't
      */
     private fun getLiveSegmentsGoneMs(responseCode: Int, track: String): Long {
-        val video = getVideo()
+        val video = videoProp
         val isVideo = TrackErrorFixer.TRACK_VIDEO == track
 
         if (responseCode != 404 || video == null || !video.isLive || (!isVideo && TrackErrorFixer.TRACK_AUDIO != track)) {
@@ -323,8 +323,8 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     /**
      * The video's metadata, on the MediaItem of the source opened next (see PlaybackFragment#updateMediaSessionMetadata)
      */
-    fun setMediaMetadata(mediaMetadata: MediaMetadata?) {
-        mediaSourceFactory.setMediaMetadata(mediaMetadata)
+    fun updateMediaMetadata(mediaMetadata: MediaMetadata?) {
+        mediaSourceFactory.updateMediaMetadata(mediaMetadata)
     }
 
     fun openSabr(formatInfo: MediaItemFormatInfo) {
@@ -397,23 +397,23 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         // Fixes occasional video artifacts and problems with quality switching. The decoders are kept (see #resetPlayerState): their init
         // took 0.6-1.9 s of each start on Q9Z128AF and MGVXCBXR.
         resetPlayerState()
-        setQualityInfo("")
+        updateQualityInfo("")
 
-        trackSelectorManager.setMergedSource(mediaSource is MergingMediaSource)
+        trackSelectorManager.updateMergedSource(mediaSource is MergingMediaSource)
         trackSelectorManager.invalidate()
         onSourceChanged = true
-        val video = getVideo()
+        val video = videoProp
         // Each controller's part, of those that take long (see PlaybackPresenter#onSourceChanged)
         eventListener.onSourceChanged(video)
         // The engine its factory was built with: the settings may give another by now (see PlayerMediaSourceFactory#getBuiltEngine)
-        sabrManifest = (mediaSource as? SabrMediaSource)?.getManifest()
+        sabrManifest = (mediaSource as? SabrMediaSource)?.manifestValue
         player.prepare(mediaSource)
     }
 
-    fun getPositionMs(): Long {
+    val positionMsValue: Long get() {
         val player = player ?: return -1
 
-        val framePositionMs = frameStepper.getPositionMs()
+        val framePositionMs = frameStepper.positionMsValue
 
         return if (framePositionMs != -1L) framePositionMs else player.currentPosition
     }
@@ -422,7 +422,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * NOTE: Pos gathered from content block data may slightly exceed video duration
      * (e.g. 302200 when duration is 302000).
      */
-    fun setPositionMs(positionMs: Long) {
+    fun updatePositionMs(positionMs: Long) {
         // Not made: the resume going on and its keyframe stay as they are
         if (isRewindRefused(positionMs)) {
             return
@@ -437,12 +437,12 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
             // A live one's says where it was and the live end, which a jump to the end went by (2M1DY5CD -BwLZBMKW4g): the end as the
             // player's screen gives it (see PlaybackFragment#getDurationMs), the video's live duration for a SABR window longer than a
             // day, not the window's 48 h
-            val video = getVideo()
+            val video = videoProp
             val isLive = video != null && video.isLive
             var liveEndMs = -1L
 
             if (isLive && video != null) {
-                val durationMs = getDurationMs()
+                val durationMs = durationMsValue
                 val liveDurationMs = video.liveDurationMs
                 liveEndMs = if (durationMs > Video.MAX_LIVE_DURATION_MS && liveDurationMs != 0L) liveDurationMs else durationMs
             }
@@ -472,7 +472,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * Of a live stream, how long before now the window the player has ends (its manifest's, as the server's clock gave it): C.TIME_UNSET
      * when unknown (e.g. no timeline yet). See VideoStarts#onSeek.
      */
-    private fun getLiveWindowEndAgoMs(): Long {
+    private val liveWindowEndAgoMs: Long get() {
         val player = player ?: return C.TIME_UNSET
 
         val timeline = player.currentTimeline
@@ -498,20 +498,20 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * SeekParameters.PREVIOUS_SYNC can't do it, and a global one would make SponsorBlock skip again and again. Only when the decoder
      * would take longer to get to the position than going back costs (see #maybeResumeFromKeyframe).
      */
-    fun setResumePositionMs(positionMs: Long) {
+    fun updateResumePositionMs(positionMs: Long) {
         // Not made (see #setPositionMs, which says so): no resume begins
         if (isRewindRefused(positionMs)) {
-            setPositionMs(positionMs)
+            updatePositionMs(positionMs)
             return
         }
 
         isAudioLoadedSinceResume = false
-        setPositionMs(positionMs)
+        updatePositionMs(positionMs)
         resumePositionMs = if (canSeekTo(positionMs)) positionMs else -1
         keyframeRechecks = 0
     }
 
-    private fun canSeekTo(positionMs: Long): Boolean = player != null && positionMs >= 0 && positionMs <= getDurationMs()
+    private fun canSeekTo(positionMs: Long): Boolean = player != null && positionMs >= 0 && positionMs <= durationMsValue
 
     /**
      * On the playback thread: the decoder started from this keyframe to reach the position (see DebugInfoMediaCodecVideoRenderer)
@@ -675,11 +675,11 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
 
         val player = player ?: return false
         val format = player.videoFormat
-        val skipStartMs = renderer?.getSkipStartMs() ?: -1
+        val skipStartMs = renderer?.skipStartMs ?: -1
         val gapMs = resumeMs - keyframeMs
         val frameRate = format?.frameRate ?: Format.NO_VALUE.toFloat()
         val height = format?.height ?: Format.NO_VALUE
-        val decodedFrames = renderer?.getSkippedToPosition() ?: 0
+        val decodedFrames = renderer?.skippedToPosition ?: 0
         val decodingMs = if (skipStartMs >= 0) SystemClock.elapsedRealtime() - skipStartMs else 0
 
         // A keyframe the decoder gets to the position from sooner than going back costs isn't gone back to (see KeyframeResume). Asked
@@ -702,16 +702,16 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         return true
     }
 
-    fun getBufferedPositionMs(): Long = player?.bufferedPosition ?: -1
+    val bufferedPositionMs: Long get() = player?.bufferedPosition ?: -1
 
-    fun getDurationMs(): Long {
+    val durationMsValue: Long get() {
         val player = player ?: return -1
 
         val duration = player.duration
         return if (duration != C.TIME_UNSET) duration else -1
     }
 
-    fun setPlayWhenReady(play: Boolean) {
+    fun updatePlayWhenReady(play: Boolean) {
         val player = player ?: return
 
         if (player.playWhenReady != play) {
@@ -720,7 +720,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         player.playWhenReady = play
     }
 
-    fun getPlayWhenReady(): Boolean = player?.playWhenReady ?: false
+    val playWhenReady: Boolean get() = player?.playWhenReady ?: false
 
     fun isPlaying(): Boolean = ExoUtils.isPlaying(player)
 
@@ -739,7 +739,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         // eventListener = null;
     }
 
-    fun setPlayer(player: ExoPlayer) {
+    fun updatePlayer(player: ExoPlayer) {
         this.player = player
         // A new player starts at its default speed
         requestedSpeed = -1f
@@ -747,18 +747,18 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         // Set by the view after this (see onSurfaceSizeChanged)
         hasSurface = false
         player.addAnalyticsListener(diagnosticsListener)
-        rangeMuter.setPlayer(player)
+        rangeMuter.updatePlayer(player)
     }
 
     /**
      * Enables [nextFrame]. Pass the video renderer of the player set with [setPlayer].
      */
-    fun setVideoRenderer(renderer: DebugInfoMediaCodecVideoRenderer?) {
-        frameStepper.setPlayer(player, renderer)
+    fun updateVideoRenderer(renderer: DebugInfoMediaCodecVideoRenderer?) {
+        frameStepper.updatePlayer(player, renderer)
         videoRenderer = renderer
 
         if (renderer != null) {
-            renderer.setKeyframeListener { keyframeUs: Long, positionUs: Long -> onDecodedFromKeyframe(keyframeUs, positionUs) }
+            renderer.updateKeyframeListener { keyframeUs: Long, positionUs: Long -> onDecodedFromKeyframe(keyframeUs, positionUs) }
         }
 
         sendFrameRateHint()
@@ -767,13 +767,13 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     /**
      * Of the player set (see setVideoRenderer), null when none
      */
-    fun getVideoRenderer(): DebugInfoMediaCodecVideoRenderer? = videoRenderer
+    val videoRendererProp: DebugInfoMediaCodecVideoRenderer? get() = videoRenderer
 
     /**
      * The frame rate the video surface tells the display it plays at (see VideoFrameRateHint), null for none: given to the video renderer
      * of the player set, and of one set after, till the player is released
      */
-    fun setVideoFrameRateHint(hint: VideoFrameRateHint?) {
+    fun updateVideoFrameRateHint(hint: VideoFrameRateHint?) {
         // The same again (e.g. the AFR applied again): the renderer has it, given as it was set (see setVideoRenderer)
         if (hasFrameRateHint && Helpers.equals(frameRateHint, hint)) {
             return
@@ -791,7 +791,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
 
         // Told to the surface itself: Media3's own Surface#setFrameRate calls are off (see PlayerFactory), so the app's hint is the
         // one the surface gets.
-        val surfaceView = playerView?.getVideoSurfaceView()
+        val surfaceView = playerView?.videoSurfaceView
         var surface: Surface? = null
         var releaseSurface = false
 
@@ -831,11 +831,11 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * The decoders of the text renderer of the player set with [setPlayer] (see TvRenderersFactory#getSentenceSubtitles): they show
      * the second subtitles (see #setSecondSubtitles)
      */
-    fun setSentenceSubtitles(sentenceSubtitles: SentenceSubtitles?) {
+    fun updateSentenceSubtitles(sentenceSubtitles: SentenceSubtitles?) {
         this.sentenceSubtitles = sentenceSubtitles
 
         if (sentenceSubtitles != null && secondSubtitles != null) {
-            sentenceSubtitles.setSecond(secondSubtitles)
+            sentenceSubtitles.updateSecond(secondSubtitles)
         }
     }
 
@@ -843,17 +843,17 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * A second subtitle file shown under the first subtitles, at once (see SecondSubtitles), null for none. Kept for the players
      * created after.
      */
-    fun setSecondSubtitles(subtitle: Subtitle?) {
+    fun updateSecondSubtitles(subtitle: Subtitle?) {
         secondSubtitles = subtitle
 
-        sentenceSubtitles?.setSecond(subtitle)
+        sentenceSubtitles?.updateSecond(subtitle)
     }
 
     /**
      * Pauses (if playing) and shows the next frame. Live streams aren't stepped.
      */
     fun nextFrame() {
-        val video = getVideo()
+        val video = videoProp
         if (video != null && video.isLive) {
             return
         }
@@ -861,12 +861,12 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         frameStepper.stepForward()
     }
 
-    fun setPlayerView(playerView: PlayerView?) {
+    fun updatePlayerView(playerView: PlayerView?) {
         this.playerView = playerView
     }
 
-    fun setTrackSelector(trackSelector: DefaultTrackSelector) {
-        trackSelectorManager.setTrackSelector(trackSelector)
+    fun updateTrackSelector(trackSelector: DefaultTrackSelector) {
+        trackSelectorManager.updateTrackSelector(trackSelector)
         this.trackSelector = trackSelector
 
         // Let the device keep compressed audio in its decoder (offload) where it supports it: less CPU/power in the
@@ -916,21 +916,21 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         }
     }
 
-    fun setVideo(video: Video?) {
+    fun updateVideo(video: Video?) {
         videoRef = WeakReference(video)
         // A dialog pick of another video is gone (nothing persists across videos)
-        trackSelectorManager.setCurrentVideoId(video?.videoId)
+        trackSelectorManager.updateCurrentVideoId(video?.videoId)
     }
 
-    fun getVideo(): Video? = videoRef.get()
+    val videoProp: Video? get() = videoRef.get()
 
-    fun getVideoFormats(): List<FormatItem> = ExoFormatItem.from(trackSelectorManager.getVideoTracks()) ?: emptyList()
+    val videoFormats: List<FormatItem> get() = ExoFormatItem.from(trackSelectorManager.videoTracks) ?: emptyList()
 
     fun hasHiddenHdrFormats(): Boolean = trackSelectorManager.hasHiddenHdrFormats()
 
-    fun getAudioFormats(): List<FormatItem> = ExoFormatItem.from(trackSelectorManager.getAudioTracks()) ?: emptyList()
+    val audioFormats: List<FormatItem> get() = ExoFormatItem.from(trackSelectorManager.audioTracks) ?: emptyList()
 
-    fun getSubtitleFormats(): List<FormatItem> = ExoFormatItem.from(trackSelectorManager.getSubtitleTracks()) ?: emptyList()
+    val subtitleFormats: List<FormatItem> get() = ExoFormatItem.from(trackSelectorManager.subtitleTracks) ?: emptyList()
 
     fun selectVideoByPolicy() {
         trackSelectorManager.selectVideoByPolicy()
@@ -951,12 +951,12 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         }
     }
 
-    fun getVideoFormat(): FormatItem? {
+    val videoFormatValue: FormatItem? get() {
         val format = getSelectedFormat(TrackSelectorManager.RENDERER_INDEX_VIDEO)
         val meter = FrameRateMeter.of(videoRenderer)
 
         if (meter != null && format is ExoFormatItem) {
-            format.setMeasuredFrameRate(meter.getFrameRate(format.formatId, getFormatFrameRate(format)))
+            format.updateMeasuredFrameRate(meter.getFrameRate(format.formatId, getFormatFrameRate(format)))
         }
 
         return format
@@ -972,9 +972,9 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         return trackFormat?.frameRate ?: -1f
     }
 
-    fun getAudioFormat(): FormatItem? = getSelectedFormat(TrackSelectorManager.RENDERER_INDEX_AUDIO)
+    val audioFormat: FormatItem? get() = getSelectedFormat(TrackSelectorManager.RENDERER_INDEX_AUDIO)
 
-    fun getSubtitleFormat(): FormatItem? = getSelectedFormat(TrackSelectorManager.RENDERER_INDEX_SUBTITLE)
+    val subtitleFormat: FormatItem? get() = getSelectedFormat(TrackSelectorManager.RENDERER_INDEX_SUBTITLE)
 
     private fun getSelectedFormat(rendererIndex: Int): FormatItem? = ExoFormatItem.from(trackSelectorManager.getSelectedTrack(rendererIndex))
 
@@ -999,7 +999,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
 
                     eventListener.onTrackChanged(ExoFormatItem.from(format))
 
-                    trackFormatter.setFormat(format)
+                    trackFormatter.applyFormat(format)
 
                     if (group.type == C.TRACK_TYPE_VIDEO) {
                         videoFormat = format
@@ -1010,7 +1010,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
 
         playerView?.onVideoFormatChanged(videoFormat?.let { ExoFormatItem.from(it) })
 
-        setQualityInfo(trackFormatter.getQualityLabel())
+        updateQualityInfo(trackFormatter.qualityLabelValue)
 
         // Manage audio focus. E.g. use Spotify when audio is disabled. (NOT NEEDED!!!)
         // MediaTrack audioTrack = mTrackSelectorManager.getAudioTrack();
@@ -1021,7 +1021,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         if (onSourceChanged) {
             onSourceChanged = false
 
-            eventListener.onVideoLoaded(getVideo())
+            eventListener.onVideoLoaded(videoProp)
 
             onVideoLoaded?.run()
         }
@@ -1091,7 +1091,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
             eventListener.onPlayClicked()
         }
 
-        if (getPositionMs() < getDurationMs()) {
+        if (positionMsValue < durationMsValue) {
             isEnded = false
         }
     }
@@ -1139,22 +1139,22 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         CrawlCutDataSource.playbackSpeed = playbackParameters.speed
     }
 
-    fun getSpeed(): Float = player?.playbackParameters?.speed ?: -1f
+    val speedValue: Float get() = player?.playbackParameters?.speed ?: -1f
 
     /**
      * Keeps the user's pitch effect (see PlayerData#getPitch): the speed is set again after every seek (see
      * VideoStateController#onBuffering), and without time stretching that put the pitch back to the speed's.
      */
-    fun setSpeed(speed: Float) {
+    fun updateSpeed(speed: Float) {
         val player = player
         if (player != null && speed > 0) {
             requestedSpeed = speed
             applyTunnelingForSpeed(speed)
             player.playbackParameters =
-                PlaybackParameters(speed, toPlayerPitch(speed, getPitchEffect(), isTimeStretching()))
+                PlaybackParameters(speed, toPlayerPitch(speed, pitchEffect, isTimeStretching()))
 
-            trackFormatter.setSpeed(speed)
-            setQualityInfo(trackFormatter.getQualityLabel())
+            trackFormatter.updateSpeed(speed)
+            updateQualityInfo(trackFormatter.qualityLabelValue)
             eventListener.onSpeedChanged(speed)
         }
     }
@@ -1162,13 +1162,13 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     /**
      * The pitch effect, without the speed's part when the pitch follows the speed (see #toPlayerPitch)
      */
-    fun getPitch(): Float {
+    val pitchValue: Float get() {
         val player = player ?: return -1f
         val parameters = player.playbackParameters
         return toPitchEffect(parameters.speed, parameters.pitch, isTimeStretching())
     }
 
-    fun setPitch(pitch: Float) {
+    fun updatePitch(pitch: Float) {
         val player = player
         if (player != null && pitch > 0) {
             // The speed asked for: the player tells its parameters once its playback thread has taken them, so the speed set just
@@ -1181,14 +1181,14 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     /**
      * The user's pitch effect, 1 for none
      */
-    private fun getPitchEffect(): Float {
+    private val pitchEffect: Float get() {
         val pitch = PlayerDataEntryPoint.from(context).pitch
         return if (pitch > 0) pitch else 1.0f
     }
 
     private fun isTimeStretching(): Boolean = PlayerTweaksDataEntryPoint.from(context).isAudioTimeStretchingEnabled
 
-    fun setVolume(volume: Float) {
+    fun updateVolume(volume: Float) {
         val player = player
         if (player != null && volume >= 0) {
             this.volume = min(volume, 1f)
@@ -1196,13 +1196,13 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         }
     }
 
-    fun getVolume(): Float = player?.let { if (isMuted) volume else it.volume } ?: 1f
+    val volumeValue: Float get() = player?.let { if (isMuted) volume else it.volume } ?: 1f
 
     /**
      * Mutes the sound during the ranges of the video that's open (see CensoredWords). Opening another video drops them.
      */
-    fun setMuteRanges(ranges: List<Range>?) {
-        rangeMuter.setRanges(ranges)
+    fun updateMuteRanges(ranges: List<Range>?) {
+        rangeMuter.updateRanges(ranges)
     }
 
     private fun onMuteChanged(muted: Boolean) {
@@ -1244,17 +1244,17 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         }
     }
 
-    fun setOnVideoLoaded(onVideoLoaded: Runnable?) {
+    fun updateOnVideoLoaded(onVideoLoaded: Runnable?) {
         this.onVideoLoaded = onVideoLoaded
     }
 
     private fun onFramePositionChanged(positionMs: Long) {
-        playerView?.setFramePositionMs(positionMs)
+        playerView?.updateFramePositionMs(positionMs)
     }
 
-    private fun setQualityInfo(qualityInfoStr: String?) {
+    private fun updateQualityInfo(qualityInfoStr: String?) {
         if (qualityInfoStr != null) {
-            playerView?.setQualityInfo(qualityInfoStr)
+            playerView?.updateQualityInfo(qualityInfoStr)
         }
     }
 
@@ -1277,7 +1277,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     }
 
     private fun contains51Audio(): Boolean {
-        val audioTracks = trackSelectorManager.getAudioTracks() ?: return false
+        val audioTracks = trackSelectorManager.audioTracks ?: return false
 
         for (track in audioTracks) {
             if (TrackSelectorUtil.is51Audio(track.format)) {
@@ -1291,13 +1291,13 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     private fun releasePlayer() {
         cancelKeyframeRecheck()
         sabrManifest = null
-        frameStepper.setPlayer(null, null)
+        frameStepper.updatePlayer(null, null)
         videoRenderer = null
         sentenceSubtitles = null
         // The next video's is given once it's known: till then the surface keeps the one it has, not switched back and forth
         hasFrameRateHint = false
         frameRateHint = null
-        rangeMuter.setPlayer(null)
+        rangeMuter.updatePlayer(null)
 
         val player = player ?: return
 

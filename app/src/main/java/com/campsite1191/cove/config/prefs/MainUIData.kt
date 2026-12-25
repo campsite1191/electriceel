@@ -3,7 +3,6 @@ package com.campsite1191.cove.config.prefs
 import android.content.Context
 import android.os.Build
 import android.text.TextUtils
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.DataChangeBase
@@ -452,7 +451,7 @@ class MainUIData @Inject constructor(
                 }
             }
 
-            for (provider in ContextMenuManager(context).getProviders()) {
+            for (provider in ContextMenuManager(context).providersValue) {
                 if (!menuItemsOrdered.contains(provider.id)) {
                     menuItemsOrdered.add(provider.id)
                 }
@@ -494,7 +493,7 @@ class MainUIData @Inject constructor(
         val savedMenuItems = Helpers.parseLongList(split, 25)
         val isSubscriptionGroupPlaced = Helpers.parseBoolean(split, 31, false)
         val isSaveRemovePlaylistPlaced = Helpers.parseBoolean(split, 33, false)
-        val providers = ContextMenuManager(context).getProviders()
+        val providers = ContextMenuManager(context).providersValue
 
         menuItemsOrderedByMenu.clear()
 
@@ -514,7 +513,7 @@ class MainUIData @Inject constructor(
             val items = ArrayList(defaultOrder)
 
             for (provider in providers) {
-                if (provider.getMenuType() == getProviderMenuType(menu) && !items.contains(provider.id)) {
+                if (provider.menuType == getProviderMenuType(menu) && !items.contains(provider.id)) {
                     items.add(provider.id)
                 }
             }

@@ -314,7 +314,7 @@ class DefaultSabrChunkSourceTest {
         assertEquals(DataSpec.HTTP_METHOD_GET, out.chunk!!.dataSpec.httpMethod)
         assertNull(out.chunk!!.dataSpec.httpBody)
         assertTrue(out.chunk!!.dataSpec.httpRequestHeaders!!.isEmpty())
-        assertEquals(-1, manifest.getSabrRequestNumber())
+        assertEquals(-1, manifest.sabrRequestNumberValue)
     }
 
     private fun createTextFormat(containerMimeType: String?): Format = Format.Builder().setId("en").setLabel(null).setContainerMimeType(containerMimeType)

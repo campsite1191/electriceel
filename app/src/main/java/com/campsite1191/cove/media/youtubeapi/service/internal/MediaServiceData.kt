@@ -2,7 +2,6 @@ package com.campsite1191.cove.media.youtubeapi.service.internal
 
 import android.content.Context
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.app.models.cached.AppInfoCached
@@ -17,6 +16,8 @@ import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.util.prefs.SharedPreferencesBase
 import java.util.UUID
 import kotlinx.coroutines.Job
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 class MediaServiceData private constructor() {
     companion object {
@@ -90,18 +91,20 @@ class MediaServiceData private constructor() {
          */
         const val CONTENT_WATCHED_ALL = CONTENT_WATCHED_HOME or CONTENT_WATCHED_SUBSCRIPTIONS
         const val CONTENT_HIDDEN_DEFAULT = CONTENT_MIXES or CONTENT_STATIONS
-        private var sInstance: MediaServiceData? = null
+        private var singleton: MediaServiceData? = null
 
-        fun instance(): MediaServiceData {
-            if (sInstance == null) {
-                if (!GlobalPreferencesEntryPoint.isInitialized() && !Helpers.isJUnitTest()) {
-                    throw IllegalStateException("Can't init MediaServiceData. GlobalPreferences isn't initialized yet.")
+        val instance: MediaServiceData
+            get() {
+
+                if (singleton == null) {
+                    if (!GlobalPreferencesEntryPoint.isInitialized() && !Helpers.isJUnitTest()) {
+                        throw IllegalStateException("Can't init MediaServiceData. GlobalPreferences isn't initialized yet.")
+                    }
+                    singleton = MediaServiceData()
                 }
-                sInstance = MediaServiceData()
-            }
 
-            return sInstance!!
-        }
+                return requireNotNull(singleton)
+                    }
 
         /**
          * @param isShortsShown the Shorts quick toggle is enabled and off
@@ -154,39 +157,39 @@ class MediaServiceData private constructor() {
         }
     }
 
-    private var mScreenId: String? = null
-    private var mDeviceId: String? = null
-    private var mOldAppVersion: String? = null
-    private var mVideoInfoType: Int = 0
+    private var screenIdValue: String? = null
+    private var deviceIdValue: String? = null
+    private var oldAppVersion: String? = null
+    private var videoInfoTypeValue: Int = 0
 
     /**
      * The clients at the attestation wall, asked last till then (see VideoInfoService#onAttestationWall): "WEB:1796264039279,…", the
      * device's clock. Null for none.
      */
-    private var mAttestationWalls: String? = null
-    private var mVisitorCookie: String? = null
-    private var mEnabledFormats: Int = 0
-    private var mHiddenContent: Int = 0
-    private var mPersistAction: Job? = null
-    private val mPersistLock: Any = Any()
-    private var mCachedPrefs: MediaServiceCache? = null
-    private var mGlobalPrefs: GlobalPreferences? = null
-    private var mPoToken: PoTokenResponse? = null
-    private var mAppInfo: AppInfoCached? = null
-    private var mFailedAppInfo: AppInfoCached? = null
-    private var mPlayerExtractorCache: PlayerExtractorCache? = null
-    private var mTclPlayerExtractorCache: PlayerExtractorCache? = null
-    private var mClientData: ClientDataCached? = null
-    private var mIsMoreSubtitlesUnlocked: Boolean = false
-    private var mIsLegacyUIEnabled: Boolean = false
-    private var mDataApiKey: String? = null
-    private var mIsShortsQuickToggleEnabled: Boolean = false
-    private var mIsShortsQuickToggleHiding: Boolean = false
-    private var mIsWatchedQuickToggleEnabled: Boolean = false
-    private var mIsWatchedQuickToggleHiding: Boolean = false
-    private var mClientOrder: MutableList<String> = ArrayList()
-    private var mKeptAuthHeader: String? = null
-    private var mKeptTvPoToken: String? = null
+    private var attestationWallsValue: String? = null
+    private var visitorCookieValue: String? = null
+    private var enabledFormats: Int = 0
+    private var hiddenContentValue: Int = 0
+    private var persistAction: Job? = null
+    private val persistLock: ReentrantLock = ReentrantLock()
+    private var cachedPrefs: MediaServiceCache? = null
+    private var globalPrefs: GlobalPreferences? = null
+    private var poTokenValue: PoTokenResponse? = null
+    private var appInfoValue: AppInfoCached? = null
+    private var failedAppInfoValue: AppInfoCached? = null
+    private var playerExtractorCacheValue: PlayerExtractorCache? = null
+    private var tclPlayerExtractorCacheValue: PlayerExtractorCache? = null
+    private var clientDataValue: ClientDataCached? = null
+    private var isMoreSubtitlesUnlockedValue: Boolean = false
+    private var isLegacyUIEnabledValue: Boolean = false
+    private var dataApiKeyValue: String? = null
+    private var isShortsQuickToggleEnabledValue: Boolean = false
+    private var isShortsQuickToggleHidingValue: Boolean = false
+    private var isWatchedQuickToggleEnabledValue: Boolean = false
+    private var isWatchedQuickToggleHidingValue: Boolean = false
+    private var clientOrderValue: MutableList<String> = ArrayList()
+    private var keptAuthHeaderValue: String? = null
+    private var keptTvPoTokenValue: String? = null
 
     private class MediaServiceCache(context: Context?) : SharedPreferencesBase(context, PREF_NAME, true) {
         companion object {
@@ -194,9 +197,9 @@ class MediaServiceData private constructor() {
             private const val MEDIA_SERVICE_CACHE = "media_service_cache"
         }
 
-        fun getMediaServiceCache(): String? = getString(MEDIA_SERVICE_CACHE, null)
+        val mediaServiceCache: String? get() = getString(MEDIA_SERVICE_CACHE, null)
 
-        fun setMediaServiceCache(cache: String?) {
+        fun updateMediaServiceCache(cache: String?) {
             putString(MEDIA_SERVICE_CACHE, cache)
         }
     }
@@ -204,89 +207,89 @@ class MediaServiceData private constructor() {
     init {
         if (Helpers.isJUnitTest()) {
             Log.d(TAG, "JUnit test is running. Skipping data restore...")
-            mEnabledFormats = FORMATS_ALL // Debug
-            mVideoInfoType = -1 // Required for testing
+            enabledFormats = FORMATS_ALL // Debug
+            videoInfoTypeValue = -1 // Required for testing
         } else {
-            mGlobalPrefs = GlobalPreferencesEntryPoint.from(GlobalPreferencesEntryPoint.context())
-            mCachedPrefs = MediaServiceCache(mGlobalPrefs!!.context)
+            globalPrefs = GlobalPreferencesEntryPoint.from(GlobalPreferencesEntryPoint.context())
+            cachedPrefs = MediaServiceCache(requireNotNull(globalPrefs).context)
 
             restoreData()
             restoreCachedData()
         }
     }
 
-    fun getScreenId(): String? = mScreenId
+    val screenId: String? get() = screenIdValue
 
-    fun setScreenId(screenId: String?) {
-        mScreenId = screenId
+    fun updateScreenId(screenId: String?) {
+        screenIdValue = screenId
         persistData()
     }
 
     /**
      * Unique per app instance
      */
-    fun getDeviceId(): String {
-        if (mDeviceId == null) {
-            mDeviceId = UUID.randomUUID().toString()
+    val deviceId: String get() {
+        if (deviceIdValue == null) {
+            deviceIdValue = UUID.randomUUID().toString()
             persistData()
         }
 
-        return mDeviceId!!
+        return requireNotNull(deviceIdValue)
     }
 
-    fun setDeviceId(deviceId: String?) {
-        mDeviceId = deviceId
+    fun updateDeviceId(deviceId: String?) {
+        deviceIdValue = deviceId
         persistData()
     }
 
     var videoInfoType: Int
-        get() = mVideoInfoType
+        get() = videoInfoTypeValue
         set(value) {
-            mVideoInfoType = value
+            videoInfoTypeValue = value
             persistData()
         }
 
-    fun getAttestationWalls(): String? = mAttestationWalls
+    val attestationWalls: String? get() = attestationWallsValue
 
-    fun setAttestationWalls(attestationWalls: String?) {
-        mAttestationWalls = attestationWalls
+    fun updateAttestationWalls(attestationWalls: String?) {
+        attestationWallsValue = attestationWalls
         persistData()
     }
 
     internal var playerExtractorCache: PlayerExtractorCache?
-        get() = mPlayerExtractorCache
+        get() = playerExtractorCacheValue
         set(playerCache) {
-            mPlayerExtractorCache = playerCache
+            playerExtractorCacheValue = playerCache
             persistData()
         }
 
     internal var tclPlayerExtractorCache: PlayerExtractorCache?
-        get() = mTclPlayerExtractorCache
+        get() = tclPlayerExtractorCacheValue
         set(playerCache) {
-            mTclPlayerExtractorCache = playerCache
+            tclPlayerExtractorCacheValue = playerCache
             persistData()
         }
 
-    fun getVisitorCookie(): String? = mVisitorCookie
+    val visitorCookie: String? get() = visitorCookieValue
 
-    fun setVisitorCookie(visitorCookie: String?) {
-        mVisitorCookie = visitorCookie
+    fun updateVisitorCookie(visitorCookie: String?) {
+        visitorCookieValue = visitorCookie
         persistData()
     }
 
     fun isFormatEnabled(formats: Int): Boolean {
-        if (mEnabledFormats == FORMATS_NONE) {
+        if (enabledFormats == FORMATS_NONE) {
             setFormatEnabled(FORMATS_ADAPTIVE, true)
         }
 
-        return (mEnabledFormats and formats) == formats
+        return (enabledFormats and formats) == formats
     }
 
     fun setFormatEnabled(formats: Int, enable: Boolean) {
         if (enable) {
-            mEnabledFormats = mEnabledFormats or formats
+            enabledFormats = enabledFormats or formats
         } else {
-            mEnabledFormats = mEnabledFormats and formats.inv()
+            enabledFormats = enabledFormats and formats.inv()
         }
 
         persistData()
@@ -298,33 +301,33 @@ class MediaServiceData private constructor() {
      * Hidden now. While the Shorts quick toggle is enabled and off, none of the Shorts options apply. The same goes for the
      * watched quick toggle and the watched options.
      */
-    fun isContentHidden(content: Int): Boolean = (getHiddenContent() and content) == content
+    fun isContentHidden(content: Int): Boolean = (hiddenContent and content) == content
 
     /**
      * Chosen in the settings, whether the Shorts and watched quick toggles are on or off
      */
-    fun isContentHiddenInSettings(content: Int): Boolean = (mHiddenContent and content) == content
+    fun isContentHiddenInSettings(content: Int): Boolean = (hiddenContentValue and content) == content
 
     /**
      * All the CONTENT_* chosen in the settings, whether the Shorts and watched quick toggles are on or off
      */
-    fun getHiddenContentInSettings(): Int = mHiddenContent
+    val hiddenContentInSettings: Int get() = hiddenContentValue
 
-    fun setHiddenContentInSettings(content: Int) {
-        mHiddenContent = content
+    fun updateHiddenContentInSettings(content: Int) {
+        hiddenContentValue = content
 
         persistData()
     }
 
-    private fun getHiddenContent(): Int = getHiddenContent(mHiddenContent, mIsShortsQuickToggleEnabled && !mIsShortsQuickToggleHiding, isWatchedQuickToggleShowing())
+    private val hiddenContent: Int get() = getHiddenContent(hiddenContentValue, isShortsQuickToggleEnabledValue && !isShortsQuickToggleHidingValue, isWatchedQuickToggleShowing())
 
     /**
      * A button on the main screen turns the Shorts options off and on, as they're set
      */
-    fun isShortsQuickToggleEnabled(): Boolean = mIsShortsQuickToggleEnabled
+    fun isShortsQuickToggleEnabled(): Boolean = isShortsQuickToggleEnabledValue
 
-    fun setShortsQuickToggleEnabled(enable: Boolean) {
-        mIsShortsQuickToggleEnabled = enable
+    fun updateShortsQuickToggleEnabled(enable: Boolean) {
+        isShortsQuickToggleEnabledValue = enable
 
         persistData()
     }
@@ -332,10 +335,10 @@ class MediaServiceData private constructor() {
     /**
      * The quick toggle is on: the Shorts options apply (while it's enabled)
      */
-    fun isShortsQuickToggleHiding(): Boolean = mIsShortsQuickToggleHiding
+    fun isShortsQuickToggleHiding(): Boolean = isShortsQuickToggleHidingValue
 
-    fun setShortsQuickToggleHiding(hide: Boolean) {
-        mIsShortsQuickToggleHiding = hide
+    fun updateShortsQuickToggleHiding(hide: Boolean) {
+        isShortsQuickToggleHidingValue = hide
 
         persistData()
     }
@@ -344,10 +347,10 @@ class MediaServiceData private constructor() {
      * A button on the main screen turns the watched options off and on, as they're set. The app's own watched options
      * (e.g. the subscription groups) go by it too (see isWatchedQuickToggleShowing).
      */
-    fun isWatchedQuickToggleEnabled(): Boolean = mIsWatchedQuickToggleEnabled
+    fun isWatchedQuickToggleEnabled(): Boolean = isWatchedQuickToggleEnabledValue
 
-    fun setWatchedQuickToggleEnabled(enable: Boolean) {
-        mIsWatchedQuickToggleEnabled = enable
+    fun updateWatchedQuickToggleEnabled(enable: Boolean) {
+        isWatchedQuickToggleEnabledValue = enable
 
         persistData()
     }
@@ -355,10 +358,10 @@ class MediaServiceData private constructor() {
     /**
      * The watched quick toggle is on: the watched options apply (while it's enabled)
      */
-    fun isWatchedQuickToggleHiding(): Boolean = mIsWatchedQuickToggleHiding
+    fun isWatchedQuickToggleHiding(): Boolean = isWatchedQuickToggleHidingValue
 
-    fun setWatchedQuickToggleHiding(hide: Boolean) {
-        mIsWatchedQuickToggleHiding = hide
+    fun updateWatchedQuickToggleHiding(hide: Boolean) {
+        isWatchedQuickToggleHidingValue = hide
 
         persistData()
     }
@@ -366,62 +369,62 @@ class MediaServiceData private constructor() {
     /**
      * The watched quick toggle is enabled and off: none of the watched options apply
      */
-    fun isWatchedQuickToggleShowing(): Boolean = mIsWatchedQuickToggleEnabled && !mIsWatchedQuickToggleHiding
+    fun isWatchedQuickToggleShowing(): Boolean = isWatchedQuickToggleEnabledValue && !isWatchedQuickToggleHidingValue
 
-    fun setContentHidden(content: Int, hide: Boolean) {
+    fun updateContentHidden(content: Int, hide: Boolean) {
         if (hide) {
-            mHiddenContent = mHiddenContent or content
+            hiddenContentValue = hiddenContentValue or content
         } else {
-            mHiddenContent = mHiddenContent and content.inv()
+            hiddenContentValue = hiddenContentValue and content.inv()
         }
 
         persistData()
     }
 
     internal var poToken: PoTokenResponse?
-        get() = mPoToken
+        get() = poTokenValue
         set(poToken) {
-            mPoToken = poToken
+            poTokenValue = poToken
 
             persistData()
         }
 
-    fun getAppInfo(): AppInfoCached? = mAppInfo
+    val appInfo: AppInfoCached? get() = appInfoValue
 
-    fun setAppInfo(appInfo: AppInfoCached?) {
-        if (Helpers.equals(mAppInfo, appInfo)) {
+    fun updateAppInfo(appInfo: AppInfoCached?) {
+        if (Helpers.equals(appInfoValue, appInfo)) {
             return
         }
 
-        mAppInfo = appInfo
+        appInfoValue = appInfo
 
         persistData()
     }
 
-    fun getFailedAppInfo(): AppInfoCached? = mFailedAppInfo
+    val failedAppInfo: AppInfoCached? get() = failedAppInfoValue
 
-    fun setFailedAppInfo(appInfo: AppInfoCached?) {
-        if (Helpers.equals(mFailedAppInfo, appInfo)) {
+    fun updateFailedAppInfo(appInfo: AppInfoCached?) {
+        if (Helpers.equals(failedAppInfoValue, appInfo)) {
             return
         }
 
-        mFailedAppInfo = appInfo
+        failedAppInfoValue = appInfo
 
         persistData()
     }
 
-    fun getClientData(): ClientDataCached? = mClientData
+    val clientDataProp: ClientDataCached? get() = clientDataValue
 
-    fun setClientData(clientData: ClientDataCached?) {
-        mClientData = clientData
+    fun updateClientData(clientData: ClientDataCached?) {
+        clientDataValue = clientData
 
         persistData()
     }
 
-    fun isMoreSubtitlesUnlocked(): Boolean = mIsMoreSubtitlesUnlocked
+    fun isMoreSubtitlesUnlocked(): Boolean = isMoreSubtitlesUnlockedValue
 
-    fun setMoreSubtitlesUnlocked(unlock: Boolean) {
-        mIsMoreSubtitlesUnlocked = unlock
+    fun updateMoreSubtitlesUnlocked(unlock: Boolean) {
+        isMoreSubtitlesUnlockedValue = unlock
         persistData()
 
         FormatInfoWrapper.invalidateCache()
@@ -430,9 +433,9 @@ class MediaServiceData private constructor() {
     fun isPotSupported(): Boolean = PoTokenGate.isPotSupported()
 
     var isLegacyUIEnabled: Boolean
-        get() = mIsLegacyUIEnabled
+        get() = isLegacyUIEnabledValue
         set(enable) {
-            mIsLegacyUIEnabled = enable
+            isLegacyUIEnabledValue = enable
 
             persistData()
         }
@@ -441,9 +444,9 @@ class MediaServiceData private constructor() {
      * The user's own YouTube Data API key, null when not set
      */
     var dataApiKey: String?
-        get() = mDataApiKey
+        get() = dataApiKeyValue
         set(key) {
-            mDataApiKey = if (key != null && key.trim().isNotEmpty()) key.trim() else null
+            dataApiKeyValue = if (key != null && key.trim().isNotEmpty()) key.trim() else null
 
             persistData()
         }
@@ -452,9 +455,9 @@ class MediaServiceData private constructor() {
      * The authorization header a run made, for the next one (see KeptTokens)
      */
     var keptAuthHeader: String?
-        get() = mKeptAuthHeader
+        get() = keptAuthHeaderValue
         set(keptAuthHeader) {
-            mKeptAuthHeader = keptAuthHeader
+            keptAuthHeaderValue = keptAuthHeader
 
             persistData()
         }
@@ -463,9 +466,9 @@ class MediaServiceData private constructor() {
      * The TV client's poToken a run made, for the next one (see KeptTokens)
      */
     var keptTvPoToken: String?
-        get() = mKeptTvPoToken
+        get() = keptTvPoTokenValue
         set(keptTvPoToken) {
-            mKeptTvPoToken = keptTvPoToken
+            keptTvPoTokenValue = keptTvPoToken
 
             persistData()
         }
@@ -474,110 +477,110 @@ class MediaServiceData private constructor() {
      * The names of the clients in the order they're tried to get the formats of a video: the order chosen in the settings, then the
      * ones not in it (e.g. new ones), in their default order
      */
-    fun getClientOrder(): List<String> = orderClients(mClientOrder, VideoInfoService.getDefaultClientOrder())
+    val clientOrder: List<String> get() = orderClients(clientOrderValue, VideoInfoService.defaultClientOrder)
 
     /**
      * Not kept when it's the default order: a change of the default one applies then. The first one is tried next.
      */
-    fun setClientOrder(clients: List<String>?) {
-        val defaultOrder = VideoInfoService.getDefaultClientOrder()
+    fun updateClientOrder(clients: List<String>?) {
+        val defaultOrder = VideoInfoService.defaultClientOrder
         val order = orderClients(clients, defaultOrder)
 
-        mClientOrder = if (order == defaultOrder) ArrayList() else ArrayList(order)
+        clientOrderValue = if (order == defaultOrder) ArrayList() else ArrayList(order)
 
         persistData()
 
-        VideoInfoService.instance().resetClient()
+        VideoInfoService.instance.resetClient()
         FormatInfoWrapper.invalidateCache()
     }
 
     private fun restoreData() {
-        val data = mGlobalPrefs!!.mediaServiceData
+        val data = requireNotNull(globalPrefs).mediaServiceData
 
         val split = Helpers.splitData(data)
 
-        val appVersion = AppInfoHelpers.getAppVersionName(mGlobalPrefs!!.context!!)
+        val appVersion = AppInfoHelpers.getAppVersionName(requireNotNull(requireNotNull(globalPrefs).context))
 
         // null for ScreenItem
-        mScreenId = Helpers.parseStr(split, 1)
-        mDeviceId = Helpers.parseStr(split, 2)
+        screenIdValue = Helpers.parseStr(split, 1)
+        deviceIdValue = Helpers.parseStr(split, 2)
         // String lastPlayerUrl = AppConstants.playerUrls.get(0); // fallback url for nfunc extractor
-        mOldAppVersion = Helpers.parseStr(split, 3)
-        mVideoInfoType = Helpers.parseInt(split, 4, -1)
+        oldAppVersion = Helpers.parseStr(split, 3)
+        videoInfoTypeValue = Helpers.parseInt(split, 4, -1)
         // mSkipAuth = Helpers.parseBoolean(split, 5);
         // entries here moved to the cache
-        mEnabledFormats = Helpers.parseInt(split, 11, FORMATS_ADAPTIVE)
+        enabledFormats = Helpers.parseInt(split, 11, FORMATS_ADAPTIVE)
         // null
-        mPoToken = Helpers.parseItem(split, 14) { PoTokenResponse.fromString(it!!) }
-        mAppInfo = Helpers.parseItem(split, 15) { AppInfoCached.fromString(it) }
+        poTokenValue = Helpers.parseItem(split, 14) { PoTokenResponse.fromString(requireNotNull(it)) }
+        appInfoValue = Helpers.parseItem(split, 15) { AppInfoCached.fromString(it) }
         // mPlayerData = Helpers.parseItem(split, 16, PlayerDataCached::fromString);
-        mClientData = Helpers.parseItem(split, 17) { ClientDataCached.fromString(it) }
-        mHiddenContent = Helpers.parseInt(split, 18, CONTENT_HIDDEN_DEFAULT)
-        mIsMoreSubtitlesUnlocked = Helpers.parseBoolean(split, 19)
+        clientDataValue = Helpers.parseItem(split, 17) { ClientDataCached.fromString(it) }
+        hiddenContentValue = Helpers.parseInt(split, 18, CONTENT_HIDDEN_DEFAULT)
+        isMoreSubtitlesUnlockedValue = Helpers.parseBoolean(split, 19)
         // mIsPremiumFixEnabled = Helpers.parseBoolean(split, 20);
-        mVisitorCookie = Helpers.parseStr(split, 21)
+        visitorCookieValue = Helpers.parseStr(split, 21)
         // mIsLegacyUIEnabled = Helpers.parseBoolean(split, 23);
-        mFailedAppInfo = Helpers.parseItem(split, 24) { AppInfoCached.fromString(it) }
-        mIsLegacyUIEnabled = Helpers.parseBoolean(split, 25)
-        mDataApiKey = Helpers.parseStr(split, 26)
-        mIsShortsQuickToggleEnabled = Helpers.parseBoolean(split, 27)
-        mIsShortsQuickToggleHiding = Helpers.parseBoolean(split, 28)
+        failedAppInfoValue = Helpers.parseItem(split, 24) { AppInfoCached.fromString(it) }
+        isLegacyUIEnabledValue = Helpers.parseBoolean(split, 25)
+        dataApiKeyValue = Helpers.parseStr(split, 26)
+        isShortsQuickToggleEnabledValue = Helpers.parseBoolean(split, 27)
+        isShortsQuickToggleHidingValue = Helpers.parseBoolean(split, 28)
         val isShortsSectionsMigrated = Helpers.parseBoolean(split, 29)
-        mClientOrder = Helpers.parseStrList(split, 30)
-        mKeptAuthHeader = Helpers.parseStr(split, 31)
-        mKeptTvPoToken = Helpers.parseStr(split, 32)
-        mIsWatchedQuickToggleEnabled = Helpers.parseBoolean(split, 33)
-        mIsWatchedQuickToggleHiding = Helpers.parseBoolean(split, 34)
-        mAttestationWalls = Helpers.parseStr(split, 35)
+        clientOrderValue = Helpers.parseStrList(split, 30)
+        keptAuthHeaderValue = Helpers.parseStr(split, 31)
+        keptTvPoTokenValue = Helpers.parseStr(split, 32)
+        isWatchedQuickToggleEnabledValue = Helpers.parseBoolean(split, 33)
+        isWatchedQuickToggleHidingValue = Helpers.parseBoolean(split, 34)
+        attestationWallsValue = Helpers.parseStr(split, 35)
 
         if (!isShortsSectionsMigrated) {
-            mHiddenContent = migrateShortsSections(mHiddenContent)
+            hiddenContentValue = migrateShortsSections(hiddenContentValue)
         }
 
-        val isAppUpdated = mOldAppVersion != null && !Helpers.equals(mOldAppVersion, appVersion)
+        val isAppUpdated = oldAppVersion != null && !Helpers.equals(oldAppVersion, appVersion)
 
         if (isAppUpdated) {
             resetSensitiveData()
         }
 
-        mOldAppVersion = appVersion
+        oldAppVersion = appVersion
     }
 
     private fun restoreCachedData() {
-        val cache = mCachedPrefs!!.getMediaServiceCache()
+        val cache = requireNotNull(cachedPrefs).mediaServiceCache
 
         val split = Helpers.splitData(cache)
 
-        mPlayerExtractorCache = Helpers.parseItem(split, 11) { PlayerExtractorCache.fromString(it!!) }
-        mTclPlayerExtractorCache = Helpers.parseItem(split, 12) { PlayerExtractorCache.fromString(it!!) }
+        playerExtractorCacheValue = Helpers.parseItem(split, 11) { PlayerExtractorCache.fromString(requireNotNull(it)) }
+        tclPlayerExtractorCacheValue = Helpers.parseItem(split, 12) { PlayerExtractorCache.fromString(requireNotNull(it)) }
     }
 
     private fun persistDataInt() {
-        if (mGlobalPrefs == null) {
+        if (globalPrefs == null) {
             return
         }
 
-        mGlobalPrefs!!.mediaServiceData = Helpers.mergeData(
-            null, mScreenId, mDeviceId, mOldAppVersion,
-            mVideoInfoType, null, null, null, null, null,
-            null, mEnabledFormats, null, null, mPoToken, mAppInfo,
-            null, mClientData, mHiddenContent, mIsMoreSubtitlesUnlocked,
-            null, mVisitorCookie, null, null, mFailedAppInfo, mIsLegacyUIEnabled, mDataApiKey,
-            mIsShortsQuickToggleEnabled, mIsShortsQuickToggleHiding, true,
-            if (mClientOrder.isEmpty()) null else mClientOrder, mKeptAuthHeader, mKeptTvPoToken,
-            mIsWatchedQuickToggleEnabled, mIsWatchedQuickToggleHiding, mAttestationWalls
+        requireNotNull(globalPrefs).mediaServiceData = Helpers.mergeData(
+            null, screenIdValue, deviceIdValue, oldAppVersion,
+            videoInfoTypeValue, null, null, null, null, null,
+            null, enabledFormats, null, null, poTokenValue, appInfoValue,
+            null, clientDataValue, hiddenContentValue, isMoreSubtitlesUnlockedValue,
+            null, visitorCookieValue, null, null, failedAppInfoValue, isLegacyUIEnabledValue, dataApiKeyValue,
+            isShortsQuickToggleEnabledValue, isShortsQuickToggleHidingValue, true,
+            if (clientOrderValue.isEmpty()) null else clientOrderValue, keptAuthHeaderValue, keptTvPoTokenValue,
+            isWatchedQuickToggleEnabledValue, isWatchedQuickToggleHidingValue, attestationWallsValue
         )
     }
 
     private fun persistCachedDataInt() {
-        if (mCachedPrefs == null) {
+        if (cachedPrefs == null) {
             return
         }
 
-        mCachedPrefs!!.setMediaServiceCache(
+        requireNotNull(cachedPrefs).updateMediaServiceCache(
             Helpers.mergeData(
                 null, null, null, null, null, null,
-                null, null, null, null, null, mPlayerExtractorCache, mTclPlayerExtractorCache
+                null, null, null, null, null, playerExtractorCacheValue, tclPlayerExtractorCacheValue
             )
         )
     }
@@ -587,23 +590,23 @@ class MediaServiceData private constructor() {
     }
 
     private fun persistData() {
-        Coroutines.disposeActions(mPersistAction)
+        Coroutines.disposeActions(persistAction)
 
-        mPersistAction = Coroutines.runAsync(this::persistAllInt)
+        persistAction = Coroutines.runAsync(this::persistAllInt)
     }
 
     /**
      * One write at a time, each taking the data as it is when it starts: the one that runs last writes the newest
      */
     private fun persistAllInt() {
-        synchronized(mPersistLock) {
+        (persistLock).withLock {
             persistDataInt()
             persistCachedDataInt()
         }
     }
 
     private fun resetSensitiveData() {
-        mVideoInfoType = -1
-        mFailedAppInfo = null
+        videoInfoTypeValue = -1
+        failedAppInfoValue = null
     }
 }

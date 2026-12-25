@@ -41,7 +41,7 @@ class VideoGroupWatchedQuickToggleTest {
         val context = RuntimeEnvironment.getApplication()
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(context)
-        mMediaServiceData = MediaServiceData.instance()
+        mMediaServiceData = MediaServiceData.instance
         mChannelGroupData = ChannelGroupFilterDataEntryPoint.from(context)
         mOpenedVideosData = OpenedVideosDataEntryPoint.from(context)
         mStateService = VideoStateServiceEntryPoint.from(context)
@@ -50,9 +50,9 @@ class VideoGroupWatchedQuickToggleTest {
     @After
     fun tearDown() {
         // The defaults. As in the other tests: MediaServiceData doesn't read its saved values in them.
-        mMediaServiceData.setHiddenContentInSettings(0)
-        mMediaServiceData.setWatchedQuickToggleEnabled(false)
-        mMediaServiceData.setWatchedQuickToggleHiding(false)
+        mMediaServiceData.updateHiddenContentInSettings(0)
+        mMediaServiceData.updateWatchedQuickToggleEnabled(false)
+        mMediaServiceData.updateWatchedQuickToggleHiding(false)
         mChannelGroupData.applyWatchedHidden(false)
         mOpenedVideosData.isHidden = false
 
@@ -76,8 +76,8 @@ class VideoGroupWatchedQuickToggleTest {
     @Test
     fun quickToggleOnHidesAsTheOptionsAreSet() {
         hideWatchedEverywhere()
-        mMediaServiceData.setWatchedQuickToggleEnabled(true)
-        mMediaServiceData.setWatchedQuickToggleHiding(true)
+        mMediaServiceData.updateWatchedQuickToggleEnabled(true)
+        mMediaServiceData.updateWatchedQuickToggleHiding(true)
 
         assertAllHidden()
     }
@@ -85,8 +85,8 @@ class VideoGroupWatchedQuickToggleTest {
     @Test
     fun quickToggleOffShowsTheWatchedVideos() {
         hideWatchedEverywhere()
-        mMediaServiceData.setWatchedQuickToggleEnabled(true)
-        mMediaServiceData.setWatchedQuickToggleHiding(false)
+        mMediaServiceData.updateWatchedQuickToggleEnabled(true)
+        mMediaServiceData.updateWatchedQuickToggleHiding(false)
 
         assertEquals(1, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).size)
         assertEquals(1, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).size)
@@ -100,15 +100,15 @@ class VideoGroupWatchedQuickToggleTest {
     @Test
     fun quickToggleBackOnHidesAgain() {
         hideWatchedEverywhere()
-        mMediaServiceData.setWatchedQuickToggleEnabled(true)
-        mMediaServiceData.setWatchedQuickToggleHiding(false)
-        mMediaServiceData.setWatchedQuickToggleHiding(true)
+        mMediaServiceData.updateWatchedQuickToggleEnabled(true)
+        mMediaServiceData.updateWatchedQuickToggleHiding(false)
+        mMediaServiceData.updateWatchedQuickToggleHiding(true)
 
         assertAllHidden()
     }
 
     private fun hideWatchedEverywhere() {
-        mMediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_ALL, true)
+        mMediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_ALL, true)
         mChannelGroupData.applyWatchedHidden(true)
         mOpenedVideosData.isHidden = true
     }

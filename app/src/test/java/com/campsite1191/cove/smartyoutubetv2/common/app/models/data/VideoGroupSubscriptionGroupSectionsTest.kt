@@ -369,7 +369,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
      * A feed, as the one of a subscription group (see ChannelFeedService of MediaServiceCore), which has no type
      */
     private class TestMediaGroup(type: Int, vararg videos: Video) : MediaGroup {
-        private val mType = type
+        private val groupType = type
         private val items = ArrayList<MediaItem?>()
 
         init {
@@ -378,7 +378,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
             }
         }
 
-        override val type: Int get() = mType
+        override val type: Int get() = groupType
 
         override val mediaItems: List<MediaItem?> get() = items
 

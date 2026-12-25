@@ -43,8 +43,8 @@ class StoryboardManager(private val context: Context) {
     private var seekDirection = DIRECTION_RIGHT
 
     init {
-        val service = YouTubeServiceManager.instance()
-        mediaItemService = service.getMediaItemService()
+        val service = YouTubeServiceManager.instance
+        mediaItemService = service.mediaItemService
     }
 
     fun init(video: Video?, lengthMs: Long) {
@@ -105,7 +105,7 @@ class StoryboardManager(private val context: Context) {
             return storyboard.groupDurationMS / (groupSize.rowCount.toLong() * groupSize.colCount)
         }
 
-    fun getSeekPositions(): LongArray? {
+    val seekPositionsValue: LongArray? get() {
         val seekPositions = seekPositions
         if (seekPositions == null || seekPositions.size < 10) {
             // Preventing from video being skipped fully
@@ -189,7 +189,7 @@ class StoryboardManager(private val context: Context) {
 
         cachedImageNums.add(imgNum)
 
-        val link = storyboard!!.getGroupUrl(imgNum)
+        val link = requireNotNull(storyboard).getGroupUrl(imgNum)
 
         context.imageLoader.enqueue(
             ImageRequest.Builder(context)

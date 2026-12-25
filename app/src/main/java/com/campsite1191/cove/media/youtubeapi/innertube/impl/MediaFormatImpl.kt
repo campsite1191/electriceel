@@ -4,8 +4,8 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.ITagUtils
 import com.campsite1191.cove.media.youtubeapi.innertube.models.StreamingFormat
-import com.campsite1191.cove.media.youtubeapi.innertube.utils.getIndexRange
-import com.campsite1191.cove.media.youtubeapi.innertube.utils.getInitRange
+import com.campsite1191.cove.media.youtubeapi.innertube.utils.indexRangeProp
+import com.campsite1191.cove.media.youtubeapi.innertube.utils.initRangeProp
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.hasRange
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.isBroken
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.isOtf
@@ -37,8 +37,8 @@ internal data class MediaFormatImpl(private val streamingFormat: StreamingFormat
     private val isAutoDubbedValue by lazy { streamingFormat.audioTrack?.isAutoDubbed ?: false }
     private val _width by lazy { streamingFormat.width ?: -1 }
     private val _height by lazy { streamingFormat.height ?: -1 }
-    private val initRange by lazy { streamingFormat.getInitRange() }
-    private val indexRange by lazy { streamingFormat.getIndexRange() }
+    private val initRange by lazy { streamingFormat.initRangeProp }
+    private val indexRange by lazy { streamingFormat.indexRangeProp }
     private val _fps by lazy { streamingFormat.fps?.takeIf { it != 0 }?.toString() ?: "" }
     private val _lmt by lazy { streamingFormat.lastModified }
     private val _qualityLabel by lazy { streamingFormat.qualityLabel }
@@ -54,7 +54,7 @@ internal data class MediaFormatImpl(private val streamingFormat: StreamingFormat
 
     override val formatType: Int get() = _formatType
 
-    override val url: String? get() = urlHolder.getUrl()
+    override val url: String? get() = urlHolder.urlProp
 
     override val mimeType: String? get() = _mimeType
 
@@ -91,11 +91,11 @@ internal data class MediaFormatImpl(private val streamingFormat: StreamingFormat
 
     override val isOtf: Boolean get() = _isOtf
 
-    override val otfInitUrl: String? get() = urlHolder.getOtfInitUrl()
+    override val otfInitUrl: String? get() = urlHolder.otfInitUrl
 
-    override val otfTemplateUrl: String? get() = urlHolder.getOtfTemplateUrl()
+    override val otfTemplateUrl: String? get() = urlHolder.otfTemplateUrl
 
-    override val language: String? get() = urlHolder.getLanguage() ?: YouTubeHelper.getSabrLanguage(_audioTrackId, isAutoDubbedValue, isDefaultAudio)
+    override val language: String? get() = urlHolder.language ?: YouTubeHelper.getSabrLanguage(_audioTrackId, isAutoDubbedValue, isDefaultAudio)
 
     override val targetDurationSec: Int get() = _targetDurationSec
 
@@ -115,19 +115,19 @@ internal data class MediaFormatImpl(private val streamingFormat: StreamingFormat
 
     override val sourceUrl: String? get() = _sourceUrl
 
-    fun setSourceUrl(sourceUrl: String) {
+    fun updateSourceUrl(sourceUrl: String) {
         _sourceUrl = sourceUrl
     }
 
     override val segmentUrlList: List<String>? get() = _segmentUrlList
 
-    fun setSegmentUrlList(segmentUrlList: List<String>) {
+    fun updateSegmentUrlList(segmentUrlList: List<String>) {
         _segmentUrlList = segmentUrlList
     }
 
     override val globalSegmentList: List<String>? get() = _globalSegmentList
 
-    fun setGlobalSegmentList(globalSegmentList: List<String>) {
+    fun updateGlobalSegmentList(globalSegmentList: List<String>) {
         _globalSegmentList = globalSegmentList
     }
 

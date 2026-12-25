@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.notifications
 
+import com.campsite1191.cove.util.coroutines.singleThreadExecutor
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.youtubeapi.browse.BrowseServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.channelgroups.ChannelGroupServiceImpl
@@ -46,14 +47,14 @@ internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
     /**
      * Its own thread: leaving the Notifications doesn't stop it
      */
-    private val mSyncExecutor: ExecutorService by lazy { Executors.newSingleThreadExecutor() }
-    private var mSync: Future<*>? = null
+    private val syncExecutor: ExecutorService by lazy { singleThreadExecutor("NotificationStorage") }
+    private var syncValue: Future<*>? = null
 
     /**
      * Changes with the account, so that a sync started for another one isn't kept
      */
     @Volatile
-    private var mProfileVersion = 0
+    private var profileVersionValue = 0
 
     init {
         MediaServicePrefs.addListener(this)
@@ -62,26 +63,26 @@ internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
 
     fun addChannel(channelId: String?) {
         channelId?.let {
-            val notifications = ChannelGroupServiceImpl.getNotificationChannelGroup()
+            val notifications = ChannelGroupServiceImpl.notificationChannelGroup
             notifications.add(ItemImpl(it))
         }
     }
 
     fun removeChannel(channelId: String?) {
         channelId?.let {
-            val notifications = ChannelGroupServiceImpl.getNotificationChannelGroup()
+            val notifications = ChannelGroupServiceImpl.notificationChannelGroup
             notifications.remove(it)
         }
     }
 
-    fun getChannels(): List<String>? = ChannelGroupServiceImpl.getNotificationChannelGroup().items.filter { it.likeCount == -1 || it.likeCount > MIN_LIKE_COUNT }.mapNotNull { it.channelId }
+    val channelsValue: List<String>? get() = ChannelGroupServiceImpl.notificationChannelGroup.items.filter { it.likeCount == -1 || it.likeCount > MIN_LIKE_COUNT }.mapNotNull { it.channelId }
 
     /**
      * The bell of the channel on the account: All adds it, Personalized and None take it away.
      * A channel kept for its likes (see setLike) stays unless its bell is All.
      */
     fun syncChannel(channelId: String, stateIndex: Int) {
-        val notifications = ChannelGroupServiceImpl.getNotificationChannelGroup()
+        val notifications = ChannelGroupServiceImpl.notificationChannelGroup
         val channel: ItemGroup.Item? = notifications.findItem(channelId)
 
         if (stateIndex == STATE_ALL) {
@@ -98,7 +99,7 @@ internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
      * then once a day in the background, as the account can be changed elsewhere
      */
     fun syncWithAccount() {
-        if (!YouTubeSignInService.instance().isSigned()) {
+        if (!YouTubeSignInService.instance.isSigned()) {
             return
         }
 
@@ -122,13 +123,13 @@ internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
      * The one that is running, if any
      */
     @Synchronized
-    private fun startSync(): Future<*> = mSync?.takeIf { !it.isDone } ?: mSyncExecutor.submit(::syncAll).also { mSync = it }
+    private fun startSync(): Future<*> = syncValue?.takeIf { !it.isDone } ?: syncExecutor.submit(::syncAll).also { syncValue = it }
 
     private fun syncAll() {
-        val profileVersion = mProfileVersion
+        val profileVersion = profileVersionValue
 
         val channelIds = try {
-            BrowseServiceWrapper.getSubscribedChannelIds()
+            BrowseServiceWrapper.subscribedChannelIds
         } catch (e: IllegalStateException) {
             // No network
             null
@@ -138,7 +139,7 @@ internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
 
         // Offline, the subscriptions not read (an empty list of the ones kept on the device instead, see BrowseServiceWrapper),
         // or the account changed meanwhile: tried again next time
-        if (states.isEmpty() || profileVersion != mProfileVersion) {
+        if (states.isEmpty() || profileVersion != profileVersionValue) {
             return
         }
 
@@ -168,9 +169,9 @@ internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
         null
     }
 
-    fun setLike(up: Boolean) {
+    fun updateLike(up: Boolean) {
         val channelId = ChannelGroupServiceImpl.cachedChannel?.channelId ?: return
-        val notifications = ChannelGroupServiceImpl.getNotificationChannelGroup()
+        val notifications = ChannelGroupServiceImpl.notificationChannelGroup
         val channel: ItemGroup.Item? = notifications.findItem(channelId)
 
         if (channel == null) {
@@ -193,7 +194,7 @@ internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
     }
 
     override fun onProfileChanged() {
-        mProfileVersion++
+        profileVersionValue++
         restoreData()
     }
 
@@ -204,7 +205,7 @@ internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
 
         val channelIds = Helpers.parseStrList(split, 0)
 
-        val notifications = ChannelGroupServiceImpl.getNotificationChannelGroup()
+        val notifications = ChannelGroupServiceImpl.notificationChannelGroup
 
         channelIds.forEach {
             notifications.add(ChannelGroupServiceImpl.createChannel(it, null, null))

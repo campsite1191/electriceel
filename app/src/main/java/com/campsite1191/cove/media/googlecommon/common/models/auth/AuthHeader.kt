@@ -30,11 +30,11 @@ class AuthHeader(
          * @return null with no token
          */
         fun from(token: AccessToken?, createdMs: Long): AuthHeader? {
-            if (token == null || token.getAccessToken() == null) {
+            if (token == null || token.accessTokenValue == null) {
                 return null
             }
 
-            return of(String.format("%s %s", token.getTokenType(), token.getAccessToken()), createdMs, token.getExpiresIn().toLong())
+            return of(String.format("%s %s", token.tokenTypeValue, token.accessTokenValue), createdMs, token.expiresInValue.toLong())
         }
 
         /**

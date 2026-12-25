@@ -1,12 +1,19 @@
 package com.campsite1191.cove.ui.modern.browse
 
+import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.KeyEvent
 import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import com.campsite1191.cove.R
+import com.campsite1191.cove.browse.ui.keywords.KeywordWordsFragment
 import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
+import com.campsite1191.cove.presenter.SplashPresenter
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager
 import com.campsite1191.cove.ui.modern.channel.ChannelFragment
@@ -21,30 +28,95 @@ import com.campsite1191.cove.ui.navigation.CHANNEL_UPLOADS_FRAGMENT_TAG
 import com.campsite1191.cove.ui.navigation.ChannelRoute
 import com.campsite1191.cove.ui.navigation.ChannelUploadsRoute
 import com.campsite1191.cove.ui.navigation.CoveNavHost
+import com.campsite1191.cove.ui.navigation.KEYWORD_WORDS_FRAGMENT_TAG
+import com.campsite1191.cove.ui.navigation.KeywordWordsRoute
 import com.campsite1191.cove.ui.navigation.SEARCH_FRAGMENT_TAG
 import com.campsite1191.cove.ui.navigation.SETTINGS_FRAGMENT_TAG
 import com.campsite1191.cove.ui.navigation.SearchRoute
 import com.campsite1191.cove.ui.navigation.SettingsRoute
+import com.campsite1191.cove.view.PlaybackView
+import com.campsite1191.cove.view.SplashView
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
-class BrowseActivity : LeanbackActivity() {
+class BrowseActivity :
+    LeanbackActivity(),
+    SplashView {
+    override var newIntent: Intent? = null
+
+    @JvmField @Inject var splashPresenterBacking: SplashPresenter? = null
+    private val splashPresenter: SplashPresenter get() = requireNotNull(splashPresenterBacking)
+
     private var navController: NavHostController? = null
+    private var isNavigationReady = false
+    private var isStartupIntentPending = true
     private val searchDoubleBack by lazy { DoubleBackManager(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (viewManager.topView == PlaybackView::class.java) {
+            ModeSyncManager.instance.unregister(this)
+        }
+
+        newIntent = intent.takeIf { savedInstanceState == null }
+        splashPresenter.view = this
 
         setContentView(
             ComposeView(this).apply {
                 setContent {
                     CoveNavHost(
                         fragmentManager = supportFragmentManager,
-                        onNavControllerCreated = { navController = it }
+                        onNavControllerCreated = { controller ->
+                            navController = controller
+                            Handler.createAsync(Looper.getMainLooper()).post {
+                                isNavigationReady = true
+                                runPendingStartupIntent()
+                            }
+                        }
                     )
                 }
             }
         )
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        newIntent = intent
+        isStartupIntentPending = true
+        runPendingStartupIntent()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        runPendingStartupIntent()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        splashPresenter.onViewDestroyed()
+    }
+
+    override fun isNavigationHost(): Boolean = true
+
+    override fun finishView() {
+        try {
+            finish()
+        } catch (e: NullPointerException) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun runPendingStartupIntent() {
+        if (!isNavigationReady || !isStartupIntentPending || isFinishing ||
+            !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        ) {
+            return
+        }
+
+        isStartupIntentPending = false
+        splashPresenter.onViewInitialized()
     }
 
     override fun initTheme() {
@@ -99,9 +171,15 @@ class BrowseActivity : LeanbackActivity() {
                 return
             }
         } else if (current.hasRoute(SearchRoute::class)) {
+            val fragment = supportFragmentManager.findFragmentByTag(SEARCH_FRAGMENT_TAG)
+
+            if (fragment is SearchFragment && fragment.onBackPressed()) {
+                return
+            }
+
             // As the search activity: the search exit shortcut, then the NavHost goes back to Browse.
-            if (getGeneralData().searchExitShortcut == GeneralData.EXIT_DOUBLE_BACK) {
-                searchDoubleBack.enableDoubleBackExit(Runnable { navController?.popBackStack() })
+            if (generalData.searchExitShortcut == GeneralData.EXIT_DOUBLE_BACK) {
+                searchDoubleBack.enableDoubleBackExit({ navController?.popBackStack() })
             } else {
                 navController?.popBackStack()
             }
@@ -116,6 +194,16 @@ class BrowseActivity : LeanbackActivity() {
             val fragment = supportFragmentManager.findFragmentByTag(CHANNEL_UPLOADS_FRAGMENT_TAG)
 
             if (fragment is ChannelUploadsFragment && fragment.onBackPressed()) {
+                return
+            }
+
+            navController?.popBackStack()
+            return
+        } else if (current.hasRoute(KeywordWordsRoute::class)) {
+            // The words first return to the letter tabs; the next Back closes the screen.
+            val fragment = supportFragmentManager.findFragmentByTag(KEYWORD_WORDS_FRAGMENT_TAG)
+
+            if (fragment is KeywordWordsFragment && fragment.focusLetters()) {
                 return
             }
 

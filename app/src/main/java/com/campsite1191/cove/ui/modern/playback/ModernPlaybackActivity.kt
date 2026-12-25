@@ -8,7 +8,7 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class ModernPlaybackActivity : PlaybackActivity() {
-    override fun getContentLayoutId(): Int = R.layout.modern_fragment_playback
+    override val contentLayoutId: Int get() = R.layout.modern_fragment_playback
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val fragment = supportFragmentManager.findFragmentById(R.id.playback_controls_fragment)

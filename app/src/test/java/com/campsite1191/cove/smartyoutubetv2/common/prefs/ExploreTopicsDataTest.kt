@@ -27,20 +27,20 @@ class ExploreTopicsDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @Test
     fun shownByDefaultInEverySection() {
-        val data = getData()
+        val data = dataProp
 
         assertEquals(SectionFilterData.MODE_SHOW, data.mode)
         assertEquals(AiSListFilterData.MARK_COLOR_OFF, data.markColor)
@@ -52,7 +52,7 @@ class ExploreTopicsDataTest {
 
     @Test
     fun savedApartFromTopChannels() {
-        val exploreTopics = getData()
+        val exploreTopics = dataProp
         val topChannels = TopChannelsDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
         exploreTopics.applyMode(SectionFilterData.MODE_HIDE)
@@ -72,12 +72,12 @@ class ExploreTopicsDataTest {
      * AppPrefs outlives the test, so do the saved values
      */
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), ExploreTopicsData::class.java.simpleName)
-        TestAccounts.clearSaved(getPrefs(), TopChannelsData::class.java.simpleName)
-        getPrefs().onAccountChanged(null) // reads the cleared values again
+        TestAccounts.clearSaved(prefsValue, ExploreTopicsData::class.java.simpleName)
+        TestAccounts.clearSaved(prefsValue, TopChannelsData::class.java.simpleName)
+        prefsValue.onAccountChanged(null) // reads the cleared values again
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): ExploreTopicsData = ExploreTopicsDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: ExploreTopicsData get() = ExploreTopicsDataEntryPoint.from(RuntimeEnvironment.getApplication())
 }

@@ -2,6 +2,8 @@ package com.campsite1191.cove.config.prefs.common
 
 import java.util.Collections
 import java.util.WeakHashMap
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 abstract class DataChangeBase {
     fun interface OnDataChange {
@@ -9,17 +11,18 @@ abstract class DataChangeBase {
     }
 
     private val onChangeList: MutableSet<OnDataChange> = Collections.newSetFromMap(WeakHashMap())
+    private val onChangeListLock = ReentrantLock()
 
     fun registerOnChange(callback: OnDataChange) {
-        synchronized(onChangeList) { onChangeList.add(callback) }
+        (onChangeListLock).withLock { onChangeList.add(callback) }
     }
 
     fun removeOnChange(callback: OnDataChange) {
-        synchronized(onChangeList) { onChangeList.remove(callback) }
+        (onChangeListLock).withLock { onChangeList.remove(callback) }
     }
 
     fun onDataChange() {
-        val callbacks = synchronized(onChangeList) { onChangeList.toList() }
+        val callbacks = (onChangeListLock).withLock { onChangeList.toList() }
         callbacks.forEach { it.onDataChange() }
     }
 }

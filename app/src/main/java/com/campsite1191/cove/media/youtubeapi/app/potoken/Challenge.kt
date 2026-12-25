@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.app.potoken
 
 import android.util.Base64
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -46,8 +45,8 @@ internal class Challenge {
         var challengeData: Data? = null
 
         if (rawData.getOrNull(1)?.isNotEmpty() == true) {
-            val descrambled = descramble(rawData[1]!!)
-            val jsonElements = Json.parseToJsonElement(descrambled!!).jsonArray
+            val descrambled = descramble(requireNotNull(rawData[1]))
+            val jsonElements = Json.parseToJsonElement(requireNotNull(descrambled)).jsonArray
 
             challengeData = Data(
                 jsonElements.getOrNull(0).asStringOrNull(),

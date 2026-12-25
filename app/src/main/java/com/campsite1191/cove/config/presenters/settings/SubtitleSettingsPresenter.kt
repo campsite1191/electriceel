@@ -22,8 +22,8 @@ class SubtitleSettingsPresenter @Inject constructor(
 ) : BasePresenter<Void>(context) {
 
     fun show() {
-        AppDialogEntryPoint.from(context!!).showPanel(
-            context!!.getString(R.string.subtitle_category_title),
+        AppDialogEntryPoint.from(requireNotNull(context)).showPanel(
+            requireNotNull(context).getString(R.string.subtitle_category_title),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@SubtitleSettingsPresenter.appendRows(rows)
@@ -37,11 +37,11 @@ class SubtitleSettingsPresenter @Inject constructor(
      * The rows of the panel show shows (see SettingsPanel)
      */
     fun appendRows(settingsPresenter: SettingsRows) {
-        settingsPresenter.appendSingleSwitch(AppDialogUtil.createSubtitleChannelOption(context!!))
-        settingsPresenter.appendSingleSwitch(AppDialogUtil.createSentenceSubtitlesOption(context!!))
+        settingsPresenter.appendSingleSwitch(AppDialogUtil.createSubtitleChannelOption(requireNotNull(context)))
+        settingsPresenter.appendSingleSwitch(AppDialogUtil.createSentenceSubtitlesOption(requireNotNull(context)))
         // No video's captions here: off in general (see CaptionStylesData)
-        settingsPresenter.appendSingleSwitch(AppDialogUtil.createCaptionStylesOption(context!!, false))
-        settingsPresenter.appendSingleSwitch(AppDialogUtil.createMuteCensoredWordsOption(context!!))
+        settingsPresenter.appendSingleSwitch(AppDialogUtil.createCaptionStylesOption(requireNotNull(context), false))
+        settingsPresenter.appendSingleSwitch(AppDialogUtil.createMuteCensoredWordsOption(requireNotNull(context)))
         // Can't work properly. There is no robust language detection.
         // appendSubtitleLanguageCategory(settingsPresenter);
         // appendMoreSubtitlesSwitch(settingsPresenter);
@@ -51,17 +51,17 @@ class SubtitleSettingsPresenter @Inject constructor(
     }
 
     private fun appendSubtitleStyleCategory(settingsPresenter: SettingsRows) {
-        val category: OptionCategory = AppDialogUtil.createSubtitleStylesCategory(context!!)
+        val category: OptionCategory = AppDialogUtil.createSubtitleStylesCategory(requireNotNull(context))
         settingsPresenter.appendRadioCategory(category.title, category.options)
     }
 
     private fun appendSubtitleSizeCategory(settingsPresenter: SettingsRows) {
-        val category: OptionCategory = AppDialogUtil.createSubtitleSizeCategory(context!!)
+        val category: OptionCategory = AppDialogUtil.createSubtitleSizeCategory(requireNotNull(context))
         settingsPresenter.appendRadioCategory(category.title, category.options)
     }
 
     private fun appendSubtitlePositionCategory(settingsPresenter: SettingsRows) {
-        val category: OptionCategory = AppDialogUtil.createSubtitlePositionCategory(context!!)
+        val category: OptionCategory = AppDialogUtil.createSubtitlePositionCategory(requireNotNull(context))
         settingsPresenter.appendRadioCategory(category.title, category.options)
     }
 
@@ -69,8 +69,8 @@ class SubtitleSettingsPresenter @Inject constructor(
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
                 "Unlock more subtitles",
-                { option -> MediaServiceData.instance().setMoreSubtitlesUnlocked(option.isSelected()) },
-                MediaServiceData.instance().isMoreSubtitlesUnlocked()
+                { option -> MediaServiceData.instance.updateMoreSubtitlesUnlocked(option.isSelected()) },
+                MediaServiceData.instance.isMoreSubtitlesUnlocked()
             )
         )
     }

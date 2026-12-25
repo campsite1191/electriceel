@@ -4,22 +4,22 @@ import com.campsite1191.cove.media.youtubeapi.app.models.AppInfo
 import com.campsite1191.cove.util.helpers.Helpers
 
 class AppInfoCached private constructor(
-    private val mPlayerUrl: String?,
-    private val mClientUrl: String?,
-    private val mVisitorData: String?,
-    private val mLivingRoomPoTokenId: String?
+    private val playerUrlValue: String?,
+    private val clientUrlValue: String?,
+    private val visitorDataValue: String?,
+    private val livingRoomPoTokenIdValue: String?
 ) : AppInfo() {
-    override fun toString(): String = Helpers.merge(DELIM, mPlayerUrl, mClientUrl, mVisitorData, mLivingRoomPoTokenId)
+    override fun toString(): String = Helpers.merge(DELIM, playerUrlValue, clientUrlValue, visitorDataValue, livingRoomPoTokenIdValue)
 
-    override fun getPlayerUrl(): String? = mPlayerUrl
+    override val playerUrlProp: String? get() = playerUrlValue
 
-    override fun getClientUrl(): String? = mClientUrl
+    override val clientUrlProp: String? get() = clientUrlValue
 
-    override fun getVisitorData(): String? = mVisitorData
+    override val visitorDataProp: String? get() = visitorDataValue
 
-    override fun getLivingRoomPoTokenId(): String? = mLivingRoomPoTokenId
+    override val livingRoomPoTokenIdProp: String? get() = livingRoomPoTokenIdValue
 
-    fun validate(): Boolean = mPlayerUrl != null && mClientUrl != null && mVisitorData != null && mLivingRoomPoTokenId != null
+    fun validate(): Boolean = playerUrlValue != null && clientUrlValue != null && visitorDataValue != null && livingRoomPoTokenIdValue != null
 
     companion object {
         private const val DELIM = "%aic%"
@@ -45,10 +45,10 @@ class AppInfoCached private constructor(
             }
 
             return AppInfoCached(
-                appInfo.getPlayerUrl(),
-                appInfo.getClientUrl(),
-                appInfo.getVisitorData(),
-                appInfo.getLivingRoomPoTokenId()
+                appInfo.playerUrlProp,
+                appInfo.clientUrlProp,
+                appInfo.visitorDataProp,
+                appInfo.livingRoomPoTokenIdProp
             )
         }
     }

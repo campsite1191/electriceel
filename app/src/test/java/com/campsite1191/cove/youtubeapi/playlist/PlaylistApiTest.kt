@@ -30,26 +30,26 @@ class PlaylistApiTest {
 
         mService = RetrofitHelper.create(PlaylistApi::class.java)
 
-        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
+        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
     }
 
     @Test
     fun testThatPlaylistResultNotEmpty() {
         val playlistsInfo = getPlaylistsInfo(TestHelpers.VIDEO_ID_AGE_RESTRICTED)
 
-        assertTrue("Playlist info not empty", playlistsInfo != null && playlistsInfo.getPlaylists() != null)
+        assertTrue("Playlist info not empty", playlistsInfo != null && playlistsInfo.playlistsProp != null)
 
-        testFields(playlistsInfo!!.getPlaylists()!![0])
+        testFields(playlistsInfo!!.playlistsProp!![0])
     }
 
     @Test
     fun testAddToPlaylist() {
         val playlistsInfo = getPlaylistsInfo(TestHelpers.VIDEO_ID_AGE_RESTRICTED)
-        val firstPlaylistItem = playlistsInfo!!.getPlaylists()!![0]
+        val firstPlaylistItem = playlistsInfo!!.playlistsProp!![0]
 
         val wrapper: Call<ActionResult> = mService.editPlaylist(
             PlaylistApiHelper.getAddToPlaylistQuery(
-                firstPlaylistItem.getPlaylistId(),
+                firstPlaylistItem.playlistIdProp,
                 TestHelpers.VIDEO_ID_AGE_RESTRICTED
             )
         )
@@ -58,17 +58,17 @@ class PlaylistApiTest {
 
         assertNotNull("Action result success", actionResult)
 
-        assertTrue("Action successful", waitForSelected(firstPlaylistItem.getPlaylistId(), true))
+        assertTrue("Action successful", waitForSelected(firstPlaylistItem.playlistIdProp, true))
     }
 
     @Test
     fun testRemoveFromPlaylist() {
         val playlistsInfo = getPlaylistsInfo(TestHelpers.VIDEO_ID_AGE_RESTRICTED)
-        val firstPlaylistItem = playlistsInfo!!.getPlaylists()!![0]
+        val firstPlaylistItem = playlistsInfo!!.playlistsProp!![0]
 
         val wrapper: Call<ActionResult> = mService.editPlaylist(
             PlaylistApiHelper.getRemoveFromPlaylistsQuery(
-                firstPlaylistItem.getPlaylistId(),
+                firstPlaylistItem.playlistIdProp,
                 TestHelpers.VIDEO_ID_AGE_RESTRICTED
             )
         )
@@ -77,7 +77,7 @@ class PlaylistApiTest {
 
         assertNotNull("Action result success", actionResult)
 
-        assertFalse("Action successful", waitForSelected(firstPlaylistItem.getPlaylistId(), false))
+        assertFalse("Action successful", waitForSelected(firstPlaylistItem.playlistIdProp, false))
     }
 
     /**
@@ -93,8 +93,8 @@ class PlaylistApiTest {
             Thread.sleep(EDIT_POLL_MS)
             val playlistsInfo = getPlaylistsInfo(TestHelpers.VIDEO_ID_AGE_RESTRICTED)
 
-            for (playlist in playlistsInfo!!.getPlaylists()!!) {
-                if (playlistId == playlist.getPlaylistId()) {
+            for (playlist in playlistsInfo!!.playlistsProp!!) {
+                if (playlistId == playlist.playlistIdProp) {
                     isSelected = playlist.isSelected()
                 }
             }
@@ -112,9 +112,9 @@ class PlaylistApiTest {
     }
 
     private fun testFields(playlist: PlaylistInfoItem) {
-        assertNotNull("Playlist contains title", playlist.getTitle())
-        assertNotNull("Playlist contains id", playlist.getPlaylistId())
-        assertNotNull("Playlist contains other data", playlist.getContainsSelected())
+        assertNotNull("Playlist contains title", playlist.titleProp)
+        assertNotNull("Playlist contains id", playlist.playlistIdProp)
+        assertNotNull("Playlist contains other data", playlist.containsSelected)
     }
 
     private companion object {

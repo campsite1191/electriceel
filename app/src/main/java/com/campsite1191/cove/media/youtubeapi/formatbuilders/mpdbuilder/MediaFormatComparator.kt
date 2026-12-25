@@ -4,7 +4,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.util.helpers.Helpers
 
 class MediaFormatComparator constructor(
-    private var mOrderType: Int = ORDER_DESCENDANT
+    private var orderType: Int = ORDER_DESCENDANT
 ) : Comparator<MediaFormat> {
     companion object {
         const val ORDER_DESCENDANT = 0
@@ -24,7 +24,7 @@ class MediaFormatComparator constructor(
             return 1
         }
 
-        if (mOrderType == ORDER_ASCENDANT) {
+        if (orderType == ORDER_ASCENDANT) {
             val tmpItem = leftItem
             leftItem = rightItem
             rightItem = tmpItem
@@ -50,6 +50,6 @@ class MediaFormatComparator constructor(
             return 0
         }
 
-        return num!!.toInt()
+        return requireNotNull(num).toInt()
     }
 }

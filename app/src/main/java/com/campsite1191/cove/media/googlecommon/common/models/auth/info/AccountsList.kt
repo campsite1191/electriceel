@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.googlecommon.common.models.auth.info
 
-import androidx.core.view.isNotEmpty
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -9,9 +8,9 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = AccountsList.JsonSerializer2::class)
 class AccountsList {
-    private var mAccounts: List<AccountInt>? = null
+    private var accounts: List<AccountInt>? = null
 
-    fun getAccounts(): List<AccountInt>? = mAccounts
+    val accountsProp: List<AccountInt>? get() = accounts
 
     @Serializable
     internal data class JsonWire(
@@ -55,6 +54,6 @@ class AccountsList {
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.contents }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.accountSectionListRenderer }.mapNotNull { it?.contents }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.accountItemSectionRenderer }.mapNotNull { it?.contents }.flatMap { it ?: emptyList() }.mapNotNull { it?.accountItem }.takeIf { it.isNotEmpty() }
         val value1 = value0?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value1?.let { mAccounts = it }
+        value1?.let { accounts = it }
     }
 }

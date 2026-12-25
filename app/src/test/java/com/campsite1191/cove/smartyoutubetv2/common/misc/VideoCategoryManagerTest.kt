@@ -42,7 +42,7 @@ class VideoCategoryManagerTest {
         setHidden(MediaServiceData.CONTENT_TECH_HOME, false)
         setHidden(MediaServiceData.CONTENT_NON_GAMING_GAMING, false)
         // Home categories are hidden only with the user's own key
-        MediaServiceData.instance().dataApiKey = "key"
+        MediaServiceData.instance.dataApiKey = "key"
 
         val manager = VideoCategoryEntryPoint.from(context)
         manager.setCategoryForTesting(MUSIC_ID, "Music")
@@ -69,7 +69,7 @@ class VideoCategoryManagerTest {
         setHidden(MediaServiceData.CONTENT_NEWS_HOME, false)
         setHidden(MediaServiceData.CONTENT_TECH_HOME, false)
         setHidden(MediaServiceData.CONTENT_NON_GAMING_GAMING, false)
-        MediaServiceData.instance().dataApiKey = null
+        MediaServiceData.instance.dataApiKey = null
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
@@ -140,10 +140,10 @@ class VideoCategoryManagerTest {
         )
 
         // Without a key nothing is looked up
-        MediaServiceData.instance().dataApiKey = null
+        MediaServiceData.instance.dataApiKey = null
         assertEquals(emptyList<String>(), manager.getUnknownVideoIdsForTesting(row))
 
-        MediaServiceData.instance().dataApiKey = "key"
+        MediaServiceData.instance.dataApiKey = "key"
 
         // The player found its category, the topics are missing. The music video is hidden by its category anyway.
         assertEquals(listOf(UNKNOWN_ID, PLAYER_VLOG_ID), manager.getUnknownVideoIdsForTesting(row))
@@ -189,7 +189,7 @@ class VideoCategoryManagerTest {
     fun nothingIsHiddenWithoutKey() {
         setHidden(MediaServiceData.CONTENT_MUSIC_HOME, true)
         setHidden(MediaServiceData.CONTENT_GAMING_HOME, true)
-        MediaServiceData.instance().dataApiKey = null
+        MediaServiceData.instance.dataApiKey = null
         val manager = getManager()
         val home = createGroup(MediaGroup.TYPE_HOME)
 
@@ -200,14 +200,14 @@ class VideoCategoryManagerTest {
         assertEquals(4, home.size)
         assertFalse(manager.isRowHidden(TestMediaGroup(MediaGroup.TYPE_HOME, MediaGroup.TOPIC_MUSIC, MUSIC_ID)))
         // The options keep their state: entering a key brings the filter back
-        MediaServiceData.instance().dataApiKey = "key"
+        MediaServiceData.instance.dataApiKey = "key"
         assertTrue(manager.isGroupEnabled(MediaGroup.TYPE_HOME))
     }
 
     @Test
     fun topicsSurviveRestart() {
         val manager = getManager()
-        val file: File = manager.getCategoriesFileForTesting()
+        val file: File = manager.categoriesFileForTesting
 
         manager.saveCategoriesForTesting()
         manager.restoreCategoriesForTesting()
@@ -498,7 +498,7 @@ class VideoCategoryManagerTest {
     @Test
     fun nothingIsMarkedWithoutKey() {
         setMarked(MediaServiceData.CONTENT_GAMING_HOME, true)
-        MediaServiceData.instance().dataApiKey = null
+        MediaServiceData.instance.dataApiKey = null
         val home = createGroup(MediaGroup.TYPE_HOME)
 
         addVideos(home)
@@ -632,7 +632,7 @@ class VideoCategoryManagerTest {
         assertEquals(listOf(UNKNOWN_ID), manager.getUnknownVideoIdsForTesting(row))
 
         // Without a key nothing is looked up or hidden
-        MediaServiceData.instance().dataApiKey = null
+        MediaServiceData.instance.dataApiKey = null
         assertEquals(emptyList<String>(), manager.getUnknownVideoIdsForTesting(row))
         assertFalse(manager.isGroupEnabled(MediaGroup.TYPE_GAMING))
     }
@@ -663,7 +663,7 @@ class VideoCategoryManagerTest {
             MediaServiceData.CONTENT_TECH_HOME -> TECH
 
             else -> {
-                MediaServiceData.instance().setContentHidden(content, mode == SectionFilterData.MODE_HIDE)
+                MediaServiceData.instance.updateContentHidden(content, mode == SectionFilterData.MODE_HIDE)
                 return
             }
         }
@@ -688,21 +688,21 @@ class VideoCategoryManagerTest {
     }
 
     private inner class TestMediaGroup(type: Int, topic: Int, vararg videoIds: String?) : MediaGroup {
-        private val mType = type
+        private val groupType = type
         private val mTopic = topic
-        private val mItems = ArrayList<MediaItem?>()
+        private val items = ArrayList<MediaItem?>()
 
         init {
             for (videoId in videoIds) {
-                mItems.add(SimpleMediaItem.from(createVideo(videoId)))
+                items.add(SimpleMediaItem.from(createVideo(videoId)))
             }
         }
 
         override val type: Int
-            get() = mType
+            get() = groupType
 
         override val mediaItems: List<MediaItem?>
-            get() = mItems
+            get() = items
 
         override val title: String?
             get() = "Row"
@@ -722,7 +722,7 @@ class VideoCategoryManagerTest {
         override val channelUrl: String?
             get() = null
 
-        override fun isEmpty(): Boolean = mItems.isEmpty()
+        override fun isEmpty(): Boolean = items.isEmpty()
 
         override val topic: Int
             get() = mTopic

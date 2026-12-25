@@ -3,6 +3,8 @@ package com.campsite1191.cove.media.youtubeapi.service.internal
 import com.campsite1191.cove.media.googlecommon.service.oauth.YouTubeAccount
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * The accounts, always in [ORDER]: the same on every device and every start, whatever order they were signed in or read
@@ -12,8 +14,9 @@ import java.util.concurrent.CopyOnWriteArrayList
  * synchronized: an add finds the place of the account and puts it there in more than one step.
  */
 internal class AccountList : CopyOnWriteArrayList<Account>() {
+    private val stateLock = ReentrantLock()
     override fun add(element: Account?): Boolean {
-        synchronized(this) {
+        (stateLock).withLock {
             if (element == null) {
                 return false
             }
@@ -47,13 +50,13 @@ internal class AccountList : CopyOnWriteArrayList<Account>() {
     }
 
     override fun remove(element: Account?): Boolean {
-        synchronized(this) {
+        (stateLock).withLock {
             return super.remove(element)
         }
     }
 
     override fun clear() {
-        synchronized(this) {
+        (stateLock).withLock {
             super.clear()
         }
     }
@@ -129,7 +132,7 @@ internal class AccountList : CopyOnWriteArrayList<Account>() {
          */
         private fun getLabel(account: Account): String? = account.name ?: account.email
 
-        private fun getChannelName(account: Account): String? = if (account is YouTubeAccount) account.getChannelName() else null
+        private fun getChannelName(account: Account): String? = if (account is YouTubeAccount) account.channelNameValue else null
 
         /**
          * Ignoring the case, then by it so the order never depends on another one. The missing ones last.

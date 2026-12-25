@@ -8,11 +8,11 @@ import javax.inject.Singleton
 
 @Singleton
 class ATVBridgePresenter @Inject constructor(@ApplicationContext context: Context) : BridgePresenter(context) {
-    override fun getPackageName(): String = ATV_YOUTUBE_PKG_NAME
+    override val packageName: String get() = ATV_YOUTUBE_PKG_NAME
 
-    override fun getPackageUrl(): String = ATV_BRIDGE_PKG_URL
+    override val packageUrl: String get() = ATV_BRIDGE_PKG_URL
 
-    override fun getPackageSignatureHash(): Array<Int> = ATV_YOUTUBE_PKG_HASH
+    override val packageSignatureHash: Array<Int> get() = ATV_YOUTUBE_PKG_HASH
 
     override fun checkLauncher(): Boolean = Helpers.isAndroidTVLauncher(context)
 

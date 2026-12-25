@@ -1,5 +1,4 @@
 package com.campsite1191.cove.ui.modern.dialogs
-
 import android.content.Context
 import android.content.res.ColorStateList
 import android.content.res.Resources
@@ -33,6 +32,7 @@ import com.campsite1191.cove.util.DialogLook
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.roundToInt
+
 
 /**
  * The app's own dialogs in the modern skin, in the colors of the scheme.

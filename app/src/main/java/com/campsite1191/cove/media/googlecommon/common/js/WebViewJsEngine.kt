@@ -24,6 +24,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 internal class JsScriptExecutionException(message: String?, cause: Throwable? = null) : Exception(message, cause)
 
@@ -34,7 +36,7 @@ internal class JsScriptExecutionException(message: String?, cause: Throwable? = 
  */
 internal class WebViewJsEngine {
     private val runtimeId = WebViewJsHost.newRuntime()
-    private val lock = Any()
+    private val lock = ReentrantLock()
 
     @Volatile
     private var released = false
@@ -66,7 +68,7 @@ internal class WebViewJsEngine {
         WebViewJsHost.terminate(runtimeId)
     }
 
-    private fun run(message: JsWorkerMessage): String? = synchronized(lock) {
+    private fun run(message: JsWorkerMessage): String? = (lock).withLock {
         if (released) {
             throw JsScriptExecutionException("JS runtime released")
         }
@@ -113,7 +115,7 @@ internal object WebViewJsHost {
     private const val TAG = "WebViewJsHost"
     private const val WORKER_ASSET = "jsruntime/worker.js"
     private val json = Json { ignoreUnknownKeys = true }
-    private val mainHandler = Handler(Looper.getMainLooper())
+    private val mainHandler = Handler.createAsync(Looper.getMainLooper())
     private val nextRuntimeId = AtomicInteger()
     private val nextToken = AtomicLong()
     private val pending = ConcurrentHashMap<String, Pending>()

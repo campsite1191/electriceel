@@ -48,15 +48,15 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
         fun onHttpError(responseCode: Int, track: String, host: String?, failed: Format?, switched: Boolean)
     }
 
-    fun setOnHttpError(listener: OnHttpError?) {
+    fun updateOnHttpError(listener: OnHttpError?) {
         onHttpError = listener
     }
 
-    fun setLiveCheck(liveCheck: LiveCheck?) {
+    fun updateLiveCheck(liveCheck: LiveCheck?) {
         this.liveCheck = liveCheck
     }
 
-    fun setVideoId(videoId: () -> String?) {
+    fun updateVideoId(videoId: () -> String?) {
         this.videoId = videoId
     }
 
@@ -128,7 +128,7 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
 
         if (failed == null || failed.codecs == null) {
             val current =
-                getSelectedTrack(if (isAudio) trackSelectorManager?.getAudioTracks() else trackSelectorManager?.getVideoTracks())
+                getSelectedTrack(if (isAudio) trackSelectorManager?.audioTracks else trackSelectorManager?.videoTracks)
             failed = current?.format
         }
 
@@ -155,7 +155,7 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
             return false
         }
 
-        val tracks = (if (isAudio) trackSelectorManager?.getAudioTracks() else trackSelectorManager?.getVideoTracks())
+        val tracks = (if (isAudio) trackSelectorManager?.audioTracks else trackSelectorManager?.videoTracks)
             ?: return false
 
         val currentTrack = getSelectedTrack(tracks) ?: return false
@@ -225,8 +225,8 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
 
         val track = trackOf(mediaLoadData, error.dataSpec.uri.toString())
         val failed = when (track) {
-            TRACK_AUDIO -> getSelectedTrack(trackSelectorManager?.getAudioTracks())
-            TRACK_VIDEO -> getSelectedTrack(trackSelectorManager?.getVideoTracks())
+            TRACK_AUDIO -> getSelectedTrack(trackSelectorManager?.audioTracks)
+            TRACK_VIDEO -> getSelectedTrack(trackSelectorManager?.videoTracks)
             else -> null
         }
 

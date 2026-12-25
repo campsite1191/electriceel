@@ -64,13 +64,13 @@ class PlaylistGroupIdsTest {
                 ItemGroupImpl.playlistCopyId("WL"),
                 ItemGroupImpl.playlistGroupId("Old") { null }
             ),
-            PlaylistGroupServiceImpl.getPlaylistGroups().map { it.id }
+            PlaylistGroupServiceImpl.playlistGroups.map { it.id }
         )
         assertEquals("p-acc35f14123a6dca", ServiceProfileData.playlistGroupId("Ab12Cd34Ef56"))
         assertNull(ServiceProfileData.playlistGroupId("PLyoutubeplaylist00"))
         assertNull(ServiceProfileData.playlistGroupId("PLunknown"))
 
-        restore(*PlaylistGroupServiceImpl.getPlaylistGroups().toTypedArray())
+        restore(*PlaylistGroupServiceImpl.playlistGroups.toTypedArray())
 
         assertEquals("Climbing", PlaylistGroupServiceImpl.findPlaylistGroup("Ab12Cd34Ef56")?.title)
         assertEquals(listOf("video1"), PlaylistGroupServiceImpl.findPlaylistGroup("Ab12Cd34Ef56")?.items?.map { it.videoId })
@@ -105,7 +105,7 @@ class PlaylistGroupIdsTest {
 
         PlaylistGroupServiceImpl.removePlaylistGroup("Ab12Cd34Ef56")
 
-        assertTrue(PlaylistGroupServiceImpl.getPlaylistGroups().isEmpty())
+        assertTrue(PlaylistGroupServiceImpl.playlistGroups.isEmpty())
     }
 
     private fun playlist(id: String, title: String, vararg videoIds: String): ItemGroup = ItemGroupImpl(id, title, null, videoIds.map { ItemImpl(videoId = it) }.toMutableList<ItemGroup.Item>(), onChange = {})

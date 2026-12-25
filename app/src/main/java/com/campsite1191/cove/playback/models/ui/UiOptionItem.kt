@@ -1,170 +1,169 @@
 package com.campsite1191.cove.playback.models.ui
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 
 class UiOptionItem : OptionItem {
-    private var mId = 0
-    private var mTitle: CharSequence? = null
-    private var mDescription: CharSequence? = null
-    private var mIsSelected = false
-    private var mFormat: FormatItem? = null
-    private var mCallback: OptionCallback? = null
-    private var mData: Any? = null
-    private var mRequiredItems: Array<OptionItem>? = null
-    private var mRadioItems: Array<OptionItem>? = null
-    private var mDisabledBy: OptionItem? = null
-    private var mIsEnabled = true
-    private var mIsNote = false
-    private var mSummaryLines = 0
-    private var mIsSeparator = false
-    private var mIsLabel = false
-    private var mIsMenu = false
-    private var mPanel: SettingsPanel? = null
-    private var mIsToggle = false
-    private var mSelectAllItems: Array<OptionItem>? = null
-    private var mChatReceiver: ChatReceiver? = null
-    private var mCommentsReceiver: CommentsReceiver? = null
-    private var mOnDescriptionChange: Runnable? = null
-    private var mBusyState: BusyState? = null
-    private var mIconUrl: String? = null
-    private var mSwatchId = -1
+    private var idValue = 0
+    private var titleValue: CharSequence? = null
+    private var descriptionValue: CharSequence? = null
+    private var isSelectedValue = false
+    private var formatValue: FormatItem? = null
+    private var callback: OptionCallback? = null
+    private var dataValue: Any? = null
+    private var requiredItems: Array<OptionItem>? = null
+    private var radioItems: Array<OptionItem>? = null
+    private var disabledByValue: OptionItem? = null
+    private var isEnabledValue = true
+    private var isNoteValue = false
+    private var summaryLinesValue = 0
+    private var isSeparatorValue = false
+    private var isLabelValue = false
+    private var isMenuValue = false
+    private var panelValue: SettingsPanel? = null
+    private var isToggleValue = false
+    private var selectAllItems: Array<OptionItem>? = null
+    private var chatReceiverValue: ChatReceiver? = null
+    private var commentsReceiverValue: CommentsReceiver? = null
+    private var onDescriptionChange: Runnable? = null
+    private var busyStateValue: BusyState? = null
+    private var iconUrlValue: String? = null
+    private var swatchIdValue = -1
 
-    override fun getId(): Int = mId
+    override val id: Int get() = idValue
 
-    override fun getTitle(): CharSequence? = mTitle
+    override val titleProp: CharSequence? get() = titleValue
 
-    override fun getDescription(): CharSequence? = mDescription
+    override val description: CharSequence? get() = descriptionValue
 
-    override fun setDescription(description: CharSequence?) {
-        mDescription = description
+    override fun updateDescription(description: CharSequence?) {
+        descriptionValue = description
 
-        mOnDescriptionChange?.run()
+        onDescriptionChange?.run()
     }
 
-    override fun setOnDescriptionChange(onChange: Runnable?) {
-        mOnDescriptionChange = onChange
+    override fun updateOnDescriptionChange(onChange: Runnable?) {
+        onDescriptionChange = onChange
     }
 
-    override fun setBusyState(state: BusyState?) {
-        mBusyState = state
+    override fun updateBusyState(state: BusyState?) {
+        busyStateValue = state
     }
 
-    override fun getBusyState(): BusyState? = mBusyState
+    override val busyState: BusyState? get() = busyStateValue
 
-    override fun isSelected(): Boolean = mIsSelected
+    override fun isSelected(): Boolean = isSelectedValue
 
     override fun onSelect(isSelected: Boolean) {
-        mIsSelected = isSelected
+        isSelectedValue = isSelected
 
-        mCallback?.onSelect(this)
+        callback?.onSelect(this)
     }
 
-    override fun setSelected(isSelected: Boolean) {
-        mIsSelected = isSelected
+    override fun updateSelected(isSelected: Boolean) {
+        isSelectedValue = isSelected
     }
 
-    override fun getData(): Any? = mData
+    override val dataProp: Any? get() = dataValue
 
     override fun setRequired(vararg items: OptionItem) {
         if (items.isEmpty()) {
-            mRequiredItems = null
+            requiredItems = null
         }
 
         @Suppress("UNCHECKED_CAST")
-        mRequiredItems = items as Array<OptionItem>
+        requiredItems = items as Array<OptionItem>
     }
 
-    override fun getRequired(): Array<OptionItem>? = mRequiredItems
+    override val required: Array<OptionItem>? get() = requiredItems
 
     override fun setRadio(vararg items: OptionItem) {
         if (items.isEmpty()) {
-            mRadioItems = null
+            radioItems = null
         }
 
         @Suppress("UNCHECKED_CAST")
-        mRadioItems = items as Array<OptionItem>
+        radioItems = items as Array<OptionItem>
     }
 
-    override fun getRadio(): Array<OptionItem>? = mRadioItems
+    override val radio: Array<OptionItem>? get() = radioItems
 
-    override fun setDisabledBy(item: OptionItem?) {
-        mDisabledBy = item
+    override fun updateDisabledBy(item: OptionItem?) {
+        disabledByValue = item
     }
 
-    override fun getDisabledBy(): OptionItem? = mDisabledBy
+    override val disabledBy: OptionItem? get() = disabledByValue
 
-    override fun setEnabled(isEnabled: Boolean) {
-        mIsEnabled = isEnabled
+    override fun updateEnabled(isEnabled: Boolean) {
+        isEnabledValue = isEnabled
     }
 
-    override fun isEnabled(): Boolean = mIsEnabled
+    override fun isEnabled(): Boolean = isEnabledValue
 
-    override fun setNote(isNote: Boolean) {
-        mIsNote = isNote
+    override fun updateNote(isNote: Boolean) {
+        isNoteValue = isNote
     }
 
-    override fun isNote(): Boolean = mIsNote
+    override fun isNote(): Boolean = isNoteValue
 
-    override fun setSummaryLines(lines: Int) {
-        mSummaryLines = lines
+    override fun updateSummaryLines(lines: Int) {
+        summaryLinesValue = lines
     }
 
-    override fun getSummaryLines(): Int = mSummaryLines
+    override val summaryLines: Int get() = summaryLinesValue
 
-    override fun setSeparator(isSeparator: Boolean) {
-        mIsSeparator = isSeparator
+    override fun updateSeparator(isSeparator: Boolean) {
+        isSeparatorValue = isSeparator
     }
 
-    override fun isSeparator(): Boolean = mIsSeparator
+    override fun isSeparator(): Boolean = isSeparatorValue
 
-    override fun setLabel(isLabel: Boolean) {
-        mIsLabel = isLabel
+    override fun updateLabel(isLabel: Boolean) {
+        isLabelValue = isLabel
     }
 
-    override fun isLabel(): Boolean = mIsLabel
+    override fun isLabel(): Boolean = isLabelValue
 
-    override fun setMenu(isMenu: Boolean) {
-        mIsMenu = isMenu
+    override fun updateMenu(isMenu: Boolean) {
+        isMenuValue = isMenu
     }
 
-    override fun isMenu(): Boolean = mIsMenu
+    override fun isMenu(): Boolean = isMenuValue
 
-    override fun setPanel(panel: SettingsPanel?) {
-        mPanel = panel
+    override fun updatePanel(panel: SettingsPanel?) {
+        panelValue = panel
     }
 
-    override fun getPanel(): SettingsPanel? = mPanel
+    override val panel: SettingsPanel? get() = panelValue
 
-    override fun setToggle(isToggle: Boolean) {
-        mIsToggle = isToggle
+    override fun updateToggle(isToggle: Boolean) {
+        isToggleValue = isToggle
     }
 
-    override fun isToggle(): Boolean = mIsToggle
+    override fun isToggle(): Boolean = isToggleValue
 
     override fun setSelectAll(vararg items: OptionItem) {
         @Suppress("UNCHECKED_CAST")
-        mSelectAllItems = if (items.isNotEmpty()) items as Array<OptionItem> else null
+        selectAllItems = if (items.isNotEmpty()) items as Array<OptionItem> else null
     }
 
-    override fun getSelectAll(): Array<OptionItem>? = mSelectAllItems
+    override val selectAll: Array<OptionItem>? get() = selectAllItems
 
-    override fun setIconUrl(iconUrl: String?) {
-        mIconUrl = iconUrl
+    override fun updateIconUrl(iconUrl: String?) {
+        iconUrlValue = iconUrl
     }
 
-    override fun getIconUrl(): String? = mIconUrl
+    override val iconUrl: String? get() = iconUrlValue
 
-    override fun setSwatchId(swatchId: Int) {
-        mSwatchId = swatchId
+    override fun updateSwatchId(swatchId: Int) {
+        swatchIdValue = swatchId
     }
 
-    override fun getSwatchId(): Int = mSwatchId
+    override val swatchId: Int get() = swatchIdValue
 
-    override fun getChatReceiver(): ChatReceiver? = mChatReceiver
+    override val chatReceiver: ChatReceiver? get() = chatReceiverValue
 
-    override fun getCommentsReceiver(): CommentsReceiver? = mCommentsReceiver
+    override val commentsReceiver: CommentsReceiver? get() = commentsReceiverValue
 
     companion object {
         fun from(formats: List<FormatItem>?, callback: OptionCallback?): MutableList<OptionItem>? = from(formats, callback, null)
@@ -192,10 +191,10 @@ class UiOptionItem : OptionItem {
 
             val uiOptionItem = UiOptionItem()
 
-            uiOptionItem.mTitle = if (format.isDefault) defaultTitle else format.title
-            uiOptionItem.mIsSelected = format.isSelected
-            uiOptionItem.mFormat = format
-            uiOptionItem.mCallback = callback
+            uiOptionItem.titleValue = if (format.isDefault) defaultTitle else format.title
+            uiOptionItem.isSelectedValue = format.isSelected
+            uiOptionItem.formatValue = format
+            uiOptionItem.callback = callback
 
             return uiOptionItem
         }
@@ -207,10 +206,10 @@ class UiOptionItem : OptionItem {
         fun from(format: FormatItem?, title: CharSequence?, isChecked: Boolean, callback: OptionCallback?): OptionItem {
             val uiOptionItem = UiOptionItem()
 
-            uiOptionItem.mTitle = title
-            uiOptionItem.mIsSelected = isChecked
-            uiOptionItem.mFormat = format
-            uiOptionItem.mCallback = callback
+            uiOptionItem.titleValue = title
+            uiOptionItem.isSelectedValue = isChecked
+            uiOptionItem.formatValue = format
+            uiOptionItem.callback = callback
 
             return uiOptionItem
         }
@@ -220,7 +219,7 @@ class UiOptionItem : OptionItem {
          * are (see OptionItem#setMenu)
          */
         fun menu(item: OptionItem): OptionItem {
-            item.setMenu(true)
+            item.updateMenu(true)
             return item
         }
 
@@ -245,34 +244,34 @@ class UiOptionItem : OptionItem {
         ): OptionItem {
             val uiOptionItem = UiOptionItem()
 
-            uiOptionItem.mTitle = title
-            uiOptionItem.mDescription = description
-            uiOptionItem.mIsSelected = isChecked
-            uiOptionItem.mCallback = callback
-            uiOptionItem.mData = data
+            uiOptionItem.titleValue = title
+            uiOptionItem.descriptionValue = description
+            uiOptionItem.isSelectedValue = isChecked
+            uiOptionItem.callback = callback
+            uiOptionItem.dataValue = data
 
             return uiOptionItem
         }
 
         fun from(title: CharSequence?, chatReceiver: ChatReceiver?): OptionItem {
             val uiOptionItem = UiOptionItem()
-            uiOptionItem.mTitle = title
-            uiOptionItem.mChatReceiver = chatReceiver
+            uiOptionItem.titleValue = title
+            uiOptionItem.chatReceiverValue = chatReceiver
 
             return uiOptionItem
         }
 
         fun from(title: CharSequence?, commentsReceiver: CommentsReceiver?): OptionItem {
             val uiOptionItem = UiOptionItem()
-            uiOptionItem.mTitle = title
-            uiOptionItem.mCommentsReceiver = commentsReceiver
+            uiOptionItem.titleValue = title
+            uiOptionItem.commentsReceiverValue = commentsReceiver
 
             return uiOptionItem
         }
 
         fun toFormat(option: OptionItem?): FormatItem? {
             if (option is UiOptionItem) {
-                return option.mFormat
+                return option.formatValue
             }
 
             return null

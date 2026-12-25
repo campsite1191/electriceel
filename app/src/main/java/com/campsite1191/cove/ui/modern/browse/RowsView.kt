@@ -28,20 +28,20 @@ class RowsView(
         addView(rows, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
-    override fun getView(): View = this
+    override val view: View get() = this
 
     /**
      * Start of shelf titles and tiles. Call before the first update.
      */
-    fun setContentLeft(contentLeft: Int) {
-        rows.setContentLeft(contentLeft)
+    fun updateContentLeft(contentLeft: Int) {
+        rows.updateContentLeft(contentLeft)
     }
 
     /**
      * Pages without the navigation rail keep the same tile size in every shelf.
      */
-    fun setEnlargeFocusedShelf(enlarge: Boolean) {
-        rows.setEnlargeFocusedShelf(enlarge)
+    fun updateEnlargeFocusedShelf(enlarge: Boolean) {
+        rows.updateEnlargeFocusedShelf(enlarge)
     }
 
     /**
@@ -61,10 +61,10 @@ class RowsView(
 
     override fun isEmpty(): Boolean = rows.isEmpty()
 
-    override fun getPosition(): Int = rows.getPosition()
+    override val positionValue: Int get() = rows.positionValue
 
-    override fun setPosition(index: Int) {
-        rows.setPosition(index)
+    override fun updatePosition(index: Int) {
+        rows.updatePosition(index)
     }
 
     override fun selectItem(item: Video?) {

@@ -36,10 +36,18 @@ data class ChannelRoute(val channelId: String? = null)
 @Serializable
 data class ChannelUploadsRoute(val channelId: String? = null, val playlistId: String? = null)
 
-/**
- * A settings screen, optionally opened on one page.
- *
- * Not a destination yet: the settings screens move onto the NavHost in a later slice.
- */
+/** A settings screen, optionally opened on one page. */
 @Serializable
 data class SettingsRoute(val path: String? = null)
+
+/** The sign-in screen, opened while a YouTube or Google sign-in is waiting. */
+@Serializable
+data object SignInRoute
+
+/** The filtered keyword list opened from a menu. Its data stays in KeywordWordsPresenter. */
+@Serializable
+data object KeywordWordsRoute
+
+/** An in-app web page opened by the shared link helper. Its URL stays in WebBrowserPresenter. */
+@Serializable
+data object WebBrowserRoute

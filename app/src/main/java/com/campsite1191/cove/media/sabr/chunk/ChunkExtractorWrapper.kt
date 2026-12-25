@@ -41,7 +41,7 @@ class ChunkExtractorWrapper(
     private var sampleFormats: Array<Format>? = null
 
     /** Returns the [SeekMap] most recently output by the extractor, or null. */
-    fun getSeekMap(): SeekMap? = seekMap
+    val seekMapValue: SeekMap? get() = seekMap
 
     /** Returns the sample [Format]s most recently output by the extractor, or null. */
     override fun getSampleFormats(): Array<Format>? = sampleFormats
@@ -117,7 +117,7 @@ class ChunkExtractorWrapper(
 
     override fun endTracks() {
         val sampleFormats = Array(bindingTrackOutputs.size()) {
-            bindingTrackOutputs.valueAt(it).sampleFormat!!
+            requireNotNull(bindingTrackOutputs.valueAt(it).sampleFormat)
         }
 
         this.sampleFormats = sampleFormats
@@ -156,7 +156,7 @@ class ChunkExtractorWrapper(
             val boundFormat = sampleFormat
 
             if (boundFormat != null) {
-                trackOutput!!.format(boundFormat)
+                requireNotNull(trackOutput).format(boundFormat)
             }
         }
 
@@ -178,7 +178,7 @@ class ChunkExtractorWrapper(
             }
 
             sampleFormat = mergedFormat
-            trackOutput!!.format(mergedFormat)
+            requireNotNull(trackOutput).format(mergedFormat)
         }
 
         @Throws(IOException::class)
@@ -189,7 +189,7 @@ class ChunkExtractorWrapper(
             sampleDataPart: Int
         ): Int {
             try {
-                val read = trackOutput!!.sampleData(input, length, allowEndOfInput, sampleDataPart)
+                val read = requireNotNull(trackOutput).sampleData(input, length, allowEndOfInput, sampleDataPart)
 
                 if (read != C.RESULT_END_OF_INPUT) {
                     sampleBytesAppended += read
@@ -205,12 +205,12 @@ class ChunkExtractorWrapper(
         }
 
         override fun sampleData(data: ParsableByteArray, length: Int, sampleLength: Int) {
-            trackOutput!!.sampleData(data, length, sampleLength)
+            requireNotNull(trackOutput).sampleData(data, length, sampleLength)
             sampleBytesAppended += length
         }
 
         override fun sampleData(data: ParsableByteArray, length: Int) {
-            trackOutput!!.sampleData(data, length)
+            requireNotNull(trackOutput).sampleData(data, length)
             sampleBytesAppended += length
         }
 
@@ -242,7 +242,7 @@ class ChunkExtractorWrapper(
                 trackOutput = dummyTrackOutput
             }
 
-            trackOutput!!.sampleMetadata(timeUs, flags, size, offset, cryptoData)
+            requireNotNull(trackOutput).sampleMetadata(timeUs, flags, size, offset, cryptoData)
         }
     }
 
@@ -312,7 +312,7 @@ class ChunkExtractorWrapper(
                     if (sampleFormat.metadata == null) {
                         manifestFormat.metadata
                     } else {
-                        sampleFormat.metadata!!.copyWithAppendedEntriesFrom(manifestFormat.metadata)
+                        requireNotNull(sampleFormat.metadata).copyWithAppendedEntriesFrom(manifestFormat.metadata)
                     }
                 )
             }

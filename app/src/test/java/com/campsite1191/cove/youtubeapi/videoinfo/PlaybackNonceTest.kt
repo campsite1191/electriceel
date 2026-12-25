@@ -17,7 +17,7 @@ import org.robolectric.RobolectricTestRunner
 class PlaybackNonceTest {
     @After
     fun tearDown() {
-        AppService.instance().setClientPlaybackNonce(null)
+        AppService.instance.updateClientPlaybackNonce(null)
     }
 
     /**
@@ -26,23 +26,23 @@ class PlaybackNonceTest {
      */
     @Test
     fun anAnswerPlayedLaterHasItsOwnNonce() {
-        val appService = AppService.instance()
+        val appService = AppService.instance
         val first = VideoInfo()
         val second = VideoInfo()
 
-        appService.setClientPlaybackNonce("first")
+        appService.updateClientPlaybackNonce("first")
         VideoInfoService.keepPlaybackNonce(first)
 
         // The next client's request: its own
         appService.resetClientPlaybackNonce()
         assertNull(appService.peekClientPlaybackNonce())
-        appService.setClientPlaybackNonce("second")
+        appService.updateClientPlaybackNonce("second")
         VideoInfoService.keepPlaybackNonce(second)
 
         VideoInfoService.usePlaybackNonceOf(first)
 
         assertEquals("first", appService.peekClientPlaybackNonce())
-        assertEquals("second", second.getPlaybackNonce())
+        assertEquals("second", second.playbackNonce)
     }
 
     /**
@@ -50,10 +50,10 @@ class PlaybackNonceTest {
      */
     @Test
     fun noAnswerKeepsNone() {
-        AppService.instance().setClientPlaybackNonce("kept")
+        AppService.instance.updateClientPlaybackNonce("kept")
 
         VideoInfoService.keepPlaybackNonce(null)
 
-        assertEquals("kept", AppService.instance().peekClientPlaybackNonce())
+        assertEquals("kept", AppService.instance.peekClientPlaybackNonce())
     }
 }

@@ -25,36 +25,36 @@ class EndScreenDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
     }
 
     @Test
     fun offByDefault() {
-        assertFalse(getData().isShowEnabled)
+        assertFalse(dataProp.isShowEnabled)
     }
 
     @Test
     fun valueSurvivesRestart() {
-        getData().isShowEnabled = false
-        getData().persistNow()
+        dataProp.isShowEnabled = false
+        dataProp.persistNow()
         ShadowLooper.shadowMainLooper().idle()
-        getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
+        prefsValue.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        assertFalse(getData().isShowEnabled)
+        assertFalse(dataProp.isShowEnabled)
     }
 
     @Test
     fun eachAccountHasItsOwnValue() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
 
         prefs.onAccountChanged(FIRST_ACCOUNT)
         data.isShowEnabled = true
@@ -75,8 +75,8 @@ class EndScreenDataTest {
      */
     @Test
     fun listenersHearChangesAndAccountSwitches() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
         val changes = intArrayOf(0)
         val listener = DataChangeBase.OnDataChange { changes[0]++ }
         data.registerOnChange(listener)
@@ -90,13 +90,13 @@ class EndScreenDataTest {
     }
 
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), EndScreenData::class.java.simpleName)
-        getPrefs().onAccountChanged(null) // reads the cleared values again: what the next start does
+        TestAccounts.clearSaved(prefsValue, EndScreenData::class.java.simpleName)
+        prefsValue.onAccountChanged(null) // reads the cleared values again: what the next start does
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): EndScreenData = EndScreenDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: EndScreenData get() = EndScreenDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private companion object {
         val FIRST_ACCOUNT: Account = TestAccounts.FIRST

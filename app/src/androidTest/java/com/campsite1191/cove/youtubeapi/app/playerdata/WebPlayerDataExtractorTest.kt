@@ -30,8 +30,8 @@ class WebPlayerDataExtractorTest {
     /**
      * Of the app info, by the service's public face: AppServiceCore is its package's own
      */
-    private fun getPlayerUrl(): String {
-        val playerUrl = AppService.instance().getAppInfo(DefaultHeaders.APP_USER_AGENT)?.getPlayerUrl()
+    private val playerUrlProp: String get() {
+        val playerUrl = AppService.instance.getAppInfo(DefaultHeaders.APP_USER_AGENT)?.playerUrlProp
 
         assertNotNull("Player url not null", playerUrl)
 
@@ -40,7 +40,7 @@ class WebPlayerDataExtractorTest {
 
     @Test
     fun testExtractNSig() {
-        val playerUrl = getPlayerUrl()
+        val playerUrl = playerUrlProp
         testPlayerExtractorValid(playerUrl)
         testPlayerExtractorValid(getTestingUrls().first())
     }
@@ -54,7 +54,7 @@ class WebPlayerDataExtractorTest {
     @Test
     fun testThatDecipherFunctionIsValid() {
         // The web one, as AppServiceCore#getPlayerDataExtractor(String) gives for no client
-        WebPlayerDataExtractor(getPlayerUrl()).validate()
+        WebPlayerDataExtractor(playerUrlProp).validate()
     }
 
     @Test
@@ -127,7 +127,7 @@ class WebPlayerDataExtractorTest {
     private fun testTimestampPlayerUrl(url: String) {
         val extractor = WebPlayerDataExtractor(url)
 
-        val timestamp = extractor.getSignatureTimestamp()
+        val timestamp = extractor.signatureTimestampProp
         assertNotNull("Timestamp not null for url $url", timestamp)
 
         assertEquals("Timestamp length is $WEB_TIMESTAMP_LENGTH", WEB_TIMESTAMP_LENGTH, timestamp?.length ?: 0)

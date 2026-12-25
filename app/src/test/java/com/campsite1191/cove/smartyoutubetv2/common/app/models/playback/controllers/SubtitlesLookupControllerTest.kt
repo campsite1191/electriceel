@@ -80,18 +80,18 @@ class SubtitlesLookupControllerTest {
 
         controller.onFormatInfo(video, FakeFormatInfo().info, "TV")
 
-        assertTrue("Tentative while VISIONOS is asked", controller.getBusyState().isBusy())
+        assertTrue("Tentative while VISIONOS is asked", controller.busyState.isBusy())
         assertEquals(1, controller.lookups.size)
 
         controller.lookups[0].onNext(emptyList())
 
-        assertFalse(controller.getBusyState().isBusy())
+        assertFalse(controller.busyState.isBusy())
         assertEquals("Nothing to load again with", 0, controller.reloads)
 
         controller.onFormatInfo(video, FakeFormatInfo().info, "TV")
 
         assertEquals("Known: not asked again", 1, controller.lookups.size)
-        assertFalse(controller.getBusyState().isBusy())
+        assertFalse(controller.busyState.isBusy())
     }
 
     /**
@@ -111,7 +111,7 @@ class SubtitlesLookupControllerTest {
         controller.onVideoLoaded(video)
 
         assertEquals(1, controller.reloads)
-        assertTrue("Till the player has them", controller.getBusyState().isBusy())
+        assertTrue("Till the player has them", controller.busyState.isBusy())
 
         // The reload: TV's answer fetched again, with no captions again
         controller.onNewVideo(video)
@@ -120,11 +120,11 @@ class SubtitlesLookupControllerTest {
 
         assertSame("The player opens them", found, reloaded.getSubtitles())
         assertEquals("Not asked again", 1, controller.lookups.size)
-        assertTrue(controller.getBusyState().isBusy())
+        assertTrue(controller.busyState.isBusy())
 
         controller.onVideoLoaded(video)
 
-        assertFalse(controller.getBusyState().isBusy())
+        assertFalse(controller.busyState.isBusy())
         assertEquals("A list shown is shown again with them", 1, controller.foundNotices)
 
         // Another load (e.g. the error fixer's): no notice, no spinner
@@ -153,7 +153,7 @@ class SubtitlesLookupControllerTest {
         controller.onFormatInfo(video, formatInfo.info, "TV")
 
         assertSame(found, formatInfo.getSubtitles())
-        assertTrue("Till the player has them", controller.getBusyState().isBusy())
+        assertTrue("Till the player has them", controller.busyState.isBusy())
         assertEquals(1, controller.lookups.size)
     }
 
@@ -167,12 +167,12 @@ class SubtitlesLookupControllerTest {
         controller.onFormatInfo(video(VIDEO_ID), FakeFormatInfo().info, "TV")
         controller.onNewVideo(video("dQw4w9WgXcQ"))
 
-        assertFalse(controller.getBusyState().isBusy())
+        assertFalse(controller.busyState.isBusy())
 
         controller.lookups[0].onNext(listOf(subtitle()))
 
         assertEquals(0, controller.reloads)
-        assertFalse(controller.getBusyState().isBusy())
+        assertFalse(controller.busyState.isBusy())
     }
 
     /**
@@ -186,7 +186,7 @@ class SubtitlesLookupControllerTest {
         controller.onFormatInfo(video, FakeFormatInfo().info, "TV")
         controller.lookups[0].onError(RuntimeException("timed out (www.youtube.com)"))
 
-        assertFalse(controller.getBusyState().isBusy())
+        assertFalse(controller.busyState.isBusy())
 
         controller.onFormatInfo(video, FakeFormatInfo().info, "TV")
 
@@ -206,7 +206,7 @@ class SubtitlesLookupControllerTest {
         controller.onFormatInfo(video, FakeFormatInfo().info, "TV")
         controller.onFormatInfo(video, withCaptions.info, "VISIONOS")
 
-        assertFalse(controller.getBusyState().isBusy())
+        assertFalse(controller.busyState.isBusy())
         assertFalse("Disposed", controller.lookups[0].hasObservers())
     }
 
@@ -221,8 +221,8 @@ class SubtitlesLookupControllerTest {
 
         PlayerUIController.markTentative(options, lookup)
 
-        assertSame(lookup, options!![0].getBusyState())
-        assertNull(options[1].getBusyState())
+        assertSame(lookup, options!![0].busyState)
+        assertNull(options[1].busyState)
 
         // A list without formats (no player tracks yet)
         PlayerUIController.markTentative(null, lookup)
@@ -270,7 +270,7 @@ class SubtitlesLookupControllerTest {
      */
     private class FakeFormatInfo {
         var ownSubtitles: List<MediaSubtitle>? = null
-        var setSubtitles: List<MediaSubtitle>? = null
+        var updateSubtitles: List<MediaSubtitle>? = null
         var isLive = false
         var isUnplayable = false
         var isSabr = true
@@ -283,10 +283,10 @@ class SubtitlesLookupControllerTest {
             when (method.name) {
                 "getSubtitles" -> getSubtitles()
 
-                "setSubtitles" -> {
+                "updateSubtitles" -> {
                     @Suppress("UNCHECKED_CAST")
                     val set = args?.get(0) as List<MediaSubtitle>?
-                    setSubtitles = set
+                    updateSubtitles = set
                     null
                 }
 
@@ -306,7 +306,7 @@ class SubtitlesLookupControllerTest {
             }
         } as MediaItemFormatInfo
 
-        fun getSubtitles(): List<MediaSubtitle>? = setSubtitles ?: ownSubtitles
+        fun getSubtitles(): List<MediaSubtitle>? = updateSubtitles ?: ownSubtitles
     }
 }
 

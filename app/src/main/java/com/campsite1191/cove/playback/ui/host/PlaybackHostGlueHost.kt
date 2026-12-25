@@ -14,34 +14,34 @@ import com.campsite1191.cove.playback.ui.glue.PlaybackSeekUi
 open class PlaybackHostGlueHost(protected val fragment: PlaybackHostFragment) :
     PlaybackGlueHost(),
     PlaybackSeekUi {
-    override fun setControlsOverlayAutoHideEnabled(enabled: Boolean) {
-        fragment.setControlsOverlayAutoHideEnabled(enabled)
+    override fun updateControlsOverlayAutoHideEnabled(enabled: Boolean) {
+        fragment.updateControlsOverlayAutoHideEnabled(enabled)
     }
 
     override fun isControlsOverlayAutoHideEnabled(): Boolean = fragment.isControlsOverlayAutoHideEnabled()
 
-    override fun setOnKeyInterceptListener(onKeyListener: View.OnKeyListener?) {
-        fragment.setOnKeyInterceptListener(onKeyListener)
+    override fun updateOnKeyInterceptListener(onKeyListener: View.OnKeyListener?) {
+        fragment.updateOnKeyInterceptListener(onKeyListener)
     }
 
-    override fun setOnActionClickedListener(listener: OnActionClickedListener?) {
-        fragment.setOnActionClickedListener(listener)
+    override fun updateOnActionClickedListener(listener: OnActionClickedListener?) {
+        fragment.updateOnActionClickedListener(listener)
     }
 
-    override fun setHostCallback(callback: HostCallback?) {
-        fragment.setHostCallback(callback)
+    override fun updateHostCallback(callback: HostCallback?) {
+        fragment.updateHostCallback(callback)
     }
 
     override fun notifyPlaybackRowChanged() {
         fragment.notifyPlaybackRowChanged()
     }
 
-    override fun setPlaybackRowPresenter(presenter: PlaybackRowPresenter?) {
-        fragment.setPlaybackRowPresenter(presenter)
+    override fun updatePlaybackRowPresenter(presenter: PlaybackRowPresenter?) {
+        fragment.updatePlaybackRowPresenter(presenter)
     }
 
-    override fun setPlaybackRow(row: PlaybackControlsRow?) {
-        fragment.setPlaybackRow(row)
+    override fun updatePlaybackRow(row: PlaybackControlsRow?) {
+        fragment.updatePlaybackRow(row)
     }
 
     override fun fadeOut() {
@@ -58,8 +58,8 @@ open class PlaybackHostGlueHost(protected val fragment: PlaybackHostFragment) :
         fragment.showControlsOverlay(runAnimation)
     }
 
-    override fun setPlaybackSeekUiClient(client: PlaybackSeekUi.Client?) {
-        fragment.setPlaybackSeekUiClient(client)
+    override fun updatePlaybackSeekUiClient(client: PlaybackSeekUi.Client?) {
+        fragment.updatePlaybackSeekUiClient(client)
     }
 
     override val playerCallback: PlayerCallback

@@ -22,21 +22,21 @@ class DeArrowDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
     }
 
     @Test
     fun eachAccountHasItsOwnValues() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
 
         prefs.onAccountChanged(TestAccounts.FIRST)
         data.isDeArrowEnabled = true
@@ -64,11 +64,11 @@ class DeArrowDataTest {
     }
 
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), DeArrowData::class.java.simpleName)
-        getPrefs().onAccountChanged(null) // reads the cleared values again
+        TestAccounts.clearSaved(prefsValue, DeArrowData::class.java.simpleName)
+        prefsValue.onAccountChanged(null) // reads the cleared values again
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): DeArrowData = DeArrowDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: DeArrowData get() = DeArrowDataEntryPoint.from(RuntimeEnvironment.getApplication())
 }

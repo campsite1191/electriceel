@@ -22,7 +22,7 @@ open class PlayerData {
         ";function [$\\w]+\\([\\w]?\\)\\{if\\(window\\.crypto&&window\\.crypto\\.getRandomValues[\\S\\s]*?" +
             "function [$\\w]+\\(\\)\\{for\\(var .*[\\w]\\.push\\(\".*\"\\.charAt\\(.*\\)\\);return [\\w]\\.join\\(\"\"\\)\\}"
     )
-    private var mClientPlaybackNonceFunctionV1: String? = null
+    private var clientPlaybackNonceFunctionV1Value: String? = null
 
     /**
      * Return Client Playback Nonce (CPN) function that used in tracking as string.<br></br>
@@ -35,28 +35,28 @@ open class PlayerData {
         "function [$\\w]+\\([\\w]?\\)\\{if\\(window\\.crypto&&window\\.crypto\\.getRandomValues[\\S\\s]*?" +
             "function [$\\w]+\\([\\w]?\\)\\{.*for\\(\\w+ .*[\\w]\\.push\\(\".*\"\\.charAt\\(.*\\)\\);return [\\w]\\.join\\(\"\"\\)\\}"
     )
-    private var mClientPlaybackNonceFunctionV2: String? = null
+    private var clientPlaybackNonceFunctionV2Value: String? = null
 
-    open fun getClientPlaybackNonceFunction(): String? {
-        val cpn = getRawClientPlaybackNonceFunction()
+    open val clientPlaybackNonceFunction: String? get() {
+        val cpn = rawClientPlaybackNonceFunction
 
         return if (cpn != null) FUNCTION_RANDOM_BYTES + cpn + "getClientPlaybackNonce();" else null
     }
 
-    open fun getRawClientPlaybackNonceFunction(): String? {
-        var cpn = getClientPlaybackNonceFunctionV2()
+    open val rawClientPlaybackNonceFunction: String? get() {
+        var cpn = clientPlaybackNonceFunctionV2
 
         if (cpn == null) {
-            cpn = getClientPlaybackNonceFunctionV1()
+            cpn = clientPlaybackNonceFunctionV1
         }
 
         return cpn
     }
 
-    private fun getClientPlaybackNonceFunctionV1(): String? = Helpers.replace(mClientPlaybackNonceFunctionV1, SIGNATURE_CLIENT_PLAYBACK_NONCE_V1, "function getClientPlaybackNonce()")
+    private val clientPlaybackNonceFunctionV1: String? get() = Helpers.replace(clientPlaybackNonceFunctionV1Value, SIGNATURE_CLIENT_PLAYBACK_NONCE_V1, "function getClientPlaybackNonce()")
 
-    private fun getClientPlaybackNonceFunctionV2(): String? = Helpers.replace(
-        mClientPlaybackNonceFunctionV2,
+    private val clientPlaybackNonceFunctionV2: String? get() = Helpers.replace(
+        clientPlaybackNonceFunctionV2Value,
         SIGNATURE_CLIENT_PLAYBACK_NONCE_V2,
         "\$1function getCPN(\$2)\$4function getClientPlaybackNonce(){return getCPN(16)}"
     )
@@ -73,24 +73,24 @@ open class PlayerData {
     @RegExp(
         ";\\w+ [$\\w]+=\\{[\\S\\s]{10,200}?[\\w]\\.reverse\\(\\)[\\S\\s]*?function [$\\w]+\\([\\w]\\)\\{.*[\\w]\\.split\\(\"\"\\).*;return [\\w]\\.join\\(\"\"\\)\\}"
     )
-    private var mDecipherFunction: String? = null
+    private var decipherFunctionValue: String? = null
 
     @RegExp(
         ";\\w+ [$\\w]+=\\{[\\S\\s]{10,200}?[\\w]\\.reverse\\(\\)[\\S\\s]*?function [$\\w]+\\([\\w]\\)\\{.*[\\w]\\.split\\(.+\\).*;return [\\w]\\.join\\([$\\w]+\\[\\d+\\]\\)\\}"
     )
-    private var mDecipherFunctionPart1: String? = null
+    private var decipherFunctionPart1Value: String? = null
 
     @RegExp(
         "'use strict';(var [$\\w]+=[.\\S\\s]+?\\.split\\(.+?\\);)"
     )
-    private var mDecipherFunctionPart2: String? = null
+    private var decipherFunctionPart2Value: String? = null
 
-    open fun getDecipherFunction(): String? {
+    open val decipherFunctionProp: String? get() {
         var deFunc: String? = null
 
-        val decipherFunction = mDecipherFunction
-        val decipherFunctionPart1 = mDecipherFunctionPart1
-        val decipherFunctionPart2 = mDecipherFunctionPart2
+        val decipherFunction = decipherFunctionValue
+        val decipherFunctionPart1 = decipherFunctionPart1Value
+        val decipherFunctionPart2 = decipherFunctionPart2Value
 
         if (decipherFunction != null) {
             deFunc = Helpers.replace(decipherFunction, SIGNATURE_DECIPHER, "function decipherSignature(\$1)")
@@ -106,9 +106,9 @@ open class PlayerData {
     // Begin SignatureTimestamp
 
     @RegExp("signatureTimestamp:(\\d+)")
-    private var mSignatureTimestamp: String? = null
+    private var signatureTimestampValue: String? = null
 
-    open fun getSignatureTimestamp(): String? = mSignatureTimestamp
+    open val signatureTimestampProp: String? get() = signatureTimestampValue
 
     // End SignatureTimestamp
 

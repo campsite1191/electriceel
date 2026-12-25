@@ -8,8 +8,8 @@ import com.campsite1191.cove.util.helpers.Helpers
 import retrofit2.Call
 
 class TrackingService private constructor() {
-    private val mTrackingApi: TrackingApi = RetrofitHelper.create(TrackingApi::class.java)
-    private var mPosition: Triple<String?, Float, Long>? = null
+    private val trackingApi: TrackingApi = RetrofitHelper.create(TrackingApi::class.java)
+    private var positionValue: Triple<String?, Float, Long>? = null
 
     fun updateWatchTime(
         videoId: String?,
@@ -28,13 +28,13 @@ class TrackingService private constructor() {
             lengthSeconds,
             getOldPositionSec(videoId, positionSec),
             positionSec,
-            getAppService().getClientPlaybackNonce(),
+            appService.clientPlaybackNonce,
             eventId,
             visitorMonitoringData,
             ofParam
         )
 
-        mPosition = Triple(videoId, positionSec, System.currentTimeMillis())
+        positionValue = Triple(videoId, positionSec, System.currentTimeMillis())
     }
 
     private fun updateWatchTimeFull(
@@ -75,7 +75,7 @@ class TrackingService private constructor() {
     ) {
         Log.d(TAG, String.format("Creating watch record long... Video Id: %s, length: %s, start position: %s", videoId, lengthSec, watchStartSec))
 
-        val wrapper: Call<WatchTimeEmptyResult> = mTrackingApi.createWatchRecord(
+        val wrapper: Call<WatchTimeEmptyResult> = trackingApi.createWatchRecord(
             videoId,
             lengthSec,
             watchStartSec,
@@ -100,7 +100,7 @@ class TrackingService private constructor() {
     ) {
         Log.d(TAG, String.format("Updating watch time long... Video Id: %s, length: %s, position: %s", videoId, lengthSec, positionSec))
 
-        val wrapper: Call<WatchTimeEmptyResult> = mTrackingApi.updateWatchTime(
+        val wrapper: Call<WatchTimeEmptyResult> = trackingApi.updateWatchTime(
             videoId, lengthSec, oldPositionSec, positionSec, positionSec,
             clientPlaybackNonce,
             eventId,
@@ -120,7 +120,7 @@ class TrackingService private constructor() {
     ) {
         Log.d(TAG, String.format("Creating watch record short... Video Id: %s", videoId))
 
-        val wrapper: Call<WatchTimeEmptyResult> = mTrackingApi.createWatchRecordShort(
+        val wrapper: Call<WatchTimeEmptyResult> = trackingApi.createWatchRecordShort(
             videoId,
             clientPlaybackNonce,
             eventId,
@@ -143,7 +143,7 @@ class TrackingService private constructor() {
     ) {
         Log.d(TAG, String.format("Updating watch time short... Video Id: %s, length: %s, position: %s", videoId, lengthSec, positionSec))
 
-        val wrapper: Call<WatchTimeEmptyResult> = mTrackingApi.updateWatchTimeShort(
+        val wrapper: Call<WatchTimeEmptyResult> = trackingApi.updateWatchTimeShort(
             videoId,
             oldPositionSec,
             positionSec,
@@ -159,7 +159,7 @@ class TrackingService private constructor() {
     private fun needNewRecord(videoId: String?): Boolean = !containsRecord(videoId) || isRecordOutdated()
 
     private fun getOldPositionSec(videoId: String?, positionSec: Float): Float {
-        val position = mPosition
+        val position = positionValue
 
         return if (position != null && Helpers.equals(position.first, videoId)) {
             position.second
@@ -171,20 +171,20 @@ class TrackingService private constructor() {
     }
 
     private fun previouslyAlmostWatched(videoId: String?, lengthSec: Float): Boolean {
-        val position = mPosition
+        val position = positionValue
 
         return position != null && Helpers.equals(position.first, videoId) &&
             lengthSec - position.second < getEndThresholdSec(lengthSec)
     }
 
     private fun containsRecord(videoId: String?): Boolean {
-        val position = mPosition
+        val position = positionValue
 
         return position != null && Helpers.equals(position.first, videoId)
     }
 
     private fun isRecordOutdated(): Boolean {
-        val position = mPosition
+        val position = positionValue
 
         return position == null || System.currentTimeMillis() - position.third > HISTORY_RENEW_MS
     }
@@ -192,23 +192,25 @@ class TrackingService private constructor() {
     private fun getEndThresholdSec(lengthSec: Float): Float = lengthSec * 0.05f
 
     fun clearCache() {
-        mPosition = null
+        positionValue = null
     }
 
     companion object {
         private val TAG = TrackingService::class.java.simpleName
         private const val START_THRESHOLD_SEC = 3 * 60
         private const val HISTORY_RENEW_MS = 30 * 60_000L
-        private var sInstance: TrackingService? = null
+        private var singleton: TrackingService? = null
 
-        fun instance(): TrackingService {
-            if (sInstance == null) {
-                sInstance = TrackingService()
-            }
+        val instance: TrackingService
+            get() {
 
-            return sInstance!!
-        }
+                if (singleton == null) {
+                    singleton = TrackingService()
+                }
 
-        private fun getAppService(): AppService = AppService.instance()
+                return requireNotNull(singleton)
+                    }
+
+        private val appService: AppService get() = AppService.instance
     }
 }

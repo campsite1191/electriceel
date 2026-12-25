@@ -29,20 +29,20 @@ class FilterExclusionDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
     }
 
     @Test
     fun nothingIsExcludedByDefault() {
-        val data = getData()
+        val data = dataProp
 
         assertFalse(data.isExcluded(STREAMED, "UCclimbing", "World Climbing"))
         assertTrue(data.getChannels(STREAMED).isEmpty())
@@ -50,7 +50,7 @@ class FilterExclusionDataTest {
 
     @Test
     fun channelIsExcludedOnlyFromThePickedFilters() {
-        val data = getData()
+        val data = dataProp
 
         data.setExcluded(STREAMED, "UCclimbing", "World Climbing", true)
 
@@ -65,7 +65,7 @@ class FilterExclusionDataTest {
      */
     @Test
     fun channelIsFoundByItsNameWhenTheCardHasNoId() {
-        val data = getData()
+        val data = dataProp
 
         data.setExcluded(STREAMED, "UCclimbing", "World Climbing", true)
 
@@ -78,7 +78,7 @@ class FilterExclusionDataTest {
      */
     @Test
     fun idWinsOverTheName() {
-        val data = getData()
+        val data = dataProp
 
         data.setExcluded(STREAMED, "UCclimbing", "World Climbing", true)
 
@@ -91,7 +91,7 @@ class FilterExclusionDataTest {
      */
     @Test
     fun idIsAddedLater() {
-        val data = getData()
+        val data = dataProp
 
         data.setExcluded(STREAMED, null, "World Climbing", true)
         data.setExcluded(WATCH_LATER, "UCclimbing", "World Climbing", true)
@@ -102,7 +102,7 @@ class FilterExclusionDataTest {
 
     @Test
     fun channelIsIncludedAgain() {
-        val data = getData()
+        val data = dataProp
 
         data.setExcluded(STREAMED, "UCclimbing", "World Climbing", true)
         data.setExcluded(WATCH_LATER, "UCclimbing", "World Climbing", true)
@@ -119,7 +119,7 @@ class FilterExclusionDataTest {
 
     @Test
     fun channelsOfAFilterAreByName() {
-        val data = getData()
+        val data = dataProp
 
         data.setExcluded(STREAMED, "UCifsc", "World Climbing", true)
         data.setExcluded(STREAMED, "UCbouldering", "bouldering league", true)
@@ -132,13 +132,13 @@ class FilterExclusionDataTest {
 
     @Test
     fun exclusionsSurviveRestart() {
-        val data = getData()
+        val data = dataProp
 
         data.setExcluded(STREAMED, "UCclimbing", "World Climbing", true)
         data.setExcluded(COLLABORATIONS, null, "Sidemen", true)
         restart()
 
-        val restored = getData()
+        val restored = dataProp
 
         assertTrue(restored.isExcluded(STREAMED, null, "World Climbing"))
         assertTrue(restored.isExcluded(COLLABORATIONS, "UCsidemen", "Sidemen"))
@@ -147,19 +147,19 @@ class FilterExclusionDataTest {
 
     @Test
     fun includingTheLastChannelIsSaved() {
-        val data = getData()
+        val data = dataProp
 
         data.setExcluded(STREAMED, "UCclimbing", "World Climbing", true)
         data.setExcluded(STREAMED, "UCclimbing", "World Climbing", false)
         restart()
 
-        assertTrue(getData().getChannels(STREAMED).isEmpty())
+        assertTrue(dataProp.getChannels(STREAMED).isEmpty())
     }
 
     @Test
     fun eachAccountHasItsOwnChannels() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
 
         prefs.onAccountChanged(TestAccounts.FIRST)
         data.setExcluded(STREAMED, "UCclimbing", "World Climbing", true)
@@ -202,7 +202,7 @@ class FilterExclusionDataTest {
     }
 
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), DATA_KEY)
+        TestAccounts.clearSaved(prefsValue, DATA_KEY)
         restart()
     }
 
@@ -210,10 +210,10 @@ class FilterExclusionDataTest {
      * Reads the saved values again: what the next start does
      */
     private fun restart() {
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): FilterExclusionData = FilterExclusionDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: FilterExclusionData get() = FilterExclusionDataEntryPoint.from(RuntimeEnvironment.getApplication())
 }

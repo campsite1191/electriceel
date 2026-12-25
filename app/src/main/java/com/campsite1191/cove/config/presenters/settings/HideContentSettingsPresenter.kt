@@ -28,7 +28,7 @@ class HideContentSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val filteringSettingsPresenter: FilteringSettingsPresenter,
     private val appDialogPresenter: AppDialogPresenter,
-    private val generalData: GeneralData,
+    override val generalData: GeneralData,
     private val hideContentData: HideContentData,
     private val channelGroupFilterData: ChannelGroupFilterData,
     private val duplicatesData: DuplicatesData,
@@ -37,7 +37,7 @@ class HideContentSettingsPresenter @Inject constructor(
     private val oldVideosSettingsPresenter: OldVideosSettingsPresenter
 ) : BasePresenter<Void>(context) {
     // Still a legacy singleton: MediaServiceData isn't in the Hilt graph yet
-    private val mediaServiceData: MediaServiceData = MediaServiceData.instance()
+    private val mediaServiceData: MediaServiceData = MediaServiceData.instance
 
     /**
      * A submenu per kind of content
@@ -46,7 +46,7 @@ class HideContentSettingsPresenter @Inject constructor(
         // The caller's context localizes the panel it opens (see BasePresenter.context)
         appDialogPresenter.context = context
         appDialogPresenter.showPanel(
-            context!!.getString(R.string.hide_unwanted_content),
+            requireNotNull(context).getString(R.string.hide_unwanted_content),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@HideContentSettingsPresenter.appendRows(rows)
@@ -102,7 +102,7 @@ class HideContentSettingsPresenter @Inject constructor(
         options.add(categories)
         filteringSettingsPresenter.appendCategoriesKeyNote(categories, options)
 
-        val title = context!!.getString(R.string.hide_unwanted_content)
+        val title = requireNotNull(context).getString(R.string.hide_unwanted_content)
         presenter.appendCheckedCategory(title, options)
     }
 
@@ -113,7 +113,7 @@ class HideContentSettingsPresenter @Inject constructor(
         // The caller's context localizes the panel it opens (see BasePresenter.context)
         appDialogPresenter.context = context
         appDialogPresenter.showPanel(
-            context!!.getString(R.string.header_shorts),
+            requireNotNull(context).getString(R.string.header_shorts),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@HideContentSettingsPresenter.appendShortsMenuRows(rows)
@@ -130,7 +130,7 @@ class HideContentSettingsPresenter @Inject constructor(
         val options = mutableListOf<OptionItem>()
 
         val quickToggle: OptionItem = UiOptionItem.from(
-            context!!.getString(R.string.quick_toggle),
+            requireNotNull(context).getString(R.string.quick_toggle),
             { option ->
                 if (option.isSelected()) {
                     // Starts on: the options apply as before
@@ -141,14 +141,14 @@ class HideContentSettingsPresenter @Inject constructor(
             },
             mediaServiceData.isShortsQuickToggleEnabled()
         )
-        quickToggle.setToggle(true)
+        quickToggle.updateToggle(true)
         options.add(quickToggle)
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.hide_shorts_everywhere),
+                requireNotNull(context).getString(R.string.hide_shorts_everywhere),
                 { option ->
-                    hideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_ALL, option.isSelected())
+                    hideContentData.updateContentHidden(MediaServiceData.CONTENT_SHORTS_ALL, option.isSelected())
                     BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_SHORTS, !option.isSelected())
                 },
                 mediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_ALL)
@@ -161,9 +161,9 @@ class HideContentSettingsPresenter @Inject constructor(
         // History's row of shorts (see ContentService.getHistoryRows): History is the grid of its videos instead
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.hide_shorts_history),
+                requireNotNull(context).getString(R.string.hide_shorts_history),
                 { option ->
-                    hideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW, option.isSelected())
+                    hideContentData.updateContentHidden(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW, option.isSelected())
                     // History without its Videos/Shorts toggle, or with it again
                     BrowseEntryPoint.from(context).updateKindSections()
                 },
@@ -174,9 +174,9 @@ class HideContentSettingsPresenter @Inject constructor(
         options.add(createContentItem(R.string.hide_shorts_from_live, MediaServiceData.CONTENT_SHORTS_LIVE))
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.hide_shorts_from_my_videos),
+                requireNotNull(context).getString(R.string.hide_shorts_from_my_videos),
                 { option ->
-                    hideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS, option.isSelected())
+                    hideContentData.updateContentHidden(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS, option.isSelected())
                     // My videos without its Videos/Shorts toggle, or with it again
                     BrowseEntryPoint.from(context).updateKindSections()
                 },
@@ -187,14 +187,14 @@ class HideContentSettingsPresenter @Inject constructor(
         options.add(createContentItem(R.string.hide_shorts_from_news, MediaServiceData.CONTENT_SHORTS_NEWS))
         options.add(createContentItem(R.string.hide_shorts_from_music, MediaServiceData.CONTENT_SHORTS_MUSIC))
 
-        rows.appendCheckedCategory(context!!.getString(R.string.header_shorts), options)
+        rows.appendCheckedCategory(requireNotNull(context).getString(R.string.header_shorts), options)
     }
 
     private fun showMixesMenu() {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
         appDialogPresenter.context = context
         appDialogPresenter.showPanel(
-            context!!.getString(R.string.hide_content_mixes),
+            requireNotNull(context).getString(R.string.hide_content_mixes),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@HideContentSettingsPresenter.appendMixesMenuRows(rows)
@@ -212,7 +212,7 @@ class HideContentSettingsPresenter @Inject constructor(
 
         options.add(createContentItem(R.string.hide_mixes, MediaServiceData.CONTENT_MIXES))
 
-        rows.appendCheckedCategory(context!!.getString(R.string.hide_content_mixes), options)
+        rows.appendCheckedCategory(requireNotNull(context).getString(R.string.hide_content_mixes), options)
     }
 
     /**
@@ -222,7 +222,7 @@ class HideContentSettingsPresenter @Inject constructor(
         // The caller's context localizes the panel it opens (see BasePresenter.context)
         appDialogPresenter.context = context
         appDialogPresenter.showPanel(
-            context!!.getString(R.string.hide_content_stations),
+            requireNotNull(context).getString(R.string.hide_content_stations),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@HideContentSettingsPresenter.appendStationsMenuRows(rows)
@@ -240,7 +240,7 @@ class HideContentSettingsPresenter @Inject constructor(
 
         options.add(createContentItem(R.string.hide_stations, MediaServiceData.CONTENT_STATIONS))
 
-        rows.appendCheckedCategory(context!!.getString(R.string.hide_content_stations), options)
+        rows.appendCheckedCategory(requireNotNull(context).getString(R.string.hide_content_stations), options)
     }
 
     /**
@@ -251,7 +251,7 @@ class HideContentSettingsPresenter @Inject constructor(
         // The caller's context localizes the panel it opens (see BasePresenter.context)
         appDialogPresenter.context = context
         appDialogPresenter.showPanel(
-            context!!.getString(R.string.hide_content_watched),
+            requireNotNull(context).getString(R.string.hide_content_watched),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@HideContentSettingsPresenter.appendWatchedMenuRows(rows)
@@ -268,7 +268,7 @@ class HideContentSettingsPresenter @Inject constructor(
         val options = mutableListOf<OptionItem>()
 
         val quickToggle: OptionItem = UiOptionItem.from(
-            context!!.getString(R.string.quick_toggle),
+            requireNotNull(context).getString(R.string.quick_toggle),
             { option ->
                 if (option.isSelected()) {
                     // Starts on: the options apply as before
@@ -279,14 +279,14 @@ class HideContentSettingsPresenter @Inject constructor(
             },
             mediaServiceData.isWatchedQuickToggleEnabled()
         )
-        quickToggle.setToggle(true)
+        quickToggle.updateToggle(true)
         options.add(quickToggle)
 
         options.add(createContentItem(R.string.hide_watched_from_home, MediaServiceData.CONTENT_WATCHED_HOME))
         options.add(createContentItem(R.string.hide_watched_from_subscriptions, MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS))
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.hide_watched_from_notifications),
+                requireNotNull(context).getString(R.string.hide_watched_from_notifications),
                 { option -> generalData.isHideWatchedFromNotificationsEnabled = option.isSelected() },
                 generalData.isHideWatchedFromNotificationsEnabled
             )
@@ -294,7 +294,7 @@ class HideContentSettingsPresenter @Inject constructor(
         val channelGroups: ChannelGroupFilterData = channelGroupFilterData
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.hide_watched_from_subscription_groups),
+                requireNotNull(context).getString(R.string.hide_watched_from_subscription_groups),
                 { option -> channelGroups.applyWatchedHidden(option.isSelected()) },
                 channelGroups.isWatchedHidden()
             )
@@ -302,21 +302,21 @@ class HideContentSettingsPresenter @Inject constructor(
         val openedVideos = openedVideosData
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.hide_opened_videos),
-                context!!.getString(R.string.hide_opened_videos_desc),
+                requireNotNull(context).getString(R.string.hide_opened_videos),
+                requireNotNull(context).getString(R.string.hide_opened_videos_desc),
                 { option -> openedVideos.isHidden = option.isSelected() },
                 openedVideos.isHidden
             )
         )
 
-        rows.appendCheckedCategory(context!!.getString(R.string.hide_content_watched), options)
+        rows.appendCheckedCategory(requireNotNull(context).getString(R.string.hide_content_watched), options)
     }
 
     private fun showUpcomingMenu() {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
         appDialogPresenter.context = context
         appDialogPresenter.showPanel(
-            context!!.getString(R.string.hide_content_upcoming),
+            requireNotNull(context).getString(R.string.hide_content_upcoming),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@HideContentSettingsPresenter.appendUpcomingMenuRows(rows)
@@ -336,7 +336,7 @@ class HideContentSettingsPresenter @Inject constructor(
         options.add(createContentItem(R.string.hide_upcoming_home, MediaServiceData.CONTENT_UPCOMING_HOME))
         options.add(createContentItem(R.string.hide_upcoming_channel, MediaServiceData.CONTENT_UPCOMING_CHANNEL))
 
-        rows.appendCheckedCategory(context!!.getString(R.string.hide_content_upcoming), options)
+        rows.appendCheckedCategory(requireNotNull(context).getString(R.string.hide_content_upcoming), options)
     }
 
     /**
@@ -346,7 +346,7 @@ class HideContentSettingsPresenter @Inject constructor(
         // The caller's context localizes the panel it opens (see BasePresenter.context)
         appDialogPresenter.context = context
         appDialogPresenter.showPanel(
-            context!!.getString(R.string.hide_content_duplicates),
+            requireNotNull(context).getString(R.string.hide_content_duplicates),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@HideContentSettingsPresenter.appendDuplicatesMenuRows(rows)
@@ -363,7 +363,7 @@ class HideContentSettingsPresenter @Inject constructor(
         val data: DuplicatesData = duplicatesData
         val options = mutableListOf<OptionItem>()
 
-        for (section in getSidebarService().getDefaultSections().entries) {
+        for (section in sidebarService.defaultSectionsValue.entries) {
             val sectionId = section.value
 
             if (!DuplicatesData.isSupportedSection(sectionId)) {
@@ -372,18 +372,18 @@ class HideContentSettingsPresenter @Inject constructor(
 
             options.add(
                 UiOptionItem.from(
-                    context!!.getString(section.key),
+                    requireNotNull(context).getString(section.key),
                     { option -> data.setSectionEnabled(sectionId, option.isSelected()) },
                     data.isSectionEnabled(sectionId)
                 )
             )
         }
 
-        val note = UiOptionItem.from(context!!.getString(R.string.hide_content_duplicates_desc))
-        note.setNote(true)
+        val note = UiOptionItem.from(requireNotNull(context).getString(R.string.hide_content_duplicates_desc))
+        note.updateNote(true)
         options.add(note)
 
-        rows.appendCheckedCategory(context!!.getString(R.string.hide_content_duplicates), options)
+        rows.appendCheckedCategory(requireNotNull(context).getString(R.string.hide_content_duplicates), options)
     }
 
     /**
@@ -393,7 +393,7 @@ class HideContentSettingsPresenter @Inject constructor(
         // The caller's context localizes the panel it opens (see BasePresenter.context)
         appDialogPresenter.context = context
         appDialogPresenter.showPanel(
-            context!!.getString(R.string.subscribed_channels),
+            requireNotNull(context).getString(R.string.subscribed_channels),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@HideContentSettingsPresenter.appendSubscribedChannelsMenuRows(rows)
@@ -410,13 +410,13 @@ class HideContentSettingsPresenter @Inject constructor(
         val data: ChannelGroupFilterData = channelGroupFilterData
         val options = mutableListOf<OptionItem>()
 
-        for (section in getSidebarService().getDefaultSections().entries) {
+        for (section in sidebarService.defaultSectionsValue.entries) {
             val sectionId = section.value
 
             if (ChannelGroupFilterData.isSupportedSubscribedArea(sectionId)) {
                 options.add(
                     UiOptionItem.from(
-                        context!!.getString(section.key),
+                        requireNotNull(context).getString(section.key),
                         { option -> data.setSubscribedHidden(sectionId, option.isSelected()) },
                         data.isSubscribedHidden(sectionId)
                     )
@@ -424,11 +424,11 @@ class HideContentSettingsPresenter @Inject constructor(
             }
         }
 
-        val note = UiOptionItem.from(context!!.getString(R.string.hide_content_subscribed_channels_desc))
-        note.setNote(true)
+        val note = UiOptionItem.from(requireNotNull(context).getString(R.string.hide_content_subscribed_channels_desc))
+        note.updateNote(true)
         options.add(note)
 
-        rows.appendCheckedCategory(context!!.getString(R.string.subscribed_channels), options)
+        rows.appendCheckedCategory(requireNotNull(context).getString(R.string.subscribed_channels), options)
     }
 
     /**
@@ -439,7 +439,7 @@ class HideContentSettingsPresenter @Inject constructor(
         // The caller's context localizes the panel it opens (see BasePresenter.context)
         appDialogPresenter.context = context
         appDialogPresenter.showPanel(
-            context!!.getString(R.string.subscription_groups),
+            requireNotNull(context).getString(R.string.subscription_groups),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@HideContentSettingsPresenter.appendChannelGroupsMenuRows(rows)
@@ -456,7 +456,7 @@ class HideContentSettingsPresenter @Inject constructor(
         val data: ChannelGroupFilterData = channelGroupFilterData
         val options = mutableListOf<OptionItem>()
 
-        for (section in getSidebarService().getDefaultSections().entries) {
+        for (section in sidebarService.defaultSectionsValue.entries) {
             val sectionId = section.value
 
             if (!ChannelGroupFilterData.isSupportedArea(sectionId)) {
@@ -476,15 +476,15 @@ class HideContentSettingsPresenter @Inject constructor(
             }
         }
 
-        val note = UiOptionItem.from(context!!.getString(R.string.hide_content_channel_groups_desc))
-        note.setNote(true)
+        val note = UiOptionItem.from(requireNotNull(context).getString(R.string.hide_content_channel_groups_desc))
+        note.updateNote(true)
         options.add(note)
 
-        rows.appendCheckedCategory(context!!.getString(R.string.subscription_groups), options)
+        rows.appendCheckedCategory(requireNotNull(context).getString(R.string.subscription_groups), options)
     }
 
     private fun createChannelGroupAreaItem(data: ChannelGroupFilterData, titleResId: Int, area: Int): OptionItem = UiOptionItem.from(
-        context!!.getString(titleResId),
+        requireNotNull(context).getString(titleResId),
         { option -> data.setHidden(area, option.isSelected()) },
         data.isHidden(area)
     )
@@ -497,7 +497,7 @@ class HideContentSettingsPresenter @Inject constructor(
         // The caller's context localizes the panel it opens (see BasePresenter.context)
         appDialogPresenter.context = context
         appDialogPresenter.showPanel(
-            context!!.getString(R.string.hide_content_categories),
+            requireNotNull(context).getString(R.string.hide_content_categories),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@HideContentSettingsPresenter.appendCategoriesMenuRows(rows)
@@ -515,15 +515,15 @@ class HideContentSettingsPresenter @Inject constructor(
 
         options.add(createContentItem(R.string.hide_non_gaming_from_gaming, MediaServiceData.CONTENT_NON_GAMING_GAMING))
 
-        rows.appendCheckedCategory(context!!.getString(R.string.hide_content_categories), options)
+        rows.appendCheckedCategory(requireNotNull(context).getString(R.string.hide_content_categories), options)
     }
 
     /**
      * @param content one of MediaServiceData.CONTENT_*
      */
     private fun createContentItem(titleResId: Int, content: Int): OptionItem = UiOptionItem.from(
-        context!!.getString(titleResId),
-        { option -> hideContentData.setContentHidden(content, option.isSelected()) },
+        requireNotNull(context).getString(titleResId),
+        { option -> hideContentData.updateContentHidden(content, option.isSelected()) },
         mediaServiceData.isContentHiddenInSettings(content)
     )
 
@@ -531,9 +531,9 @@ class HideContentSettingsPresenter @Inject constructor(
      * @param panel the rows of the menu, for the settings search
      */
     private fun createMenuItem(titleResId: Int, onSelect: Runnable, panel: SettingsPanel): OptionItem {
-        val item = UiOptionItem.from(context!!.getString(titleResId)) { onSelect.run() }
-        item.setMenu(true)
-        item.setPanel(panel)
+        val item = UiOptionItem.from(requireNotNull(context).getString(titleResId)) { onSelect.run() }
+        item.updateMenu(true)
+        item.updatePanel(panel)
         return item
     }
 }

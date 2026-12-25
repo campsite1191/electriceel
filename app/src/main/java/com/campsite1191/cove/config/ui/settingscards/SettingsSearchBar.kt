@@ -18,7 +18,6 @@ import android.widget.EditText
 import android.widget.ListView
 import android.widget.TextView
 import androidx.core.util.Consumer
-import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.settingssearch.SettingEntry
@@ -40,62 +39,62 @@ import com.campsite1191.cove.util.helpers.MessageHelpers
  */
 class SettingsSearchBar private constructor(
     root: View,
-    private val mTitleView: TextView,
-    private val mRunWithPassword: Consumer<Runnable>
+    private val searchTitleView: TextView,
+    private val runWithPasswordAction: Consumer<Runnable>
 ) {
-    private val mContext: Context
-    private val mRoot: View
-    private val mContainer: View
-    private val mField: EditText
-    private val mEmptyView: TextView
-    private val mResults: ListView
-    private val mAdapter: ResultsAdapter
-    private val mHistoryButton: View
-    private val mHistoryAdapter: HistoryAdapter
-    private val mSearchHistory: SettingsSearchHistory
+    private val context: Context
+    private val rootView: View
+    private val container: View
+    private val searchField: EditText
+    private val emptyView: TextView
+    private val results: ListView
+    private val resultsAdapter: ResultsAdapter
+    private val historyButton: View
+    private val historyAdapter: HistoryAdapter
+    private val searchHistory: SettingsSearchHistory
 
     /**
      * Between the title's text and the bar under it
      */
-    private val mTitleGap: Int
+    private val titleGap: Int
 
     /**
      * The list has the texts searched before, not the settings found: from the history button until the focus leaves both
      */
-    private var mIsShowingHistory = false
+    private var isShowingHistory = false
 
     /**
      * The text of the settings found
      */
-    private var mSearchedText = ""
+    private var searchedText = ""
 
     /**
      * The focus was out of the bar and the list since the settings were listed
      */
-    private var mIsStale = true
-    private var mCatalog: SettingsCatalog? = null
+    private var isStale = true
+    private var settingsCatalog: SettingsCatalog? = null
 
     init {
-        mContext = root.context
-        mRoot = root
-        mContainer = root.findViewById(R.id.settings_search)
-        mField = root.findViewById(R.id.settings_search_field)
-        mEmptyView = root.findViewById(R.id.settings_search_empty)
-        mResults = root.findViewById(R.id.settings_search_results)
-        mAdapter = ResultsAdapter(mContext)
-        mResults.adapter = mAdapter
-        mHistoryButton = root.findViewById(R.id.settings_search_history_button)
-        mHistoryAdapter = HistoryAdapter(mContext)
-        mSearchHistory = SettingsSearchHistoryEntryPoint.from(mContext)
-        mTitleGap = mContext.resources.getDimensionPixelSize(R.dimen.settings_search_title_gap)
+        context = root.context
+        rootView = root
+        container = root.findViewById(R.id.settings_search)
+        searchField = root.findViewById(R.id.settings_search_field)
+        emptyView = root.findViewById(R.id.settings_search_empty)
+        results = root.findViewById(R.id.settings_search_results)
+        resultsAdapter = ResultsAdapter(context)
+        results.adapter = resultsAdapter
+        historyButton = root.findViewById(R.id.settings_search_history_button)
+        historyAdapter = HistoryAdapter(context)
+        searchHistory = SettingsSearchHistoryEntryPoint.from(context)
+        titleGap = context.resources.getDimensionPixelSize(R.dimen.settings_search_title_gap)
     }
 
-    private val mOnPreDraw = ViewTreeObserver.OnPreDrawListener {
+    private val onPreDraw = ViewTreeObserver.OnPreDrawListener {
         alignWithTitle()
         true
     }
 
-    private val mOnFocusChange =
+    private val focusChangeListener =
         ViewTreeObserver.OnGlobalFocusChangeListener { oldFocus, newFocus ->
             onFocusChange(oldFocus, newFocus)
         }
@@ -103,7 +102,7 @@ class SettingsSearchBar private constructor(
     /**
      * Removed by detach: the same field may get a bar again (see SettingsView.onAttachedToWindow)
      */
-    private val mOnTextChange: TextWatcher = object : TextWatcher {
+    private val textChangeListener: TextWatcher = object : TextWatcher {
         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
         }
 
@@ -127,30 +126,30 @@ class SettingsSearchBar private constructor(
 
         // The key comes down and up: move once, swallow both
         if (event.action == KeyEvent.ACTION_DOWN) {
-            mField.requestFocus()
+            searchField.requestFocus()
         }
 
         return true
     }
 
     fun detach() {
-        mRoot.viewTreeObserver.removeOnPreDrawListener(mOnPreDraw)
-        mRoot.viewTreeObserver.removeOnGlobalFocusChangeListener(mOnFocusChange)
-        mField.removeTextChangedListener(mOnTextChange)
+        rootView.viewTreeObserver.removeOnPreDrawListener(onPreDraw)
+        rootView.viewTreeObserver.removeOnGlobalFocusChangeListener(focusChangeListener)
+        searchField.removeTextChangedListener(textChangeListener)
     }
 
     /**
      * Its other listeners are set, not added: a bar attached again replaces them
      */
     private fun setup() {
-        mContainer.visibility = View.VISIBLE
-        TypingCorrection.applySearchSetting(mField)
-        mResults.nextFocusUpId = R.id.settings_search_field
+        container.visibility = View.VISIBLE
+        TypingCorrection.applySearchSetting(searchField)
+        results.nextFocusUpId = R.id.settings_search_field
 
-        mField.addTextChangedListener(mOnTextChange)
+        searchField.addTextChangedListener(textChangeListener)
 
         // The keyboard's Search or Enter: down to the settings found, the keyboard closed
-        mField.setOnEditorActionListener { _, actionId, event ->
+        searchField.setOnEditorActionListener { _, actionId, event ->
             val isEnterKey = event != null && event.keyCode == KeyEvent.KEYCODE_ENTER
 
             if (actionId != EditorInfo.IME_ACTION_SEARCH && actionId != EditorInfo.IME_ACTION_DONE && !isEnterKey) {
@@ -161,46 +160,46 @@ class SettingsSearchBar private constructor(
                 hideKeyboard()
                 addToHistory()
 
-                if (mAdapter.count > 0) {
-                    mResults.requestFocus()
-                    mResults.setSelection(0)
+                if (resultsAdapter.count > 0) {
+                    results.requestFocus()
+                    results.setSelection(0)
                 }
             }
 
             true
         }
 
-        mField.setOnKeyListener { _, keyCode, event ->
+        searchField.setOnKeyListener { _, keyCode, event ->
             if (event.action != KeyEvent.ACTION_DOWN) {
                 return@setOnKeyListener false
             }
 
             // Down to the settings found, when there are any (the cards otherwise)
-            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && mResults.isVisible) {
-                mResults.requestFocus()
-                mResults.setSelection(0)
+            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && results.isVisible) {
+                results.requestFocus()
+                results.setSelection(0)
                 return@setOnKeyListener true
             }
 
             // Back empties the bar first
-            if (keyCode == KeyEvent.KEYCODE_BACK && mField.length() > 0) {
-                mField.setText("")
+            if (keyCode == KeyEvent.KEYCODE_BACK && searchField.length() > 0) {
+                searchField.setText("")
                 return@setOnKeyListener true
             }
 
             // Past the end of the text: the history button. Not left to the focus search: the Browse screen of the classic
             // skin takes that key to the cards.
-            if (keyCode == getKeyToEnd() && mField.selectionEnd == mField.length()) {
-                mHistoryButton.requestFocus()
+            if (keyCode == keyToEnd && searchField.selectionEnd == searchField.length()) {
+                historyButton.requestFocus()
                 return@setOnKeyListener true
             }
 
             false
         }
 
-        mResults.setOnKeyListener { _, keyCode, event ->
+        results.setOnKeyListener { _, keyCode, event ->
             // Where the list came from: the history from its button
-            val above = if (mIsShowingHistory) mHistoryButton else mField
+            val above = if (isShowingHistory) historyButton else searchField
 
             // Back to the bar, the text kept
             if (keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_DOWN) {
@@ -210,7 +209,7 @@ class SettingsSearchBar private constructor(
 
             // Up from the first setting found: to the bar. The list keeps the key otherwise, and its next focus up isn't
             // followed in the Browse screen
-            if (keyCode == KeyEvent.KEYCODE_DPAD_UP && mResults.selectedItemPosition <= 0) {
+            if (keyCode == KeyEvent.KEYCODE_DPAD_UP && results.selectedItemPosition <= 0) {
                 if (event.action == KeyEvent.ACTION_DOWN) {
                     above.requestFocus()
                 }
@@ -221,55 +220,55 @@ class SettingsSearchBar private constructor(
             false
         }
 
-        mResults.setOnItemClickListener { _, _, position, _ ->
-            if (mIsShowingHistory) {
+        results.setOnItemClickListener { _, _, position, _ ->
+            if (isShowingHistory) {
                 onHistoryClick(position)
             } else {
-                open(mAdapter.getItem(position))
+                open(resultsAdapter.getItem(position))
             }
         }
 
-        mHistoryButton.setOnClickListener { showHistory() }
-        mHistoryButton.setOnKeyListener { _, keyCode, event ->
+        historyButton.setOnClickListener { showHistory() }
+        historyButton.setOnKeyListener { _, keyCode, event ->
             if (event.action != KeyEvent.ACTION_DOWN) {
                 return@setOnKeyListener false
             }
 
             // Down to the texts searched, when there are any (the cards otherwise)
-            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && mIsShowingHistory && mResults.isVisible) {
-                mResults.requestFocus()
-                mResults.setSelection(0)
+            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && isShowingHistory && results.isVisible) {
+                results.requestFocus()
+                results.setSelection(0)
                 return@setOnKeyListener true
             }
 
             // Back closes the history: to the field
-            if (keyCode == KeyEvent.KEYCODE_BACK && mIsShowingHistory) {
-                mField.requestFocus()
+            if (keyCode == KeyEvent.KEYCODE_BACK && isShowingHistory) {
+                searchField.requestFocus()
                 return@setOnKeyListener true
             }
 
             // Back to the field: the Browse screen of the classic skin takes that key to its sidebar
-            if (keyCode == getKeyToStart()) {
-                mField.requestFocus()
+            if (keyCode == keyToStart) {
+                searchField.requestFocus()
                 return@setOnKeyListener true
             }
 
             false
         }
         // The row is marked only while the list has the focus: not while typing in the bar
-        mResults.setSelector(android.R.color.transparent)
-        mResults.setOnFocusChangeListener { _, hasFocus ->
-            mResults.setSelector(
+        results.setSelector(android.R.color.transparent)
+        results.setOnFocusChangeListener { _, hasFocus ->
+            results.setSelector(
                 if (hasFocus) R.drawable.settings_search_row_focused else android.R.color.transparent
             )
         }
 
-        mRoot.viewTreeObserver.addOnPreDrawListener(mOnPreDraw)
-        mRoot.viewTreeObserver.addOnGlobalFocusChangeListener(mOnFocusChange)
+        rootView.viewTreeObserver.addOnPreDrawListener(onPreDraw)
+        rootView.viewTreeObserver.addOnGlobalFocusChangeListener(focusChangeListener)
 
         // Attached again with text in the field: what it finds, in this bar's list
-        if (mField.length() > 0) {
-            search(mField.text.toString().trim())
+        if (searchField.length() > 0) {
+            search(searchField.text.toString().trim())
         }
     }
 
@@ -277,15 +276,15 @@ class SettingsSearchBar private constructor(
         var found: List<SettingEntry> = ArrayList()
 
         if (text.isNotEmpty()) {
-            val catalog = getCatalog()
+            val catalog = catalogValue
 
             if (catalog != null) {
                 found = SettingsSearch.find(catalog.entries, text, MAX_MATCHES)
             }
         }
 
-        mAdapter.setEntries(found)
-        mSearchedText = text
+        resultsAdapter.updateEntries(found)
+        searchedText = text
         // Typed in, or a text of the history picked
         showResults()
     }
@@ -294,15 +293,15 @@ class SettingsSearchBar private constructor(
      * The settings found in the list, where the history was
      */
     private fun showResults() {
-        mIsShowingHistory = false
+        isShowingHistory = false
 
-        if (mResults.adapter !== mAdapter) {
-            mResults.adapter = mAdapter
+        if (results.adapter !== resultsAdapter) {
+            results.adapter = resultsAdapter
         }
 
-        mEmptyView.text =
-            mContext.getString(com.campsite1191.cove.R.string.find_setting_none, mSearchedText)
-        fitList(mAdapter.count)
+        emptyView.text =
+            context.getString(com.campsite1191.cove.R.string.find_setting_none, searchedText)
+        fitList(resultsAdapter.count)
         updateResultsShown()
     }
 
@@ -310,92 +309,92 @@ class SettingsSearchBar private constructor(
      * The texts searched before in the list, the latest first, the focus on the first: the button's
      */
     private fun showHistory() {
-        mIsShowingHistory = true
-        mHistoryAdapter.setTexts(mSearchHistory.get())
+        isShowingHistory = true
+        historyAdapter.updateTexts(searchHistory.get())
 
-        if (mResults.adapter !== mHistoryAdapter) {
-            mResults.adapter = mHistoryAdapter
+        if (results.adapter !== historyAdapter) {
+            results.adapter = historyAdapter
         }
 
-        mEmptyView.setText(com.campsite1191.cove.R.string.settings_search_history_empty)
-        fitList(mHistoryAdapter.count)
+        emptyView.setText(com.campsite1191.cove.R.string.settings_search_history_empty)
+        fitList(historyAdapter.count)
         updateResultsShown()
 
-        if (mHistoryAdapter.count > 0) {
-            mResults.requestFocus()
-            mResults.setSelection(0)
+        if (historyAdapter.count > 0) {
+            results.requestFocus()
+            results.setSelection(0)
         }
     }
 
     private fun onHistoryClick(position: Int) {
-        if (mHistoryAdapter.isClearRow(position)) {
-            mSearchHistory.clear()
+        if (historyAdapter.isClearRow(position)) {
+            searchHistory.clear()
             // The list goes: the focus stays with the button, which says there's none now
-            mHistoryButton.requestFocus()
+            historyButton.requestFocus()
             showHistory()
             return
         }
 
-        val text = mHistoryAdapter.getItem(position)
+        val text = historyAdapter.getItem(position)
 
         if (text == null) {
             return
         }
 
         // Searched again, the latest now. As the keyboard's Search: to the settings found
-        mField.setText(text)
-        mField.setSelection(mField.length())
+        searchField.setText(text)
+        searchField.setSelection(searchField.length())
         addToHistory()
 
-        if (mAdapter.count > 0) {
-            mResults.requestFocus()
-            mResults.setSelection(0)
+        if (resultsAdapter.count > 0) {
+            results.requestFocus()
+            results.setSelection(0)
         } else {
-            mField.requestFocus()
+            searchField.requestFocus()
         }
     }
 
     /**
      * Towards the end of the bar, where the history button is: right, left in a right-to-left language
      */
-    private fun getKeyToEnd(): Int = if (mContainer.layoutDirection == View.LAYOUT_DIRECTION_RTL) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
+    private val keyToEnd: Int get() = if (container.layoutDirection == View.LAYOUT_DIRECTION_RTL) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
 
-    private fun getKeyToStart(): Int = if (getKeyToEnd() == KeyEvent.KEYCODE_DPAD_RIGHT) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
+    private val keyToStart: Int get() = if (keyToEnd == KeyEvent.KEYCODE_DPAD_RIGHT) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
 
     private fun addToHistory() {
-        mSearchHistory.add(mField.text.toString())
+        searchHistory.add(searchField.text.toString())
     }
 
     /**
      * Scrolls past a few rows, as high as its rows otherwise
      */
     private fun fitList(rows: Int) {
-        val params = mResults.layoutParams
+        val params = results.layoutParams
         params.height = if (rows > MAX_ROWS_SHOWN) {
-            mContext.resources.getDimensionPixelSize(R.dimen.settings_search_results_height)
+            context.resources.getDimensionPixelSize(R.dimen.settings_search_results_height)
         } else {
             ViewGroup.LayoutParams.WRAP_CONTENT
         }
-        mResults.layoutParams = params
+        results.layoutParams = params
     }
 
     /**
      * Listed on the first search, then kept while the focus stays in the bar and the list (see SettingsCatalog.get)
      */
-    private fun getCatalog(): SettingsCatalog? {
-        if (mIsStale) {
+    private val catalogValue: SettingsCatalog? get() {
+        if (isStale) {
             SettingsCatalog.clearCache()
-            mIsStale = false
+            isStale = false
         }
 
         try {
-            mCatalog = SettingsCatalog.get(mContext)
+            settingsCatalog = SettingsCatalog.get(context)
         } catch (e: RuntimeException) {
             Log.e(TAG, "Can't list the settings: $e")
-            mCatalog = null
+            settingsCatalog = null
         }
 
-        return mCatalog
+        return settingsCatalog
     }
 
     private fun open(entry: SettingEntry?) {
@@ -403,28 +402,28 @@ class SettingsSearchBar private constructor(
             return
         }
 
-        mRunWithPassword.accept {
+        runWithPasswordAction.accept {
             addToHistory()
 
-            if (!SettingsCatalog.open(mContext, entry)) {
+            if (!SettingsCatalog.open(context, entry)) {
                 // The settings changed since they were listed
-                mIsStale = true
+                isStale = true
                 MessageHelpers.showMessage(
-                    mContext,
+                    context,
                     com.campsite1191.cove.R.string.find_setting_gone
                 )
-                search(mField.text.toString().trim())
+                search(searchField.text.toString().trim())
             }
         }
     }
 
     private fun onFocusChange(oldFocus: View?, newFocus: View?) {
-        if (newFocus !== mField && newFocus !== mResults && newFocus !== mHistoryButton) {
-            mIsStale = true
+        if (newFocus !== searchField && newFocus !== results && newFocus !== historyButton) {
+            isStale = true
         }
 
         // Out of the history (its button and its list): the settings found are back in the list
-        if (mIsShowingHistory && newFocus !== mResults && newFocus !== mHistoryButton) {
+        if (isShowingHistory && newFocus !== results && newFocus !== historyButton) {
             showResults()
             return
         }
@@ -437,20 +436,20 @@ class SettingsSearchBar private constructor(
      * that there's none, while its button or the list has the focus.
      */
     private fun updateResultsShown() {
-        val focused = mRoot.findFocus()
+        val focused = rootView.findFocus()
         val isShown: Boolean
         val rows: Int
 
-        if (mIsShowingHistory) {
-            isShown = focused === mHistoryButton || focused === mResults
-            rows = mHistoryAdapter.count
+        if (isShowingHistory) {
+            isShown = focused === historyButton || focused === results
+            rows = historyAdapter.count
         } else {
-            isShown = mField.length() > 0 && (focused === mField || focused === mResults)
-            rows = mAdapter.count
+            isShown = searchField.length() > 0 && (focused === searchField || focused === results)
+            rows = resultsAdapter.count
         }
 
-        mResults.visibility = if (isShown && rows > 0) View.VISIBLE else View.GONE
-        mEmptyView.visibility = if (isShown && rows == 0) View.VISIBLE else View.GONE
+        results.visibility = if (isShown && rows > 0) View.VISIBLE else View.GONE
+        emptyView.visibility = if (isShown && rows == 0) View.VISIBLE else View.GONE
     }
 
     /**
@@ -458,17 +457,17 @@ class SettingsSearchBar private constructor(
      * moves and changes (see SettingsCardsLayout)
      */
     private fun alignWithTitle() {
-        val titleLayout = mTitleView.layout
+        val titleLayout = searchTitleView.layout
 
         if (titleLayout == null || titleLayout.lineCount == 0) {
             return
         }
 
         val translationY =
-            (mTitleView.bottom - mTitleView.paddingBottom + mTitleGap - mContainer.top).toFloat()
+            (searchTitleView.bottom - searchTitleView.paddingBottom + titleGap - container.top).toFloat()
 
-        if (mContainer.translationY != translationY) {
-            mContainer.translationY = translationY
+        if (container.translationY != translationY) {
+            container.translationY = translationY
         }
 
         // Where the text is drawn in the title: after its padding, at the start of the line in its language
@@ -480,21 +479,21 @@ class SettingsSearchBar private constructor(
             textRight = maxOf(textRight, titleLayout.getLineRight(i))
         }
 
-        val titleLeft = mTitleView.left + mTitleView.compoundPaddingLeft - mTitleView.scrollX
-        val isRtl = mContainer.layoutDirection == View.LAYOUT_DIRECTION_RTL
-        val left = if (isRtl) Math.round(titleLeft + textRight) - mContainer.width else Math.round(titleLeft + textLeft)
-        val translationX = (left - mContainer.left).toFloat()
+        val titleLeft = searchTitleView.left + searchTitleView.compoundPaddingLeft - searchTitleView.scrollX
+        val isRtl = container.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val left = if (isRtl) Math.round(titleLeft + textRight) - container.width else Math.round(titleLeft + textLeft)
+        val translationX = (left - container.left).toFloat()
 
-        if (mContainer.translationX != translationX) {
-            mContainer.translationX = translationX
+        if (container.translationX != translationX) {
+            container.translationX = translationX
         }
     }
 
     private fun hideKeyboard() {
-        val manager = mContext.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        val manager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
 
         if (manager != null) {
-            manager.hideSoftInputFromWindow(mField.windowToken, 0)
+            manager.hideSoftInputFromWindow(searchField.windowToken, 0)
         }
     }
 
@@ -502,26 +501,26 @@ class SettingsSearchBar private constructor(
      * The texts searched before, the latest first, and the row that clears them last
      */
     private class HistoryAdapter(context: Context) : ArrayAdapter<String>(context, 0, ArrayList<String>()) {
-        private val mInflater: LayoutInflater = LayoutInflater.from(context)
-        private var mHasClearRow = false
+        private val inflater: LayoutInflater = LayoutInflater.from(context)
+        private var hasClearRow = false
 
-        fun setTexts(texts: List<String>) {
+        fun updateTexts(texts: List<String>) {
             setNotifyOnChange(false)
             clear()
             addAll(texts)
-            mHasClearRow = texts.isNotEmpty()
+            hasClearRow = texts.isNotEmpty()
 
-            if (mHasClearRow) {
+            if (hasClearRow) {
                 add(context.getString(com.campsite1191.cove.R.string.clear_search_history))
             }
 
             notifyDataSetChanged()
         }
 
-        fun isClearRow(position: Int): Boolean = mHasClearRow && position == count - 1
+        fun isClearRow(position: Int): Boolean = hasClearRow && position == count - 1
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-            val view = convertView ?: mInflater.inflate(R.layout.settings_search_row, parent, false)
+            val view = convertView ?: inflater.inflate(R.layout.settings_search_row, parent, false)
             view.findViewById<TextView>(R.id.settings_search_row_title).text = getItem(position)
             view.findViewById<View>(R.id.settings_search_row_where).visibility = View.GONE
 
@@ -533,9 +532,9 @@ class SettingsSearchBar private constructor(
      * The settings found: the name, and where it is
      */
     private class ResultsAdapter(context: Context) : ArrayAdapter<SettingEntry>(context, 0, ArrayList<SettingEntry>()) {
-        private val mInflater: LayoutInflater = LayoutInflater.from(context)
+        private val inflater: LayoutInflater = LayoutInflater.from(context)
 
-        fun setEntries(entries: List<SettingEntry>) {
+        fun updateEntries(entries: List<SettingEntry>) {
             setNotifyOnChange(false)
             clear()
             addAll(entries)
@@ -543,7 +542,7 @@ class SettingsSearchBar private constructor(
         }
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-            val view = convertView ?: mInflater.inflate(R.layout.settings_search_row, parent, false)
+            val view = convertView ?: inflater.inflate(R.layout.settings_search_row, parent, false)
             val entry = getItem(position)
 
             if (entry != null) {
@@ -578,7 +577,7 @@ class SettingsSearchBar private constructor(
             val bar = SettingsSearchBar(root, titleView, runWithPassword)
             bar.setup()
             // Before the first search
-            SettingsCatalog.prefetch(bar.mContext)
+            SettingsCatalog.prefetch(bar.context)
 
             return bar
         }

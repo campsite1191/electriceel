@@ -4,7 +4,7 @@ import com.campsite1191.cove.model.VideoGroup
 
 interface ChannelView {
     fun update(videoGroup: VideoGroup)
-    fun setPosition(index: Int)
+    fun updatePosition(index: Int)
     fun showProgressBar(show: Boolean)
     fun clear()
 }

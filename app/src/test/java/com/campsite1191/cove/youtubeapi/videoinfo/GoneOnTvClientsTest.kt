@@ -65,7 +65,7 @@ class GoneOnTvClientsTest {
         answers[AppClient.TV] = answer("ERROR")
         answers[AppClient.TV_SAMSUNG] = answer("ERROR")
         val ageGated = answer("LOGIN_REQUIRED")
-        val ageGateReason = VideoInfo::class.java.getDeclaredField("mAgeGateReason")
+        val ageGateReason = VideoInfo::class.java.getDeclaredField("ageGateReason")
         ageGateReason.isAccessible = true
         ageGateReason.set(ageGated, 1)
         answers[AppClient.VISIONOS] = ageGated
@@ -149,7 +149,7 @@ class GoneOnTvClientsTest {
 
         private fun ageGated(status: String): VideoInfo {
             val info = answer(status)
-            val ageGateReason = VideoInfo::class.java.getDeclaredField("mAgeGateReason")
+            val ageGateReason = VideoInfo::class.java.getDeclaredField("ageGateReason")
             ageGateReason.isAccessible = true
             ageGateReason.set(info, 1)
 
@@ -158,7 +158,7 @@ class GoneOnTvClientsTest {
 
         private fun answer(status: String): VideoInfo {
             val info = VideoInfo()
-            val field = VideoInfo::class.java.getDeclaredField("mPlayabilityStatus")
+            val field = VideoInfo::class.java.getDeclaredField("playabilityStatusValue")
             field.isAccessible = true
             field.set(info, status)
 

@@ -9,7 +9,7 @@ import com.campsite1191.cove.util.helpers.Helpers
  * upload date, duration, type, features, then relevance or view count. Empty when no choice is active
  * (relevance alone is the default and isn't shown).
  */
-object SearchFilterSummary {
+internal object SearchFilterSummary {
     fun labels(options: Int): List<Int> {
         val labels = ArrayList<Int>()
 

@@ -49,7 +49,7 @@ open class BrokenResponseError : IllegalStateException {
     /**
      * The parts read before it, oldest first, as "id:size", e.g. "35:12 20:1500 21:13": see SabrStream#getPartTrail
      */
-    fun setPartTrail(partTrail: String?) {
+    fun updatePartTrail(partTrail: String?) {
         this.partTrail = partTrail
     }
 

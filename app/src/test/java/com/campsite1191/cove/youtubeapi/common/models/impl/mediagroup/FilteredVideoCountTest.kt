@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResultContinuation
-import com.campsite1191.cove.media.youtubeapi.next.gen.getShelves
+import com.campsite1191.cove.media.youtubeapi.next.gen.shelves
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.util.TestHelpers
 import org.junit.After
@@ -20,12 +20,12 @@ import org.robolectric.RobolectricTestRunner
 class FilteredVideoCountTest {
     @After
     fun tearDown() {
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, false)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, false)
     }
 
     @Test
     fun watchedVideoIsCounted() {
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
 
         val row = homeRow()
 
@@ -46,7 +46,7 @@ class FilteredVideoCountTest {
      */
     @Test
     fun countIsKnownBeforeTheItems() {
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
 
         assertEquals(1, homeRow().filteredVideoCount)
     }
@@ -55,7 +55,7 @@ class FilteredVideoCountTest {
      * Two videos, the first 100% watched
      */
     private fun homeRow() = ShelfSectionMediaGroup(
-        APP_JSON.decodeFromString<WatchNextResultContinuation>(TestHelpers.readResource(HOME_CONTINUATION)).getShelves()!![0]!!,
+        APP_JSON.decodeFromString<WatchNextResultContinuation>(TestHelpers.readResource(HOME_CONTINUATION)).shelves!![0]!!,
         MediaGroupOptions.create(MediaGroup.TYPE_HOME)
     )
 

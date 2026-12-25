@@ -2,7 +2,6 @@ package com.campsite1191.cove.media.sabr
 
 import android.util.Base64
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.sabr.manifest.SabrManifestBuilder
 import com.campsite1191.cove.media.sabr.parser.misc.EnabledTrackTypes
@@ -25,7 +24,7 @@ import okio.ByteString.Companion.toByteString
  * SabrManifest#createVideoPlaybackAbrRequest), audio only, and the live metadata its response starts with, before any media. The
  * HTTP is the app's.
  */
-object SabrLiveHeadProtocol {
+internal object SabrLiveHeadProtocol {
     private val TAG = SabrLiveHeadProtocol::class.java.simpleName
 
     /**

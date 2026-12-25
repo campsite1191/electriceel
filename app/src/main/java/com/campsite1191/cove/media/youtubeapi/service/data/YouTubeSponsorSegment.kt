@@ -5,33 +5,33 @@ import com.campsite1191.cove.media.youtubeapi.block.data.Segment
 import com.campsite1191.cove.media.youtubeapi.block.data.SegmentList
 
 class YouTubeSponsorSegment : SponsorSegment {
-    private var mStartMs: Long = 0
-    private var mEndMs: Long = 0
-    private var mCategory: String? = null
-    private var mAction: String? = null
+    private var startMsValue: Long = 0
+    private var endMsValue: Long = 0
+    private var categoryValue: String? = null
+    private var actionValue: String? = null
 
-    override val startMs: Long get() = mStartMs
+    override val startMs: Long get() = startMsValue
 
-    override val endMs: Long get() = mEndMs
+    override val endMs: Long get() = endMsValue
 
-    override val category: String? get() = mCategory
+    override val category: String? get() = categoryValue
 
-    override val action: String? get() = mAction
+    override val action: String? get() = actionValue
 
     companion object {
         fun from(segmentList: SegmentList?): List<SponsorSegment>? {
-            if (segmentList == null || segmentList.getSegments() == null) {
+            if (segmentList == null || segmentList.segmentsProp == null) {
                 return null
             }
 
             val result: MutableList<SponsorSegment> = ArrayList()
 
-            for (segment in segmentList.getSegments()!!) {
+            for (segment in requireNotNull(segmentList.segmentsProp)) {
                 val sponsorSegment = YouTubeSponsorSegment()
-                sponsorSegment.mStartMs = (segment.getStart() * 1_000).toLong()
-                sponsorSegment.mEndMs = (segment.getEnd() * 1_000).toLong()
-                sponsorSegment.mCategory = segment.getCategory()
-                sponsorSegment.mAction = segment.getActionType()
+                sponsorSegment.startMsValue = (segment.startValue * 1_000).toLong()
+                sponsorSegment.endMsValue = (segment.endValue * 1_000).toLong()
+                sponsorSegment.categoryValue = segment.categoryProp
+                sponsorSegment.actionValue = segment.actionTypeProp
                 result.add(sponsorSegment)
             }
 

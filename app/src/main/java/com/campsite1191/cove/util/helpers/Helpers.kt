@@ -17,13 +17,10 @@ import android.content.pm.ResolveInfo
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Color
-import android.graphics.Point
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.provider.Settings
 import android.util.DisplayMetrics
 import android.util.Log
@@ -41,18 +38,14 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.Nullable
 import androidx.core.net.toUri
-import androidx.core.view.isNotEmpty
+import com.campsite1191.cove.util.Utils
 import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStream
 import java.io.InputStreamReader
-import java.io.PrintWriter
-import java.io.StringWriter
 import java.io.UnsupportedEncodingException
 import java.lang.reflect.Field
 import java.lang.reflect.Type
-import java.net.URI
-import java.net.URISyntaxException
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.text.DecimalFormat
@@ -62,7 +55,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
-import java.util.Scanner
 import java.util.StringTokenizer
 import java.util.concurrent.Callable
 import java.util.concurrent.CopyOnWriteArrayList
@@ -72,6 +64,7 @@ class Helpers {
     companion object {
         private val TAG = Helpers::class.java.simpleName
         const val REMOVE_PACKAGE_CODE = 521
+        private const val MAX_REGULAR_ITAG = 50
         private const val ARRAY_DELIM = "%AR%"
         private const val DATA_DELIM = "%OB%"
         private const val PAIR_DELIM = "%PR%"
@@ -104,172 +97,83 @@ class Helpers {
                 return false
             }
 
-            val sections = mask.split("\\*".toRegex()).toTypedArray()
             var text: String = host
-            for (section in sections) {
-                val index = text.indexOf(section)
-                if (index == -1) {
-                    return false
+            return mask.split('*').all { section ->
+                text.indexOf(section).let { index ->
+                    if (index == -1) {
+                        false
+                    } else {
+                        text = text.substring(index + section.length)
+                        true
+                    }
                 }
-                text = text.substring(index + section.length)
             }
-            return true
         }
 
-        fun matchSubstrNoCase(host: String?, mask: String?): Boolean {
-            if (host == null || mask == null) {
-                return false
-            }
+        fun matchSubstrNoCase(host: String?, mask: String?): Boolean = host != null && mask != null && matchSubstr(host.lowercase(Locale.getDefault()), mask.lowercase(Locale.getDefault()))
 
-            return matchSubstr(host.lowercase(Locale.getDefault()), mask.lowercase(Locale.getDefault()))
-        }
-
-        fun encodeURI(data: ByteArray?): String? {
-            if (data == null) {
-                return null
-            }
-
+        fun encodeURI(data: ByteArray?): String? = data?.let {
+            // make behaviour of java uri-encode the same as javascript's one
             try {
-                // make behaviour of java uri-encode the same as javascript's one
-                return URLEncoder.encode(String(data, Charsets.UTF_8), "UTF-8").replace("+", "%20")
+                URLEncoder.encode(String(it, Charsets.UTF_8), Charsets.UTF_8.name()).replace("+", "%20")
             } catch (e: UnsupportedEncodingException) {
                 throw IllegalStateException(e)
             }
         }
 
-        val deviceName: String get() = String.format("%s (%s)", Build.MODEL, Build.PRODUCT)
+        val deviceName: String get() = "${Build.MODEL} (${Build.PRODUCT})"
 
         /**
          * Source: https://stackoverflow.com/questions/16704597/how-do-you-get-the-user-defined-device-name-in-android
          */
-        fun getUserDeviceName(context: Context?): String? {
-            // 1) No need special permissions
-            var bluetoothName = getSystemString(context, "bluetooth_name")
+        fun getUserDeviceName(context: Context?): String? = getSystemString(context, "bluetooth_name")
+            ?: getSecureString(context, "bluetooth_name")
+            ?: bluetoothAdapterName
+            ?: getSystemString(context, "device_name")
+            ?: getSecureString(context, "lock_screen_owner_info")
+            ?: Build.MODEL
 
-            if (bluetoothName == null) {
-                // 2) No need special permissions
-                bluetoothName = getSecureString(context, "bluetooth_name")
-
-                if (bluetoothName == null) {
-                    // 3) Require permission
-                    bluetoothName = bluetoothAdapterName
-
-                    if (bluetoothName == null) {
-                        // 4)
-                        bluetoothName = getSystemString(context, "device_name")
-
-                        if (bluetoothName == null) {
-                            // 5)
-                            bluetoothName = getSecureString(context, "lock_screen_owner_info")
-                        }
-                    }
-                }
+        private fun getSystemString(context: Context?, keyName: String): String? = context?.let {
+            try {
+                Settings.System.getString(it.contentResolver, keyName)
+            } catch (ignored: SecurityException) {
+                null
             }
-
-            // Revert to device name if needed
-            return bluetoothName ?: Build.MODEL
         }
 
-        private fun getSystemString(context: Context?, keyName: String): String? {
-            if (context == null) {
-                return null
-            }
-
-            var result: String? = null
-
+        private fun getSecureString(context: Context?, keyName: String): String? = context?.let {
             try {
-                result = Settings.System.getString(context.contentResolver, keyName)
+                Settings.Secure.getString(it.contentResolver, keyName)
             } catch (ignored: SecurityException) {
+                null
             }
-
-            return result
-        }
-
-        private fun getSecureString(context: Context?, keyName: String): String? {
-            if (context == null) {
-                return null
-            }
-
-            var result: String? = null
-
-            try {
-                result = Settings.Secure.getString(context.contentResolver, keyName)
-            } catch (ignored: SecurityException) {
-            }
-
-            return result
         }
 
         @get:SuppressLint("MissingPermission")
         private val bluetoothAdapterName: String?
-            get() {
-                val myDevice = BluetoothAdapter.getDefaultAdapter() ?: return null
-                var result: String? = null
-
+            get() = BluetoothAdapter.getDefaultAdapter()?.let {
                 try {
-                    result = myDevice.name
+                    it.name
                 } catch (ignored: SecurityException) {
+                    null
                 }
-
-                return result
             }
 
-        fun getDeviceDpi(context: Context?): Int {
-            var dpi = 0
-
-            if (context != null && context.resources != null) {
-                val displayMetrics = context.resources.displayMetrics
-                dpi = displayMetrics?.densityDpi ?: 0
-            }
-
-            return dpi
-        }
+        fun getDeviceDpi(context: Context?): Int = context?.resources?.displayMetrics?.densityDpi ?: 0
 
         fun isGenymotion(): Boolean = deviceName.contains("(vbox86p)")
 
-        fun deviceMatch(devicesToProcess: Array<String>?): Boolean {
-            if (devicesToProcess == null) {
-                return false
-            }
-
-            val thisDeviceName = deviceName
-            for (pattern in devicesToProcess) {
-                val match = matchSubstrNoCase(thisDeviceName, pattern)
-                if (match) {
-                    return true
-                }
-            }
-            return false
-        }
+        fun deviceMatch(devicesToProcess: Array<String>?): Boolean = devicesToProcess?.any { matchSubstrNoCase(deviceName, it) } == true
 
         fun toString(ex: Throwable?): String {
-            var throwable = ex
-            if (throwable is IllegalStateException && throwable.cause != null) {
-                throwable = throwable.cause
-            }
-
-            if (throwable == null) {
-                return "null"
-            }
-
-            var message = throwable.message
-
-            if (message == null || message.isEmpty()) {
-                val errors = StringWriter()
-                throwable.printStackTrace(PrintWriter(errors))
-                message = errors.toString()
-            }
-
-            return String.format("%s: %s", throwable.javaClass.canonicalName, message)
+            val throwable = (ex as? IllegalStateException)?.cause ?: ex ?: return "null"
+            val message = throwable.message?.takeIf { it.isNotEmpty() } ?: throwable.stackTraceToString()
+            return "${throwable.javaClass.canonicalName}: $message"
         }
 
-        fun toString(content: InputStream?): String? {
-            if (content == null) {
-                return null
-            }
-
-            return try {
-                content.readBytes().decodeToString()
+        fun toString(content: InputStream?): String? = content?.let {
+            try {
+                it.readBytes().decodeToString()
             } catch (e: IOException) {
                 e.printStackTrace()
                 null
@@ -278,148 +182,61 @@ class Helpers {
 
         fun toString(intent: Intent?): String? = dumpIntent(intent)
 
-        fun toString(obj: Any?): String? {
-            if (obj == null) {
-                return null
-            }
-            return obj.toString()
-        }
+        fun toString(obj: Any?): String? = obj?.toString()
 
-        fun toString(num: Float): String = if (num % 1.0 != 0.0) {
-            num.toString()
-        } else {
-            num.toInt().toString()
-        }
+        fun toString(num: Float): String = if (num % 1.0 != 0.0) num.toString() else num.toInt().toString()
 
-        fun toIntString(floatOrIntString: Any?): String? {
-            if (floatOrIntString == null) {
-                return null
-            }
-
-            val `val` = java.lang.Float.parseFloat(floatOrIntString.toString())
-            return `val`.toInt().toString()
-        }
+        fun toIntString(floatOrIntString: Any?): String? = floatOrIntString?.let { java.lang.Float.parseFloat(it.toString()).toInt().toString() }
 
         fun toStream(content: String?): InputStream? = content?.byteInputStream()
 
-        fun postOnUiThread(runnable: Runnable) {
-            Handler(Looper.getMainLooper()).post(runnable)
-        }
+        fun postOnUiThread(runnable: Runnable) = Utils.mainHandler.post(runnable)
 
         fun unixToLocalDate(ctx: Context?, timestamp: String?): String {
             val current = ctx?.resources?.configuration?.locale ?: Locale.getDefault()
-            val date = if (timestamp == null) {
-                Instant.now()
-            } else {
-                Instant.ofEpochSecond(Integer.parseInt(timestamp).toLong())
-            }
+            val date = timestamp?.let { Instant.ofEpochSecond(it.toLong()) } ?: Instant.now()
             return DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
                 .withLocale(current)
                 .withZone(ZoneId.systemDefault())
                 .format(date)
         }
 
-        fun runMultiMatcher(input: String?, vararg patterns: String?): String? {
-            if (input == null) {
-                return null
-            }
-
-            var result: String? = null
-            for (pattern in patterns) {
-                if (pattern == null) {
-                    continue
-                }
-
-                val match = Regex(pattern).find(input)
-
-                if (match != null) {
-                    result = match.groups[match.groupValues.size - 1]?.value // get last group
-                    break
-                }
-            }
-
-            return result
+        fun runMultiMatcher(input: String?, vararg patterns: String?): String? = input?.let { text ->
+            patterns.asSequence()
+                .mapNotNull { it?.let(::Regex) }
+                .mapNotNull { it.find(text) }
+                .firstOrNull()
+                ?.groupValues?.last()
         }
 
-        fun runMultiMatcher(input: String?, vararg patterns: Regex): String? {
-            if (input == null) {
-                return null
-            }
-
-            var result: String? = null
-            for (pattern in patterns) {
-                val match = pattern.find(input)
-
-                if (match != null) {
-                    result = match.groups[match.groupValues.size - 1]?.value // get last group
-                    break
-                }
-            }
-
-            return result
+        fun runMultiMatcher(input: String?, vararg patterns: Regex): String? = input?.let { text ->
+            patterns.asSequence().mapNotNull { it.find(text) }.firstOrNull()?.groupValues?.last()
         }
 
-        fun isCallable(ctx: Context?, intent: Intent?): Boolean {
-            if (ctx == null || intent == null) {
-                return false
-            }
-
-            val list = ctx.packageManager.queryIntentActivities(
-                intent,
-                PackageManager.MATCH_DEFAULT_ONLY
-            )
-            return list.isNotEmpty()
-        }
+        fun isCallable(ctx: Context?, intent: Intent?): Boolean = ctx != null && intent != null && ctx.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY).isNotEmpty()
 
         /**
          * Format float and remove unneeded zeroes after dot
          */
-        fun formatFloat(d: Double): String {
-            // This is to show symbol . instead of ,
-            val otherSymbols = DecimalFormatSymbols(Locale.US)
-            // Define the maximum number of decimals (number of symbols #)
-            val df = DecimalFormat("#.##", otherSymbols)
-            return df.format(d)
-        }
+        fun formatFloat(d: Double): String = DecimalFormat("#.##", DecimalFormatSymbols(Locale.US)).format(d)
 
         /**
          * Limit digits after dot
          */
         fun round(value: Double, places: Int): Double {
-            if (places < 0) throw IllegalArgumentException()
-
+            require(places >= 0)
             val factor = Math.pow(10.0, places.toDouble()).toLong()
-            var newValue = value * factor
-            val tmp = Math.round(newValue)
-            return tmp.toDouble() / factor
+            return Math.round(value * factor).toDouble() / factor
         }
 
         /**
          * Get scale for use in [android.webkit.WebView] instantiation
          */
         fun getScale(ctx: Context?, picWidth: Int): Int {
-            val windowManager = ctx?.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return 100
-            val p = Point()
-            val display = windowManager.defaultDisplay
-            display.getSize(p)
-            val width = p.x
-            var `val` = width.toDouble() / picWidth.toDouble()
-            `val` *= 100.0
-            return `val`.toInt()
+            val windowManager = ctx?.getSystemService(WindowManager::class.java) ?: return 100
+            val width = windowManager.currentWindowMetrics.bounds.width()
+            return (width.toDouble() / picWidth * 100.0).toInt()
         }
-
-        private fun isNaN(num: String?): Boolean = num == null ||
-            num.isEmpty() ||
-            num.contains(" ") ||
-            num.contains(";") ||
-            num.contains("&") ||
-            num.contains(",") ||
-            num.contains(".") ||
-            num.contains(":") ||
-            num.contains("/") ||
-            num.contains("\\") ||
-            !Character.isDigit(num[num.length - 1]) ||
-            !Character.isDigit(num[0])
 
         /**
          * Any number, e.g. -1.0, 15
@@ -506,91 +323,34 @@ class Helpers {
         /**
          * Return true to first matched string from the array
          */
-        fun endsWithAny(fullStr: String?, vararg nameArr: String?): Boolean {
-            if (fullStr == null) {
-                return false
-            }
+        fun endsWithAny(fullStr: String?, vararg nameArr: String?): Boolean = fullStr != null && nameArr.any { name -> name != null && fullStr.endsWith(name) }
 
-            for (name in nameArr) {
-                if (name == null) {
-                    continue
-                }
+        fun isAndroidTVLauncher(context: Context?): Boolean = androidTVLauncher ?: listOf(
+            "com.amazon.tv.leanbacklauncher", // port of the official Android TV launcher (https://github.com/tsynik/LeanbackLauncher)
+            "com.google.android.leanbacklauncher",
+            "com.google.android.tvlauncher", // Android TV 10
+            "com.google.android.apps.tv.launcherx", // Google TV Home
+            "com.spocky.projengmenu", // Projectivity launcher
+            "com.tv.leanback.launcher" // custom vendor tv launcher
+        ).any { isPackageExists(context, it) }.also { androidTVLauncher = it }
 
-                if (fullStr.endsWith(name)) {
-                    return true
-                }
-            }
+        fun isGoogleTVLauncher(context: Context?): Boolean = isPackageExists(context, "com.google.android.apps.tv.launcherx")
 
-            return false
-        }
+        fun isAndroidTV(context: Context?): Boolean = context?.packageManager?.let {
+            it.hasSystemFeature(PackageManager.FEATURE_TELEVISION) || it.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+        } ?: false
 
-        fun isAndroidTVLauncher(context: Context?): Boolean {
-            androidTVLauncher?.let { return it }
+        fun isAndroidAuto(): Boolean = androidAuto ?: equalsAny(deviceName, "rkpx3 (rkpx3)").also { androidAuto = it }
 
-            val result =
-                isPackageExists(context, "com.amazon.tv.leanbacklauncher") || // port of the official Android TV launcher (https://github.com/tsynik/LeanbackLauncher)
-                    isPackageExists(context, "com.google.android.leanbacklauncher") ||
-                    isPackageExists(context, "com.google.android.tvlauncher") || // Android TV 10
-                    isPackageExists(context, "com.google.android.apps.tv.launcherx") || // Google TV Home
-                    isPackageExists(context, "com.spocky.projengmenu") || // Projectivity launcher
-                    isPackageExists(context, "com.tv.leanback.launcher") // custom vendor tv launcher
-            androidTVLauncher = result
-            return result
-        }
-
-        fun isGoogleTVLauncher(context: Context?): Boolean {
-            val pkgName = "com.google.android.apps.tv.launcherx"
-            return isPackageExists(context, pkgName)
-        }
-
-        fun isAndroidTV(context: Context?): Boolean {
-            val pm = context?.packageManager ?: return false
-
-            return pm.hasSystemFeature(PackageManager.FEATURE_TELEVISION) ||
-                pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
-        }
-
-        fun isAndroidAuto(): Boolean {
-            androidAuto?.let { return it }
-
-            val result = equalsAny(deviceName, "rkpx3 (rkpx3)")
-            androidAuto = result
-            return result
-        }
-
-        fun findFirst(input: String?, pattern: Regex?): String? {
-            if (input == null || pattern == null) {
-                return null
-            }
-
-            val match = pattern.find(input) ?: return null
-
-            return if (match.groupValues.size > 1) {
-                match.groups[1]?.value
-            } else {
-                match.value // all match
+        fun findFirst(input: String?, pattern: Regex?): String? = input?.let { text ->
+            pattern?.find(text)?.let { match ->
+                if (match.groupValues.size > 1) match.groups[1]?.value else match.value // all match
             }
         }
 
-        fun matchAll(input: String?, vararg patterns: Regex): Boolean {
-            for (pattern in patterns) {
-                if (input == null || !pattern.containsMatchIn(input)) {
-                    return false
-                }
-            }
+        fun matchAll(input: String?, vararg patterns: Regex): Boolean = patterns.all { input != null && it.containsMatchIn(input) }
 
-            return true
-        }
-
-        fun matchAll(input: String?, vararg regex: String?): Boolean {
-            for (reg in regex) {
-                if (input == null || reg == null || !Regex(reg).containsMatchIn(input)) {
-                    return false
-                }
-            }
-
-            return true
-        }
+        fun matchAll(input: String?, vararg regex: String?): Boolean = regex.all { input != null && it != null && Regex(it).containsMatchIn(input) }
 
         fun makeActivityFullscreen(activity: Activity?) {
             val a = activity ?: return
@@ -670,194 +430,61 @@ class Helpers {
             activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         }
 
-        fun equalsAny(orig: Int?, vararg arr: Int?): Boolean {
-            for (item in arr) {
-                if (equals(orig, item)) {
-                    return true
-                }
-            }
-            return false
-        }
+        fun equalsAny(orig: Int?, vararg arr: Int?): Boolean = arr.any { it == orig }
 
-        fun equalsAny(orig: String?, vararg arr: String?): Boolean {
-            for (item in arr) {
-                if (equals(orig, item)) {
-                    return true
-                }
-            }
-            return false
-        }
+        fun equalsAny(orig: String?, vararg arr: String?): Boolean = arr.any { it == orig }
 
-        fun equalsAny(orig: Any?, vararg arr: Any?): Boolean {
-            for (item in arr) {
-                if (equals(orig, item)) {
-                    return true
-                }
-            }
-            return false
-        }
+        fun equalsAny(orig: Any?, vararg arr: Any?): Boolean = arr.any { it == orig }
 
-        fun equalsAny(orig: Int, vararg arr: Int): Boolean {
-            for (item in arr) {
-                if (orig == item) {
-                    return true
-                }
-            }
-            return false
-        }
+        fun equalsAny(orig: Int, vararg arr: Int): Boolean = arr.any { it == orig }
 
-        fun equals(first: Any?, second: Any?): Boolean {
-            if (first == null && second == null) {
-                return true
-            }
+        fun equals(first: Any?, second: Any?): Boolean = first == second
 
-            if (first == null || second == null) {
-                return false
-            }
+        fun containsAny(first: String?, vararg second: String?): Boolean = second.any { contains(first, it) }
 
-            return first == second
-        }
+        fun contains(first: String?, second: String?): Boolean = if (first == null || second == null) first == second else normalize(first).contains(normalize(second))
 
-        fun containsAny(first: String?, vararg second: String?): Boolean {
-            for (item in second) {
-                if (contains(first, item)) {
-                    return true
-                }
-            }
-            return false
-        }
+        fun startsWith(word: String?, prefix: String?): Boolean = if (word == null || prefix == null) word == prefix else normalize(word).startsWith(normalize(prefix))
 
-        fun contains(first: String?, second: String?): Boolean {
-            if (first == null && second == null) {
-                return true
-            }
+        fun startsWithAny(word: String?, vararg prefixes: String?): Boolean = word != null && prefixes.any { startsWith(word, it) }
 
-            if (first == null || second == null) {
-                return false
-            }
-
-            val normalizedFirst = normalize(first)
-            val normalizedSecond = normalize(second)
-            return normalizedFirst.contains(normalizedSecond)
-        }
-
-        fun startsWith(word: String?, prefix: String?): Boolean {
-            if (word == null && prefix == null) {
-                return true
-            }
-
-            if (word == null || prefix == null) {
-                return false
-            }
-
-            val normalizedWord = normalize(word)
-            val normalizedPrefix = normalize(prefix)
-            return normalizedWord.startsWith(normalizedPrefix)
-        }
-
-        fun startsWithAny(word: String?, vararg prefixes: String?): Boolean {
-            if (word == null) {
-                return false
-            }
-
-            for (prefix in prefixes) {
-                if (startsWith(word, prefix)) {
-                    return true
-                }
-            }
-            return false
-        }
-
-        fun isDash(id: String?): Boolean {
-            if (id == null || !isNumeric(id)) {
-                return false
-            }
-
-            val maxRegularITag = 50
-            val itag = Integer.parseInt(id)
-            return itag > maxRegularITag
-        }
+        fun isDash(id: String?): Boolean = id != null && isNumeric(id) && Integer.parseInt(id) > MAX_REGULAR_ITAG
 
         @Throws(IOException::class)
-        fun exec(vararg params: String?): BufferedReader {
-            val process = Runtime.getRuntime().exec(params)
-            return BufferedReader(InputStreamReader(process.inputStream))
-        }
+        fun exec(vararg params: String?): BufferedReader = BufferedReader(InputStreamReader(Runtime.getRuntime().exec(params).inputStream))
 
         fun enableButtonSounds(context: Context?, enable: Boolean) {
-            val audioManager = context?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-            audioManager.setStreamMute(AudioManager.STREAM_SYSTEM, !enable)
+            context?.getSystemService(AudioManager::class.java)?.setStreamMute(AudioManager.STREAM_SYSTEM, !enable)
         }
 
         /**
          * Find all packages starting for specified name
          */
-        fun findPackagesByPrefix(context: Context?, pkgPrefix: String?): MutableList<String> {
-            val pkgNames = ArrayList<String>()
-            if (pkgPrefix == null) {
-                return pkgNames
-            }
-
-            for (info in getInstalledPackages(context)) {
-                val packageName = info.packageName
-                if (packageName != null && packageName.startsWith(pkgPrefix)) {
-                    pkgNames.add(packageName)
-                }
-            }
-
-            return pkgNames
+        fun findPackagesByPrefix(context: Context?, pkgPrefix: String?): MutableList<String> = if (pkgPrefix == null) {
+            mutableListOf()
+        } else {
+            getInstalledPackages(context).mapNotNull { it.packageName?.takeIf { name -> name.startsWith(pkgPrefix) } }.toMutableList()
         }
 
-        private fun isPackageExists(context: Context?, pkgName: String): Boolean {
-            if (context == null) {
-                return false
-            }
+        private fun isPackageExists(context: Context?, pkgName: String): Boolean = context != null && getPackageInfo(context, pkgName) != null
 
-            val packageInfo = getPackageInfo(context, pkgName)
-            return packageInfo != null
-        }
-
-        private fun getPackageVersionCode(context: Context?, pkgName: String): Int {
-            if (context == null) {
-                return -1
-            }
-
-            val packageInfo = getPackageInfo(context, pkgName)
-            return packageInfo?.versionCode ?: -1
-        }
+        private fun getPackageVersionCode(context: Context?, pkgName: String): Int = if (context == null) -1 else getPackageInfo(context, pkgName)?.versionCode ?: -1
 
         @Nullable
-        private fun getPackageInfo(context: Context, pkgName: String): PackageInfo? {
-            val manager = context.packageManager
-            var packageInfo: PackageInfo? = null
-
-            try {
-                packageInfo = manager.getPackageInfo(pkgName, PackageManager.GET_META_DATA)
-            } catch (e: NameNotFoundException) {
-                // NOP
-            }
-
-            return packageInfo
+        private fun getPackageInfo(context: Context, pkgName: String): PackageInfo? = try {
+            context.packageManager.getPackageInfo(pkgName, PackageManager.GET_META_DATA)
+        } catch (e: NameNotFoundException) {
+            null
         }
 
         fun removePackage(context: Context?, pkgName: String?) {
-            if (context == null) {
-                return
-            }
-
-            val intent = Intent(Intent.ACTION_UNINSTALL_PACKAGE)
-            intent.data = "package:$pkgName".toUri()
-            context.startActivity(intent)
+            val ctx = context ?: return
+            ctx.startActivity(Intent(Intent.ACTION_UNINSTALL_PACKAGE, "package:$pkgName".toUri()))
         }
 
         fun removePackageAndGetResult(context: Activity?, pkgName: String?) {
-            if (context == null) {
-                return
-            }
-
-            val intent = Intent(Intent.ACTION_UNINSTALL_PACKAGE)
-            intent.data = "package:$pkgName".toUri()
-            context.startActivityForResult(intent, REMOVE_PACKAGE_CODE)
+            val ctx = context ?: return
+            ctx.startActivityForResult(Intent(Intent.ACTION_UNINSTALL_PACKAGE, "package:$pkgName".toUri()), REMOVE_PACKAGE_CODE)
         }
 
         // NOTE: as of Oreo you must also add the REQUEST_INSTALL_PACKAGES permission to your manifest. Otherwise it just silently fails
@@ -867,13 +494,13 @@ class Helpers {
             }
 
             val file = FileHelpers.getFileUri(context, packagePath) ?: return
-
-            val intent = Intent(Intent.ACTION_VIEW)
-            intent.setDataAndType(file, "application/vnd.android.package-archive")
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION // without this flag android returned a intent error!
-            // The same intent as the last install's only brings that installer task back (e.g. its DeleteStagedFileOnResult,
-            // which finishes at once), and the install doesn't start. Start it in a fresh task.
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(file, "application/vnd.android.package-archive")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION // without this flag android returned a intent error!
+                // The same intent as the last install's only brings that installer task back (e.g. its DeleteStagedFileOnResult,
+                // which finishes at once), and the install doesn't start. Start it in a fresh task.
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            }
 
             try {
                 context.applicationContext.startActivity(intent)
@@ -885,29 +512,15 @@ class Helpers {
             }
         }
 
-        fun getInstalledPackages(context: Context?): List<ApplicationInfo> {
-            val pm = context?.packageManager ?: return emptyList()
-            // get a list of installed apps.
-            return pm.getInstalledApplications(PackageManager.GET_META_DATA)
-        }
+        fun getInstalledPackages(context: Context?): List<ApplicationInfo> = context?.packageManager?.getInstalledApplications(PackageManager.GET_META_DATA).orEmpty()
 
         fun getInstalledPackagesWithMainActivity(context: Context?): MutableList<String> {
-            val result = ArrayList<String>()
-            val pm = context?.packageManager ?: return result
-            val mainIntent = Intent(Intent.ACTION_MAIN, null)
-            mainIntent.addCategory(Intent.CATEGORY_LAUNCHER)
-            val pkgAppsList = pm.queryIntentActivities(mainIntent, 0)
-            for (info in pkgAppsList) {
-                result.add(info.activityInfo.packageName)
-            }
-
-            return result
+            val pm = context?.packageManager ?: return mutableListOf()
+            val mainIntent = Intent(Intent.ACTION_MAIN, null).apply { addCategory(Intent.CATEGORY_LAUNCHER) }
+            return pm.queryIntentActivities(mainIntent, 0).map { it.activityInfo.packageName }.toMutableList()
         }
 
-        fun isEmpty(intent: Intent?): Boolean {
-            val extras = intent?.extras ?: return true
-            return extras.isEmpty()
-        }
+        fun isEmpty(intent: Intent?): Boolean = intent?.extras?.isEmpty() ?: true
 
         fun mergeIntents(mainIntent: Intent?, newIntent: Intent?) {
             val extras = mainIntent?.extras ?: return
@@ -940,23 +553,17 @@ class Helpers {
         fun newEvent(origin: KeyEvent, newKeyCode: Int): KeyEvent = KeyHelpers.newEvent(origin, newKeyCode)
 
         fun enableScreensaver(context: Activity?) {
-            if (context == null) {
-                return
-            }
-
-            context.runOnUiThread { context.window.clearFlags(LayoutParams.FLAG_KEEP_SCREEN_ON) }
+            context?.let { activity -> activity.runOnUiThread { activity.window.clearFlags(LayoutParams.FLAG_KEEP_SCREEN_ON) } }
         }
 
         fun disableScreensaver(context: Activity?) {
-            if (context == null) {
-                return
-            }
-
-            context.runOnUiThread {
-                try {
-                    context.window.addFlags(LayoutParams.FLAG_KEEP_SCREEN_ON)
-                } catch (e: ArrayIndexOutOfBoundsException) { // A rare unknown crash (length=0; index=16)
-                    e.printStackTrace()
+            context?.let { activity ->
+                activity.runOnUiThread {
+                    try {
+                        activity.window.addFlags(LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    } catch (e: ArrayIndexOutOfBoundsException) { // A rare unknown crash (length=0; index=16)
+                        e.printStackTrace()
+                    }
                 }
             }
         }
@@ -965,250 +572,117 @@ class Helpers {
          * Don't work. Maybe need WRITE_SETTINGS permission?
          */
         fun setBrightness(context: Activity?, level: Float) {
-            if (context == null) {
-                return
-            }
-
-            context.runOnUiThread {
-                val layoutParams = context.window.attributes
-                layoutParams.screenBrightness = level
-                context.window.attributes = layoutParams
+            context?.let { activity ->
+                activity.runOnUiThread {
+                    val layoutParams = activity.window.attributes
+                    layoutParams.screenBrightness = level
+                    activity.window.attributes = layoutParams
+                }
             }
         }
 
         /**
          * Utility method to check if device is Amazon Fire TV device
          */
-        fun isAmazonFireTVDevice(): Boolean {
-            amazonFireTVDevice?.let { return it }
+        fun isAmazonFireTVDevice(): Boolean = amazonFireTVDevice ?: (
+            Build.MODEL.startsWith("AFT") &&
+                "Amazon".equals(Build.MANUFACTURER, ignoreCase = true)
+            ).also { amazonFireTVDevice = it }
 
-            val deviceName = Build.MODEL
-            val manufacturerName = Build.MANUFACTURER
-            val result = (deviceName.startsWith("AFT") && "Amazon".equals(manufacturerName, ignoreCase = true))
-            amazonFireTVDevice = result
-            return result
-        }
-
-        fun isActivityExists(intent: Intent?, context: Context?): Boolean {
-            if (intent == null || context == null) {
-                return false
-            }
-
-            return intent.resolveActivityInfo(context.packageManager, PackageManager.MATCH_DEFAULT_ONLY) != null
-        }
+        fun isActivityExists(intent: Intent?, context: Context?): Boolean = intent != null && context != null && intent.resolveActivityInfo(context.packageManager, PackageManager.MATCH_DEFAULT_ONLY) != null
 
         /**
          * Get a MemoryInfo object for the device's current memory status.
          */
-        fun getAvailableMemory(ctx: Context?): ActivityManager.MemoryInfo {
-            val memoryInfo = ActivityManager.MemoryInfo()
-            val activityManager = ctx?.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return memoryInfo
-            activityManager.getMemoryInfo(memoryInfo)
-            return memoryInfo
-        }
+        fun getAvailableMemory(ctx: Context?): ActivityManager.MemoryInfo = ctx?.getSystemService(ActivityManager::class.java)?.let { manager ->
+            ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
+        } ?: ActivityManager.MemoryInfo()
 
         /**
          * Check that the app could be easily uninstalled without root.
          */
-        fun isUserApp(info: PackageInfo?): Boolean {
-            if (info != null) {
-                val ai = info.applicationInfo ?: return false
-                val mask = ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
-                return (ai.flags and mask) == 0
-            }
+        fun isUserApp(info: PackageInfo?): Boolean = info?.applicationInfo?.let {
+            val mask = ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
+            (it.flags and mask) == 0
+        } ?: false
 
-            return false
-        }
+        fun nearlyEqual(a: Float, b: Float, epsilon: Float): Boolean = Math.abs(a - b) <= epsilon
 
-        fun nearlyEqual(a: Float, b: Float, epsilon: Float): Boolean {
-            val diff = Math.abs(a - b)
-            return diff <= epsilon
-        }
+        fun floatEquals(num1: Float, num2: Float): Boolean = Math.abs(num1 - num2) < 0.01f
 
-        fun floatEquals(num1: Float, num2: Float): Boolean {
-            val epsilon = 0.01f
-            return Math.abs(num1 - num2) < epsilon
-        }
+        fun getSimpleClassName(name: String?): String? = name?.substringAfterLast('.')
 
-        fun getSimpleClassName(name: String?): String? {
-            if (name == null) {
-                return null
-            }
+        fun dumpIntent(intent: Intent?): String? = intent?.toUri(0)
 
-            return name.substring(name.lastIndexOf('.') + 1)
-        }
+        fun checkStackTrace(name: String?): Boolean = name != null && Thread.currentThread().stackTrace.any { it.className.contains(name, ignoreCase = true) }
 
-        fun dumpIntent(intent: Intent?): String? {
-            if (intent != null) {
-                return intent.toUri(0)
-            }
-
-            return null
-        }
-
-        fun checkStackTrace(name: String?): Boolean {
-            if (name == null) {
-                return false
-            }
-
-            val stackTrace = Thread.currentThread().stackTrace
-
-            if (stackTrace == null) {
-                return false
-            }
-
-            for (item in stackTrace) {
-                if (item.className.lowercase(Locale.getDefault()).contains(name.lowercase(Locale.getDefault()))) {
-                    return true
-                }
-            }
-
-            return false
-        }
-
-        fun isValidUrl(url: String?): Boolean {
-            if (url == null || url.isEmpty()) {
-                return false
-            }
-
-            return URL_PREFIX.matches(url)
-        }
+        fun isValidUrl(url: String?): Boolean = url != null && url.isNotEmpty() && URL_PREFIX.matches(url)
 
         /**
          * Works in most of the cases.<br></br>
          * https://stackoverflow.com/questions/5105354/how-to-show-soft-keyboard-when-edittext-is-focused
          */
         fun showKeyboard(context: Context?) {
-            if (context == null) {
-                return
-            }
-
-            val inputMethodManager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            inputMethodManager.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
+            context?.getSystemService(InputMethodManager::class.java)?.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
         }
 
         /**
          * Sometimes doesn't work. IDK why.
          */
         fun showKeyboardAlt(context: Context?, view: View?) {
-            if (context == null) {
-                return
-            }
-
-            val inputMethodManager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            inputMethodManager.showSoftInput(view, 0)
+            context?.getSystemService(InputMethodManager::class.java)?.showSoftInput(view, 0)
         }
 
         fun hideKeyboard(context: Context?, view: View?) {
-            if (context == null || view == null) {
-                return
+            if (context != null && view != null) {
+                context.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(view.windowToken, 0)
             }
-
-            val inputMethodManager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            inputMethodManager.hideSoftInputFromWindow(view.windowToken, 0)
         }
 
         /**
          * https://stackoverflow.com/questions/4745988/how-do-i-detect-if-software-keyboard-is-visible-on-android-device-or-not
          */
-        fun isKeyboardShown(context: Context?): Boolean {
-            if (context == null) {
-                return false
-            }
-
-            val inputMethodManager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-
-            return try {
-                val height = InputMethodManager::class.java.getMethod("getInputMethodWindowVisibleHeight")
-                    .invoke(inputMethodManager)
+        fun isKeyboardShown(context: Context?): Boolean = context?.getSystemService(InputMethodManager::class.java)?.let { inputMethodManager ->
+            try {
+                val height = InputMethodManager::class.java.getMethod("getInputMethodWindowVisibleHeight").invoke(inputMethodManager)
                 height is Int && height > 0
             } catch (e: Exception) {
                 e.printStackTrace()
                 false
             }
-        }
+        } ?: false
 
-        fun replace(content: String?, oldVal: Regex?, newVal: String?): String? {
-            if (content == null || oldVal == null || newVal == null) {
-                return content
+        fun replace(content: String?, oldVal: Regex?, newVal: String?): String? = if (content == null || oldVal == null || newVal == null) content else oldVal.replaceFirst(content, newVal)
+
+        private fun withDeclaredField(these: Any?, fieldName: String?, block: (Any, Field) -> Unit) {
+            val target = these ?: return
+            try {
+                getDeclaredField(target.javaClass, fieldName)?.let { field ->
+                    // Change private modifier to public
+                    field.isAccessible = true
+                    block(target, field)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
-
-            return oldVal.replaceFirst(content, newVal)
         }
 
         fun setField(these: Any?, fieldName: String?, value: Int) {
-            if (these == null) {
-                return
-            }
-
-            try {
-                val f1 = getDeclaredField(these.javaClass, fieldName)
-                if (f1 != null) {
-                    // Change private modifier to public
-                    f1.isAccessible = true
-                    // Remove final modifier (don't working!!!)
-                    // Set field (at last)
-                    f1.setInt(these, value)
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+            withDeclaredField(these, fieldName) { target, field -> field.setInt(target, value) }
         }
 
         fun setField(these: Any?, fieldName: String?, value: Long) {
-            if (these == null) {
-                return
-            }
-
-            try {
-                val f1 = getDeclaredField(these.javaClass, fieldName)
-                if (f1 != null) {
-                    // Change private modifier to public
-                    f1.isAccessible = true
-                    // Remove final modifier (don't working!!!)
-                    // Set field (at last)
-                    f1.setLong(these, value)
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+            withDeclaredField(these, fieldName) { target, field -> field.setLong(target, value) }
         }
 
         fun setField(these: Any?, fieldName: String?, value: Any?) {
-            if (these == null) {
-                return
-            }
-
-            try {
-                val f1 = getDeclaredField(these.javaClass, fieldName)
-                if (f1 != null) {
-                    // Change private modifier to public
-                    f1.isAccessible = true
-                    // Remove final modifier (don't working!!!)
-                    // Set field (at last)
-                    f1.set(these, value)
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+            withDeclaredField(these, fieldName) { target, field -> field.set(target, value) }
         }
 
         fun getField(these: Any?, fieldName: String?): Any? {
-            if (these == null) {
-                return null
-            }
-
-            try {
-                val f1 = getDeclaredField(these.javaClass, fieldName)
-                if (f1 != null) {
-                    f1.isAccessible = true
-                    return f1.get(these)
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-
-            return null
+            var result: Any? = null
+            withDeclaredField(these, fieldName) { target, field -> result = field.get(target) }
+            return result
         }
 
         private fun getDeclaredField(aClass: Class<*>?, fieldName: String?): Field? {
@@ -1225,103 +699,40 @@ class Helpers {
 
         fun parseInt(numString: String?): Int = parseInt(numString, -1)
 
-        fun parseInt(numString: String?, defaultValue: Int): Int {
-            if (numString == null || !isInteger(numString)) {
-                return defaultValue
-            }
-
-            return try {
-                Integer.parseInt(numString)
-            } catch (e: NumberFormatException) {
-                defaultValue
-            }
-        }
+        fun parseInt(numString: String?, defaultValue: Int): Int = if (numString == null || !isInteger(numString)) defaultValue else numString.toIntOrNull() ?: defaultValue
 
         fun parseLong(numString: String?): Long = parseLong(numString, -1L)
 
-        fun parseLong(numString: String?, defaultValue: Long): Long {
-            if (numString == null || !isInteger(numString)) {
-                return defaultValue
-            }
-
-            // As parseInt: digits alone may still be out of range (20 or more)
-            return try {
-                java.lang.Long.parseLong(numString)
-            } catch (e: NumberFormatException) {
-                defaultValue
-            }
-        }
+        fun parseLong(numString: String?, defaultValue: Long): Long = // As parseInt: digits alone may still be out of range (20 or more)
+            if (numString == null || !isInteger(numString)) defaultValue else numString.toLongOrNull() ?: defaultValue
 
         fun parseFloat(numString: String?): Float = parseFloat(numString, -1f)
 
-        fun parseFloat(numString: String?, defaultValue: Float): Float {
-            if (numString == null || !isNumeric(numString)) {
-                return defaultValue
-            }
-
-            return java.lang.Float.parseFloat(numString)
-        }
+        fun parseFloat(numString: String?, defaultValue: Float): Float = if (numString == null || !isNumeric(numString)) defaultValue else java.lang.Float.parseFloat(numString)
 
         fun parseBoolean(boolString: String?): Boolean = boolString?.toBoolean() ?: false
 
-        fun parseStr(str: String?): String? {
-            if (str == null || str == "null") {
-                return null
-            }
-
-            return str
-        }
+        fun parseStr(str: String?): String? = str?.takeIf { it != "null" }
 
         fun parseInt(arr: Array<String>?, index: Int): Int = parseInt(arr, index, 0)
 
-        fun parseInt(arr: Array<String>?, index: Int, defaultValue: Int): Int {
-            if (arr == null || arr.size <= index || index < 0) {
-                return defaultValue
-            }
-
-            return parseInt(arr[index], defaultValue)
-        }
+        fun parseInt(arr: Array<String>?, index: Int, defaultValue: Int): Int = arr?.getOrNull(index)?.let { parseInt(it, defaultValue) } ?: defaultValue
 
         fun parseLong(arr: Array<String>?, index: Int): Long = parseLong(arr, index, 0L)
 
-        fun parseLong(arr: Array<String>?, index: Int, defaultValue: Long): Long {
-            if (arr == null || arr.size <= index || index < 0) {
-                return defaultValue
-            }
-
-            return parseLong(arr[index], defaultValue)
-        }
+        fun parseLong(arr: Array<String>?, index: Int, defaultValue: Long): Long = arr?.getOrNull(index)?.let { parseLong(it, defaultValue) } ?: defaultValue
 
         fun parseStr(arr: Array<String>?, index: Int): String? = parseStr(arr, index, null)
 
-        fun parseStr(arr: Array<String>?, index: Int, defaultValue: String?): String? {
-            if (arr == null || arr.size <= index || index < 0) {
-                return defaultValue
-            }
-
-            val result = parseStr(arr[index])
-            return result ?: defaultValue
-        }
+        fun parseStr(arr: Array<String>?, index: Int, defaultValue: String?): String? = parseStr(arr?.getOrNull(index)) ?: defaultValue
 
         fun parseBoolean(arr: Array<String>?, index: Int): Boolean = parseBoolean(arr, index, false)
 
-        fun parseBoolean(arr: Array<String>?, index: Int, defaultValue: Boolean): Boolean {
-            if (arr == null || arr.size <= index || index < 0) {
-                return defaultValue
-            }
-
-            return parseBoolean(arr[index])
-        }
+        fun parseBoolean(arr: Array<String>?, index: Int, defaultValue: Boolean): Boolean = arr?.getOrNull(index)?.let(::parseBoolean) ?: defaultValue
 
         fun parseFloat(arr: Array<String>?, index: Int): Float = parseFloat(arr, index, 0f)
 
-        fun parseFloat(arr: Array<String>?, index: Int, defaultValue: Float): Float {
-            if (arr == null || arr.size <= index || index < 0) {
-                return defaultValue
-            }
-
-            return parseFloat(arr[index], defaultValue)
-        }
+        fun parseFloat(arr: Array<String>?, index: Int, defaultValue: Float): Float = arr?.getOrNull(index)?.let { parseFloat(it, defaultValue) } ?: defaultValue
 
         fun parseIntList(arr: Array<String>?, index: Int): MutableList<Int> = parseList(arr, index) { parseInt(it) }
 
@@ -1331,56 +742,33 @@ class Helpers {
 
         fun <T> parseList(arr: Array<String>?, index: Int, delim: String?, itemParser: (String?) -> T?): MutableList<T> = parseList(delim, parseStr(arr, index), itemParser)
 
-        fun <T> parseList(delim: String?, data: String?, itemParser: (String?) -> T?): MutableList<T> {
-            val result = ArrayList<T>()
-            if (data == null) {
-                return result
-            }
-
-            val listArr = split(data, delim) ?: return result
-            for (item in listArr) {
-                val parsed = itemParser(item)
-                if (parsed != null) {
-                    result.add(parsed)
-                }
-            }
-
-            return result
-        }
+        fun <T> parseList(delim: String?, data: String?, itemParser: (String?) -> T?): MutableList<T> = split(data, delim).orEmpty().mapNotNull(itemParser).toMutableList()
 
         fun <T> parseList(arr: Array<String>?, index: Int, itemParser: (String?) -> T?): MutableList<T> = parseList(ARRAY_DELIM, parseStr(arr, index), itemParser)
 
         fun <T, K> parseMap(arr: Array<String>?, index: Int, keyParser: (String?) -> T?, valueParser: (String?) -> K?): MutableMap<T, K> = parseMap(parseStr(arr, index), keyParser, valueParser)
 
+        @Suppress("UNCHECKED_CAST")
         fun <T, K> parseMap(spec: String?, keyParser: (String?) -> T?, valueParser: (String?) -> K?): MutableMap<T, K> {
             val result = HashMap<Any?, Any?>()
 
-            val listArr = spec?.let { splitArray(it) }
-            if (listArr != null) {
-                for (item in listArr) {
-                    val keyValPair = split(item, PAIR_DELIM) ?: continue
-
-                    if (keyValPair.size != 2) {
-                        continue
-                    }
-
-                    result[keyParser(keyValPair[0])] = valueParser(keyValPair[1])
+            spec?.let(::splitArray)?.forEach { item ->
+                split(item, PAIR_DELIM)?.takeIf { it.size == 2 }?.let { (key, value) ->
+                    result[keyParser(key)] = valueParser(value)
                 }
             }
 
-            @Suppress("UNCHECKED_CAST")
             return result as MutableMap<T, K>
         }
 
         fun <T> parseItem(arr: Array<String>?, index: Int, parser: (String?) -> T?): T? = parseItem(arr, index, parser, null)
 
         fun <T> parseItem(arr: Array<String>?, index: Int, parser: (String?) -> T?, defaultValue: T?): T? {
-            if (arr == null || arr.size <= index || index < 0) {
+            if (arr == null || index !in arr.indices) {
                 return defaultValue
             }
 
-            val result = parser(arr[index])
-            return result ?: defaultValue
+            return parser(arr[index]) ?: defaultValue
         }
 
         fun parseArray(arr: Array<String>?, index: Int): Array<String>? = splitArray(parseStr(arr, index))
@@ -1393,17 +781,7 @@ class Helpers {
 
         fun <T> mergeList(delim: String?, list: Collection<T>?): String = merge(delim, *list.orEmpty().toTypedArray<Any?>())
 
-        fun <T, K> mergeMap(map: Map<T, K>?): String {
-            val pairs = ArrayList<String>()
-            if (map != null) {
-                for (pair in map.entries) {
-                    // pairs.add(String.format("%s|%s", pair.getKey(), pair.getValue()));
-                    pairs.add(merge(PAIR_DELIM, pair.key, pair.value))
-                }
-            }
-
-            return mergeList(pairs)
-        }
+        fun <T, K> mergeMap(map: Map<T, K>?): String = mergeList(map?.entries?.map { (key, value) -> merge(PAIR_DELIM, key, value) })
 
         fun splitData(data: String?): Array<String>? = split(data, DATA_DELIM)
 
@@ -1413,50 +791,15 @@ class Helpers {
 
         fun mergeObj(vararg items: Any?): String = merge(OBJ_DELIM, *items)
 
-        fun split(data: String?, delim: String?): Array<String>? {
-            if (data == null) {
-                return null
-            }
+        fun split(data: String?, delim: String?): Array<String>? = when {
+            data == null -> null
 
             // NOTE: empty array/object represented by space
-            if (data.trim().isEmpty()) {
-                return emptyArray()
-            }
+            data.isBlank() -> emptyArray()
 
-            if (delim.isNullOrEmpty()) {
-                val pattern = Regex(Regex.escape(delim.orEmpty()))
-                if (!pattern.containsMatchIn(data)) {
-                    return arrayOf(data)
-                }
-                return pattern.split(data).dropLastWhile { it.isEmpty() }.toTypedArray()
-            }
+            delim.isNullOrEmpty() -> data.map { it.toString() }.toTypedArray()
 
-            return splitLiteral(data, delim)
-        }
-
-        /**
-         * The same as String.split with the delimiter quoted, without a regex.<br></br>
-         * Like String.split, it keeps a leading empty part and drops the trailing ones.
-         */
-        private fun splitLiteral(data: String, delim: String): Array<String> {
-            val parts = ArrayList<String>()
-            var start = 0
-            var index: Int
-
-            while (data.indexOf(delim, start).also { index = it } != -1) {
-                parts.add(data.substring(start, index))
-                start = index + delim.length
-            }
-
-            parts.add(data.substring(start))
-
-            var size = parts.size
-
-            while (size > 0 && parts[size - 1].isEmpty()) {
-                size--
-            }
-
-            return parts.subList(0, size).toTypedArray()
+            else -> data.split(delim).dropLastWhile { it.isEmpty() }.toTypedArray()
         }
 
         fun merge(delim: String?, vararg params: Any?): String {
@@ -1464,30 +807,20 @@ class Helpers {
                 return " " // NOTE: empty array/object represented by space
             }
 
-            val sb = StringBuilder()
-
-            for (rawParam in params) {
-                var param: Any? = rawParam
-                if (sb.isNotEmpty()) {
-                    sb.append(delim)
+            return params.joinToString(delim.orEmpty()) { param ->
+                when (param) {
+                    is Collection<*> -> mergeList(param)
+                    is Map<*, *> -> mergeMap(param)
+                    else -> param.toString()
                 }
-
-                if (param is Collection<*>) {
-                    param = mergeList(param)
-                } else if (param is Map<*, *>) {
-                    param = mergeMap(param)
-                }
-
-                sb.append(param)
             }
-
-            return sb.toString()
         }
 
         fun openLink(context: Context?, url: String?) {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-            // Fix: Calling startActivity() from outside of an Activity context requires the FLAG_ACTIVITY_NEW_TASK flag
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                // Fix: Calling startActivity() from outside of an Activity context requires the FLAG_ACTIVITY_NEW_TASK flag
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
 
             try {
                 context?.startActivity(intent)
@@ -1496,53 +829,26 @@ class Helpers {
             }
         }
 
-        fun getResourceId(resourceName: String?, resourceType: String?, context: Context?): Int {
-            if (resourceName == null || context == null) {
-                return -1
-            }
-
-            return context.resources.getIdentifier(resourceName, resourceType, context.packageName)
-        }
+        fun getResourceId(resourceName: String?, resourceType: String?, context: Context?): Int = if (resourceName == null || context == null) -1 else context.resources.getIdentifier(resourceName, resourceType, context.packageName)
 
         /**
          * Info: https://stackoverflow.com/questions/7896615/android-how-to-get-value-of-an-attribute-in-code
          */
-        fun getThemeAttr(context: Context?, attrName: Int): Int {
-            val ctx = context ?: return 0
+        fun getThemeAttr(context: Context?, attrName: Int): Int = context?.let {
             val outValue = TypedValue()
-            ctx.theme.resolveAttribute(attrName, outValue, true)
-            return outValue.resourceId
-        }
+            it.theme.resolveAttribute(attrName, outValue, true)
+            outValue.resourceId
+        } ?: 0
 
-        fun range(start: Int, end: Int, step: Int): IntArray {
-            val size = (end - start) / step + 1
-            val result = IntArray(size)
-            var value = start
-
-            for (i in 0 until size) {
-                result[i] = value
-                value += step
-            }
-
-            return result
-        }
+        fun range(start: Int, end: Int, step: Int): IntArray = IntArray((end - start) / step + 1) { start + it * step }
 
         fun range(origStart: Float, origEnd: Float, origStep: Float): FloatArray {
             val multiplexer = 1000f
             val start = (origStart * multiplexer).toInt()
             val end = (origEnd * multiplexer).toInt()
             val step = (origStep * multiplexer).toInt()
-
             val size = (end - start) / step + 1
-            val result = FloatArray(size)
-            var value = start
-
-            for (i in 0 until size) {
-                result[i] = value / multiplexer
-                value += step
-            }
-
-            return result
+            return FloatArray(size) { (start + it * step) / multiplexer }
         }
 
         /**
@@ -1570,21 +876,7 @@ class Helpers {
         /**
          * Positive hash code generator.
          */
-        fun hashCode(vararg items: Any?): Int {
-            if (items.isEmpty()) {
-                return -1
-            }
-
-            var hash = 0
-
-            for (item in items) {
-                if (item != null) {
-                    hash = 31 * hash + item.hashCode()
-                }
-            }
-
-            return Math.abs(hash)
-        }
+        fun hashCode(vararg items: Any?): Int = if (items.isEmpty()) -1 else Math.abs(items.filterNotNull().fold(0) { hash, item -> 31 * hash + item.hashCode() })
 
         /**
          * Positive hash code generator.
@@ -1594,54 +886,26 @@ class Helpers {
                 return -1
             }
 
-            var hash = -1
-
-            for (item in items) {
-                // Don't skip zero hash because or you'll broke Home section (id == 0)
-                if (item != null && item.hashCode() != -1) {
-                    hash = 31 * hash + item.hashCode()
-                    break
-                }
-            }
-
+            // Don't skip zero hash because or you'll broke Home section (id == 0)
+            val item = items.firstOrNull { it != null && it.hashCode() != -1 } ?: return -1
+            val hash = 31 * -1 + item.hashCode()
             return if (hash != -1) Math.abs(hash) else -1
         }
 
-        fun decode(urlDecoded: String?): String? {
-            var result = urlDecoded
+        fun decode(urlDecoded: String?): String? = urlDecoded?.let {
             try {
-                result = URLDecoder.decode(result, "UTF-8")
+                URLDecoder.decode(it, Charsets.UTF_8.name())
             } catch (e: UnsupportedEncodingException) {
-                e.printStackTrace()
+                it
             }
-            return result
         }
 
-        fun encode(anyString: String?): String? {
-            var result = anyString
+        fun encode(anyString: String?): String? = anyString?.let {
             try {
-                result = URLEncoder.encode(result, "UTF-8")
+                URLEncoder.encode(it, Charsets.UTF_8.name())
             } catch (e: UnsupportedEncodingException) {
-                e.printStackTrace()
+                it
             }
-            return result
-        }
-
-        fun getHost(url: String?): String? {
-            if (url == null) {
-                return null
-            }
-
-            var result: String? = null
-
-            try {
-                val uri = URI(url)
-                result = uri.host
-            } catch (e: URISyntaxException) {
-                e.printStackTrace()
-            }
-
-            return result
         }
 
         fun isUrl(link: String?): Boolean = link != null && Patterns.WEB_URL.matcher(link).matches()
@@ -1652,47 +916,24 @@ class Helpers {
          */
         @Nullable
         fun check(origin: Int, vararg values: Int): Boolean {
-            var combined = 0
-
-            for (value in values) {
-                combined = combined or value
-            }
-
+            val combined = values.fold(0, Int::or)
             return (origin and combined) == combined
         }
 
-        fun abbreviate(title: String?, maxLength: Int): String? {
-            if (title == null || maxLength <= 0 || title.length <= maxLength) {
-                return title
-            }
-
-            return title.substring(0, maxLength) + "\u2026" // ...
-        }
+        fun abbreviate(title: String?, maxLength: Int): String? = if (title == null || maxLength <= 0 || title.length <= maxLength) title else title.take(maxLength) + "\u2026" // ...
 
         /**
          * Trim with respect of &nbsp; charater
          */
-        fun trim(text: String?): String? {
-            if (text == null) {
-                return null
-            }
+        fun trim(text: String?): String? = text?.replace("\u00a0", " ")?.trim() // &nbsp;
 
-            return text.replace("\u00a0", " ").trim() // &nbsp;
-        }
-
-        fun getRandomIndex(size: Int): Int {
-            if (size <= 0) {
-                return size
-            }
-
-            return random.nextInt(size)
-        }
+        fun getRandomIndex(size: Int): Int = if (size <= 0) size else random.nextInt(size)
 
         fun getRandomNumber(min: Int, max: Int): Int = random.nextInt((max - min) + 1) + min
 
         fun getRandomNumber(max: Int): Int = random.nextInt(max)
 
-        fun <T> getRandomItem(items: Array<T>): T = items[getRandomNumber(0, items.size - 1)]
+        fun <T> getRandomItem(items: Array<T>): T = items.random(random)
 
         val random: Random get() = Random.Default
 
@@ -1718,11 +959,8 @@ class Helpers {
             target.setAccessibilityDelegate(object : View.AccessibilityDelegate() {
                 override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
                     super.onInitializeAccessibilityNodeInfo(host, info)
-                    val args = arrayOfNulls<Any?>(ids.size)
-                    for (i in ids.indices) {
-                        args[i] = ids[i]
-                    }
-                    info.extras.putString("com.amazon.accessibility.describedBy", merge(" ", *args))
+                    val description = if (ids.isEmpty()) " " else ids.joinToString(" ") { it.toString() }
+                    info.extras.putString("com.amazon.accessibility.describedBy", description)
                     info.isEnabled = host.isEnabled
                 }
             })
@@ -1731,66 +969,32 @@ class Helpers {
         /**
          * Trying to split while keeping the words not divided.
          */
-        fun splitStringBySize(str: String?, size: Int): MutableList<String> {
-            val split = ArrayList<String>()
-            val text = str ?: return split
-
-            val scanner = Scanner(text).useDelimiter(" ")
-
+        fun splitStringBySize(str: String?, size: Int): MutableList<String> = mutableListOf<String>().apply {
             var builder = StringBuilder()
-
-            while (scanner.hasNext()) {
-                val aWord = scanner.next()
-
+            str?.split(' ')?.filter { it.isNotEmpty() }?.forEach { word ->
                 if (builder.isNotEmpty()) {
-                    builder.append(" ")
+                    builder.append(' ')
                 }
-
-                builder.append(aWord)
-
+                builder.append(word)
                 if (builder.length > size) {
-                    split.add(builder.toString())
+                    add(builder.toString())
                     builder = StringBuilder()
                 }
             }
-
             if (builder.isNotEmpty()) {
-                split.add(builder.toString())
+                add(builder.toString())
             }
-
-            scanner.close()
-
-            return split
         }
 
-        fun isJUnitTest(): Boolean {
-            for (element in Thread.currentThread().stackTrace) {
-                if (element.className.startsWith("org.junit.")) {
-                    return true
-                }
-            }
-            return false
-        }
+        fun isJUnitTest(): Boolean = Thread.currentThread().stackTrace.any { it.className.startsWith("org.junit.") }
 
         fun <T> getNextValue(valueList: Array<T>?, currentValue: T?): T? {
-            if (valueList == null || valueList.isEmpty()) {
+            if (valueList.isNullOrEmpty()) {
                 return null
             }
 
-            var nextState: T? = valueList[0]
-            var found = false
-
-            for (state in valueList) {
-                if (found) {
-                    nextState = state
-                    break
-                }
-
-                if (state == currentValue) {
-                    found = true
-                }
-            }
-            return nextState
+            val index = valueList.indexOf(currentValue)
+            return if (index in 0 until valueList.lastIndex) valueList[index + 1] else valueList[0]
         }
 
         /**
@@ -1804,81 +1008,45 @@ class Helpers {
         /**
          * Trim playlist if one exceeds max size
          */
-        fun <T> createLRUList(maxEntries: Int): MutableList<T> {
-            return object : ArrayList<T>() {
-                override fun add(element: T): Boolean {
-                    if (contains(element)) {
-                        remove(element)
-                    }
-
-                    if (size > maxEntries) {
-                        removeAt(0)
-                    }
-
-                    return super.add(element)
+        fun <T> createLRUList(maxEntries: Int): MutableList<T> = object : ArrayList<T>() {
+            override fun add(element: T): Boolean {
+                if (contains(element)) {
+                    remove(element)
                 }
+                if (size > maxEntries) {
+                    removeAt(0)
+                }
+                return super.add(element)
             }
         }
 
         /**
          * Trim playlist if one exceeds max size
          */
-        fun <T> createSafeLRUList(maxEntries: Int): MutableList<T> {
-            return object : CopyOnWriteArrayList<T>() {
-                override fun add(element: T): Boolean {
-                    if (contains(element)) {
-                        remove(element)
-                    }
-
-                    if (size > maxEntries) {
-                        removeAt(0)
-                    }
-
-                    return super.add(element)
+        fun <T> createSafeLRUList(maxEntries: Int): MutableList<T> = object : CopyOnWriteArrayList<T>() {
+            override fun add(element: T): Boolean {
+                if (contains(element)) {
+                    remove(element)
                 }
+                if (size > maxEntries) {
+                    removeAt(0)
+                }
+                return super.add(element)
             }
         }
 
         private fun normalize(word: String): String = word.lowercase(Locale.getDefault()).replace("ё", "е")
 
-        fun ellipsize(str: String?, maxLen: Int): String? {
-            val text = str ?: return null
-            return if (text.length <= maxLen) text else text.substring(0, maxLen - 3) + "..."
-        }
+        fun ellipsize(str: String?, maxLen: Int): String? = str?.let { if (it.length <= maxLen) it else it.substring(0, maxLen - 3) + "..." }
 
-        fun isTextRTL(text: CharSequence?): Boolean {
-            if (text == null) {
-                return false
+        fun isTextRTL(text: CharSequence?): Boolean = text != null && text.take(3).any { c ->
+            when (Character.getDirectionality(c)) {
+                Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> true
+                else -> false
             }
-
-            // One char not enough. Rtl strings may contain couple ltr chars.
-            val len = Math.min(text.length, 3)
-            for (i in 0 until len) {
-                val c = text[i]
-                val directionality = Character.getDirectionality(c)
-                if (directionality == Character.DIRECTIONALITY_RIGHT_TO_LEFT ||
-                    directionality == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC
-                ) {
-                    return true
-                }
-            }
-            return false
         }
 
-        fun invertColor(color: Int): Int {
-            // Extract RGB components from the color
-            val red = Color.red(color)
-            val green = Color.green(color)
-            val blue = Color.blue(color)
-
-            // Invert the colors by subtracting from 255
-            val invertedRed = 255 - red
-            val invertedGreen = 255 - green
-            val invertedBlue = 255 - blue
-
-            // Combine the inverted colors back into a single color
-            return Color.rgb(invertedRed, invertedGreen, invertedBlue)
-        }
+        fun invertColor(color: Int): Int = Color.rgb(255 - Color.red(color), 255 - Color.green(color), 255 - Color.blue(color))
 
         fun isAppInForeground(): Boolean {
             val appProcessInfo = ActivityManager.RunningAppProcessInfo()
@@ -1886,88 +1054,42 @@ class Helpers {
             return appProcessInfo.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
         }
 
-        fun findAll(data: String?, pattern: Regex?): MutableList<String>? {
-            if (data == null || pattern == null) {
-                return null
-            }
+        fun findAll(data: String?, pattern: Regex?): MutableList<String>? = if (data == null || pattern == null) null else pattern.findAll(data).map { it.value }.toMutableList().ifEmpty { null }
 
-            val result = ArrayList<String>()
-
-            for (match in pattern.findAll(data)) {
-                result.add(match.value)
-            }
-
-            return if (result.isEmpty()) null else result
-        }
-
+        @Suppress("UNCHECKED_CAST")
         fun <T> concat(first: T, vararg rest: T): Array<T> {
-            @Suppress("UNCHECKED_CAST")
-            var result = rest.copyOf(rest.size + 1) as Array<T>
+            val result = rest.copyOf(rest.size + 1) as Array<T>
             System.arraycopy(result, 0, result, 1, rest.size)
             result[0] = first
             return result
         }
 
-        fun <K, V> getKey(map: Map<K, V>?, value: V?): K? {
-            if (map == null) {
-                return null
-            }
-
-            for (entry in map.entries) {
-                if (equals(entry.value, value)) {
-                    return entry.key
-                }
-            }
-
-            return null
-        }
+        fun <K, V> getKey(map: Map<K, V>?, value: V?): K? = map?.entries?.firstOrNull { equals(it.value, value) }?.key
 
         fun <T> move(array: Array<T>?, from: Int, to: Int) {
             val items = array ?: return
-            if (from < 0 || to < 0) {
-                return
-            }
-
-            if (from == to) {
+            if (from < 0 || to < 0 || from == to) {
                 return
             }
 
             val item = items[from]
-
             if (from < to) {
                 System.arraycopy(items, from + 1, items, from, to - from)
             } else {
                 System.arraycopy(items, to, items, to + 1, from - to)
             }
-
             items[to] = item
         }
 
-        fun compareToIgnoreCase(name1: String?, name2: String?): Int {
-            if (name1 == null && name2 == null) {
-                return 0
-            }
-            if (name1 == null) {
-                return -1 // nulls first
-            }
-            if (name2 == null) {
-                return 1
-            }
-            return name1.compareTo(name2, ignoreCase = true)
+        fun compareToIgnoreCase(name1: String?, name2: String?): Int = when {
+            name1 == null -> if (name2 == null) 0 else -1
+
+            // nulls first
+            name2 == null -> 1
+
+            else -> name1.compareTo(name2, ignoreCase = true)
         }
 
-        fun containsIgnoreCase(collection: Collection<String>?, value: String?): Boolean {
-            if (value == null || collection == null) {
-                return false
-            }
-
-            for (item in collection) {
-                if (value.equals(item, ignoreCase = true)) {
-                    return true
-                }
-            }
-
-            return false
-        }
+        fun containsIgnoreCase(collection: Collection<String>?, value: String?): Boolean = collection != null && value != null && collection.any { value.equals(it, ignoreCase = true) }
     }
 }

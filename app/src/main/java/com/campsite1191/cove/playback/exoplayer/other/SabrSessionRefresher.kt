@@ -38,7 +38,7 @@ class SabrSessionRefresher(
         Log.d(TAG, String.format("Fetching the formats of %s again for a new SABR session", videoId))
         // The cached formats are dropped, and the next player request of the video has the server's token (see ReloadPlaybackGate):
         // without it, the server keeps asking for it
-        YouTubeServiceManager.instance().reloadPlayerResponse(videoId, reloadPlaybackToken)
+        YouTubeServiceManager.instance.reloadPlayerResponse(videoId, reloadPlaybackToken)
         Coroutines.execute(
             MediaServiceManager.getFormatInfoObserve(videoId),
             { formatInfo -> onFormatInfo(checkNotNull(formatInfo), callback) },

@@ -17,9 +17,9 @@ class DashInfoContentTest {
     fun aSegmentWithoutItsFieldsFailsNothing() {
         val info = content(null, null, null)
 
-        assertTrue(info.getSegmentDurationUs() <= 0)
-        assertEquals(-1, info.getStartSegmentNum())
-        info.getStartSegmentTimeUs() // doesn't throw
+        assertTrue(info.segmentDurationUsProp <= 0)
+        assertEquals(-1, info.startSegmentNumProp)
+        info.startSegmentTimeUs // doesn't throw
     }
 
     /**
@@ -29,8 +29,8 @@ class DashInfoContentTest {
     fun emptyNumbersFailNothing() {
         val info = content("", "", "")
 
-        assertTrue(info.getSegmentDurationUs() <= 0)
-        assertEquals(-1, info.getStartSegmentNum())
+        assertTrue(info.segmentDurationUsProp <= 0)
+        assertEquals(-1, info.startSegmentNumProp)
     }
 
     /**
@@ -40,8 +40,8 @@ class DashInfoContentTest {
     fun aSegmentWithoutItsStreamDurationHasNone() {
         val info = content("309188", "1664281048614296", "")
 
-        assertTrue(info.getSegmentDurationUs() <= 0)
-        assertEquals(-1, info.getStartSegmentNum())
+        assertTrue(info.segmentDurationUsProp <= 0)
+        assertEquals(-1, info.startSegmentNumProp)
     }
 
     /**
@@ -51,8 +51,8 @@ class DashInfoContentTest {
     fun aNumberOutOfRangeFailsNothing() {
         val info = content("309188", "99999999999999999999", "99999999999999999999")
 
-        assertTrue(info.getSegmentDurationUs() <= 0)
-        assertEquals(-1, info.getStartSegmentNum())
+        assertTrue(info.segmentDurationUsProp <= 0)
+        assertEquals(-1, info.startSegmentNumProp)
     }
 
     /**
@@ -60,9 +60,9 @@ class DashInfoContentTest {
      */
     private fun content(lastSegmentNum: String?, lastSegmentTimeUs: String?, streamDurationUs: String?): DashInfoContent {
         val info = DashInfoContent()
-        set(info, "mLastSegmentNumStr", lastSegmentNum)
-        set(info, "mLastSegmentTimeUs", lastSegmentTimeUs)
-        set(info, "mStreamDurationUs", streamDurationUs)
+        set(info, "lastSegmentNumStr", lastSegmentNum)
+        set(info, "lastSegmentTimeUs", lastSegmentTimeUs)
+        set(info, "streamDurationUs", streamDurationUs)
 
         return info
     }

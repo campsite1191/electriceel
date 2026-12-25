@@ -28,6 +28,7 @@ import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.view.ChannelUploadsView
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlin.properties.Delegates
 
 /**
  * Uploads of a channel opened from the channels section, or a playlist: grid of tiles. A playlist has the mic and the search box of
@@ -39,8 +40,12 @@ import javax.inject.Inject
 class ChannelUploadsFragment :
     Fragment(),
     ChannelUploadsView {
-    @Inject lateinit var presenter: ChannelUploadsPresenter
-    private lateinit var grid: GridView
+    @JvmField @Inject var presenterBacking: ChannelUploadsPresenter? = null
+    private val presenter: ChannelUploadsPresenter get() = requireNotNull(presenterBacking)
+    private var gridBacking: GridView? = null
+    private var grid: GridView
+        get() = requireNotNull(gridBacking)
+        set(value) { gridBacking = value }
     private var progress: View? = null
     private var searchGroup: View? = null
     private var searchBox: TextView? = null
@@ -48,8 +53,11 @@ class ChannelUploadsFragment :
     // The Videos/Shorts toggle of a playlist (see setKind), and the kind of the cards of the grid
     private var kindToggle: ImageView? = null
     private var isShortsGrid = false
-    private lateinit var voiceMic: VoiceMic
-    private lateinit var voice: VoiceSearch
+    private var voiceMic: VoiceMic by Delegates.notNull()
+    private var voiceBacking: VoiceSearch? = null
+    private var voice: VoiceSearch
+        get() = requireNotNull(voiceBacking)
+        set(value) { voiceBacking = value }
     private var isFragmentCreated = false
     private var restoredItemIndex = -1
 
@@ -94,7 +102,7 @@ class ChannelUploadsFragment :
     private fun createGrid(isShorts: Boolean): GridView {
         // The cards are Compose (see GridView): clicks and long presses go to the presenter from there.
         val grid = GridView(requireContext(), presenter)
-        grid.setShorts(isShorts)
+        grid.updateShorts(isShorts)
         isShortsGrid = isShorts
 
         return grid
@@ -113,7 +121,7 @@ class ChannelUploadsFragment :
         // After the search box, as on the main screen
         kindToggle = inflater.inflate(R.layout.kind_toggle, searchGroup, false) as ImageView
         searchGroup.addView(kindToggle)
-        kindToggle!!.setOnClickListener { presenter.toggleKind() }
+        requireNotNull(kindToggle).setOnClickListener { presenter.toggleKind() }
         searchGroup.visibility = View.INVISIBLE
 
         val params = FrameLayout.LayoutParams(
@@ -127,8 +135,8 @@ class ChannelUploadsFragment :
 
         searchBox = searchGroup.findViewById(R.id.modern_top_bar_search)
         // Before a query: what it searches, not the main screen's Search (see setSearchQuery)
-        searchBox!!.setText(com.campsite1191.cove.R.string.search_box_playlists)
-        searchBox!!.setOnClickListener { showSearchKeyboard() }
+        requireNotNull(searchBox).setText(com.campsite1191.cove.R.string.search_box_playlists)
+        requireNotNull(searchBox).setOnClickListener { showSearchKeyboard() }
         val mic = searchGroup.findViewById<ImageView>(R.id.modern_top_bar_mic)
         // Listening in the accent of the scheme and throbbing, as the mic of the search screen
         voiceMic = VoiceMic(mic)
@@ -137,17 +145,17 @@ class ChannelUploadsFragment :
             requireContext(),
             object : VoiceSearch.Callback {
                 override fun onListening(listening: Boolean) {
-                    voiceMic.setListening(listening)
+                    voiceMic.updateListening(listening)
 
                     if (listening) {
-                        searchBox!!.setText(com.campsite1191.cove.R.string.search_speak_now)
+                        requireNotNull(searchBox).setText(com.campsite1191.cove.R.string.search_speak_now)
                     } else {
-                        setSearchQuery(presenter.searchQuery)
+                        updateSearchQuery(presenter.searchQuery)
                     }
                 }
 
                 override fun onPartialResult(text: String) {
-                    searchBox!!.text = text
+                    requireNotNull(searchBox).text = text
                 }
 
                 override fun onResult(text: String) {
@@ -167,13 +175,13 @@ class ChannelUploadsFragment :
     override fun onViewCreated(@NonNull view: View, @Nullable savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         presenter.onViewInitialized()
-        grid.setPosition(restoredItemIndex)
+        grid.updatePosition(restoredItemIndex)
         restoredItemIndex = -1
     }
 
     override fun onSaveInstanceState(@NonNull outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putInt(SELECTED_ITEM_INDEX, grid.getPosition())
+        outState.putInt(SELECTED_ITEM_INDEX, grid.positionValue)
     }
 
     override fun onResume() {
@@ -186,7 +194,7 @@ class ChannelUploadsFragment :
 
     override fun onPause() {
         super.onPause()
-        if (this::voice.isInitialized) voice.stop()
+        if ((voiceBacking != null)) voice.stop()
     }
 
     override fun onDestroy() {
@@ -208,11 +216,11 @@ class ChannelUploadsFragment :
     fun onUpKey(): Boolean {
         val searchGroup = searchGroup ?: return false
 
-        if (!this::grid.isInitialized || searchGroup.visibility != View.VISIBLE || !grid.isFocusInFirstRow()) {
+        if (!(gridBacking != null) || searchGroup.visibility != View.VISIBLE || !grid.isFocusInFirstRow()) {
             return false
         }
 
-        return searchBox!!.requestFocus()
+        return requireNotNull(searchBox).requestFocus()
     }
 
     /**
@@ -240,16 +248,16 @@ class ChannelUploadsFragment :
     }
 
     override val position: Int
-        get() = grid.getPosition()
+        get() = grid.positionValue
 
-    override fun setPosition(index: Int) {
+    override fun updatePosition(index: Int) {
         // Once the cards just added are laid out (the post runs after the layout they asked for). Selected before, a card past the
         // first column of the first row lays its row out from itself, and the grid never adds the cards before it: the playlist
         // came back from the results with its first card missing.
-        grid.post { grid.setPosition(index) }
+        grid.post { grid.updatePosition(index) }
     }
 
-    override fun setSearchEnabled(enabled: Boolean) {
+    override fun updateSearchEnabled(enabled: Boolean) {
         val searchGroup = searchGroup ?: return
 
         // Kept in place when hidden (e.g. the uploads of a channel, a mix): the screen is the same either way
@@ -260,7 +268,7 @@ class ChannelUploadsFragment :
         searchGroup.visibility = if (enabled) View.VISIBLE else View.INVISIBLE
     }
 
-    override fun setSearchQuery(@Nullable query: String?) {
+    override fun updateSearchQuery(@Nullable query: String?) {
         val searchBox = searchBox ?: return
 
         if (query != null) {
@@ -289,7 +297,7 @@ class ChannelUploadsFragment :
 
         val isShortsGrid = hasToggle && isShorts
 
-        if (this::grid.isInitialized && isShortsGrid != this.isShortsGrid) {
+        if ((gridBacking != null) && isShortsGrid != this.isShortsGrid) {
             replaceGrid(isShortsGrid)
         }
     }

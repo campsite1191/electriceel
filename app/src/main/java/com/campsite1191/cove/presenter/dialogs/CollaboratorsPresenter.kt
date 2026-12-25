@@ -33,7 +33,7 @@ import kotlinx.coroutines.flow.Flow
 class CollaboratorsPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val dialogPresenter: AppDialogPresenter,
-    private val mediaItemService: MediaItemService,
+    override val mediaItemService: MediaItemService,
     private val blockedChannelManager: BlockedChannelManager,
     private val blockedChannelData: BlockedChannelData,
     private val subscriptionsManager: SubscriptionsManager,
@@ -102,7 +102,7 @@ class CollaboratorsPresenter @Inject constructor(
 
     private fun createRow(channel: Video, onSelect: OptionCallback): OptionItem {
         val item = UiOptionItem.from(channel.displayAuthor(), getSummary(channel), onSelect)
-        item.setIconUrl(channel.cardImageUrl)
+        item.updateIconUrl(channel.cardImageUrl)
         return item
     }
 

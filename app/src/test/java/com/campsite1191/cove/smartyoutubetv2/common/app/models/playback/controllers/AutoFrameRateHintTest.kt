@@ -34,9 +34,9 @@ class AutoFrameRateHintTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        savedAfrEnabled = getPlayerData().isAfrEnabled
-        savedSkipShorts = getPlayerData().isSkipShortsEnabled
-        getPlayerData().isSkipShortsEnabled = false
+        savedAfrEnabled = playerData.isAfrEnabled
+        savedSkipShorts = playerData.isSkipShortsEnabled
+        playerData.isSkipShortsEnabled = false
         // The display the app's AFR switches (one mode, 60 Hz, in Robolectric), read afresh: not as another test left it
         AutoFrameRateHelper.resetForTesting()
         AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication())
@@ -44,8 +44,8 @@ class AutoFrameRateHintTest {
 
     @After
     fun tearDown() {
-        getPlayerData().isAfrEnabled = savedAfrEnabled
-        getPlayerData().isSkipShortsEnabled = savedSkipShorts
+        playerData.isAfrEnabled = savedAfrEnabled
+        playerData.isSkipShortsEnabled = savedSkipShorts
         // FIX: the shared state these tests leave (the display read) isn't left to the next tests
         AutoFrameRateHelper.resetForTesting()
     }
@@ -56,7 +56,7 @@ class AutoFrameRateHintTest {
     @Test
     @Config(sdk = [31])
     fun theAppsAfrTellsItsRateOnlyIfSeamless() {
-        getPlayerData().isAfrEnabled = true
+        playerData.isAfrEnabled = true
 
         assertEquals(VideoFrameRateHint.ofRate(60f, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS), hint(LONG_MS))
     }
@@ -67,7 +67,7 @@ class AutoFrameRateHintTest {
     @Test
     @Config(sdk = [31])
     fun withoutTheAppsAfrNothingIsToldOnAndroid11() {
-        getPlayerData().isAfrEnabled = false
+        playerData.isAfrEnabled = false
 
         assertNull(hint(LONG_MS))
         assertNull(hint(SHORT_MS))
@@ -76,7 +76,7 @@ class AutoFrameRateHintTest {
     @Test
     @Config(sdk = [31])
     fun withoutTheAppsAfrNothingIsToldOnAndroid12() {
-        getPlayerData().isAfrEnabled = false
+        playerData.isAfrEnabled = false
 
         assertNull(hint(LONG_MS))
         assertNull(hint(SHORT_MS))
@@ -88,7 +88,7 @@ class AutoFrameRateHintTest {
     @Test
     @Config(sdk = [31])
     fun withoutTheAppsAfrThePlayerIsGivenNothing() {
-        getPlayerData().isAfrEnabled = false
+        playerData.isAfrEnabled = false
         val controller = TestController(LONG_MS)
 
         controller.updateHintAndBackend()
@@ -103,11 +103,11 @@ class AutoFrameRateHintTest {
     @Test
     @Config(sdk = [31])
     fun aHintIsClearedOnceWhenTheAppsAfrIsTurnedOff() {
-        getPlayerData().isAfrEnabled = true
+        playerData.isAfrEnabled = true
         val controller = TestController(LONG_MS)
         controller.updateHintAndBackend()
 
-        getPlayerData().isAfrEnabled = false
+        playerData.isAfrEnabled = false
         controller.updateHintAndBackend()
         controller.updateHintAndBackend()
 
@@ -126,7 +126,7 @@ class AutoFrameRateHintTest {
     @Test
     @Config(sdk = [31])
     fun aCardPreviewDoesntClearThePlayersHint() {
-        getPlayerData().isAfrEnabled = true
+        playerData.isAfrEnabled = true
         val controller = TestController(LONG_MS)
         controller.updateHintAndBackend()
 
@@ -137,7 +137,7 @@ class AutoFrameRateHintTest {
 
         // The player's next video without the app's AFR: its hint cleared
         controller.isEmbed = false
-        getPlayerData().isAfrEnabled = false
+        playerData.isAfrEnabled = false
         controller.updateHintAndBackend()
 
         assertEquals(2, controller.hints.size)
@@ -154,7 +154,7 @@ class AutoFrameRateHintTest {
         return if (controller.hints.isEmpty()) null else controller.hints[controller.hints.size - 1]
     }
 
-    private fun getPlayerData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val playerData: PlayerData get() = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private class TestController(durationMs: Long) : AutoFrameRateController() {
         /**
@@ -165,11 +165,11 @@ class AutoFrameRateHintTest {
         private val playerView: PlaybackView
 
         init {
-            setAltContext(RuntimeEnvironment.getApplication())
+            updateAltContext(RuntimeEnvironment.getApplication())
             playerView = player(durationMs, hints)
         }
 
-        override fun getPlayer(): PlaybackView = playerView
+        override val playerProp: PlaybackView get() = playerView
 
         override fun isEmbedPlayer(): Boolean = isEmbed
     }
@@ -201,13 +201,13 @@ private fun player(durationMs: Long, hints: MutableList<VideoFrameRateHint?>): P
         arrayOf(PlaybackView::class.java)
     ) { _, method, args ->
         when (method.name) {
-            "getVideo" -> video
+            "getVideoProp" -> video
 
-            "getDurationMs" -> durationMs
+            "getDurationMsValue" -> durationMs
 
-            "getVideoFormat" -> format
+            "getVideoFormatValue" -> format
 
-            "setVideoFrameRateHint" -> {
+            "updateVideoFrameRateHint" -> {
                 hints.add(args[0] as VideoFrameRateHint?)
                 null
             }

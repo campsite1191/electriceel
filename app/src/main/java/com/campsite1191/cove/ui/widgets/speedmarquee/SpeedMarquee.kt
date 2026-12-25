@@ -32,8 +32,8 @@ class SpeedMarquee : TextView {
 
         if (attrs != null) {
             typedArray = context.obtainStyledAttributes(attrs, R.styleable.SpeedMarquee)
-            scrollSpeed = typedArray!!.getFloat(R.styleable.SpeedMarquee_marquee_speed, 2.0f)
-            typedArray!!.recycle()
+            scrollSpeed = requireNotNull(typedArray).getFloat(R.styleable.SpeedMarquee_marquee_speed, 2.0f)
+            requireNotNull(typedArray).recycle()
         }
 
         onGlobalLayoutListener = ViewTreeObserver.OnGlobalLayoutListener { startScroll() }
@@ -127,10 +127,10 @@ class SpeedMarquee : TextView {
         }
     }
 
-    fun setSpeed(value: Float) {
+    fun updateSpeed(value: Float) {
         scrollSpeed = value
         startScrollAfterUpdate(textScroller.currX)
     }
 
-    fun getSpeed(): Float = scrollSpeed
+    val speedValue: Float get() = scrollSpeed
 }

@@ -72,7 +72,7 @@ open class AppDialogActivity : MotherActivity() {
             return false
         }
 
-        val fragment = fragment!!
+        val fragment = requireNotNull(fragment)
 
         // Toggle dialog
         if (!fragment.isOverlay && (KeyHelpers.isLeftRightKey(event.keyCode) || KeyHelpers.isMenuKey(event.keyCode))) {
@@ -126,7 +126,7 @@ open class AppDialogActivity : MotherActivity() {
         super.onUserLeaveHint()
 
         // Respect PIP mode
-        if (getViewManager().topView == PlaybackView::class.java &&
+        if (viewManager.topView == PlaybackView::class.java &&
             PlaybackEntryPoint.from(this).context is PlaybackActivity
         ) {
             (PlaybackEntryPoint.from(this).context as PlaybackActivity).onUserLeaveHint()

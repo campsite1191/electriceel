@@ -26,7 +26,7 @@ import java.net.URL
 abstract class BridgePresenter(context: Context) :
     BasePresenter<Void>(context),
     MotherActivity.OnResult {
-    private val generalData = GeneralDataEntryPoint.from(context)
+    override val generalData = GeneralDataEntryPoint.from(context)
     private var removeOldApkFirst = false
     private var bridgePath: String? = null
     private var forceInstall = false
@@ -76,14 +76,14 @@ abstract class BridgePresenter(context: Context) :
         // Original tube installed
         removeOldApkFirst = isOldApkInstalled()
         // Download apk first and start dialog when download complete
-        downloadPackageFromUrl(requireContext(), getPackageUrl())
+        downloadPackageFromUrl(requireContext(), packageUrl)
     }
 
     private fun isOldApkInstalled(): Boolean {
-        val info = getPackageSignature(getPackageName()) ?: return false
+        val info = getPackageSignature(packageName) ?: return false
         val signatures = info.signatures ?: return false
 
-        return getPackageSignatureHash().none { it == signatures[0].hashCode() }
+        return packageSignatureHash.none { it == signatures[0].hashCode() }
     }
 
     private fun getPackageSignature(pkgName: String): PackageInfo? {
@@ -149,7 +149,7 @@ abstract class BridgePresenter(context: Context) :
         if (requestCode == Helpers.REMOVE_PACKAGE_CODE && !isOldApkInstalled()) {
             installBridgeFromPath(requireContext())
         } else {
-            MessageHelpers.showMessage(context, "The package " + getPackageName() + " cannot be uninstalled!")
+            MessageHelpers.showMessage(context, "The package " + packageName + " cannot be uninstalled!")
         }
     }
 
@@ -161,16 +161,16 @@ abstract class BridgePresenter(context: Context) :
             if (context is MotherActivity) {
                 context.addOnResult(this)
 
-                Helpers.removePackageAndGetResult(context as Activity, getPackageName())
+                Helpers.removePackageAndGetResult(context as Activity, packageName)
             }
         } else {
             installBridgeFromPath(requireContext())
         }
     }
 
-    protected abstract fun getPackageName(): String
-    protected abstract fun getPackageUrl(): String
-    protected abstract fun getPackageSignatureHash(): Array<Int>
+    protected abstract val packageName: String
+    protected abstract val packageUrl: String
+    protected abstract val packageSignatureHash: Array<Int>
     protected abstract fun checkLauncher(): Boolean
 
     private fun requireContext(): Context = checkNotNull(context) { "No context" }

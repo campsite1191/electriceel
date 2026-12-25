@@ -11,6 +11,8 @@ import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.runOnMainT
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.visitor.VisitorService
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.DeviceHelpers
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 internal object WebPoTokenProvider {
     val TAG = WebPoTokenProvider::class.simpleName
@@ -19,7 +21,7 @@ internal object WebPoTokenProvider {
     @Volatile
     private var webViewBadImpl = false // whether the system has a bad WebView implementation
 
-    private object WebPoTokenGenLock
+    private val webPoTokenGenLock = ReentrantLock()
     private var webPoTokenVisitorData: String? = null
     private var webPoTokenStreamingPot: String? = null
 
@@ -77,21 +79,21 @@ internal object WebPoTokenProvider {
         data class Quadruple<T1, T2, T3, T4>(val t1: T1, val t2: T2, val t3: T3, val t4: T4)
 
         val (poTokenGenerator, visitorData, streamingPot, hasBeenRecreated) =
-            synchronized(WebPoTokenGenLock) {
+            (webPoTokenGenLock).withLock {
                 val shouldRecreate = webPoTokenGenerator == null || webPoTokenVisitorData == null || webPoTokenStreamingPot == null ||
                     forceRecreate || isPotExpired()
 
                 if (shouldRecreate) {
                     // MOD: my visitor data
                     // webPoTokenVisitorData = AppService.instance().getVisitorData()
-                    webPoTokenVisitorData = VisitorService.getVisitorData()
+                    webPoTokenVisitorData = VisitorService.visitorDataProp
 
                     // close the current webPoTokenGenerator on the main thread
                     // Fixes NullPointerException: android.webkit.WebViewClassic.clearHistory (WebViewClassic.java:3670)
                     release()
 
                     // create a new webPoTokenGenerator
-                    val context = AppService.instance().getContext()
+                    val context = AppService.instance.contextValue
                     webPoTokenGenerator = try {
                         (poTokenFactory ?: PoTokenWebView)
                             .newPoTokenGenerator(context)
@@ -111,18 +113,18 @@ internal object WebPoTokenProvider {
                         }
                     }
 
-                    expirationMs = webPoTokenGenerator!!.expirationMs
+                    expirationMs = requireNotNull(webPoTokenGenerator).expirationMs
 
                     // The streaming poToken needs to be generated exactly once before generating
                     // any other (player) tokens.
-                    webPoTokenStreamingPot = webPoTokenGenerator!!
-                        .generatePoToken(webPoTokenVisitorData!!)
+                    webPoTokenStreamingPot = requireNotNull(webPoTokenGenerator)
+                        .generatePoToken(requireNotNull(webPoTokenVisitorData))
                 }
 
-                return@synchronized Quadruple(
-                    webPoTokenGenerator!!,
-                    webPoTokenVisitorData!!,
-                    webPoTokenStreamingPot!!,
+                return@withLock Quadruple(
+                    requireNotNull(webPoTokenGenerator),
+                    requireNotNull(webPoTokenVisitorData),
+                    requireNotNull(webPoTokenStreamingPot),
                     shouldRecreate
                 )
             }
@@ -168,7 +170,7 @@ internal object WebPoTokenProvider {
     /**
      * Why no poToken is made on this device (see isPotSupported), null when one is
      */
-    fun getUnsupportedCause(): String? = when {
+    val unsupportedCause: String? get() = when {
         !webViewSupported -> "no WebView"
         webViewBadImpl -> "bad WebView"
         else -> null
@@ -176,7 +178,7 @@ internal object WebPoTokenProvider {
 
     /** Clears all state, including the generator and cached tokens. The next call regenerates everything. */
     fun reset() {
-        synchronized(WebPoTokenGenLock) {
+        (webPoTokenGenLock).withLock {
             webPoTokenVisitorData = null
             webPoTokenStreamingPot = null
             expirationMs = -1
@@ -186,7 +188,7 @@ internal object WebPoTokenProvider {
 
     /** Frees the generator to reduce memory. Cached values are kept; the generator is recreated on demand. */
     fun release() {
-        synchronized(WebPoTokenGenLock) {
+        (webPoTokenGenLock).withLock {
             val old = webPoTokenGenerator
             webPoTokenGenerator = null
             old?.let { runOnMainThreadSync(3) { it.close() } }
@@ -206,7 +208,7 @@ internal object WebPoTokenProvider {
     }
 
     private fun release(generator: PoTokenGenerator) {
-        synchronized(WebPoTokenGenLock) {
+        (webPoTokenGenLock).withLock {
             if (webPoTokenGenerator !== generator) {
                 return
             }

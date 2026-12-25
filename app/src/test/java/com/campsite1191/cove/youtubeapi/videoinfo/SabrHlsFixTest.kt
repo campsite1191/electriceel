@@ -34,7 +34,7 @@ class SabrHlsFixTest {
         val info = fullHdInfo()
         assertTrue(info.isSabrFormats())
         assertTrue(info.isExtendedHlsFormatsBroken())
-        assertTrue(MediaServiceData.instance().isFormatEnabled(MediaServiceData.FORMATS_EXTENDED_HLS))
+        assertTrue(MediaServiceData.instance.isFormatEnabled(MediaServiceData.FORMATS_EXTENDED_HLS))
 
         FetchStages.open(VIDEO_ID)
 
@@ -44,7 +44,7 @@ class SabrHlsFixTest {
             FetchStages.close()
         }
 
-        assertNull(info.getHlsManifestUrl())
+        assertNull(info.hlsManifestUrlProp)
 
         for (stage: Stage in FetchStages.take(VIDEO_ID)) {
             assertNotEquals("HLS fix", stage.name)
@@ -54,7 +54,7 @@ class SabrHlsFixTest {
     private fun applyFixesIfNeeded(info: VideoInfo) {
         val method = VideoInfoService::class.java.getDeclaredMethod("applyFixesIfNeeded", VideoInfo::class.java, String::class.java, String::class.java)
         method.isAccessible = true
-        method.invoke(VideoInfoService.instance(), info, VIDEO_ID, null)
+        method.invoke(VideoInfoService.instance, info, VIDEO_ID, null)
     }
 
     /**
@@ -63,15 +63,15 @@ class SabrHlsFixTest {
      */
     private fun fullHdInfo(): VideoInfo {
         val format = AdaptiveVideoFormat()
-        set(format, "mMimeType", "video/webm; codecs=\"vp9\"")
-        set(format, "mQualityLabel", "1080p")
-        set(format, "mIndex", "221-7064")
+        set(format, "mimeType", "video/webm; codecs=\"vp9\"")
+        set(format, "qualityLabel", "1080p")
+        set(format, "indexValue", "221-7064")
         val info = VideoInfo()
-        set(info, "mVideoDetails", VideoDetails())
-        set(info, "mAdaptiveFormats", listOf(format))
+        set(info, "videoDetailsValue", VideoDetails())
+        set(info, "adaptiveFormatsValue", listOf(format))
         set(
             info,
-            "mStoryboardSpec",
+            "storyboardSpecValue",
             "https://i.ytimg.com/sb/$VIDEO_ID/storyboard3_L\$L/\$N.jpg|48#27#100#10#10#0#default#rs\$test"
         )
 

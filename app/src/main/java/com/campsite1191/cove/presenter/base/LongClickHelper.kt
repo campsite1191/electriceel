@@ -13,7 +13,7 @@ class LongClickHelper {
     private var longPressedListener: OnItemLongPressedListener? = null
     private var longPressDisabled: Boolean? = null
 
-    fun setOnItemViewLongPressedListener(listener: OnItemLongPressedListener?) {
+    fun updateOnItemViewLongPressedListener(listener: OnItemLongPressedListener?) {
         longPressedListener = listener
     }
 
@@ -57,5 +57,5 @@ class LongClickHelper {
  * A presenter that takes the long press listener of the cards it binds (see [LongClickHelper]).
  */
 interface LongClickable {
-    fun setOnItemViewLongPressedListener(listener: OnItemLongPressedListener?)
+    fun updateOnItemViewLongPressedListener(listener: OnItemLongPressedListener?)
 }

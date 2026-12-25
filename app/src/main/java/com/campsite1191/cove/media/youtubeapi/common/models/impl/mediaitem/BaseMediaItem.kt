@@ -111,7 +111,7 @@ open class BaseMediaItem : MediaItem {
         return _titleItem
     }
 
-    fun setTitle(title: String?) {
+    fun updateTitle(title: String?) {
         _titleItem = title
     }
 
@@ -119,7 +119,7 @@ open class BaseMediaItem : MediaItem {
         return _secondTitleItem
     }
 
-    fun setSecondTitle(details: CharSequence?) {
+    fun updateSecondTitle(details: CharSequence?) {
         _secondTitleItem = details
         isSecondTitleSet = true
     }
@@ -148,7 +148,7 @@ open class BaseMediaItem : MediaItem {
         return paramsItem
     }
 
-    fun setParams(params: String?) {
+    fun updateParams(params: String?) {
         paramsItem = params
     }
 
@@ -172,7 +172,7 @@ open class BaseMediaItem : MediaItem {
         return _channelIdItem
     }
 
-    fun setChannelId(channelId: String?) {
+    fun updateChannelId(channelId: String?) {
         _channelIdItem = channelId
     }
 
@@ -184,7 +184,7 @@ open class BaseMediaItem : MediaItem {
         return _playlistIndexItem ?: -1
     }
 
-    fun setPlaylistIndex(index: Int) {
+    fun updatePlaylistIndex(index: Int) {
         _playlistIndexItem = index
     }
 
@@ -200,7 +200,7 @@ open class BaseMediaItem : MediaItem {
         return _isShortsItem ?: false
     }
 
-    fun setShorts(isShorts: Boolean) {
+    fun updateShorts(isShorts: Boolean) {
         _isShortsItem = isShorts
     }
 
@@ -211,7 +211,7 @@ open class BaseMediaItem : MediaItem {
     /**
      * What the Hide content filters of its row found it to be (see BaseMediaGroup.findContentFlags, MediaItem.getContentFlags)
      */
-    fun setContentFlags(flags: Int) {
+    fun updateContentFlags(flags: Int) {
         _contentFlags = flags
     }
 
@@ -318,9 +318,9 @@ open class BaseMediaItem : MediaItem {
         if (metadata == null) {
             return
         }
-        setTitle(metadata.title)
-        setSecondTitle(metadata.secondTitle)
-        setChannelId(metadata.channelId)
+        updateTitle(metadata.title)
+        updateSecondTitle(metadata.secondTitle)
+        updateChannelId(metadata.channelId)
     }
 
     override fun toString(): String = String.format("%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s", reloadPageKey, title, secondTitle, cardImageUrl, videoId, playlistId, channelId)

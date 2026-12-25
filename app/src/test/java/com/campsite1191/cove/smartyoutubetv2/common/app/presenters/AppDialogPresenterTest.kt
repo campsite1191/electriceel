@@ -276,7 +276,7 @@ class AppDialogPresenterTest {
     @Test
     fun rebuild_ofTheDialogShown_notKeptForTheNext() {
         val rebuild = Runnable { }
-        mPresenter.setRebuild(rebuild)
+        mPresenter.updateRebuild(rebuild)
         mPresenter.appendCheckedCategory("Misc options", arrayListOf(UiOptionItem.from("Loop Shorts", OptionCallback { }, true)))
         mPresenter.showDialog("Misc options")
         assertSame(rebuild, mPresenter.rebuild)
@@ -303,7 +303,7 @@ class AppDialogPresenterTest {
                 "Android channels",
                 arrayListOf(UiOptionItem.from("Liked videos", OptionCallback { }, checked[0]))
             )
-            mPresenter.setRebuild(build[0])
+            mPresenter.updateRebuild(build[0])
             mPresenter.showDialog("Android channels")
         }
         build[0]!!.run()
@@ -341,12 +341,12 @@ class AppDialogPresenterTest {
 
         assertEquals(1, built!!.size)
         assertTrue(built[0].options!![0].isSelected())
-        assertSame(shown, mPresenter.getCategories()!![0].options)
+        assertSame(shown, mPresenter.categories!![0].options)
 
         // The next dialog starts empty, and the unseen one's onFinish isn't the shown one's
         mPresenter.appendSingleButton(UiOptionItem.from("Next", OptionCallback { }))
         mPresenter.showDialog("Next")
-        assertEquals(1, mPresenter.getCategories()!!.size)
+        assertEquals(1, mPresenter.categories!!.size)
         mPresenter.onFinish()
         assertEquals(0, finished[0])
     }

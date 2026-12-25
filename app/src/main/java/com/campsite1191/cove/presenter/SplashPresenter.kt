@@ -45,39 +45,39 @@ import javax.inject.Singleton
 class SplashPresenter @Inject constructor(
     @ApplicationContext context: Context,
     // Lazy: the manager reads the settings, which are initialized in runOnceTasks first (see initAiSList)
-    private val mAiSListManager: Lazy<AiSListManager>,
+    private val aiSListManager: Lazy<AiSListManager>,
     // Lazy: created when the background tasks run, as before
-    private val mBlockedChannelResolver: Lazy<BlockedChannelResolver>,
-    private val mYTSignInPresenter: YTSignInPresenter,
-    private val mGeneralData: GeneralData,
+    private val blockedChannelResolver: Lazy<BlockedChannelResolver>,
+    private val yTSignInPresenter: YTSignInPresenter,
+    override val generalData: GeneralData,
     // Lazy: created in runOnceTasks, after the global preferences are initialized, as before (see initHideContentData)
-    private val mHideContentData: Lazy<HideContentData>,
+    private val hideContentData: Lazy<HideContentData>,
     private val accountsData: AccountsData,
     // Lazy: created in runOnceTasks, after the global preferences are initialized, as before (see initVideoStateService)
-    private val mVideoStateService: Lazy<VideoStateService>,
+    private val videoStateService: Lazy<VideoStateService>,
     // Lazy: made when a player's display mode is released, as before
-    private val mAutoFrameRateHelper: Lazy<AutoFrameRateHelper>
+    private val autoFrameRateHelper: Lazy<AutoFrameRateHelper>
 ) : BasePresenter<SplashView>(context) {
-    private var mRunPerInstance = false
+    private var runPerInstance = false
 
     /**
      * The intent processed is the one the process was started with
      */
-    private var mIsLaunchIntent = false
-    private val mIntentChain: MutableList<IntentProcessor> = ArrayList()
-    private var mBridgePackageName: String? = null
-    private val mRunBackgroundTasks = Runnable { runBackgroundTasks() }
-    private val mRunPendingPerViewTasks = Runnable { runPendingPerViewTasks() }
+    private var isLaunchIntent = false
+    private val intentChain: MutableList<IntentProcessor> = ArrayList()
+    private var bridgePackageNameValue: String? = null
+    private val runBackgroundTasksValue: Runnable = { runBackgroundTasks() }
+    private val runPendingPerViewTasksValue: Runnable = { runPendingPerViewTasks() }
 
     /**
      * The intent waits for the player's window to be laid out (see runPerViewTasksAfterLayout)
      */
-    private var mIsPerViewTasksPending = false
+    private var isPerViewTasksPending = false
 
     /**
      * Whether the app's screen was visible as the intent that waits came, null when none waits (see enablePlayerOnlyModeIfNeeded)
      */
-    private var mWasTopViewVisible: Boolean? = null
+    private var wasTopViewVisible: Boolean? = null
 
     private fun interface IntentProcessor {
         fun process(intent: Intent?): Boolean
@@ -88,17 +88,17 @@ class SplashPresenter @Inject constructor(
             return
         }
 
-        Utils.cancelFinishTheApp(context!!)
+        Utils.cancelFinishTheApp(requireNotNull(context))
 
         runOnceTasks()
         runPerInstanceTasks()
 
-        if (mIsPerViewTasksPending) {
+        if (isPerViewTasksPending) {
             // An intent waits for the player's window: this one is the view's newest, and is the one opened then
             return
         }
 
-        if (releasePlayerDisplayMode(view!!.newIntent)) {
+        if (releasePlayerDisplayMode(requireNotNull(view).newIntent)) {
             runPerViewTasksAfterLayout()
         } else {
             runPerViewTasks()
@@ -118,14 +118,14 @@ class SplashPresenter @Inject constructor(
             return false
         }
 
-        val playbackPresenter = PlaybackEntryPoint.from(context!!)
+        val playbackPresenter = PlaybackEntryPoint.from(requireNotNull(context))
 
-        if (!mAutoFrameRateHelper.get().releaseMode(ViewManager.getMotherActivity(playbackPresenter.view))) {
+        if (!autoFrameRateHelper.get().releaseMode(ViewManager.getMotherActivity(playbackPresenter.view))) {
             return false
         }
 
         // As the link came: the wait may change it
-        mWasTopViewVisible = getViewManager().isTopViewVisible()
+        wasTopViewVisible = viewManager.isTopViewVisible()
 
         return true
     }
@@ -156,10 +156,10 @@ class SplashPresenter @Inject constructor(
             return false
         }
 
-        val playbackPresenter = PlaybackEntryPoint.from(context!!)
+        val playbackPresenter = PlaybackEntryPoint.from(requireNotNull(context))
 
         // Queued: the video playing goes on, in its mode
-        return !(IntentExtractor.isAddToQueueIntent(intent) && playbackPresenter.view != null && playbackPresenter.getVideo() != null)
+        return !(IntentExtractor.isAddToQueueIntent(intent) && playbackPresenter.view != null && playbackPresenter.videoProp != null)
     }
 
     /**
@@ -169,32 +169,32 @@ class SplashPresenter @Inject constructor(
      * opened by a message posted from one: 2 mode sets.
      */
     private fun runPerViewTasksAfterLayout() {
-        mIsPerViewTasksPending = true
+        isPerViewTasksPending = true
 
-        Choreographer.getInstance().postFrameCallback { Utils.post(mRunPendingPerViewTasks) }
+        Choreographer.getInstance().postFrameCallback { Utils.post(runPendingPerViewTasksValue) }
         // No frame (e.g. a display that stalls on a mode switch): the link is opened all the same
-        Utils.postDelayed(mRunPendingPerViewTasks, LAYOUT_TIMEOUT_MS)
+        Utils.postDelayed(runPendingPerViewTasksValue, LAYOUT_TIMEOUT_MS)
     }
 
     private fun runPendingPerViewTasks() {
-        Utils.removeCallbacks(mRunPendingPerViewTasks)
+        Utils.removeCallbacks(runPendingPerViewTasksValue)
 
-        if (!mIsPerViewTasksPending) {
+        if (!isPerViewTasksPending) {
             return
         }
 
-        mIsPerViewTasksPending = false
+        isPerViewTasksPending = false
 
         if (view != null) {
             runPerViewTasks()
         }
 
-        mWasTopViewVisible = null
+        wasTopViewVisible = null
     }
 
     private fun runOnceTasks() {
-        if (!sRunOnce) {
-            sRunOnce = true
+        if (!runOnce) {
+            runOnce = true
             // The first video's default formats ask for the codecs' support on the main thread: the device's codec list, slow to build,
             // is built here in the background instead (a link that opens a video at once may still wait for it, not longer)
             Coroutines.runAsync { DeviceHelpers.prefetchCodecCapabilities() }
@@ -206,30 +206,30 @@ class SplashPresenter @Inject constructor(
     }
 
     private fun runPerInstanceTasks() {
-        if (!mRunPerInstance) {
-            mRunPerInstance = true
-            Utils.postDelayed(mRunBackgroundTasks, APP_INIT_DELAY_MS)
+        if (!runPerInstance) {
+            runPerInstance = true
+            Utils.postDelayed(runBackgroundTasksValue, APP_INIT_DELAY_MS)
             initIntentChain()
         }
     }
 
     private fun runPerViewTasks() {
-        applyNewIntent(view!!.newIntent)
+        applyNewIntent(requireNotNull(view).newIntent)
 
         showAccountSelectionIfNeeded() // should be placed after Intent chain
         checkAccountPassword()
     }
 
     private fun runBackgroundTasks() {
-        YouTubeServiceManager.instance().refreshCacheIfNeeded() // warm up player engine
+        YouTubeServiceManager.instance.refreshCacheIfNeeded() // warm up player engine
         if (context != null) {
             // The blocked channels without an id (e.g. blocked by a version before the ids) get it, the avatars are found
-            mBlockedChannelResolver.get().resolve()
+            blockedChannelResolver.get().resolve()
         }
     }
 
     private fun showAccountSelectionIfNeeded() {
-        AccountSelectionEntryPoint.from(context!!).show()
+        AccountSelectionEntryPoint.from(requireNotNull(context)).show()
     }
 
     private fun checkAccountPassword() {
@@ -237,18 +237,18 @@ class SplashPresenter @Inject constructor(
         // Block even if the password was accepted before
         if (data.accountPassword != null) {
             data.applyPasswordAccepted(false)
-            PlaybackEntryPoint.from(context!!).forceFinish()
+            PlaybackEntryPoint.from(requireNotNull(context)).forceFinish()
             BrowseEntryPoint.from(context).updateSections()
         }
     }
 
     private fun initVideoStateService() {
-        mVideoStateService.get()
+        videoStateService.get()
     }
 
     private fun initAiSList() {
         // Load cached lists early so the first Home rows are filtered
-        mAiSListManager.get()
+        aiSListManager.get()
     }
 
     /**
@@ -269,20 +269,20 @@ class SplashPresenter @Inject constructor(
      * Before an account change: it puts the account's hidden content and Shorts quick toggle in use
      */
     private fun initHideContentData() {
-        mHideContentData.get()
+        hideContentData.get()
     }
 
-    fun getBridgePackageName(): String? = mBridgePackageName
+    val bridgePackageName: String? get() = bridgePackageNameValue
 
     private fun initIntentChain() {
-        mIntentChain.add { intent ->
+        intentChain.add { intent ->
             val accountName = IntentExtractor.extractAccountName(intent)
 
             if (accountName != null) {
-                val accounts = getSignInService().getAccounts()
+                val accounts = signInService.accountsProp
                 for (account in accounts) {
                     if (Helpers.equals(account.name, accountName)) {
-                        AccountSelectionEntryPoint.from(context!!).selectAccount(account)
+                        AccountSelectionEntryPoint.from(requireNotNull(context)).selectAccount(account)
                         break
                     }
                 }
@@ -291,11 +291,11 @@ class SplashPresenter @Inject constructor(
             false
         }
 
-        mIntentChain.add { intent ->
+        intentChain.add { intent ->
             val searchText = IntentExtractor.extractSearchText(intent)
 
             if (searchText != null || IntentExtractor.isStartVoiceCommand(intent)) {
-                val searchPresenter = SearchEntryPoint.from(context!!)
+                val searchPresenter = SearchEntryPoint.from(requireNotNull(context))
                 if (IntentExtractor.isInstantPlayCommand(intent)) {
                     searchPresenter.startPlay(searchText)
                 } else {
@@ -307,7 +307,7 @@ class SplashPresenter @Inject constructor(
             false
         }
 
-        mIntentChain.add { intent ->
+        intentChain.add { intent ->
             var channelId: String? = null
 
             try {
@@ -325,13 +325,13 @@ class SplashPresenter @Inject constructor(
             false
         }
 
-        mIntentChain.add { intent ->
+        intentChain.add { intent ->
             val playlistId = IntentExtractor.extractPlaylistId(intent)
 
             if (playlistId != null) {
                 val video = Video()
                 video.playlistId = playlistId
-                ChannelUploadsEntryPoint.from(context!!).openChannel(video)
+                ChannelUploadsEntryPoint.from(requireNotNull(context)).openChannel(video)
                 return@add true
             }
 
@@ -340,9 +340,9 @@ class SplashPresenter @Inject constructor(
 
         // A sign-in page with its code (e.g. the app's own sign-in QR code, opened on this device): the code is entered or approved on
         // another device, the sign-in screen shows a new one to do it with (4Z0TV6X2 #1, #2: two codes were played as videos)
-        mIntentChain.add { intent ->
+        intentChain.add { intent ->
             if (IntentExtractor.isSignInUrl(intent)) {
-                mYTSignInPresenter.also { it.context = context }.start()
+                yTSignInPresenter.also { it.context = context }.start()
                 return@add true
             }
 
@@ -350,22 +350,22 @@ class SplashPresenter @Inject constructor(
         }
 
         // Should come after playlist
-        mIntentChain.add { intent ->
+        intentChain.add { intent ->
             val videoId = IntentExtractor.extractVideoId(intent)
 
             if (videoId != null) {
                 val timeMs = IntentExtractor.extractVideoTimeMs(intent)
-                val playbackPresenter = PlaybackEntryPoint.from(context!!)
+                val playbackPresenter = PlaybackEntryPoint.from(requireNotNull(context))
 
                 // Something is playing (or paused) in the player: queue it instead of replacing it
-                if (IntentExtractor.isAddToQueueIntent(intent) && playbackPresenter.view != null && playbackPresenter.getVideo() != null) {
+                if (IntentExtractor.isAddToQueueIntent(intent) && playbackPresenter.view != null && playbackPresenter.videoProp != null) {
                     addToPlaybackQueue(videoId, timeMs)
                     return@add true
                 }
 
                 // What the video's fetch waits for (the TV poToken, the player's data) is got ready from now, not once the player
                 // screen is up (see MediaServiceManager#warmUpPlaybackForLink)
-                getServiceManager().warmUpPlaybackForLink(videoId)
+                serviceManager.warmUpPlaybackForLink(videoId)
                 val finishOnEnded = IntentExtractor.hasFinishOnEndedFlag(intent)
                 val incognito = IntentExtractor.isIncognitoIntent(intent)
                 playbackPresenter.openVideo(videoId, finishOnEnded, timeMs, incognito)
@@ -379,8 +379,8 @@ class SplashPresenter @Inject constructor(
         }
 
         // NOTE: doesn't work very well. E.g. there's problems with focus or conflicts with 'boot to' section option.
-        mIntentChain.add { intent ->
-            if (!mGeneralData.isSelectChannelSectionEnabled) {
+        intentChain.add { intent ->
+            if (!generalData.isSelectChannelSectionEnabled) {
                 return@add false
             }
 
@@ -398,7 +398,7 @@ class SplashPresenter @Inject constructor(
             }
 
             if (sectionId != -1) {
-                getViewManager().startDefaultView() // Nvidia Shield fix
+                viewManager.startDefaultView() // Nvidia Shield fix
                 BrowseEntryPoint.from(context).selectSection(sectionId)
 
                 return@add true
@@ -408,9 +408,11 @@ class SplashPresenter @Inject constructor(
         }
 
         // Should come last
-        mIntentChain.add { intent ->
-            val viewManager = getViewManager()
-            viewManager.startDefaultView()
+        intentChain.add { intent ->
+            val viewManager = viewManager
+            if (view?.isNavigationHost() != true) {
+                viewManager.startDefaultView()
+            }
 
             // For debug purpose when using ATV bridge.
             if (IntentExtractor.hasData(intent) && !IntentExtractor.isATVChannelUrl(intent) && !IntentExtractor.isRootUrl(intent)) {
@@ -423,43 +425,43 @@ class SplashPresenter @Inject constructor(
 
     fun applyNewIntent(intent: Intent?) {
         if (intent != null) {
-            val oldBridgeName = mBridgePackageName
-            mBridgePackageName = intent.getStringExtra("bridge_package_name")
-            if (!Helpers.equals(oldBridgeName, mBridgePackageName)) {
+            val oldBridgeName = bridgePackageNameValue
+            bridgePackageNameValue = intent.getStringExtra("bridge_package_name")
+            if (!Helpers.equals(oldBridgeName, bridgePackageNameValue)) {
                 updateBadgeIcon()
             }
         }
 
-        mIsLaunchIntent = !sIsIntentApplied
-        sIsIntentApplied = true
+        isLaunchIntent = !isIntentApplied
+        isIntentApplied = true
 
-        for (processor in mIntentChain) {
+        for (processor in intentChain) {
             if (processor.process(intent)) {
                 break
             }
         }
 
-        mIsLaunchIntent = false
+        isLaunchIntent = false
     }
 
     /**
      * Appends the video to the playback queue. Title and author are fetched in the background so the queue dialog can show them.
      */
     private fun addToPlaybackQueue(videoId: String, timeMs: Long) {
-        val video = Video.from(videoId)!!
+        val video = requireNotNull(Video.from(videoId))
         video.fromQueue = true
         video.isQueued = true
         video.pendingPosMs = timeMs
-        Playlist.instance().add(video)
+        Playlist.instance.add(video)
 
-        val context = context!!
+        val context = requireNotNull(context)
         val added = context.getString(R.string.added_to_playback_queue)
 
         Coroutines.execute(
-            YouTubeServiceManager.instance().getMediaItemService().getMetadataObserve(videoId),
+            YouTubeServiceManager.instance.mediaItemService.getMetadataObserve(videoId),
             { metadata ->
-                video.title = metadata!!.title
-                video.author = metadata!!.author
+                video.title = requireNotNull(metadata).title
+                video.author = requireNotNull(metadata).author
                 MessageHelpers.showMessage(context, String.format("%s: %s", video.title, added))
             },
             { _ -> MessageHelpers.showMessage(context, added) }
@@ -467,15 +469,15 @@ class SplashPresenter @Inject constructor(
     }
 
     private fun enablePlayerOnlyModeIfNeeded(intent: Intent?) {
-        val viewManager = getViewManager()
+        val viewManager = viewManager
 
         val isATVIntent = IntentExtractor.isATVIntent(intent)
         // An intent that waited for the player's window: as it came (see releasePlayerDisplayMode)
-        val isTopViewVisible = mWasTopViewVisible ?: viewManager.isTopViewVisible()
+        val isTopViewVisible = wasTopViewVisible ?: viewManager.isTopViewVisible()
         val isExternalIntent = !isATVIntent && !isTopViewVisible
 
         viewManager.enablePlayerOnlyMode(
-            (isATVIntent && mGeneralData.isReturnToLauncherEnabled) || isExternalIntent
+            (isATVIntent && generalData.isReturnToLauncherEnabled) || isExternalIntent
         )
     }
 
@@ -497,11 +499,11 @@ class SplashPresenter @Inject constructor(
          */
         private const val LAYOUT_TIMEOUT_MS = 1_500L
 
-        private var sRunOnce = false
+        private var runOnce = false
 
         /**
          * The process has had an intent: the next one didn't start it
          */
-        private var sIsIntentApplied = false
+        private var isIntentApplied = false
     }
 }

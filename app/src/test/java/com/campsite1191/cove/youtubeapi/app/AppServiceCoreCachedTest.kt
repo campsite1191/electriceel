@@ -29,15 +29,15 @@ class AppServiceCoreCachedTest {
 
     @Before
     fun setUp() {
-        MediaServiceData.instance().setAppInfo(null)
-        MediaServiceData.instance().setFailedAppInfo(null)
+        MediaServiceData.instance.updateAppInfo(null)
+        MediaServiceData.instance.updateFailedAppInfo(null)
     }
 
     @After
     fun tearDown() {
         FetchStages.close()
-        MediaServiceData.instance().setAppInfo(null)
-        MediaServiceData.instance().setFailedAppInfo(null)
+        MediaServiceData.instance.updateAppInfo(null)
+        MediaServiceData.instance.updateFailedAppInfo(null)
     }
 
     /**
@@ -203,8 +203,8 @@ class AppServiceCoreCachedTest {
         assertEquals(PLAYER_A, used.playerUrl)
         assertTrue(used.validate())
         assertEquals(listOf(PLAYER_A, PLAYER_B, PLAYER_A), core.loaded)
-        assertEquals(null, MediaServiceData.instance().getFailedAppInfo())
-        assertEquals(PLAYER_A, MediaServiceData.instance().getAppInfo()!!.playerUrl)
+        assertEquals(null, MediaServiceData.instance.failedAppInfo)
+        assertEquals(PLAYER_A, MediaServiceData.instance.appInfo!!.playerUrl)
         assertEquals(PLAYER_A, first.playerUrl)
 
         // Not downloaded again by each call after it
@@ -235,8 +235,8 @@ class AppServiceCoreCachedTest {
 
         assertEquals(PLAYER_B, core.getPlayerDataExtractor(AppClient.TV).playerUrl)
         assertEquals(listOf(PLAYER_A, PLAYER_B, PLAYER_A, PLAYER_B, PLAYER_A, PLAYER_B), core.loaded)
-        assertEquals(null, MediaServiceData.instance().getFailedAppInfo())
-        assertEquals(PLAYER_B, MediaServiceData.instance().getAppInfo()!!.playerUrl)
+        assertEquals(null, MediaServiceData.instance.failedAppInfo)
+        assertEquals(PLAYER_B, MediaServiceData.instance.appInfo!!.playerUrl)
         // In use: not loaded again
         assertEquals(PLAYER_B, core.getPlayerDataExtractor(AppClient.TV).playerUrl)
         assertEquals(listOf(PLAYER_A, PLAYER_B, PLAYER_A, PLAYER_B, PLAYER_A, PLAYER_B), core.loaded)
@@ -253,7 +253,7 @@ class AppServiceCoreCachedTest {
         core.invalid += PLAYER_B
         core.getPlayerDataExtractor(AppClient.TV)
 
-        assertEquals(PLAYER_B, MediaServiceData.instance().getFailedAppInfo()!!.playerUrl)
+        assertEquals(PLAYER_B, MediaServiceData.instance.failedAppInfo!!.playerUrl)
 
         core.ageMissingPlayer(MINUTES_11)
 
@@ -594,8 +594,8 @@ class AppServiceCoreCachedTest {
         override fun extractSig(sParams: List<String?>): List<String?>? = null
         override fun bulkSigExtract(nParams: List<String?>?, sParams: List<String?>?): Pair<List<String?>?, List<String?>?> = Pair(null, null)
         override fun createClientPlaybackNonce(): String? = NONCE
-        override fun getSignatureTimestamp(): String? = timestamp
-        override fun setSignatureTimestamp(timestamp: String) {}
+        override val signatureTimestampProp: String? get() = timestamp
+        override fun updateSignatureTimestamp(timestamp: String) {}
         override fun validate(): Boolean = isValid
         override fun isPlayerMissing(): Boolean = isMissing
         override fun warmUp() {
@@ -662,10 +662,10 @@ class AppServiceCoreCachedTest {
             val url = youTubePlayerUrl ?: return null
 
             return object : AppInfo() {
-                override fun getPlayerUrl(): String = url
-                override fun getClientUrl(): String = "https://www.youtube.com/s/_/kabuki/client.js"
-                override fun getVisitorData(): String = "visitor"
-                override fun getLivingRoomPoTokenId(): String = "living-room"
+                override val playerUrlProp: String get() = url
+                override val clientUrlProp: String get() = "https://www.youtube.com/s/_/kabuki/client.js"
+                override val visitorDataProp: String get() = "visitor"
+                override val livingRoomPoTokenIdProp: String get() = "living-room"
             }
         }
 
@@ -692,7 +692,7 @@ class AppServiceCoreCachedTest {
 
         public override fun isPlayerPreprocessed(playerUrl: String): Boolean = playerUrl in preprocessed
 
-        public override fun getLastTclPlayerUrl(): String? = lastWorkingTclPlayerUrl
+        public override val lastTclPlayerUrl: String? get() = lastWorkingTclPlayerUrl
 
         public override fun runInBackground(task: Runnable) {
             background += task
@@ -714,7 +714,7 @@ class AppServiceCoreCachedTest {
          * The TV player whose source couldn't be got was found so that long ago (see AppServiceCoreCached#firstValidExtractor)
          */
         fun ageMissingPlayer(ageMs: Long) {
-            val holder = AppServiceCoreCached::class.java.getDeclaredField("mTclMissing").apply { isAccessible = true }.get(this)
+            val holder = AppServiceCoreCached::class.java.getDeclaredField("tclMissing").apply { isAccessible = true }.get(this)
             val sinceMs = holder.javaClass.getDeclaredField("sinceMs").apply { isAccessible = true }
 
             sinceMs.setLong(holder, sinceMs.getLong(holder) - ageMs)
@@ -724,7 +724,7 @@ class AppServiceCoreCachedTest {
          * Got that long ago
          */
         fun ageAppInfo(ageMs: Long) {
-            val field = AppServiceCoreCached::class.java.getDeclaredField("mAppInfoUpdateTimeMs")
+            val field = AppServiceCoreCached::class.java.getDeclaredField("appInfoUpdateTimeMs")
             field.isAccessible = true
             field.setLong(this, System.currentTimeMillis() - ageMs)
         }
@@ -744,7 +744,7 @@ class AppServiceCoreCachedTest {
         val constructor = AppService::class.java.getDeclaredConstructor()
         constructor.isAccessible = true
         val service = constructor.newInstance()
-        val field = AppService::class.java.getDeclaredField("mAppServiceCore")
+        val field = AppService::class.java.getDeclaredField("appServiceCore")
         field.isAccessible = true
         field.set(service, core)
 

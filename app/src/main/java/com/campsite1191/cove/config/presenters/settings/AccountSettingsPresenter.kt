@@ -32,7 +32,7 @@ class AccountSettingsPresenter @Inject constructor(
     private val mediaServiceManager: MediaServiceManager,
     private val appDialogPresenter: AppDialogPresenter,
     private val accountsData: AccountsData,
-    private val signInService: SignInService,
+    override val signInService: SignInService,
     private val appPrefs: AppPrefs
 ) : BasePresenter<Void>(context) {
 
@@ -42,7 +42,7 @@ class AccountSettingsPresenter @Inject constructor(
 
     private fun fetchImagesAndShowDialog(accounts: List<Account>?) {
         IconFetcher.fetchDrawables(
-            context!!,
+            requireNotNull(context),
             accounts?.map { account -> account.avatarImageUrl },
             { icons -> createAndShowDialog(accounts, icons) }
         )
@@ -60,14 +60,14 @@ class AccountSettingsPresenter @Inject constructor(
         appendSelectAccountOnBoot(settingsPresenter)
         appendHideNoneAccount(settingsPresenter)
 
-        val account: Account? = signInService.getSelectedAccount()
+        val account: Account? = signInService.selectedAccountValue
         val accountIndex = if (accounts != null) accounts.indexOf(account) else -1
-        val accountIcon: CharSequence? = if (accountIndex != -1) Utils.icon(icons!![accountIndex]) else null
+        val accountIcon: CharSequence? = if (accountIndex != -1) Utils.icon(requireNotNull(icons)[accountIndex]) else null
         settingsPresenter.showDialog(
             if (account != null) {
                 TextUtils.concat(accountIcon, " ", account.name)
             } else {
-                context!!.getString(R.string.settings_accounts)
+                requireNotNull(context).getString(R.string.settings_accounts)
             },
             null
         )
@@ -88,27 +88,27 @@ class AccountSettingsPresenter @Inject constructor(
 
         optionItems.add(
             UiOptionItem.from(
-                context!!.getString(R.string.dialog_account_none),
+                requireNotNull(context).getString(R.string.dialog_account_none),
                 {
-                    AccountSelectionEntryPoint.from(context!!).selectAccount(null)
+                    AccountSelectionEntryPoint.from(requireNotNull(context)).selectAccount(null)
                     settingsPresenter.closeDialog()
                 },
                 !isAccountSelected
             )
         )
 
-        var accountName: CharSequence = " (" + context!!.getString(R.string.dialog_account_none) + ")"
+        var accountName: CharSequence = " (" + requireNotNull(context).getString(R.string.dialog_account_none) + ")"
 
         var index = -1
 
         for (account in accounts) {
             index++
-            val icon: CharSequence = Utils.icon(icons!![index])
+            val icon: CharSequence = Utils.icon(requireNotNull(icons)[index])
             optionItems.add(
                 UiOptionItem.from(
                     TextUtils.concat(icon, " ", getFullName(account)),
                     {
-                        AccountSelectionEntryPoint.from(context!!).selectAccount(account)
+                        AccountSelectionEntryPoint.from(requireNotNull(context)).selectAccount(account)
                         settingsPresenter.closeDialog()
                     },
                     account.isSelected
@@ -120,7 +120,7 @@ class AccountSettingsPresenter @Inject constructor(
             }
         }
 
-        val categoryTitle = context!!.getString(R.string.dialog_account_list)
+        val categoryTitle = requireNotNull(context).getString(R.string.dialog_account_list)
         settingsPresenter.appendRadioCategory(categoryTitle, optionItems)
     }
 
@@ -135,14 +135,14 @@ class AccountSettingsPresenter @Inject constructor(
 
         for (account in accounts) {
             index++
-            val icon: CharSequence = Utils.icon(icons!![index])
+            val icon: CharSequence = Utils.icon(requireNotNull(icons)[index])
             optionItems.add(
                 UiOptionItem.from(
                     TextUtils.concat(icon, " ", getFullName(account))
                 ) {
                     AppDialogUtil.showConfirmationDialog(
-                        context!!,
-                        context!!.getString(R.string.dialog_remove_account),
+                        requireNotNull(context),
+                        requireNotNull(context).getString(R.string.dialog_remove_account),
                         {
                             removeAccount(account)
                             settingsPresenter.closeDialog()
@@ -153,19 +153,19 @@ class AccountSettingsPresenter @Inject constructor(
             )
         }
 
-        settingsPresenter.appendStringsCategory(context!!.getString(R.string.dialog_remove_account), optionItems)
+        settingsPresenter.appendStringsCategory(requireNotNull(context).getString(R.string.dialog_remove_account), optionItems)
     }
 
     private fun appendSignInButton(settingsPresenter: AppDialogPresenter) {
         settingsPresenter.appendSingleButton(
-            UiOptionItem.from(context!!.getString(R.string.dialog_add_account)) { YTSignInEntryPoint.from(context).start() }
+            UiOptionItem.from(requireNotNull(context).getString(R.string.dialog_add_account)) { YTSignInEntryPoint.from(context).start() }
         )
     }
 
     private fun appendSelectAccountOnBoot(settingsPresenter: AppDialogPresenter) {
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
-                context!!.getString(R.string.select_account_on_boot),
+                requireNotNull(context).getString(R.string.select_account_on_boot),
                 { optionItem -> accountsData.selectAccountOnBoot(optionItem.isSelected()) },
                 accountsData.isSelectAccountOnBootEnabled()
             )
@@ -178,7 +178,7 @@ class AccountSettingsPresenter @Inject constructor(
     private fun appendHideNoneAccount(settingsPresenter: AppDialogPresenter) {
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
-                context!!.getString(R.string.hide_none_account, context!!.getString(R.string.dialog_account_none)),
+                requireNotNull(context).getString(R.string.hide_none_account, requireNotNull(context).getString(R.string.dialog_account_none)),
                 { optionItem -> accountsData.applyNoneAccountHidden(optionItem.isSelected()) },
                 accountsData.isNoneAccountHidden()
             )
@@ -188,7 +188,7 @@ class AccountSettingsPresenter @Inject constructor(
     private fun appendProtectAccountWithPassword(settingsPresenter: AppDialogPresenter) {
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
-                context!!.getString(R.string.protect_account_with_password),
+                requireNotNull(context).getString(R.string.protect_account_with_password),
                 { optionItem ->
                     if (optionItem.isSelected()) {
                         showAddPasswordDialog(settingsPresenter)
@@ -220,14 +220,14 @@ class AccountSettingsPresenter @Inject constructor(
                 continue
             }
 
-            val icon: CharSequence = Utils.icon(icons!![index])
+            val icon: CharSequence = Utils.icon(requireNotNull(icons)[index])
             optionItems.add(
                 UiOptionItem.from(
                     TextUtils.concat(icon, " ", getFullName(account))
                 ) {
                     AppDialogUtil.showConfirmationDialog(
-                        context!!,
-                        context!!.getString(R.string.copy_settings_from_account_confirm, getSimpleName(account)),
+                        requireNotNull(context),
+                        requireNotNull(context).getString(R.string.copy_settings_from_account_confirm, getSimpleName(account)),
                         {
                             appPrefs.copyProfileData(account)
                             BrowseEntryPoint.from(context).updateSections()
@@ -243,7 +243,7 @@ class AccountSettingsPresenter @Inject constructor(
             return
         }
 
-        settingsPresenter.appendStringsCategory(context!!.getString(R.string.copy_settings_from_account), optionItems)
+        settingsPresenter.appendStringsCategory(requireNotNull(context).getString(R.string.copy_settings_from_account), optionItems)
     }
 
     private fun getFullName(account: Account): String? = if (account.email != null) {
@@ -262,8 +262,8 @@ class AccountSettingsPresenter @Inject constructor(
     private fun showAddPasswordDialog(settingsPresenter: AppDialogPresenter) {
         settingsPresenter.closeDialog()
         PasswordDialog.showNew(
-            context!!,
-            context!!.getString(R.string.enter_account_password)
+            requireNotNull(context),
+            requireNotNull(context).getString(R.string.enter_account_password)
         ) { newValue ->
             accountsData.storeAccountPassword(newValue)
             BrowseEntryPoint.from(context).updateSections()
@@ -281,8 +281,8 @@ class AccountSettingsPresenter @Inject constructor(
 
         settingsPresenter.closeDialog()
         PasswordDialog.showCheck(
-            context!!,
-            context!!.getString(R.string.enter_account_password),
+            requireNotNull(context),
+            requireNotNull(context).getString(R.string.enter_account_password),
             password
         ) { newValue ->
             if (Utils.passwordMatch(password, newValue)) {
@@ -304,8 +304,8 @@ class AccountSettingsPresenter @Inject constructor(
         }
 
         PasswordDialog.showCheck(
-            context!!,
-            context!!.getString(R.string.enter_account_password),
+            requireNotNull(context),
+            requireNotNull(context).getString(R.string.enter_account_password),
             password
         ) { newValue ->
             if (Utils.passwordMatch(password, newValue)) {

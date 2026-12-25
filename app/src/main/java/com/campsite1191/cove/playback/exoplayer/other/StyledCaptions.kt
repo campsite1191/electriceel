@@ -8,7 +8,6 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
 import android.text.style.UnderlineSpan
-import androidx.core.view.isNotEmpty
 import androidx.media3.common.text.Cue
 import androidx.media3.extractor.text.Subtitle
 
@@ -20,7 +19,7 @@ import androidx.media3.extractor.text.Subtitle
  * position and size, while its own player shows them in the middle: all at the bottom stay where the subtitle position setting
  * puts them.
  */
-object StyledCaptions {
+internal object StyledCaptions {
     private val LINE_BREAK = Regex("\\s*\n\\s*")
 
     // The decoded file of the text track shown, or the last one: written on the decoder's thread (see SentenceSubtitles)

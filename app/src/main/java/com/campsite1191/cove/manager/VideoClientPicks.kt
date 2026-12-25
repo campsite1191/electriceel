@@ -33,7 +33,7 @@ class VideoClientPicks private constructor() {
         private const val SEPARATOR = '|'
 
         @VisibleForTesting
-        var sClock: Clock = Clock { System.currentTimeMillis() }
+        var clock: Clock = Clock { System.currentTimeMillis() }
 
         /**
          * @param client e.g. TV_SAMSUNG, one of the order's (see MediaServiceData#getClientOrder)
@@ -46,7 +46,7 @@ class VideoClientPicks private constructor() {
 
             val prefs = getPrefs(context)
             prefs.edit {
-                putString(videoId, client + SEPARATOR + sClock.now())
+                putString(videoId, client + SEPARATOR + clock.now())
                 val all = prefs.all
 
                 // The oldest one out (the one being put isn't counted twice)
@@ -100,7 +100,7 @@ class VideoClientPicks private constructor() {
 
             val separator = value.lastIndexOf(SEPARATOR)
 
-            if (separator <= 0 || sClock.now() - parseTime(value) > KEEP_MS) {
+            if (separator <= 0 || clock.now() - parseTime(value) > KEEP_MS) {
                 prefs.edit { remove(videoId) }
                 return null
             }
@@ -128,7 +128,7 @@ class VideoClientPicks private constructor() {
         @Synchronized
         fun resetForTesting(context: Context, clock: Clock?) {
             getPrefs(context).edit(commit = true) { clear() }
-            sClock = clock ?: Clock { System.currentTimeMillis() }
+            this.clock = clock ?: Clock { System.currentTimeMillis() }
         }
     }
 }

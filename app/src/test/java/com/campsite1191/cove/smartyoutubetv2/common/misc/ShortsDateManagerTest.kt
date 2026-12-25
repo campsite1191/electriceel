@@ -46,28 +46,28 @@ import org.robolectric.shadows.ShadowLooper
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
 class ShortsDateManagerTest {
-    private val mContext: Context = RuntimeEnvironment.getApplication()
+    private val context: Context = RuntimeEnvironment.getApplication()
     private val mLookups = ArrayList<List<String>>()
     private val mDates = HashMap<String, Long>()
-    private lateinit var mMainUIData: MainUIData
+    private lateinit var mainUIData: MainUIData
     private lateinit var mOldVideosData: OldVideosData
     private lateinit var mManager: ShortsDateManager
 
     @Before
     fun setUp() {
-        GlobalPreferencesEntryPoint.from(mContext)
-        mMainUIData = MainUIDataEntryPoint.from(mContext)
-        mMainUIData.isShortsDateEnabled = true
-        mOldVideosData = OldVideosDataEntryPoint.from(mContext)
+        GlobalPreferencesEntryPoint.from(context)
+        mainUIData = MainUIDataEntryPoint.from(context)
+        mainUIData.isShortsDateEnabled = true
+        mOldVideosData = OldVideosDataEntryPoint.from(context)
         mOldVideosData.applyEnabled(false)
-        mManager = ShortsDateManagerEntryPoint.from(mContext)
+        mManager = ShortsDateManagerEntryPoint.from(context)
         mManager.resetForTesting { videoIds -> lookup(videoIds!!) }
         deleteDatesFile()
     }
 
     @After
     fun tearDown() {
-        mMainUIData.isShortsDateEnabled = false
+        mainUIData.isShortsDateEnabled = false
         mOldVideosData.applyEnabled(false)
         deleteDatesFile()
         Utils.mainHandler.removeCallbacksAndMessages(null)
@@ -143,13 +143,13 @@ class ShortsDateManagerTest {
 
         TestFlows.subscribe(
             HiddenVideoResolver(
-                mContext,
-                StreamedManagerEntryPoint.from(mContext),
+                context,
+                StreamedManagerEntryPoint.from(context),
                 mManager,
-                MembershipManager(mContext, dagger.Lazy { MembersDataEntryPoint.from(mContext) }),
-                CollaborationManagerEntryPoint.from(mContext),
-                dagger.Lazy { MembersDataEntryPoint.from(mContext) },
-                { ChannelGroupFilterDataEntryPoint.from(mContext) }
+                MembershipManager(context, dagger.Lazy { MembersDataEntryPoint.from(context) }),
+                CollaborationManagerEntryPoint.from(context),
+                dagger.Lazy { MembersDataEntryPoint.from(context) },
+                { ChannelGroupFilterDataEntryPoint.from(context) }
             ).resolveGroup(TestFlows.just(createRow(createShort("short"))), createSection(MediaGroup.TYPE_SUBSCRIPTIONS)),
             { shown.add(it) }
         )
@@ -199,7 +199,7 @@ class ShortsDateManagerTest {
         resolve(createRow(createShort("short")))
         mLookups.clear()
 
-        mMainUIData.isShortsDateEnabled = false
+        mainUIData.isShortsDateEnabled = false
         val row = createRow(createShort("short"), createShort("other"))
         resolve(row)
 
@@ -258,7 +258,7 @@ class ShortsDateManagerTest {
         assertEquals("new", group.get(0)!!.videoId)
 
         // Without the date nothing tells its age
-        mMainUIData.isShortsDateEnabled = false
+        mainUIData.isShortsDateEnabled = false
 
         assertEquals(2, VideoGroup.from(row, createSection(MediaGroup.TYPE_HOME)).size)
     }
@@ -284,7 +284,7 @@ class ShortsDateManagerTest {
 
     @Test
     fun brokenLinesOnDiskAreSkipped() {
-        FileHelpers.stringToFile("old\t${daysAgo(3)}\nbroken\n\t123\nempty\t\nnodate\t0\n", mManager.getDatesFileForTesting())
+        FileHelpers.stringToFile("old\t${daysAgo(3)}\nbroken\n\t123\nempty\t\nnodate\t0\n", mManager.datesFileForTesting)
 
         mManager.restoreDatesForTesting()
         ShadowLooper.shadowMainLooper().idle()
@@ -314,7 +314,7 @@ class ShortsDateManagerTest {
 
     private fun getDateText(ageMs: Long): String {
         val now = System.currentTimeMillis()
-        return ShortsDateManager.getDateText(mContext, now - ageMs, now)
+        return ShortsDateManager.getDateText(context, now - ageMs, now)
     }
 
     private fun daysAgo(days: Int): Long {
@@ -326,21 +326,21 @@ class ShortsDateManagerTest {
      * Nothing else holds the cards (see HiddenVideoResolver)
      */
     private fun disableOtherLookups() {
-        CollaborationsDataEntryPoint.from(mContext).applyMode(SectionFilterData.MODE_SHOW)
-        WatchLaterDataEntryPoint.from(mContext).applyMode(SectionFilterData.MODE_SHOW)
-        val aiSListData = AiSListFilterDataEntryPoint.from(mContext)
+        CollaborationsDataEntryPoint.from(context).applyMode(SectionFilterData.MODE_SHOW)
+        WatchLaterDataEntryPoint.from(context).applyMode(SectionFilterData.MODE_SHOW)
+        val aiSListData = AiSListFilterDataEntryPoint.from(context)
 
         for (list in intArrayOf(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST)) {
             aiSListData.setEverythingEnabled(list, false)
 
             for (section in 0 until AiSListFilterData.SECTION_COUNT) {
-                aiSListData.setHideEnabled(list, section, false)
+                aiSListData.setSectionEnabled(list, section, false)
             }
         }
     }
 
     private fun deleteDatesFile() {
-        val file: File = mManager.getDatesFileForTesting()
+        val file: File = mManager.datesFileForTesting
 
         if (file.exists()) {
             file.delete()
@@ -408,12 +408,12 @@ class ShortsDateManagerTest {
         } as MediaItem
     }
 
-    private class TestMediaGroup(private val mItems: List<MediaItem?>) : MediaGroup {
+    private class TestMediaGroup(private val items: List<MediaItem?>) : MediaGroup {
         override val type: Int
             get() = MediaGroup.TYPE_HOME
 
         override val mediaItems: List<MediaItem?>
-            get() = mItems
+            get() = items
 
         override val title: String?
             get() = "Shorts"
@@ -433,7 +433,7 @@ class ShortsDateManagerTest {
         override val channelUrl: String?
             get() = null
 
-        override fun isEmpty(): Boolean = mItems.isEmpty()
+        override fun isEmpty(): Boolean = items.isEmpty()
 
         override val topic: Int
             get() = MediaGroup.TOPIC_NONE

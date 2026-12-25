@@ -39,7 +39,7 @@ class RingFrame(
         clipToOutline = true
     }
 
-    fun setExtraFocusListener(listener: OnFocusChangeListener?) {
+    fun updateExtraFocusListener(listener: OnFocusChangeListener?) {
         extraFocusListener = listener
     }
 

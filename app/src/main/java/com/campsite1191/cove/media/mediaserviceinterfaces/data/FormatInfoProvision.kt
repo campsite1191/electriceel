@@ -7,7 +7,7 @@ interface FormatInfoProvision {
     val visitorMonitoringData: String?
     val ofParam: String?
     val clickTrackingParams: String?
-    fun setClickTrackingParams(clickTrackingParams: String?)
+    fun updateClickTrackingParams(clickTrackingParams: String?)
     val isCacheActual: Boolean
     fun sync(formatInfo: MediaItemFormatInfo?)
 }

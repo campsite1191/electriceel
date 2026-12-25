@@ -11,6 +11,7 @@ import androidx.media3.extractor.PositionHolder
 import androidx.media3.extractor.SeekMap
 import androidx.media3.extractor.TrackOutput
 import java.io.IOException
+import kotlin.properties.Delegates
 
 /**
  * Extracts data from the RawCC container format. (Media3 dropped ExoPlayer 2's RawCcExtractor;
@@ -19,7 +20,7 @@ import java.io.IOException
 class RawCcExtractor(private val format: Format) : Extractor {
     private val dataScratch = ParsableByteArray(SCRATCH_SIZE)
 
-    private lateinit var trackOutput: TrackOutput
+    private var trackOutput: TrackOutput by Delegates.notNull()
 
     private var parserState = STATE_READING_HEADER
     private var version = 0

@@ -32,20 +32,20 @@ class ChannelGroupFilterDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
     }
 
     @Test
     fun nothingIsHiddenByDefault() {
-        val data = getData()
+        val data = dataProp
 
         for (area in SUPPORTED_AREAS) {
             assertFalse(data.isHidden(area))
@@ -54,7 +54,7 @@ class ChannelGroupFilterDataTest {
 
     @Test
     fun areasAreSetOneByOne() {
-        val data = getData()
+        val data = dataProp
 
         data.setHidden(MediaGroup.TYPE_HOME, true)
         data.setHidden(SUBSCRIPTIONS_ROW, true)
@@ -69,7 +69,7 @@ class ChannelGroupFilterDataTest {
 
     @Test
     fun everyAreaIsSupported() {
-        val data = getData()
+        val data = dataProp
 
         for (area in SUPPORTED_AREAS) {
             data.setHidden(area, true)
@@ -83,7 +83,7 @@ class ChannelGroupFilterDataTest {
      */
     @Test
     fun otherSectionsAreNotAreas() {
-        val data = getData()
+        val data = dataProp
         val sections = intArrayOf(
             MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_WATCH_LATER, MediaGroup.TYPE_USER_PLAYLISTS, MediaGroup.TYPE_MY_VIDEOS,
             MediaGroup.TYPE_CHANNEL, MediaGroup.TYPE_SEARCH, MediaGroup.TYPE_CHANNEL_UPLOADS, "Pinned group".hashCode(), -1, 31
@@ -98,15 +98,15 @@ class ChannelGroupFilterDataTest {
 
     @Test
     fun valuesSurviveRestart() {
-        val data = getData()
+        val data = dataProp
 
         data.setHidden(MediaGroup.TYPE_HOME, true)
         data.setHidden(SUBSCRIPTIONS_ROW, true)
         data.persistNow()
         ShadowLooper.shadowMainLooper().idle()
-        getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
+        prefsValue.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertTrue(restored.isHidden(MediaGroup.TYPE_HOME))
         assertTrue(restored.isHidden(SUBSCRIPTIONS_ROW))
@@ -118,7 +118,7 @@ class ChannelGroupFilterDataTest {
      */
     @Test
     fun subscribedChannelsHaveTheAreasOfTheGroupsButTheSubscriptions() {
-        val data = getData()
+        val data = dataProp
 
         for (area in SUPPORTED_AREAS) {
             data.setSubscribedHidden(area, true)
@@ -136,7 +136,7 @@ class ChannelGroupFilterDataTest {
      */
     @Test
     fun subscribedAreasAreApartFromTheGroupsAndSurviveRestart() {
-        val data = getData()
+        val data = dataProp
 
         assertFalse(data.isSubscribedHidden(MediaGroup.TYPE_HOME))
 
@@ -150,9 +150,9 @@ class ChannelGroupFilterDataTest {
 
         data.persistNow()
         ShadowLooper.shadowMainLooper().idle()
-        getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
+        prefsValue.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertTrue(restored.isSubscribedHidden(MediaGroup.TYPE_HOME))
         assertFalse(restored.isSubscribedHidden(MediaGroup.TYPE_GAMING))
@@ -163,7 +163,7 @@ class ChannelGroupFilterDataTest {
 
     @Test
     fun watchedVideosAreShownByDefault() {
-        assertFalse(getData().isWatchedHidden())
+        assertFalse(dataProp.isWatchedHidden())
     }
 
     /**
@@ -171,14 +171,14 @@ class ChannelGroupFilterDataTest {
      */
     @Test
     fun hidingWatchedVideosSurvivesRestartAndHidesNoArea() {
-        val data = getData()
+        val data = dataProp
 
         data.applyWatchedHidden(true)
         data.persistNow()
         ShadowLooper.shadowMainLooper().idle()
-        getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
+        prefsValue.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertTrue(restored.isWatchedHidden())
 
@@ -194,8 +194,8 @@ class ChannelGroupFilterDataTest {
 
     @Test
     fun eachAccountHasItsOwnValues() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
 
         prefs.onAccountChanged(TestAccounts.FIRST)
         data.setHidden(MediaGroup.TYPE_HOME, true)
@@ -221,10 +221,10 @@ class ChannelGroupFilterDataTest {
     }
 
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), ChannelGroupFilterData::class.java.simpleName)
+        TestAccounts.clearSaved(prefsValue, ChannelGroupFilterData::class.java.simpleName)
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): ChannelGroupFilterData = ChannelGroupFilterDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: ChannelGroupFilterData get() = ChannelGroupFilterDataEntryPoint.from(RuntimeEnvironment.getApplication())
 }

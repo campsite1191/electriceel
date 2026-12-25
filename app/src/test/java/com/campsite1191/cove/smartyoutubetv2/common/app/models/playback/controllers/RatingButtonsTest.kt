@@ -77,9 +77,9 @@ class RatingButtonsTest {
         } as PlaybackView
 
         init {
-            setAltContext(RuntimeEnvironment.getApplication())
+            updateAltContext(RuntimeEnvironment.getApplication())
         }
 
-        override fun getPlayer(): PlaybackView = player
+        override val playerProp: PlaybackView get() = player
     }
 }

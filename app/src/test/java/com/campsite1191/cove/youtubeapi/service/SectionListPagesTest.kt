@@ -17,7 +17,7 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class SectionListPagesTest {
-    private val mService = YouTubeContentService.instance() as YouTubeContentService
+    private val mService = YouTubeContentService.instance as YouTubeContentService
 
     /**
      * The keys of the pages asked for, in order

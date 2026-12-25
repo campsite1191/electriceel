@@ -14,43 +14,43 @@ class UserCode {
     /**
      * Example: AH-1Ng1K8lBZcrMezwnEzpZ23VwfE8Hn7HEuNL-GbQIMYrSZhBF1j3KZ-h47-bqBB4rC6-W9xG2WHM67ZGttecz_ALOZ-JoxDQ
      */
-    private var mDeviceCode: String? = null
+    private var deviceCode: String? = null
 
     /**
      * Code to enter into the browser page at mVerificationUrl<br/>
      * Example: XWY-QRL-MNH
      */
-    private var mUserCode: String? = null
+    private var rawUserCode: String? = null
 
-    private var mExpiresIn: Int = 0
+    private var expiresIn: Int = 0
 
     /**
      * In seconds to poll the server
      */
-    private var mInterval: Int = 0
+    private var pollIntervalSeconds: Int = 0
 
-    private var mVerificationUrl: String? = null
+    private var verificationUrl: String? = null
 
-    private var mUserCodePretty: String? = null
+    private var userCodePretty: String? = null
 
-    fun getDeviceCode(): String? = mDeviceCode
+    val deviceCodeValue: String? get() = deviceCode
 
-    fun getUserCode(): String? {
-        val userCode = mUserCode ?: return null
+    val userCodeValue: String? get() {
+        val userCode = rawUserCode ?: return null
 
         // Make code more readable by removing unused characters
-        if (mUserCodePretty == null) {
-            mUserCodePretty = userCode.replace("-", " ")
+        if (userCodePretty == null) {
+            userCodePretty = userCode.replace("-", " ")
         }
 
-        return mUserCodePretty
+        return userCodePretty
     }
 
-    fun getVerificationUrl(): String? = mVerificationUrl
+    val verificationUrlValue: String? get() = verificationUrl
 
-    fun getInterval(): Int = mInterval
+    val intervalValue: Int get() = pollIntervalSeconds
 
-    fun getExpiresIn(): Int = mExpiresIn
+    val expiresInValue: Int get() = expiresIn
 
     @Serializable
     internal data class JsonWire(
@@ -71,14 +71,14 @@ class UserCode {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.device_code }.firstOrNull()
-        value0?.let { mDeviceCode = it }
+        value0?.let { deviceCode = it }
         val value1 = listOf(wire).mapNotNull { it?.user_code }.firstOrNull()
-        value1?.let { mUserCode = it }
+        value1?.let { rawUserCode = it }
         val value2 = listOf(wire).mapNotNull { it?.expires_in }.firstOrNull()
-        value2?.let { mExpiresIn = it }
+        value2?.let { expiresIn = it }
         val value3 = listOf(wire).mapNotNull { it?.interval }.firstOrNull()
-        value3?.let { mInterval = it }
+        value3?.let { pollIntervalSeconds = it }
         val value4 = listOf(wire).mapNotNull { it?.verification_url }.firstOrNull()
-        value4?.let { mVerificationUrl = it }
+        value4?.let { verificationUrl = it }
     }
 }

@@ -18,14 +18,14 @@ internal class SabrTimeline(
     private val manifest: SabrManifest,
     private val windowTag: Any?
 ) : Timeline() {
-    override fun getPeriodCount(): Int = manifest.getPeriodCount()
+    override fun getPeriodCount(): Int = manifest.periodCount
 
     override fun getPeriod(
         periodIndex: Int,
         period: Timeline.Period,
         setIdentifiers: Boolean
     ): Timeline.Period {
-        Assertions.checkIndex(periodIndex, 0, getPeriodCount())
+        Assertions.checkIndex(periodIndex, 0, periodCount)
         val id: Any? = if (setIdentifiers) manifest.getPeriod(periodIndex).id else null
         val uid: Any? = if (setIdentifiers) firstPeriodId + periodIndex else null
         return period.set(
@@ -69,7 +69,7 @@ internal class SabrTimeline(
             /* firstPeriodIndex= */
             0,
             /* lastPeriodIndex= */
-            getPeriodCount() - 1,
+            periodCount - 1,
             offsetInFirstPeriodUs
         )
     }
@@ -80,7 +80,7 @@ internal class SabrTimeline(
         }
         val periodId = uid
         val periodIndex = periodId - firstPeriodId
-        return if (periodIndex < 0 || periodIndex >= getPeriodCount()) C.INDEX_UNSET else periodIndex
+        return if (periodIndex < 0 || periodIndex >= periodCount) C.INDEX_UNSET else periodIndex
     }
 
     private fun getAdjustedWindowDefaultStartPositionUs(defaultPositionProjectionUs: Long): Long {
@@ -99,7 +99,7 @@ internal class SabrTimeline(
         var periodIndex = 0
         var defaultStartPositionInPeriodUs = offsetInFirstPeriodUs + windowDefaultStartPositionUs
         var periodDurationUs = manifest.getPeriodDurationUs(periodIndex)
-        while (periodIndex < manifest.getPeriodCount() - 1 &&
+        while (periodIndex < manifest.periodCount - 1 &&
             defaultStartPositionInPeriodUs >= periodDurationUs
         ) {
             defaultStartPositionInPeriodUs -= periodDurationUs
@@ -121,7 +121,7 @@ internal class SabrTimeline(
     }
 
     override fun getUidOfPeriod(periodIndex: Int): Any {
-        Assertions.checkIndex(periodIndex, 0, getPeriodCount())
+        Assertions.checkIndex(periodIndex, 0, periodCount)
         return firstPeriodId + periodIndex
     }
 }
@@ -157,7 +157,7 @@ internal class PeriodSeekInfo private constructor(
                 }
 
                 // NOTE: In SABR the index always null because segments fetched dynamically
-                val index = adaptationSet.representations[0].getIndex()
+                val index = adaptationSet.representations[0].indexProp
                 if (index == null) {
                     return PeriodSeekInfo(true, 0, durationUs)
                 }
@@ -168,7 +168,7 @@ internal class PeriodSeekInfo private constructor(
                     availableStartTimeUs = 0
                     availableEndTimeUs = 0
                 } else if (!seenEmptyIndex) {
-                    val firstSegmentNum = index.getFirstSegmentNum()
+                    val firstSegmentNum = index.firstSegmentNumValue
                     val adaptationSetAvailableStartTimeUs = index.getTimeUs(firstSegmentNum)
                     availableStartTimeUs = Math.max(availableStartTimeUs, adaptationSetAvailableStartTimeUs)
                     if (segmentCount != SabrSegmentIndex.INDEX_UNBOUNDED) {

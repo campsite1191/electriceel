@@ -30,7 +30,7 @@ class AppPrefsHiddenStreamsTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
         // As at the start: they read the account's settings again when it changes
         HideContentDataEntryPoint.from(RuntimeEnvironment.getApplication())
@@ -40,7 +40,7 @@ class AppPrefsHiddenStreamsTest {
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
     }
 
@@ -48,7 +48,7 @@ class AppPrefsHiddenStreamsTest {
     fun checkedOptionHidesStreamsInSubscriptionsOnly() {
         saveHiddenContent(TestAccounts.FIRST.name!!, HIDDEN)
 
-        getPrefs().onAccountChanged(TestAccounts.FIRST)
+        prefsValue.onAccountChanged(TestAccounts.FIRST)
 
         val streamed = getStreamed()
         assertEquals(SectionFilterData.MODE_HIDE, streamed.mode)
@@ -64,9 +64,9 @@ class AppPrefsHiddenStreamsTest {
     @Test
     fun pickedModeStaysAsItWasSet() {
         saveHiddenContent(TestAccounts.FIRST.name!!, HIDDEN)
-        getPrefs().setData(TestAccounts.FIRST.name + "_" + STREAMED_KEY, Helpers.mergeData(SectionFilterData.MODE_MARK))
+        prefsValue.setData(TestAccounts.FIRST.name + "_" + STREAMED_KEY, Helpers.mergeData(SectionFilterData.MODE_MARK))
 
-        getPrefs().onAccountChanged(TestAccounts.FIRST)
+        prefsValue.onAccountChanged(TestAccounts.FIRST)
 
         val streamed = getStreamed()
         assertEquals(SectionFilterData.MODE_MARK, streamed.mode)
@@ -79,16 +79,16 @@ class AppPrefsHiddenStreamsTest {
     fun eachAccountWhenItsSelected() {
         saveHiddenContent(TestAccounts.FIRST.name!!, HIDDEN)
 
-        getPrefs().onAccountChanged(TestAccounts.SECOND)
+        prefsValue.onAccountChanged(TestAccounts.SECOND)
 
         assertEquals(SectionFilterData.MODE_MARK, getStreamed().mode)
         assertEquals(HIDDEN, getSavedHiddenContent(TestAccounts.FIRST.name!!))
 
-        getPrefs().onAccountChanged(TestAccounts.FIRST)
+        prefsValue.onAccountChanged(TestAccounts.FIRST)
 
         assertEquals(SectionFilterData.MODE_HIDE, getStreamed().mode)
 
-        getPrefs().onAccountChanged(TestAccounts.SECOND)
+        prefsValue.onAccountChanged(TestAccounts.SECOND)
 
         assertEquals(SectionFilterData.MODE_MARK, getStreamed().mode)
     }
@@ -98,11 +98,11 @@ class AppPrefsHiddenStreamsTest {
      */
     @Test
     fun syncedOptionMovesToo() {
-        getPrefs().onAccountChanged(TestAccounts.FIRST)
+        prefsValue.onAccountChanged(TestAccounts.FIRST)
         assertEquals(SectionFilterData.MODE_MARK, getStreamed().mode)
 
         saveHiddenContent(TestAccounts.FIRST.name!!, HIDDEN)
-        getPrefs().onProfileDataSynced(setOf(HideContentData.HIDE_CONTENT_DATA))
+        prefsValue.onProfileDataSynced(setOf(HideContentData.HIDE_CONTENT_DATA))
 
         assertTrue(getStreamed().isHidingEnabled(MediaGroup.TYPE_SUBSCRIPTIONS))
         assertFalse(getStreamed().isEnabled(MediaGroup.TYPE_HOME))
@@ -113,9 +113,9 @@ class AppPrefsHiddenStreamsTest {
     @Test
     fun copiedOptionMovesToo() {
         saveHiddenContent(TestAccounts.FIRST.name!!, HIDDEN)
-        getPrefs().onAccountChanged(TestAccounts.SECOND)
+        prefsValue.onAccountChanged(TestAccounts.SECOND)
 
-        getPrefs().copyProfileData(TestAccounts.FIRST)
+        prefsValue.copyProfileData(TestAccounts.FIRST)
 
         assertTrue(getStreamed().isHidingEnabled(MediaGroup.TYPE_SUBSCRIPTIONS))
         assertFalse(getMedia().isContentHiddenInSettings(MediaServiceData.CONTENT_STREAMS_SUBSCRIPTIONS))
@@ -126,36 +126,36 @@ class AppPrefsHiddenStreamsTest {
     fun nothingChangesWithoutTheOption() {
         saveHiddenContent(TestAccounts.FIRST.name!!, MediaServiceData.CONTENT_MIXES)
 
-        getPrefs().onAccountChanged(TestAccounts.FIRST)
+        prefsValue.onAccountChanged(TestAccounts.FIRST)
         ShadowLooper.shadowMainLooper().idle()
 
         assertEquals(SectionFilterData.MODE_MARK, getStreamed().mode)
         assertTrue(getStreamed().isMarkingEnabled(MediaGroup.TYPE_HOME))
         assertTrue(getMedia().isContentHiddenInSettings(MediaServiceData.CONTENT_MIXES))
-        assertEquals("", getPrefs().getData(TestAccounts.FIRST.name + "_" + STREAMED_KEY))
+        assertEquals("", prefsValue.getData(TestAccounts.FIRST.name + "_" + STREAMED_KEY))
     }
 
     private fun saveHiddenContent(profileName: String, hiddenContent: Int) {
-        getPrefs().setData(profileName + "_" + HideContentData.HIDE_CONTENT_DATA, Helpers.mergeData(hiddenContent, false, false))
+        prefsValue.setData(profileName + "_" + HideContentData.HIDE_CONTENT_DATA, Helpers.mergeData(hiddenContent, false, false))
     }
 
-    private fun getSavedHiddenContent(profileName: String): Int = Helpers.parseInt(Helpers.splitData(getPrefs().getData(profileName + "_" + HideContentData.HIDE_CONTENT_DATA)), 0, -1)
+    private fun getSavedHiddenContent(profileName: String): Int = Helpers.parseInt(Helpers.splitData(prefsValue.getData(profileName + "_" + HideContentData.HIDE_CONTENT_DATA)), 0, -1)
 
     /**
      * AppPrefs outlives the test, so do the saved values. So does MediaServiceData, which doesn't read its saved values in the tests.
      */
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), HideContentData.HIDE_CONTENT_DATA)
-        TestAccounts.clearSaved(getPrefs(), STREAMED_KEY)
-        getPrefs().onAccountChanged(null) // reads the cleared values again
-        getMedia().setHiddenContentInSettings(MediaServiceData.CONTENT_HIDDEN_DEFAULT)
+        TestAccounts.clearSaved(prefsValue, HideContentData.HIDE_CONTENT_DATA)
+        TestAccounts.clearSaved(prefsValue, STREAMED_KEY)
+        prefsValue.onAccountChanged(null) // reads the cleared values again
+        getMedia().updateHiddenContentInSettings(MediaServiceData.CONTENT_HIDDEN_DEFAULT)
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private fun getStreamed(): StreamedData = StreamedDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getMedia(): MediaServiceData = MediaServiceData.instance()
+    private fun getMedia(): MediaServiceData = MediaServiceData.instance
 
     private companion object {
         private val STREAMED_KEY = StreamedData::class.java.simpleName

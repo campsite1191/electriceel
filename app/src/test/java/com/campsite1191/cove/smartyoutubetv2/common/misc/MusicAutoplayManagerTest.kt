@@ -31,18 +31,18 @@ class MusicAutoplayManagerTest {
 
     @Before
     fun setUp() {
-        val context = getContext()
+        val context = contextValue
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(context)
         // AppPrefs outlives the test, so do the saved values
         playbackMode = PlayerDataEntryPoint.from(context).playbackMode
-        isEnabled = getData().isEnabled
-        musicPlaybackMode = getData().musicPlaybackMode
+        isEnabled = dataProp.isEnabled
+        musicPlaybackMode = dataProp.musicPlaybackMode
 
-        MediaServiceData.instance().dataApiKey = "key"
+        MediaServiceData.instance.dataApiKey = "key"
         PlayerDataEntryPoint.from(context).playbackMode = PlayerConstants.PLAYBACK_MODE_PAUSE
-        getData().isEnabled = true
-        getData().musicPlaybackMode = PlayerConstants.PLAYBACK_MODE_ALL
+        dataProp.isEnabled = true
+        dataProp.musicPlaybackMode = PlayerConstants.PLAYBACK_MODE_ALL
 
         val manager = VideoCategoryEntryPoint.from(context)
         manager.setCategoryForTesting(MUSIC_ID, "Music")
@@ -52,10 +52,10 @@ class MusicAutoplayManagerTest {
 
     @After
     fun tearDown() {
-        PlayerDataEntryPoint.from(getContext()).playbackMode = playbackMode
-        getData().isEnabled = isEnabled
-        getData().musicPlaybackMode = musicPlaybackMode
-        MediaServiceData.instance().dataApiKey = null
+        PlayerDataEntryPoint.from(contextValue).playbackMode = playbackMode
+        dataProp.isEnabled = isEnabled
+        dataProp.musicPlaybackMode = musicPlaybackMode
+        MediaServiceData.instance.dataApiKey = null
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
@@ -72,7 +72,7 @@ class MusicAutoplayManagerTest {
 
     @Test
     fun oneModeForEveryVideoWhileOff() {
-        getData().isEnabled = false
+        dataProp.isEnabled = false
 
         assertFalse(getManager().isMusicVideo(createVideo(MUSIC_ID)))
         assertEquals(PlayerConstants.PLAYBACK_MODE_PAUSE, getMode(MUSIC_ID))
@@ -80,17 +80,17 @@ class MusicAutoplayManagerTest {
         setMode(MUSIC_ID, PlayerConstants.PLAYBACK_MODE_ONE)
 
         assertEquals(PlayerConstants.PLAYBACK_MODE_ONE, getMode(VLOG_ID))
-        assertEquals(PlayerConstants.PLAYBACK_MODE_ALL, getData().musicPlaybackMode)
+        assertEquals(PlayerConstants.PLAYBACK_MODE_ALL, dataProp.musicPlaybackMode)
     }
 
     @Test
     fun oneModeForEveryVideoWithoutKey() {
-        MediaServiceData.instance().dataApiKey = null
+        MediaServiceData.instance.dataApiKey = null
 
         assertEquals(PlayerConstants.PLAYBACK_MODE_PAUSE, getMode(MUSIC_ID))
 
         // The values are kept: entering a key brings them back
-        MediaServiceData.instance().dataApiKey = "key"
+        MediaServiceData.instance.dataApiKey = "key"
 
         assertEquals(PlayerConstants.PLAYBACK_MODE_ALL, getMode(MUSIC_ID))
     }
@@ -121,7 +121,7 @@ class MusicAutoplayManagerTest {
             getManager().setPlaybackMode(createVideo(videoId), mode)
         }
 
-        private fun getManager(): MusicAutoplayManager = MusicAutoplayManagerEntryPoint.from(getContext())
+        private fun getManager(): MusicAutoplayManager = MusicAutoplayManagerEntryPoint.from(contextValue)
 
         private fun createVideo(videoId: String): Video {
             val video = Video()
@@ -129,8 +129,8 @@ class MusicAutoplayManagerTest {
             return video
         }
 
-        private fun getData(): MusicAutoplayData = MusicAutoplayDataEntryPoint.from(getContext())
+        private val dataProp: MusicAutoplayData get() = MusicAutoplayDataEntryPoint.from(contextValue)
 
-        private fun getContext(): Context = RuntimeEnvironment.getApplication()
+        private val contextValue: Context get() = RuntimeEnvironment.getApplication()
     }
 }

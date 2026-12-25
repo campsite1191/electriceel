@@ -27,7 +27,7 @@ class VideoStateServiceTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
@@ -46,7 +46,7 @@ class VideoStateServiceTest {
 
         restart()
 
-        val restored = getService().getStates()
+        val restored = getService().statesProp
 
         assertEquals(listOf("a", "b", "c"), getVideoIds(restored))
         assertEquals(2_000L, restored[1].positionMs)
@@ -56,13 +56,13 @@ class VideoStateServiceTest {
     @Test
     fun brokenHistorySurvivesRestart() {
         val service = getService()
-        service.setHistoryBroken(true)
+        service.updateHistoryBroken(true)
         service.save(createState("a", 1_000))
 
         restart()
 
         assertTrue(getService().isHistoryBroken())
-        assertEquals(listOf("a"), getVideoIds(getService().getStates()))
+        assertEquals(listOf("a"), getVideoIds(getService().statesProp))
     }
 
     /**
@@ -88,7 +88,7 @@ class VideoStateServiceTest {
     fun restoreKeepsLaterCopyOfEqualStates() {
         setSaved(listOf(createState("a", 1_000), createState("b", 2_000), createState("a", 5_000), createState("c", 3_000)))
 
-        val restored = getService().getStates()
+        val restored = getService().statesProp
 
         assertEquals(listOf("b", "a", "c"), getVideoIds(restored))
         assertEquals(5_000L, restored[1].positionMs)
@@ -118,7 +118,7 @@ class VideoStateServiceTest {
 
         setSaved(saved)
 
-        val restored = getService().getStates()
+        val restored = getService().statesProp
 
         assertEquals(maxSize + 1, restored.size)
         assertEquals(getVideoIds(oneByOne), getVideoIds(restored))
@@ -170,11 +170,11 @@ class VideoStateServiceTest {
                 }
             }
 
-            getPrefs().setData(getPrefs().stateUpdaterKey, data)
-            getPrefs().onAccountChanged(null) // reads the saved bytes again
+            prefsValue.setData(prefsValue.stateUpdaterKey, data)
+            prefsValue.onAccountChanged(null) // reads the saved bytes again
             val restored = ArrayList<String>()
 
-            for (state in getService().getStates()) {
+            for (state in getService().statesProp) {
                 restored.add(state.toString())
             }
 
@@ -198,16 +198,16 @@ class VideoStateServiceTest {
         private fun restart() {
             getService().persistNow()
             ShadowLooper.shadowMainLooper().idle()
-            getPrefs().onAccountChanged(null) // reads the saved states again: what the next start does
+            prefsValue.onAccountChanged(null) // reads the saved states again: what the next start does
         }
 
         private fun setSaved(states: List<State>) {
-            getPrefs().setData(getPrefs().stateUpdaterKey, Helpers.merge(DELIM, *states.toTypedArray()))
-            getPrefs().onAccountChanged(null) // reads the saved states again
+            prefsValue.setData(prefsValue.stateUpdaterKey, Helpers.merge(DELIM, *states.toTypedArray()))
+            prefsValue.onAccountChanged(null) // reads the saved states again
         }
 
         private fun isSaved(videoId: String): Boolean {
-            val data = getPrefs().stateUpdaterData
+            val data = prefsValue.stateUpdaterData
             return data != null && data.contains(videoId)
         }
 
@@ -238,11 +238,11 @@ class VideoStateServiceTest {
             // The write under way finishes first, so it can't land after the clear
             getService().persistNow()
             ShadowLooper.shadowMainLooper().idle()
-            getPrefs().setData(getPrefs().stateUpdaterKey, "")
-            getPrefs().onAccountChanged(null) // reads the cleared value again
+            prefsValue.setData(prefsValue.stateUpdaterKey, "")
+            prefsValue.onAccountChanged(null) // reads the cleared value again
         }
 
-        private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
         private fun getService(): VideoStateService = VideoStateServiceEntryPoint.from(RuntimeEnvironment.getApplication())
     }

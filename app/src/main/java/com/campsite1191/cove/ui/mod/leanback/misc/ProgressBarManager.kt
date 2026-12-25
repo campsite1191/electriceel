@@ -22,16 +22,16 @@ class ProgressBarManager {
     private var isShowing = false
     private var position = Gravity.CENTER
 
-    private val showRunnable = Runnable {
+    private val showRunnable: Runnable = showRunnable@{
         if (!enableProgressBar || (!userProvidedProgressBar && rootView == null)) {
-            return@Runnable
+            return@showRunnable
         }
 
         if (isShowing) {
             if (progressBarView == null) {
-                progressBarView = createProgressBar(rootView!!, position)
+                progressBarView = createProgressBar(requireNotNull(rootView), position)
             } else if (userProvidedProgressBar) {
-                progressBarView!!.visibility = View.VISIBLE
+                requireNotNull(progressBarView).visibility = View.VISIBLE
             }
         }
     }
@@ -43,7 +43,7 @@ class ProgressBarManager {
      *
      * @param rootView view that will contain the progress bar.
      */
-    fun setRootView(rootView: ViewGroup?) {
+    fun updateRootView(rootView: ViewGroup?) {
         this.rootView = rootView
     }
 
@@ -63,7 +63,7 @@ class ProgressBarManager {
     fun hide() {
         isShowing = false
         if (userProvidedProgressBar) {
-            progressBarView!!.visibility = View.INVISIBLE
+            requireNotNull(progressBarView).visibility = View.INVISIBLE
         } else if (progressBarView != null) {
             rootView?.removeView(progressBarView)
             progressBarView = null
@@ -79,11 +79,11 @@ class ProgressBarManager {
      *
      * @param progressBarView custom view that will be shown to indicate progress.
      */
-    fun setProgressBarView(progressBarView: View) {
+    fun updateProgressBarView(progressBarView: View) {
         requireNotNull(progressBarView.parent) { "Must have a parent" }
 
         this.progressBarView = progressBarView
-        this.progressBarView!!.visibility = View.INVISIBLE
+        requireNotNull(this.progressBarView).visibility = View.INVISIBLE
         userProvidedProgressBar = true
     }
 
@@ -101,7 +101,7 @@ class ProgressBarManager {
         enableProgressBar = true
     }
 
-    fun setPosition(position: Int) {
+    fun updatePosition(position: Int) {
         this.position = position
     }
 
@@ -111,7 +111,7 @@ class ProgressBarManager {
 
         fun setup(manager: ProgressBarManager, rootView: ViewGroup?) {
             if (rootView != null) {
-                manager.setProgressBarView(createProgressBar(rootView, Gravity.CENTER))
+                manager.updateProgressBarView(createProgressBar(rootView, Gravity.CENTER))
             }
         }
 

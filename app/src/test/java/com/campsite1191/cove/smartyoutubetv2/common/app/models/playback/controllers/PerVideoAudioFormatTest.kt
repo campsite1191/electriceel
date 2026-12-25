@@ -46,53 +46,53 @@ class PerVideoAudioFormatTest {
 
     @Test
     fun formatPicked_isNotSaved() {
-        getPlayerData().updateFormat(AAC)
+        playerData.updateFormat(AAC)
         val controller = TestHQController()
 
         controller.select(OPUS_DRC)
 
         assertSame(OPUS_DRC, controller.player.audioFormat)
-        assertSame(OPUS_DRC, getPlayerData().tempAudioFormat)
-        assertEquals(AAC, getPlayerData().getFormat(FormatItem.TYPE_AUDIO))
+        assertSame(OPUS_DRC, playerData.tempAudioFormat)
+        assertEquals(AAC, playerData.getFormat(FormatItem.TYPE_AUDIO))
     }
 
     @Test
     fun formatPicked_turnsTheSoundOn() {
-        getPlayerData().isSoundOff = true
+        playerData.isSoundOff = true
         val controller = TestHQController()
 
         controller.select(OPUS_DRC)
 
-        assertFalse(getPlayerData().isSoundOff)
+        assertFalse(playerData.isSoundOff)
     }
 
     @Test
     fun reload_keepsTheFormatPicked() {
         val controller = TestStateController(video("dQw4w9WgXcQ"))
-        getPlayerData().tempAudioFormat = OPUS_DRC
+        playerData.tempAudioFormat = OPUS_DRC
 
         controller.onNewVideo(video("dQw4w9WgXcQ"))
 
-        assertSame(OPUS_DRC, getPlayerData().tempAudioFormat)
+        assertSame(OPUS_DRC, playerData.tempAudioFormat)
     }
 
     @Test
     fun anotherVideo_dropsTheFormatPicked() {
         val controller = TestStateController(video("dQw4w9WgXcQ"))
-        getPlayerData().tempAudioFormat = OPUS_DRC
+        playerData.tempAudioFormat = OPUS_DRC
 
         controller.onNewVideo(video("jNQXAC9IVRw"))
 
-        assertNull(getPlayerData().tempAudioFormat)
+        assertNull(playerData.tempAudioFormat)
     }
 
     @Test
     fun engineRestart_restoresTheFormatPicked() {
-        getPlayerData().updateFormat(AAC)
+        playerData.updateFormat(AAC)
         val controller = TestStateController(video("dQw4w9WgXcQ"))
-        getPlayerData().tempAudioFormat = OPUS_DRC
+        playerData.tempAudioFormat = OPUS_DRC
 
-        controller.onSourceChanged(controller.getVideo())
+        controller.onSourceChanged(controller.videoProp)
 
         assertSame(OPUS_DRC, controller.player.audioFormat)
     }
@@ -100,10 +100,10 @@ class PerVideoAudioFormatTest {
     @Test
     fun soundOff_winsOverTheFormatPicked() {
         val controller = TestStateController(video("dQw4w9WgXcQ"))
-        getPlayerData().tempAudioFormat = OPUS_DRC
-        getPlayerData().isSoundOff = true
+        playerData.tempAudioFormat = OPUS_DRC
+        playerData.isSoundOff = true
 
-        controller.onSourceChanged(controller.getVideo())
+        controller.onSourceChanged(controller.videoProp)
 
         assertTrue(controller.player.audioFormat!!.isDefault)
     }
@@ -112,7 +112,7 @@ class PerVideoAudioFormatTest {
     fun nothingPicked_selectsByPolicy() {
         val controller = TestStateController(video("dQw4w9WgXcQ"))
 
-        controller.onSourceChanged(controller.getVideo())
+        controller.onSourceChanged(controller.videoProp)
 
         assertTrue(controller.player.policySelected)
     }
@@ -124,22 +124,22 @@ class PerVideoAudioFormatTest {
     }
 
     private fun reset() {
-        val data = getPlayerData()
+        val data = playerData
         data.isSoundOff = false
         data.updateFormat(FormatItem.AUDIO_51_EC3)
         data.tempAudioFormat = null
     }
 
-    private fun getPlayerData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val playerData: PlayerData get() = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private class TestHQController : HQDialogController() {
         val player = RecordingPlayer()
 
         init {
-            setAltContext(RuntimeEnvironment.getApplication())
+            updateAltContext(RuntimeEnvironment.getApplication())
         }
 
-        override fun getPlayer(): PlaybackView = player.view
+        override val playerProp: PlaybackView get() = player.view
 
         /**
          * Picked in the Audio formats of the player
@@ -156,12 +156,12 @@ class PerVideoAudioFormatTest {
 
         init {
             player.video = video
-            setAltContext(RuntimeEnvironment.getApplication())
+            updateAltContext(RuntimeEnvironment.getApplication())
         }
 
-        override fun getPlayer(): PlaybackView = player.view
+        override val playerProp: PlaybackView get() = player.view
 
-        override fun getVideo(): Video = video
+        override val videoProp: Video get() = video
     }
 
     /**
@@ -177,7 +177,7 @@ class PerVideoAudioFormatTest {
             arrayOf<Class<*>>(PlaybackView::class.java)
         ) { _, method, args ->
             when {
-                "setFormat" == method.name && args!![0] is FormatItem && (args[0] as FormatItem).type == FormatItem.TYPE_AUDIO -> {
+                "applyFormat" == method.name && args!![0] is FormatItem && (args[0] as FormatItem).type == FormatItem.TYPE_AUDIO -> {
                     audioFormat = args[0] as FormatItem
                     defaultValue(method.returnType)
                 }
@@ -187,7 +187,7 @@ class PerVideoAudioFormatTest {
                     defaultValue(method.returnType)
                 }
 
-                "getVideo" == method.name -> video
+                "getVideoProp" == method.name -> video
 
                 else -> defaultValue(method.returnType)
             }

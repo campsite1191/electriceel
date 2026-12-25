@@ -38,33 +38,33 @@ class OAuth2ApiTest {
     @Test
     fun testThatUserCanUpdateAccessToken() {
         val wrapper: Call<AccessToken> = service.updateAccessToken(
-            getClientId(),
-            getClientSecret(),
+            clientId,
+            clientSecret,
             OAuth2ApiHelper.GRANT_TYPE_REFRESH,
-            TestHelpers.getDriveRefreshToken()
+            TestHelpers.driveRefreshToken
         )
 
         val token = RetrofitHelper.getWithErrors(wrapper)!!
 
-        assertEquals("Auth type Bearer", "Bearer", token.getTokenType())
-        assertTrue("Token not null", token.getAccessToken()!!.length > 50)
+        assertEquals("Auth type Bearer", "Bearer", token.tokenTypeValue)
+        assertTrue("Token not null", token.accessTokenValue!!.length > 50)
     }
 
     @Test
     fun testThatUserCodeFieldsNotEmpty() {
-        val code = getUserCode()!!
+        val code = userCodeValue!!
 
-        assertTrue(notEmpty(code.getUserCode()))
-        assertTrue(notEmpty(code.getDeviceCode()))
-        assertTrue(notEmpty(code.getVerificationUrl()))
-        assertTrue(code.getInterval() > 0)
-        assertTrue(code.getExpiresIn() > 0)
+        assertTrue(notEmpty(code.userCodeValue))
+        assertTrue(notEmpty(code.deviceCodeValue))
+        assertTrue(notEmpty(code.verificationUrlValue))
+        assertTrue(code.intervalValue > 0)
+        assertTrue(code.expiresInValue > 0)
     }
 
     @Test
     fun testThatUserStillNotSignedIn() {
         try {
-            getAccessToken()
+            accessTokenValue
             assertTrue("This part shouldn't be executed", true)
         } catch (e: IllegalStateException) {
             assertTrue("Waiting till the user enter the code...", Helpers.contains(e.message, "authorization_pending"))
@@ -76,22 +76,22 @@ class OAuth2ApiTest {
         return userCode != null && userCode.length > 5
     }
 
-    private fun getUserCode(): UserCode? {
-        val userCode: Call<UserCode> = service.getUserCode(getClientId(), OAuth2ApiHelper.DRIVE_SCOPE)
+    private val userCodeValue: UserCode? get() {
+        val userCode: Call<UserCode> = service.getUserCode(clientId, OAuth2ApiHelper.DRIVE_SCOPE)
         val response: Response<UserCode> = userCode.execute()
         return response.body()
     }
 
-    private fun getAccessToken(): AccessToken? {
-        val userCode = getUserCode()!!
-        println("The user code is: ${userCode.getUserCode()}")
+    private val accessTokenValue: AccessToken? get() {
+        val userCode = userCodeValue!!
+        println("The user code is: ${userCode.userCodeValue}")
 
         val token: Call<AccessToken> =
-            service.getAccessToken(getClientId(), getClientSecret(), userCode.getDeviceCode(), OAuth2ApiHelper.GRANT_TYPE)
+            service.getAccessToken(clientId, clientSecret, userCode.deviceCodeValue, OAuth2ApiHelper.GRANT_TYPE)
         return RetrofitHelper.getWithErrors(token)
     }
 
-    private fun getClientId(): String? = ConstantsService.constants?.clientId
+    private val clientId: String? get() = ConstantsService.constants?.clientId
 
-    private fun getClientSecret(): String? = ConstantsService.constants?.clientSecret
+    private val clientSecret: String? get() = ConstantsService.constants?.clientSecret
 }

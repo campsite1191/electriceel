@@ -99,7 +99,7 @@ class SabrExtractorInput : ExtractorInput {
         val data = data
 
         if (data != null) {
-            if (getAdvance() != data.contentLength.toLong()) {
+            if (advanceValue != data.contentLength.toLong()) {
                 Log.e(TAG, "User doing seek? The SABR read isn't finished yet")
             }
         }
@@ -140,7 +140,7 @@ class SabrExtractorInput : ExtractorInput {
     }
 
     @Throws(IOException::class)
-    override fun read(buffer: ByteArray, offset: Int, length: Int): Int = forward(length) { newLength -> data!!.data.read(buffer, offset, newLength) }
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int = forward(length) { newLength -> requireNotNull(data).data.read(buffer, offset, newLength) }
 
     @Throws(IOException::class)
     override fun readFully(buffer: ByteArray, offset: Int, length: Int) {
@@ -154,11 +154,11 @@ class SabrExtractorInput : ExtractorInput {
         length: Int,
         allowEndOfInput: Boolean
     ): Boolean = forwardFully(length) { total, newLength ->
-        data!!.data.readFully(buffer, offset + total, newLength, ALLOW_END_OF_INPUT)
+        requireNotNull(data).data.readFully(buffer, offset + total, newLength, ALLOW_END_OF_INPUT)
     }
 
     @Throws(IOException::class)
-    override fun skip(length: Int): Int = forward(length) { newLength -> data!!.data.skip(newLength) }
+    override fun skip(length: Int): Int = forward(length) { newLength -> requireNotNull(data).data.skip(newLength) }
 
     @Throws(IOException::class)
     override fun skipFully(length: Int) {
@@ -167,10 +167,10 @@ class SabrExtractorInput : ExtractorInput {
 
     @Throws(IOException::class)
     override fun skipFully(length: Int, allowEndOfInput: Boolean): Boolean = forwardFully(length) { _, newLength ->
-        data!!.data.skipFully(newLength, ALLOW_END_OF_INPUT)
+        requireNotNull(data).data.skipFully(newLength, ALLOW_END_OF_INPUT)
     }
 
-    override fun getPosition(): Long = getPositionInt()
+    override fun getPosition(): Long = positionInt
 
     override fun getLength(): Long = C.LENGTH_UNSET.toLong()
 
@@ -215,7 +215,7 @@ class SabrExtractorInput : ExtractorInput {
             val data = data
 
             if (data != null) {
-                val advance = getAdvance()
+                val advance = advanceValue
                 val length = data.contentLength.toLong()
 
                 if (advance < length) {
@@ -231,7 +231,7 @@ class SabrExtractorInput : ExtractorInput {
                 break
             }
 
-            val sabrPart = sabrStream.parse(input!!)
+            val sabrPart = sabrStream.parse(requireNotNull(input))
 
             // FIX: the init chunk's request is answered with the init segment, then a whole media segment (several MB in 4K).
             // Read to the end, it was thrown away and only then asked for again by the first media chunk: the video started
@@ -305,7 +305,7 @@ class SabrExtractorInput : ExtractorInput {
         }
 
         isInitResponseTold = true
-        Log.d(TAG, String.format("Init response %s: %s bytes, parts: %s", howEnded, if (input != null) input!!.position - basePosition else -1, sabrStream.getInitResponseParts()))
+        Log.d(TAG, String.format("Init response %s: %s bytes, parts: %s", howEnded, if (input != null) requireNotNull(input).position - basePosition else -1, sabrStream.initResponsePartsValue))
     }
 
     private fun interface ForwardCallback {
@@ -326,7 +326,7 @@ class SabrExtractorInput : ExtractorInput {
             return result
         }
 
-        val newLength = Math.min(getRemaining(), length)
+        val newLength = Math.min(remaining, length)
         result = callback.forward(newLength)
 
         if (result > 0) {
@@ -360,7 +360,7 @@ class SabrExtractorInput : ExtractorInput {
                 break
             }
 
-            val newLength = Math.min(getRemaining(), length - total)
+            val newLength = Math.min(remaining, length - total)
             result = callback.forwardFully(total, newLength)
 
             if (!result) {
@@ -381,11 +381,11 @@ class SabrExtractorInput : ExtractorInput {
         return result
     }
 
-    private fun getPositionInt(): Long = position
+    private val positionInt: Long get() = position
 
-    private fun getRemaining(): Int = data!!.contentLength - getAdvance().toInt()
+    private val remaining: Int get() = requireNotNull(data).contentLength - advanceValue.toInt()
 
-    private fun getAdvance(): Long = position - startPosition
+    private val advanceValue: Long get() = position - startPosition
 
     /**
      * Whether an init request's answer is read to its end (see fetchData)
@@ -404,17 +404,17 @@ class SabrExtractorInput : ExtractorInput {
          * segment (see fetchData): set by the app, null for never
          */
         @Volatile
-        private var sInitReadPolicy: InitReadPolicy? = null
+        private var initReadPolicy: InitReadPolicy? = null
 
         /**
          * @param policy null: cut at the init segment always
          */
-        fun setInitReadPolicy(policy: InitReadPolicy?) {
-            sInitReadPolicy = policy
+        fun updateInitReadPolicy(policy: InitReadPolicy?) {
+            initReadPolicy = policy
         }
 
         private fun isInitReadToEnd(): Boolean {
-            val policy = sInitReadPolicy
+            val policy = initReadPolicy
 
             return policy != null && policy.isReadToEnd()
         }
@@ -472,7 +472,7 @@ class SabrExtractorInput : ExtractorInput {
     }
 
     private fun maybeThrowBackoffRequested() {
-        val backoffMs = sabrStream.getBackoffTimeMs()
+        val backoffMs = sabrStream.backoffTimeMsValue
 
         if (backoffMs > MIN_SWALLOW_BACKOFF_MS) {
             throwBackoffRequested(backoffMs)

@@ -13,6 +13,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * Solves the n-parameter challenge for TCL-flavored players (tv-player-*-tcl.vflset), whose
@@ -63,12 +65,12 @@ internal object TclChallengeProvider {
      * The error the solver's last run gave, null for none (see runSolver). Read under v8Lock, as it's set.
      */
     private var lastSolverError: String? = null
-    private val v8Lock = Any()
+    private val v8Lock = ReentrantLock()
 
     /**
      * One player preprocessed ahead at a time (see preprocessAhead)
      */
-    private val aheadLock = Any()
+    private val aheadLock = ReentrantLock()
 
     /**
      * A player preprocessed ahead of its load (see preprocessAhead): its url and its preprocessed one, taken by its load. Not in the
@@ -190,7 +192,7 @@ internal object TclChallengeProvider {
         // to parse. The wrapper's own shape doesn't matter beyond being a well-formed https url.
         val challengeByParam = nParams.distinct().associateWith { "https://www.youtube.com/videoplayback?n=$it" }
 
-        val results = synchronized(v8Lock) {
+        val results = (v8Lock).withLock {
             solveSync(playerUrl, playerCode, challengeByParam.values.toList())
         } ?: return nParams.associateWith { null }
 
@@ -206,7 +208,7 @@ internal object TclChallengeProvider {
      * Loads the player's n-function ahead of the first solve (e.g. while the user browses)
      */
     fun prepare(playerUrl: String, playerCode: () -> String?) {
-        synchronized(v8Lock) {
+        (v8Lock).withLock {
             solveSync(playerUrl, playerCode, emptyList())
         }
     }
@@ -365,7 +367,7 @@ internal object TclChallengeProvider {
      */
     fun preprocessAhead(playerUrl: String, playerCode: () -> String?) {
         try {
-            synchronized(aheadLock) {
+            (aheadLock).withLock {
                 if (isReady(playerUrl)) {
                     return
                 }

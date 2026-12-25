@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers.tests
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googleapi.oauth2.OAuth2Service
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AccessToken
@@ -40,34 +39,34 @@ class TestHelpers : TestHelpersBase() {
         // Google Drive's (OAuth2Service): another client and scope than YouTube's. Written by signInDrive().
         private val TEST_DRIVE_TOKEN_FILE = File(System.getProperty("user.home"), ".config/MediaServiceCore/test_drive_refresh_token")
 
-        private var mAuthorization: String? = null // type: Bearer
-        private var mOAuth2Authorization: String? = null // type: Bearer
+        private var cachedAuthorization: String? = null // type: Bearer
+        private var oAuth2Authorization: String? = null // type: Bearer
 
-        fun getPageIdToken(): String = "102307470137119736718"
+        val pageIdTokenValue: String get() = "102307470137119736718"
 
         /**
          * The account in ApiKeys or, when there's none, the one signed in with [signIn]
          */
-        fun getAuthorization(): String {
-            mAuthorization?.let { return it }
+        val authorizationValue: String get() {
+            cachedAuthorization?.let { return it }
 
             val refreshToken = readRefreshToken()
                 ?: throw IllegalStateException("No test account is signed in. Sign one in once with TestAccountSignIn.")
 
-            val token: AccessToken? = AuthService.instance().updateAccessToken(refreshToken)
+            val token: AccessToken? = AuthService.instance.updateAccessToken(refreshToken)
 
             if (token == null) {
                 throw IllegalStateException("Token is null")
             }
 
-            if (token.getAccessToken() == null) {
+            if (token.accessTokenValue == null) {
                 // e.g. invalid_grant after the account took the access back: sign in again
-                throw IllegalStateException("Authorization is null: " + token.getError())
+                throw IllegalStateException("Authorization is null: " + token.errorProp)
             }
 
-            mAuthorization = String.format("%s %s", token.getTokenType(), token.getAccessToken())
+            cachedAuthorization = String.format("%s %s", token.tokenTypeValue, token.accessTokenValue)
 
-            return mAuthorization!!
+            return requireNotNull(cachedAuthorization)
         }
 
         /**
@@ -78,21 +77,21 @@ class TestHelpers : TestHelpersBase() {
          */
         @Throws(InterruptedException::class, IOException::class)
         fun signIn(email: String) {
-            val authService = AuthService.instance()
-            val userCode: UserCode? = authService.getUserCode()
+            val authService = AuthService.instance
+            val userCode: UserCode? = authService.userCodeValue
 
-            if (userCode == null || userCode.getUserCode() == null) {
+            if (userCode == null || userCode.userCodeValue == null) {
                 throw IllegalStateException("Can't get a sign-in code")
             }
 
-            System.out.printf("Sign in to %s: go to %s and enter %s%n", email, userCode.getVerificationUrl(), userCode.getUserCode())
+            System.out.printf("Sign in to %s: go to %s and enter %s%n", email, userCode.verificationUrlValue, userCode.userCodeValue)
 
-            val token: AccessToken = authService.getAccessTokenWait(userCode.getDeviceCode())
-            val authorization = String.format("%s %s", token.getTokenType(), token.getAccessToken())
+            val token: AccessToken = authService.getAccessTokenWait(userCode.deviceCodeValue)
+            val authorization = String.format("%s %s", token.tokenTypeValue, token.accessTokenValue)
 
             // Needed to list the accounts
             RetrofitOkHttpHelper.authHeaders.put("Authorization", authorization)
-            val signedInEmail = getSelectedEmail(authService.getAccounts())
+            val signedInEmail = getSelectedEmail(authService.accountsProp)
 
             if (!email.equals(signedInEmail, ignoreCase = true)) {
                 RetrofitOkHttpHelper.authHeaders.remove("Authorization")
@@ -105,8 +104,8 @@ class TestHelpers : TestHelpersBase() {
                 )
             }
 
-            writeRefreshToken(token.getRefreshToken())
-            mAuthorization = authorization
+            writeRefreshToken(token.refreshTokenValue)
+            cachedAuthorization = authorization
 
             System.out.printf("Signed in to %s. The token is in %s%n", signedInEmail, TEST_TOKEN_FILE)
         }
@@ -118,7 +117,7 @@ class TestHelpers : TestHelpersBase() {
 
             for (account in accounts) {
                 if (account.isSelected()) {
-                    return account.getEmail()
+                    return account.emailValue
                 }
             }
 
@@ -173,7 +172,7 @@ class TestHelpers : TestHelpersBase() {
         /**
          * The Google Drive account in ApiKeys or, when there's none, the one signed in with [signInDrive]
          */
-        fun getDriveRefreshToken(): String {
+        val driveRefreshToken: String get() {
             if (ApiKeys.REFRESH_TOKEN.isNotEmpty()) {
                 return ApiKeys.REFRESH_TOKEN
             }
@@ -190,42 +189,42 @@ class TestHelpers : TestHelpersBase() {
          */
         @Throws(InterruptedException::class, IOException::class)
         fun signInDrive() {
-            val service = OAuth2Service.instance()
-            val userCode: UserCode? = service.getUserCode()
+            val service = OAuth2Service.instance
+            val userCode: UserCode? = service.userCodeValue
 
-            if (userCode == null || userCode.getUserCode() == null) {
+            if (userCode == null || userCode.userCodeValue == null) {
                 throw IllegalStateException("Can't get a sign-in code")
             }
 
-            System.out.printf("Sign in to Google Drive: go to %s and enter %s%n", userCode.getVerificationUrl(), userCode.getUserCode())
+            System.out.printf("Sign in to Google Drive: go to %s and enter %s%n", userCode.verificationUrlValue, userCode.userCodeValue)
 
-            val token: AccessToken = service.getAccessTokenWait(userCode.getDeviceCode())
-            writeRefreshToken(TEST_DRIVE_TOKEN_FILE, token.getRefreshToken())
-            mOAuth2Authorization = String.format("%s %s", token.getTokenType(), token.getAccessToken())
+            val token: AccessToken = service.getAccessTokenWait(userCode.deviceCodeValue)
+            writeRefreshToken(TEST_DRIVE_TOKEN_FILE, token.refreshTokenValue)
+            oAuth2Authorization = String.format("%s %s", token.tokenTypeValue, token.accessTokenValue)
 
             System.out.printf("Signed in to Google Drive. The token is in %s%n", TEST_DRIVE_TOKEN_FILE)
         }
 
-        fun getOAuth2Authorization(): String {
-            mOAuth2Authorization?.let { return it }
+        val oAuth2AuthorizationValue: String get() {
+            oAuth2Authorization?.let { return it }
 
-            val token: AccessToken? = OAuth2Service.instance().updateAccessToken(getDriveRefreshToken())
+            val token: AccessToken? = OAuth2Service.instance.updateAccessToken(driveRefreshToken)
 
             if (token == null) {
                 throw IllegalStateException("Token is null")
             }
 
-            if (token.getAccessToken() == null) {
+            if (token.accessTokenValue == null) {
                 throw IllegalStateException("Authorization is null")
             }
 
-            mOAuth2Authorization = String.format("%s %s", token.getTokenType(), token.getAccessToken())
+            oAuth2Authorization = String.format("%s %s", token.tokenTypeValue, token.accessTokenValue)
 
-            return mOAuth2Authorization!!
+            return requireNotNull(oAuth2Authorization)
         }
 
         fun urlExists(url: String?): Boolean {
-            val response = OkHttpManager.instance().doHeadRequest(url!!)
+            val response = OkHttpManager.instance.doHeadRequest(requireNotNull(url))
             return response != null && response.isSuccessful
         }
     }

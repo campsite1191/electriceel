@@ -1,5 +1,4 @@
 package com.campsite1191.cove.playback.ui.playerglue.tweaks
-
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.PixelFormat
@@ -8,6 +7,7 @@ import android.graphics.drawable.Drawable
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import kotlin.math.max
+
 
 /**
  * The background of the live indicator, a button to the live position (#135): the layout's own background of the label (a pill shown

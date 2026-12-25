@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.util.prefs.SharedPreferencesBase
 import java.lang.ref.WeakReference
@@ -100,7 +99,7 @@ internal object CacheService {
     @Synchronized
     private fun getSharedPrefs(name: String): SharedPreferencesBase {
         // Use standalone prefs per section to preserve RAM
-        return prefs[name]?.get() ?: SharedPreferencesBase(AppService.instance().getContext(), name)
+        return prefs[name]?.get() ?: SharedPreferencesBase(AppService.instance.contextValue, name)
             .also {
                 prefs[name] = WeakReference(it)
             }

@@ -8,7 +8,8 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class SearchLauncherActivity : MotherActivity() {
-    @Inject lateinit var searchPresenter: SearchPresenter
+    @JvmField @Inject var searchPresenterBacking: SearchPresenter? = null
+    private val searchPresenter: SearchPresenter get() = requireNotNull(searchPresenterBacking)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

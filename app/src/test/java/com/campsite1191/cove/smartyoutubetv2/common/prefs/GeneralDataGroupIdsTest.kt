@@ -23,20 +23,20 @@ import org.robolectric.annotation.Config
 class GeneralDataGroupIdsTest {
     @Before
     fun setUp() {
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
     }
 
     @Test
     fun playlistReferencesTakeTheNewIds() {
-        val data = getData()
+        val data = dataProp
         data.lastPlaylistId = OLD_ID
         data.setPlaylistOrder(OLD_ID, 2)
         data.setPlaylistOrder("PLyoutubeplaylist", 1)
@@ -66,7 +66,7 @@ class GeneralDataGroupIdsTest {
      */
     @Test
     fun newIdsOrderIsKept() {
-        val data = getData()
+        val data = dataProp
         data.setPlaylistOrder(OLD_ID, 2)
         data.setPlaylistOrder(NEW_ID, 3)
 
@@ -91,13 +91,13 @@ class GeneralDataGroupIdsTest {
     }
 
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), GeneralData.GENERAL_DATA)
-        getData().onProfileChanged()
+        TestAccounts.clearSaved(prefsValue, GeneralData.GENERAL_DATA)
+        dataProp.onProfileChanged()
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): GeneralData = GeneralDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: GeneralData get() = GeneralDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private fun <T, R> nullableResult(block: (T) -> R?): (T) -> R? = block
 

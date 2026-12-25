@@ -29,7 +29,7 @@ class CaptionStylesDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
         setSystemCaptionsEnabled(false)
     }
@@ -37,14 +37,14 @@ class CaptionStylesDataTest {
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
         setSystemCaptionsEnabled(false)
     }
 
     @Test
     fun unswitched_isOnlyOnForStyledCaptions() {
-        val data = getData()
+        val data = dataProp
 
         assertTrue(data.isApplied)
         assertFalse(data.isEnabled(false))
@@ -55,12 +55,12 @@ class CaptionStylesDataTest {
     fun unswitched_isOnWhileAndroidsCaptionsAreOn() {
         setSystemCaptionsEnabled(true)
 
-        assertTrue(getData().isEnabled(false))
+        assertTrue(dataProp.isEnabled(false))
     }
 
     @Test
     fun switchedOff_isOffEverywhere() {
-        val data = getData()
+        val data = dataProp
         setSystemCaptionsEnabled(true)
 
         data.applyEnabled(false)
@@ -72,7 +72,7 @@ class CaptionStylesDataTest {
 
     @Test
     fun switchedOn_isOnEverywhere() {
-        val data = getData()
+        val data = dataProp
         data.applyEnabled(false)
 
         data.applyEnabled(true)
@@ -84,8 +84,8 @@ class CaptionStylesDataTest {
 
     @Test
     fun eachAccountHasItsOwnValue() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
 
         prefs.onAccountChanged(TestAccounts.FIRST)
         data.applyEnabled(false)
@@ -108,11 +108,11 @@ class CaptionStylesDataTest {
     }
 
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), CaptionStylesData::class.java.simpleName)
-        getPrefs().onAccountChanged(null) // reads the cleared values again: what the next start does
+        TestAccounts.clearSaved(prefsValue, CaptionStylesData::class.java.simpleName)
+        prefsValue.onAccountChanged(null) // reads the cleared values again: what the next start does
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): CaptionStylesData = CaptionStylesDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: CaptionStylesData get() = CaptionStylesDataEntryPoint.from(RuntimeEnvironment.getApplication())
 }

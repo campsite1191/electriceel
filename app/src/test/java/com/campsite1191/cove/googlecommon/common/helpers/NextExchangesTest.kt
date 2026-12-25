@@ -43,13 +43,13 @@ class NextExchangesTest {
     @Before
     fun setUp() {
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        NextExchanges.setListener { told.add(it) }
+        NextExchanges.updateListener { told.add(it) }
         NextExchanges.begin()
     }
 
     @After
     fun tearDown() {
-        NextExchanges.setListener(null)
+        NextExchanges.updateListener(null)
         NextExchanges.begin()
         RetrofitOkHttpHelper.authHeaders.clear()
     }

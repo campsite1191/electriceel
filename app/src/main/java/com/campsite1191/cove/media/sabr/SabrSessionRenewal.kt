@@ -9,12 +9,12 @@ interface SabrSessionRenewal {
     /**
      * Of the session the stream's next requests are made with: one more each time a new one is swapped in. On any thread.
      */
-    fun getSessionId(): Int
+    val sessionIdValue: Int
 
     /**
      * Of the session the request being loaded was made with. On the load's thread.
      */
-    fun getRequestSessionId(): Int
+    val requestSessionId: Int
 
     /**
      * A new session is asked for, and swapped in when it comes while the player plays what it buffered. The requests go on with this one
@@ -32,6 +32,6 @@ interface SabrSessionRenewal {
         /**
          * @param renewal of the stream whose requests it makes, null for none (e.g. a live stream's)
          */
-        fun setSessionRenewal(renewal: SabrSessionRenewal?)
+        fun updateSessionRenewal(renewal: SabrSessionRenewal?)
     }
 }

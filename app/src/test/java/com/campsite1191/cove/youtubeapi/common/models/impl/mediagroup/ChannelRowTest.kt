@@ -4,12 +4,12 @@ import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultTV
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getShelves
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getType
+import com.campsite1191.cove.media.youtubeapi.browse.gen.shelves
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.typeValue
 import com.campsite1191.cove.media.youtubeapi.next.gen.ShelfRenderer
 import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResultContinuation
-import com.campsite1191.cove.media.youtubeapi.next.gen.getItemWrappers
-import com.campsite1191.cove.media.youtubeapi.next.gen.getShelves
+import com.campsite1191.cove.media.youtubeapi.next.gen.itemWrappers
+import com.campsite1191.cove.media.youtubeapi.next.gen.shelves
 import com.campsite1191.cove.media.youtubeapi.next.gen.isChannelRow
 import com.campsite1191.cove.util.TestHelpers
 import kotlinx.serialization.json.JsonArray
@@ -74,7 +74,7 @@ class ChannelRowTest {
     fun pivotShelfWithAChannelIsNotAChannelRow() {
         val shelves = findShelves(TestHelpers.readResource(PIVOT)).filter { it.tvhtml5ShelfRendererType == PIVOT_TYPE }
 
-        assertTrue(shelves.any { it.getItemWrappers()?.any { it?.getType() == MediaItem.TYPE_CHANNEL } == true })
+        assertTrue(shelves.any { it.itemWrappers?.any { it?.typeValue == MediaItem.TYPE_CHANNEL } == true })
         shelves.forEach { assertFalse(it.isChannelRow()) }
     }
 
@@ -83,10 +83,10 @@ class ChannelRowTest {
         assertFalse(ShelfRenderer(null, null, null, null, null, null).isChannelRow())
     }
 
-    private fun continuationRows(json: String) = APP_JSON.decodeFromString<WatchNextResultContinuation>(json).getShelves()!!
+    private fun continuationRows(json: String) = APP_JSON.decodeFromString<WatchNextResultContinuation>(json).shelves!!
         .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
-    private fun homeRows(path: String) = APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(path)).getShelves()!!
+    private fun homeRows(path: String) = APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(path)).shelves!!
         .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
     private fun findShelves(json: String): List<ShelfRenderer> {

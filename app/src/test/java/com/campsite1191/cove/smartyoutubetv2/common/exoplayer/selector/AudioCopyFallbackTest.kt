@@ -98,7 +98,7 @@ class AudioCopyFallbackTest {
     }
 
     private fun settingsFormat(iTag: String, isDrc: Boolean, isVb: Boolean): FormatItem {
-        for (format in AppDataSourceManager.instance().getAudioFormats()) {
+        for (format in AppDataSourceManager.instance.audioFormats) {
             val formatItem = format!!
             val item = formatItem.track!!.format!!
             if (iTag == item.id && TrackSelectorUtil.isDrc(item) == isDrc && TrackSelectorUtil.isVb(item) == isVb) {

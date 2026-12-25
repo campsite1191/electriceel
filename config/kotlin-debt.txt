@@ -1,14 +1,14 @@
 # Kotlin idiom debt ceilings checked by scripts/kotlin-debt.py (see app/build.gradle).
 # Lower an entry as its patterns are removed; never raise one without a why-comment.
-prefixed_fields 1887
-accessor_functions 1520
-not_null_assertions 1546
-lateinit 167
-runnable_literals 136
-synchronized_blocks 257
-singleton_objects 73
-instance_calls 320
-raw_threads 12
-executors 14
-handlers 27
-android_util_pair 7
+prefixed_fields 0
+accessor_functions 0
+not_null_assertions 0
+lateinit 0
+runnable_literals 0
+synchronized_blocks 0
+singleton_objects 0
+instance_calls 0
+raw_threads 0
+executors 0
+handlers 0
+android_util_pair 0

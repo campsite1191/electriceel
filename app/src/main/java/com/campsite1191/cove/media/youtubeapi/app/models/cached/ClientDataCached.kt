@@ -4,19 +4,19 @@ import com.campsite1191.cove.media.youtubeapi.app.models.ClientData
 import com.campsite1191.cove.util.helpers.Helpers
 
 class ClientDataCached private constructor(
-    private val mClientUrl: String?,
-    private val mClientId: String?,
-    private val mClientSecret: String?
+    private val clientUrlValue: String?,
+    private val clientIdValue: String?,
+    private val clientSecretValue: String?
 ) : ClientData() {
-    override fun toString(): String = Helpers.merge(DELIM, mClientUrl, mClientId, mClientSecret)
+    override fun toString(): String = Helpers.merge(DELIM, clientUrlValue, clientIdValue, clientSecretValue)
 
-    override fun getClientId(): String? = mClientId
+    override val clientId: String? get() = clientIdValue
 
-    override fun getClientSecret(): String? = mClientSecret
+    override val clientSecret: String? get() = clientSecretValue
 
-    fun getClientUrl(): String? = mClientUrl
+    val clientUrlProp: String? get() = clientUrlValue
 
-    fun validate(): Boolean = mClientId != null && mClientSecret != null
+    fun validate(): Boolean = clientIdValue != null && clientSecretValue != null
 
     companion object {
         private const val DELIM = "%cdc%"
@@ -36,7 +36,7 @@ class ClientDataCached private constructor(
                 return null
             }
 
-            return ClientDataCached(clientUrl, clientData.getClientId(), clientData.getClientSecret())
+            return ClientDataCached(clientUrl, clientData.clientId, clientData.clientSecret)
         }
     }
 }

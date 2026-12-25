@@ -35,8 +35,8 @@ class TclPlayerDataExtractorTest : BaseVideoInfoApiTest() {
     /**
      * Of the app info, by the service's public face: AppServiceCore is its package's own
      */
-    private fun getPlayerUrl(): String {
-        val playerUrl = AppService.instance().getAppInfo(DefaultHeaders.APP_USER_AGENT)?.getPlayerUrl()
+    private val playerUrlProp: String get() {
+        val playerUrl = AppService.instance.getAppInfo(DefaultHeaders.APP_USER_AGENT)?.playerUrlProp
 
         assertNotNull("Player url not null", playerUrl)
 
@@ -45,7 +45,7 @@ class TclPlayerDataExtractorTest : BaseVideoInfoApiTest() {
 
     @Test
     fun testExtractNSig() {
-        val playerUrl = getPlayerUrl()
+        val playerUrl = playerUrlProp
         testPlayerExtractorValid(playerUrl)
         testPlayerExtractorValid(getTestingUrls().first())
     }
@@ -59,7 +59,7 @@ class TclPlayerDataExtractorTest : BaseVideoInfoApiTest() {
     @Test
     fun testThatDecipherFunctionIsValid() {
         // The web one, as AppServiceCore#getPlayerDataExtractor(String) gives for no client
-        WebPlayerDataExtractor(getPlayerUrl()).validate()
+        WebPlayerDataExtractor(playerUrlProp).validate()
     }
 
     @Test
@@ -87,11 +87,11 @@ class TclPlayerDataExtractorTest : BaseVideoInfoApiTest() {
     fun testSabrUrlAccessible() {
         val videoInfo = getVideoInfo(AppClient.TV, TestHelpers.VIDEO_ID_CAPTIONS)
 
-        assertNotNull("Contains adaptive formats error: ${videoInfo.getPlayabilityStatus()}", videoInfo.getAdaptiveFormats())
+        assertNotNull("Contains adaptive formats error: ${videoInfo.playabilityStatusProp}", videoInfo.adaptiveFormatsProp)
 
         decipherFormats(videoInfo)
 
-        assertTrue("Sabr format exists", TestHelpers.urlExists(videoInfo.getServerAbrStreamingUrl()))
+        assertTrue("Sabr format exists", TestHelpers.urlExists(videoInfo.serverAbrStreamingUrlProp))
     }
 
     private fun testNSigPlayerUrl(url: String): String? {
@@ -127,7 +127,7 @@ class TclPlayerDataExtractorTest : BaseVideoInfoApiTest() {
     private fun testTimestampPlayerUrl(url: String) {
         val extractor = TclPlayerDataExtractor(url)
 
-        val timestamp = extractor.getSignatureTimestamp()
+        val timestamp = extractor.signatureTimestampProp
         assertNotNull("Timestamp not null for url $url", timestamp)
 
         assertEquals("Timestamp length is $TCL_TIMESTAMP_LENGTH", TCL_TIMESTAMP_LENGTH, timestamp?.length ?: 0)

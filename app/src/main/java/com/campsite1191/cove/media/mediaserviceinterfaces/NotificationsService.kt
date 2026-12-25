@@ -6,11 +6,11 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.NotificationState
 import kotlinx.coroutines.flow.Flow
 
 interface NotificationsService {
-    fun getNotificationItems(): MediaGroup?
+    val notificationItems: MediaGroup?
     fun hideNotification(item: MediaItem?)
-    fun setNotificationState(state: NotificationState?)
+    fun updateNotificationState(state: NotificationState?)
 
-    fun getNotificationItemsObserve(): Flow<MediaGroup>
+    val notificationItemsObserve: Flow<MediaGroup>
     fun hideNotificationObserve(item: MediaItem?): Flow<Unit>
-    fun setNotificationStateObserve(state: NotificationState?): Flow<Unit>
+    fun updateNotificationStateObserve(state: NotificationState?): Flow<Unit>
 }

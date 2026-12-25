@@ -15,17 +15,17 @@ interface ChannelUploadsView {
     /**
      * Selects the card, once it's there
      */
-    fun setPosition(index: Int)
+    fun updatePosition(index: Int)
 
     /**
      * A playlist that can be searched is shown (see ChannelUploadsPresenter.canSearch)
      */
-    fun setSearchEnabled(enabled: Boolean)
+    fun updateSearchEnabled(enabled: Boolean)
 
     /**
      * The search whose results are shown, or null when the playlist is
      */
-    fun setSearchQuery(query: String?)
+    fun updateSearchQuery(query: String?)
 
     /**
      * The Videos/Shorts toggle of the playlist shown (see ChannelUploadsPresenter.hasKindToggle), and the kind it shows: its shorts

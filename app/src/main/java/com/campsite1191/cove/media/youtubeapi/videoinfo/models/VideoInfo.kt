@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.googlecommon.common.models.items.TextItem
@@ -43,151 +42,151 @@ class VideoInfo {
         private const val OFFER_MEMBERS = "sponsors_only_video"
     }
 
-    private var mRegularFormats: MutableList<RegularVideoFormat>? = null
+    private var regularFormatsValue: MutableList<RegularVideoFormat>? = null
 
-    private var mAdaptiveFormats: MutableList<AdaptiveVideoFormat>? = null
+    private var adaptiveFormatsValue: MutableList<AdaptiveVideoFormat>? = null
 
-    private var mRestrictedFormats: MutableList<AdaptiveVideoFormat>? = null
+    private var restrictedFormatsValue: MutableList<AdaptiveVideoFormat>? = null
 
-    private var mCaptionTracks: MutableList<CaptionTrack>? = null
+    private var captionTracksValue: MutableList<CaptionTrack>? = null
 
-    private var mTranslationLanguages: List<TranslationLanguage>? = null
+    private var translationLanguagesValue: List<TranslationLanguage>? = null
 
-    private var mHlsManifestUrl: String? = null
+    private var hlsManifestUrlValue: String? = null
 
-    private var mVideoStatsWatchTimeUrl: String? = null
+    private var videoStatsWatchTimeUrlValue: String? = null
 
-    private var mDashManifestUrl: String? = null
+    private var dashManifestUrlValue: String? = null
 
-    private var mVideoDetails: VideoDetails? = null
+    private var videoDetailsValue: VideoDetails? = null
 
-    private var mPlaybackUrl: String? = null
+    private var playbackUrlValue: String? = null
 
-    private var mWatchTimeUrl: String? = null
+    private var watchTimeUrlValue: String? = null
 
-    private var mPlayabilityStatus: String? = null
+    private var playabilityStatusValue: String? = null
 
-    private var mPlayabilityReason: String? = null
+    private var playabilityReason: String? = null
 
-    private var mIsPlayableInEmbed = false
+    private var isPlayableInEmbed = false
 
-    private var mPlayabilityDescription: TextItem? = null
+    private var playabilityDescription: TextItem? = null
 
     /**
      * Of one refused for the viewer's age: why (1 seen). Not translated, unlike the reason, and not in a bot check's answer, which has
      * the same status (LOGIN_REQUIRED).
      */
-    private var mAgeGateReason = 0
+    private var ageGateReason = 0
 
-    private var mStoryboardSpec: String? = null
+    private var storyboardSpecValue: String? = null
 
-    private var mTrailerVideoId: String? = null
+    private var trailerVideoIdValue: String? = null
 
     /**
      * Of what the video is sold with, when it isn't played: [OFFER_MEMBERS] for a members' one. Not translated, unlike the reason.
      */
-    private var mOfferId: String? = null
+    private var offerIdValue: String? = null
 
-    private var mStartTimestamp: String? = null
+    private var startTimestampValue: String? = null
 
-    private var mUploadDate: String? = null
+    private var uploadDateValue: String? = null
 
-    private var mLoudnessDb = 0f
+    private var loudnessDbValue = 0f
 
-    private var mPaidContentText: TextItem? = null
+    private var paidContentTextValue: TextItem? = null
 
-    private var mServerAbrStreamingUrl: String? = null // SABR format url
+    private var serverAbrStreamingUrlValue: String? = null // SABR format url
 
-    private var mVideoPlaybackUstreamerConfig: String? = null // SABR config
+    private var videoPlaybackUstreamerConfigValue: String? = null // SABR config
 
-    private var mEndScreenElements: MutableList<EndScreenElement>? = null
+    private var endScreenElements: MutableList<EndScreenElement>? = null
 
     // Set when the response has an end screen, even one without cards
-    private var mEndScreenStartMs: String? = null
+    private var endScreenStartMs: String? = null
 
     // Values used in tracking actions
-    private var mEventId: String? = null
-    private var mVisitorMonitoringData: String? = null
-    private var mOfParam: String? = null
+    private var eventIdValue: String? = null
+    private var visitorMonitoringDataValue: String? = null
+    private var ofParamValue: String? = null
 
-    private var mStartTimeMs = 0L
-    private var mStartSegmentNum = 0
-    private var mStartSegmentTimeUs = -1L
-    private var mSegmentDurationUs = 0
-    private var mIsStreamSeekable = false
-    private var mMergedCaptionTracks: MutableList<CaptionTrack>? = null
-    private var mIsAuth = false
-    private var mPoToken: String? = null
-    private var mVisitorCookie: String? = null
-    private var mClient: AppClient? = null
+    private var startTimeMs = 0L
+    private var startSegmentNumValue = 0
+    private var startSegmentTimeUsValue = -1L
+    private var segmentDurationUsValue = 0
+    private var isStreamSeekableValue = false
+    private var mergedCaptionTracks: MutableList<CaptionTrack>? = null
+    private var isAuthValue = false
+    private var poTokenValue: String? = null
+    private var visitorCookieValue: String? = null
+    private var clientValue: AppClient? = null
 
     /**
      * The client playback nonce its request went with (see VideoInfoService#keepPlaybackNonce)
      */
-    private var mPlaybackNonce: String? = null
-    private var mUrlHolder: VideoUrlHolder? = null
+    private var playbackNonceValue: String? = null
+    private var urlHolderValue: VideoUrlHolder? = null
 
-    fun getAdaptiveFormats(): List<AdaptiveVideoFormat>? = mAdaptiveFormats
+    val adaptiveFormatsProp: List<AdaptiveVideoFormat>? get() = adaptiveFormatsValue
 
-    fun getRegularFormats(): List<RegularVideoFormat>? = mRegularFormats
+    val regularFormats: List<RegularVideoFormat>? get() = regularFormatsValue
 
-    fun getRestrictedFormats(): List<AdaptiveVideoFormat>? = mRestrictedFormats
+    val restrictedFormats: List<AdaptiveVideoFormat>? get() = restrictedFormatsValue
 
-    fun getHlsManifestUrl(): String? = mHlsManifestUrl
+    val hlsManifestUrlProp: String? get() = hlsManifestUrlValue
 
-    fun getVideoStatsWatchTimeUrl(): String? = mVideoStatsWatchTimeUrl
+    val videoStatsWatchTimeUrl: String? get() = videoStatsWatchTimeUrlValue
 
-    fun getCaptionTracks(): List<CaptionTrack>? = mergeCaptionTracks()
+    val captionTracksProp: List<CaptionTrack>? get() = mergeCaptionTracks()
 
-    fun setCaptionTracks(tracks: MutableList<CaptionTrack>?) {
-        mMergedCaptionTracks = tracks
+    fun updateCaptionTracks(tracks: MutableList<CaptionTrack>?) {
+        mergedCaptionTracks = tracks
     }
 
-    fun getTranslationLanguages(): List<TranslationLanguage>? = mTranslationLanguages
+    val translationLanguagesProp: List<TranslationLanguage>? get() = translationLanguagesValue
 
-    fun setTranslationLanguages(translationLanguages: List<TranslationLanguage>?) {
-        mTranslationLanguages = translationLanguages
+    fun updateTranslationLanguages(translationLanguages: List<TranslationLanguage>?) {
+        translationLanguagesValue = translationLanguages
     }
 
-    fun getDashManifestUrl(): String? = mDashManifestUrl
+    val dashManifestUrlProp: String? get() = dashManifestUrlValue
 
-    fun setDashManifestUrl(dashManifestUrl: String?) {
-        mDashManifestUrl = dashManifestUrl
+    fun updateDashManifestUrl(dashManifestUrl: String?) {
+        dashManifestUrlValue = dashManifestUrl
     }
 
-    fun setHlsManifestUrl(hlsManifestUrl: String?) {
-        mHlsManifestUrl = hlsManifestUrl
+    fun updateHlsManifestUrl(hlsManifestUrl: String?) {
+        hlsManifestUrlValue = hlsManifestUrl
     }
 
-    fun setStoryboardSpec(storyboardSpec: String?) {
-        mStoryboardSpec = storyboardSpec
+    fun updateStoryboardSpec(storyboardSpec: String?) {
+        storyboardSpecValue = storyboardSpec
     }
 
-    fun getVideoDetails(): VideoDetails? = mVideoDetails
+    val videoDetailsProp: VideoDetails? get() = videoDetailsValue
 
-    fun getEventId(): String? {
+    val eventId: String? get() {
         parseTrackingParams()
 
-        return mEventId
+        return eventIdValue
     }
 
-    fun getVisitorMonitoringData(): String? {
+    val visitorMonitoringData: String? get() {
         parseTrackingParams()
 
-        return mVisitorMonitoringData
+        return visitorMonitoringDataValue
     }
 
-    fun getOfParam(): String? {
+    val ofParam: String? get() {
         parseTrackingParams()
 
-        return mOfParam
+        return ofParamValue
     }
 
-    fun getPlaybackUrl(): String? = mPlaybackUrl
+    val playbackUrl: String? get() = playbackUrlValue
 
-    fun getWatchTimeUrl(): String? = mWatchTimeUrl
+    val watchTimeUrl: String? get() = watchTimeUrlValue
 
-    fun isRent(): Boolean = isUnplayable() && getTrailerVideoId() != null
+    fun isRent(): Boolean = isUnplayable() && trailerVideoIdProp != null
 
     fun isUnplayable(): Boolean = isUnknownRestricted() || isVisibilityRestricted() || isAgeRestricted() || isPostLiveSabrOnly()
 
@@ -195,7 +194,7 @@ class VideoInfo {
      * Why it's unplayable when its status doesn't say (OK): the check that judged it so. Null when the status says it, or it's
      * playable.
      */
-    fun getUnplayableCause(): String? {
+    val unplayableCause: String? get() {
         if (isUnknownRestricted() || isVisibilityRestricted() || isAgeRestricted()) {
             return null
         }
@@ -210,66 +209,66 @@ class VideoInfo {
      * stream's (an index range, seen up to 12 h long and 4 h after its end) and a live one's play over SABR.
      */
     private fun isPostLiveSabrOnly(): Boolean {
-        if (isLive() || !isLiveContent() || mAdaptiveFormats == null || mAdaptiveFormats!!.isEmpty()) {
+        if (isLive() || !isLiveContent() || adaptiveFormatsValue == null || requireNotNull(adaptiveFormatsValue).isEmpty()) {
             return false
         }
 
-        val format = mAdaptiveFormats!![0]
+        val format = requireNotNull(adaptiveFormatsValue)[0]
 
-        return format.isBroken() && format.getIndex() == null
+        return format.isBroken() && format.indexProp == null
     }
 
     /**
      * Video cannot be embedded
      */
-    fun isEmbedRestricted(): Boolean = !mIsPlayableInEmbed
+    fun isEmbedRestricted(): Boolean = !isPlayableInEmbed
 
     /**
      * Reason of unavailability unknown or we received a temporal ban
      */
-    fun isUnknownRestricted(): Boolean = ServiceHelper.atLeastOneEquals(mPlayabilityStatus, STATUS_UNPLAYABLE)
+    fun isUnknownRestricted(): Boolean = ServiceHelper.atLeastOneEquals(playabilityStatusValue, STATUS_UNPLAYABLE)
 
     /**
      * Only the channel's members watch it, and the account isn't one (or the client didn't send it): no client plays it then
      */
-    fun isMembersOnly(): Boolean = OFFER_MEMBERS == mOfferId
+    fun isMembersOnly(): Boolean = OFFER_MEMBERS == offerIdValue
 
     /**
      * Refused for the viewer's age (the account's, or none signed in): it won't play for them in a while either. Unlike
      * #isAgeRestricted, not a bot check (see #mAgeGateReason). AGE_VERIFICATION_REQUIRED too: the account's age isn't verified, which
      * no client changes (RFH1606Q #75, see #isAgeRestricted).
      */
-    fun isAgeGated(): Boolean = mAgeGateReason > 0 || STATUS_AGE_VERIFICATION_REQUIRED == mPlayabilityStatus
+    fun isAgeGated(): Boolean = ageGateReason > 0 || STATUS_AGE_VERIFICATION_REQUIRED == playabilityStatusValue
 
     /**
      * Removed or hidden by the user
      */
-    fun isVisibilityRestricted(): Boolean = ServiceHelper.atLeastOneEquals(mPlayabilityStatus, STATUS_ERROR)
+    fun isVisibilityRestricted(): Boolean = ServiceHelper.atLeastOneEquals(playabilityStatusValue, STATUS_ERROR)
 
     /**
      * The client refused it unless signed in: the video's age, or the session itself (e.g. "Sign in to confirm you're not a bot")
      */
-    fun isLoginRequired(): Boolean = STATUS_LOGIN_REQUIRED == mPlayabilityStatus
+    fun isLoginRequired(): Boolean = STATUS_LOGIN_REQUIRED == playabilityStatusValue
 
     /**
      * Age restricted video. AGE_VERIFICATION_REQUIRED was taken for a playable answer with no formats: the fetch asked no other client,
      * and the app reloaded the video every 30 s (RFH1606Q #75 P7xnBdx70GU).
      */
     fun isAgeRestricted(): Boolean = ServiceHelper.atLeastOneEquals(
-        mPlayabilityStatus,
+        playabilityStatusValue,
         STATUS_LOGIN_REQUIRED,
         STATUS_AGE_CHECK_REQUIRED,
         STATUS_AGE_VERIFICATION_REQUIRED,
         STATUS_CONTENT_CHECK_REQUIRED
     )
 
-    fun isExtendedHlsFormatsBroken(): Boolean = !isLive() && getHlsManifestUrl() == null && isAdaptiveFullHD()
+    fun isExtendedHlsFormatsBroken(): Boolean = !isLive() && hlsManifestUrlProp == null && isAdaptiveFullHD()
 
     /**
      * Its adaptive formats have no URL of their own: they're streamed by SABR (see YouTubeMediaFormat#from), never as DASH, which the
      * app plays when the first one has one (see YouTubeMediaItemFormatInfo#containsDashFormats)
      */
-    fun isSabrFormats(): Boolean = mAdaptiveFormats != null && mAdaptiveFormats!!.isNotEmpty() && mAdaptiveFormats!![0].isBroken()
+    fun isSabrFormats(): Boolean = adaptiveFormatsValue != null && requireNotNull(adaptiveFormatsValue).isNotEmpty() && requireNotNull(adaptiveFormatsValue)[0].isBroken()
 
     // public fun hasExtendedHlsFormats(): Boolean {
     //    if (!isLive() && getHlsManifestUrl() != null && isAdaptiveFullHD()) {
@@ -284,18 +283,18 @@ class VideoInfo {
     fun hasExtendedHlsFormats(): Boolean {
         // Need upload date check?
         // Extended formats may not work up to 3 days after publication.
-        return !isLive() && getHlsManifestUrl() != null && isAdaptiveFullHD()
+        return !isLive() && hlsManifestUrlProp != null && isAdaptiveFullHD()
     }
 
     fun containsAdaptiveVideoInfo(): Boolean {
-        if (getAdaptiveFormats() == null || isPostLiveSabrOnly()) {
+        if (adaptiveFormatsProp == null || isPostLiveSabrOnly()) {
             return false
         }
 
         var result = false
 
-        for (format in getAdaptiveFormats()!!) {
-            val mimeType = format.getMimeType()
+        for (format in requireNotNull(adaptiveFormatsProp)) {
+            val mimeType = format.mimeTypeValue
             if (mimeType != null && mimeType.startsWith("video/")) {
                 result = true
                 break
@@ -306,14 +305,14 @@ class VideoInfo {
     }
 
     fun containsRegularVideoInfo(): Boolean {
-        if (getRegularFormats() == null) {
+        if (regularFormats == null) {
             return false
         }
 
         var result = false
 
-        for (format in getRegularFormats()!!) {
-            val mimeType = format.getMimeType()
+        for (format in requireNotNull(regularFormats)) {
+            val mimeType = format.mimeTypeValue
             if (mimeType != null && mimeType.startsWith("video/")) {
                 result = true
                 break
@@ -323,69 +322,69 @@ class VideoInfo {
         return result
     }
 
-    fun isStoryboardBroken(): Boolean = !isLive() && getStoryboardSpec() == null && (containsAdaptiveVideoInfo() || containsRegularVideoInfo())
+    fun isStoryboardBroken(): Boolean = !isLive() && storyboardSpec == null && (containsAdaptiveVideoInfo() || containsRegularVideoInfo())
 
-    fun isLive(): Boolean = getVideoDetails() != null && getVideoDetails()!!.isLive()
+    fun isLive(): Boolean = videoDetailsProp != null && requireNotNull(videoDetailsProp).isLive()
 
-    fun isLiveContent(): Boolean = getVideoDetails() != null && getVideoDetails()!!.isLiveContent()
+    fun isLiveContent(): Boolean = videoDetailsProp != null && requireNotNull(videoDetailsProp).isLiveContent()
 
     /**
      * A live stream with nothing the player plays it from: no HLS or DASH manifest and no formats, whatever its playability says
      */
-    fun hasNoLiveMedia(): Boolean = isLive() && getHlsManifestUrl() == null && getDashManifestUrl() == null && getRegularFormats().isNullOrEmpty() &&
-        getAdaptiveFormats().isNullOrEmpty()
+    fun hasNoLiveMedia(): Boolean = isLive() && hlsManifestUrlProp == null && dashManifestUrlProp == null && regularFormats.isNullOrEmpty() &&
+        adaptiveFormatsProp.isNullOrEmpty()
 
-    fun hasSubtitles(): Boolean = mCaptionTracks != null
+    fun hasSubtitles(): Boolean = captionTracksValue != null
 
-    fun getPlayabilityStatus(): String? = Helpers.toString(ServiceHelper.createInfo(mPlayabilityReason, mPlayabilityDescription))
+    val playabilityStatusProp: String? get() = Helpers.toString(ServiceHelper.createInfo(playabilityReason, playabilityDescription))
 
     /**
      * E.g. OK, LOGIN_REQUIRED or UNPLAYABLE. Why, as the user is shown it, is [getPlayabilityStatus].
      */
-    fun getPlayabilityStatusName(): String? = mPlayabilityStatus
+    val playabilityStatusName: String? get() = playabilityStatusValue
 
-    fun getStoryboardSpec(): String? = mStoryboardSpec
+    val storyboardSpec: String? get() = storyboardSpecValue
 
-    fun getTrailerVideoId(): String? = mTrailerVideoId
+    val trailerVideoIdProp: String? get() = trailerVideoIdValue
 
-    fun getStartTimestamp(): String? = mStartTimestamp
+    val startTimestampProp: String? get() = startTimestampValue
 
-    fun getUploadDate(): String? = mUploadDate
+    val uploadDateProp: String? get() = uploadDateValue
 
-    fun getStartTimeMs(): Long = mStartTimeMs
+    val startTimeMsValue: Long get() = startTimeMs
 
-    fun getStartSegmentNum(): Int = mStartSegmentNum
+    val startSegmentNumProp: Int get() = startSegmentNumValue
 
-    fun getSegmentDurationUs(): Int = mSegmentDurationUs
+    val segmentDurationUsProp: Int get() = segmentDurationUsValue
 
     /**
      * See DashInfo#getStartSegmentTimeUs
      */
-    fun getStartSegmentTimeUs(): Long = mStartSegmentTimeUs
+    val startSegmentTimeUs: Long get() = startSegmentTimeUsValue
 
-    fun getLoudnessDb(): Float = mLoudnessDb
+    val loudnessDbProp: Float get() = loudnessDbValue
 
-    fun isStreamSeekable(): Boolean = mIsStreamSeekable
+    fun isStreamSeekable(): Boolean = isStreamSeekableValue
 
-    fun isHfr(): Boolean = mDashManifestUrl != null && mDashManifestUrl!!.contains("/hfr/all")
+    fun isHfr(): Boolean = dashManifestUrlValue != null && requireNotNull(dashManifestUrlValue).contains("/hfr/all")
 
-    fun getPaidContentText(): String? = if (mPaidContentText != null) Helpers.toString(mPaidContentText!!.getText()) else null
+    val paidContentText: String? get() = if (paidContentTextValue != null) Helpers.toString(requireNotNull(paidContentTextValue).textValue) else null
 
-    fun getServerAbrStreamingUrl(): String? = getUrlHolder().getUrl()
+    val serverAbrStreamingUrlProp: String? get() = urlHolder.urlProp
 
-    fun getVideoPlaybackUstreamerConfig(): String? = mVideoPlaybackUstreamerConfig
+    val videoPlaybackUstreamerConfigProp: String? get() = videoPlaybackUstreamerConfigValue
 
     /**
      * The cards over the end of the video. A web client and the TV one send them whenever the video has them (TV without the links,
      * which it can't open): their response without them means none (empty). Another client's (e.g. iOS) without them tells nothing
      * (null): they're asked of the web client apart (see VideoInfoService#getEndScreen).
      */
-    fun getEndScreen(): List<EndScreenElement>? {
-        if (mEndScreenElements != null) {
-            return mEndScreenElements
+    val endScreen: List<EndScreenElement>? get() {
+        if (endScreenElements != null) {
+            return endScreenElements
         }
 
-        if (mEndScreenStartMs != null || isEndScreenClient(mClient)) {
+        if (endScreenStartMs != null || isEndScreenClient(clientValue)) {
             return ArrayList()
         }
 
@@ -403,45 +402,45 @@ class VideoInfo {
      * VideoInfoService#applyLiveStartFix).
      */
     fun sync(dashInfo: DashInfo?) {
-        if (dashInfo == null || dashInfo.getSegmentDurationUs() <= 0) {
+        if (dashInfo == null || dashInfo.segmentDurationUsProp <= 0) {
             return
         }
 
-        mSegmentDurationUs = dashInfo.getSegmentDurationUs()
-        mStartTimeMs = dashInfo.getStartTimeMs()
-        mStartSegmentNum = dashInfo.getStartSegmentNum()
-        mStartSegmentTimeUs = dashInfo.getStartSegmentTimeUs()
-        mIsStreamSeekable = dashInfo.isSeekable()
+        segmentDurationUsValue = dashInfo.segmentDurationUsProp
+        startTimeMs = dashInfo.startTimeMsValue
+        startSegmentNumValue = dashInfo.startSegmentNumProp
+        startSegmentTimeUsValue = dashInfo.startSegmentTimeUs
+        isStreamSeekableValue = dashInfo.isSeekable()
     }
 
-    fun setAuth(auth: Boolean) {
-        mIsAuth = auth
+    fun updateAuth(auth: Boolean) {
+        isAuthValue = auth
     }
 
-    fun isAuth(): Boolean = mIsAuth
+    fun isAuth(): Boolean = isAuthValue
 
     private fun parseTrackingParams() {
-        val parseDone = mEventId != null || mVisitorMonitoringData != null
+        val parseDone = eventIdValue != null || visitorMonitoringDataValue != null
 
-        if (!parseDone && mWatchTimeUrl != null) {
-            val queryString = mWatchTimeUrl!!.toHttpUrlOrNull()
+        if (!parseDone && watchTimeUrlValue != null) {
+            val queryString = requireNotNull(watchTimeUrlValue).toHttpUrlOrNull()
 
-            mEventId = queryString?.queryParameter(PARAM_EVENT_ID)
-            mVisitorMonitoringData = queryString?.queryParameter(PARAM_VM)
-            mOfParam = queryString?.queryParameter(PARAM_OF)
+            eventIdValue = queryString?.queryParameter(PARAM_EVENT_ID)
+            visitorMonitoringDataValue = queryString?.queryParameter(PARAM_VM)
+            ofParamValue = queryString?.queryParameter(PARAM_OF)
         }
     }
 
     private fun mergeCaptionTracks(): MutableList<CaptionTrack>? {
-        if (mMergedCaptionTracks == null) {
-            mMergedCaptionTracks = mCaptionTracks
+        if (mergedCaptionTracks == null) {
+            mergedCaptionTracks = captionTracksValue
             // Of the video's own tracks: before the translations are added to them
-            markOriginalTrack(mCaptionTracks)
+            markOriginalTrack(captionTracksValue)
 
-            if (!mTranslationLanguages.isNullOrEmpty() && !mCaptionTracks.isNullOrEmpty()) {
-                val originTrack = findOriginTrack(mCaptionTracks!!)
-                val ownLanguages = getOwnAutoLanguages(mCaptionTracks!!, originTrack)
-                for (language in mTranslationLanguages!!) {
+            if (!translationLanguagesValue.isNullOrEmpty() && !captionTracksValue.isNullOrEmpty()) {
+                val originTrack = findOriginTrack(requireNotNull(captionTracksValue))
+                val ownLanguages = getOwnAutoLanguages(requireNotNull(captionTracksValue), originTrack)
+                for (language in requireNotNull(translationLanguagesValue)) {
                     // To a language the video has its auto-generated subtitles in: the same subtitles again in that list, a second
                     // "Russian" (the origin's very URL, see TranslatedCaptionTrack#getBaseUrl) or "English" (a dub's transcript)
                     val languageCode = language.languageCode
@@ -450,12 +449,12 @@ class VideoInfo {
                         continue
                     }
 
-                    mMergedCaptionTracks!!.add(TranslatedCaptionTrack(originTrack, language))
+                    requireNotNull(mergedCaptionTracks).add(TranslatedCaptionTrack(originTrack, language))
                 }
             }
         }
 
-        return mMergedCaptionTracks
+        return mergedCaptionTracks
     }
 
     /**
@@ -466,8 +465,8 @@ class VideoInfo {
         val result = HashSet<String>()
 
         for (track in captionTracks) {
-            if ((track === originTrack || track.isAutogenerated()) && track.getLanguageCode() != null) {
-                result.add(track.getLanguageCode()!!.lowercase(Locale.ROOT))
+            if ((track === originTrack || track.isAutogenerated()) && track.languageCodeProp != null) {
+                result.add(requireNotNull(track.languageCodeProp).lowercase(Locale.ROOT))
             }
         }
 
@@ -502,10 +501,10 @@ class VideoInfo {
      * for none.
      */
     private fun findOwnAutoTrack(captionTracks: List<CaptionTrack>): CaptionTrack? {
-        val dubbedLanguages = getAutoDubbedLanguages()
+        val dubbedLanguages = autoDubbedLanguages
 
         for (track in captionTracks) {
-            if (track.isAutogenerated() && !track.isDubTranscript() && !Helpers.containsIgnoreCase(dubbedLanguages, track.getLanguageCode())) {
+            if (track.isAutogenerated() && !track.isDubTranscript() && !Helpers.containsIgnoreCase(dubbedLanguages, track.languageCodeProp)) {
                 return track
             }
         }
@@ -524,14 +523,14 @@ class VideoInfo {
             return
         }
 
-        val autoTrack = findOwnAutoTrack(captionTracks!!)
-        val language = if (autoTrack != null && autoTrack.getLanguageCode() != null) autoTrack.getLanguageCode() else getOriginalAudioLanguage()
+        val autoTrack = findOwnAutoTrack(requireNotNull(captionTracks))
+        val language = if (autoTrack != null && autoTrack.languageCodeProp != null) autoTrack.languageCodeProp else originalAudioLanguage
         val uploadedTrack = findUploadedTrack(captionTracks, language)
         val original = uploadedTrack ?: autoTrack
         val originalAuto = autoTrack ?: uploadedTrack
 
-        original?.setOriginal(true)
-        originalAuto?.setOriginalAuto(true)
+        original?.updateOriginal(true)
+        originalAuto?.updateOriginalAuto(true)
     }
 
     /**
@@ -550,11 +549,11 @@ class VideoInfo {
                 continue
             }
 
-            if (language.equals(track.getLanguageCode(), ignoreCase = true)) {
+            if (language.equals(track.languageCodeProp, ignoreCase = true)) {
                 return track
             }
 
-            if (sameLanguage == null && YouTubeHelper.isSameLanguage(language, track.getLanguageCode())) {
+            if (sameLanguage == null && YouTubeHelper.isSameLanguage(language, track.languageCodeProp)) {
                 sameLanguage = track
             }
         }
@@ -566,13 +565,13 @@ class VideoInfo {
      * Of the audio track the video was made with, when it has more than one (e.g. "ru" of "ru.4"): null when it has one, or none is
      * told original
      */
-    private fun getOriginalAudioLanguage(): String? {
-        if (mAdaptiveFormats == null) {
+    private val originalAudioLanguage: String? get() {
+        if (adaptiveFormatsValue == null) {
             return null
         }
 
-        for (format in mAdaptiveFormats!!) {
-            val language = YouTubeHelper.getOriginalAudioLang(format.getAudioTrackId())
+        for (format in requireNotNull(adaptiveFormatsValue)) {
+            val language = YouTubeHelper.getOriginalAudioLang(format.audioTrackIdValue)
 
             if (language != null) {
                 return language
@@ -582,15 +581,15 @@ class VideoInfo {
         return null
     }
 
-    private fun getAutoDubbedLanguages(): MutableList<String> {
+    private val autoDubbedLanguages: MutableList<String> get() {
         val result = ArrayList<String>()
 
-        if (mAdaptiveFormats == null) {
+        if (adaptiveFormatsValue == null) {
             return result
         }
 
-        for (format in mAdaptiveFormats!!) {
-            val audioTrackId = format.getAudioTrackId()
+        for (format in requireNotNull(adaptiveFormatsValue)) {
+            val audioTrackId = format.audioTrackIdValue
 
             if (format.isAutoDubbed() && audioTrackId != null) {
                 result.add(YouTubeHelper.extractLang(audioTrackId))
@@ -600,38 +599,38 @@ class VideoInfo {
         return result
     }
 
-    private fun isAdaptiveFullHD(): Boolean = getAdaptiveFormats() != null && getAdaptiveFormats()!!.isNotEmpty() && "1080p" == getAdaptiveFormats()!![0].getQualityLabel()
+    private fun isAdaptiveFullHD(): Boolean = adaptiveFormatsProp != null && requireNotNull(adaptiveFormatsProp).isNotEmpty() && "1080p" == requireNotNull(adaptiveFormatsProp)[0].qualityLabelValue
 
-    fun getPoToken(): String? = mPoToken
+    val poToken: String? get() = poTokenValue
 
-    fun setPoToken(poToken: String?) {
-        mPoToken = poToken
+    fun updatePoToken(poToken: String?) {
+        poTokenValue = poToken
     }
 
-    fun getVisitorCookie(): String? = mVisitorCookie
+    val visitorCookie: String? get() = visitorCookieValue
 
-    fun setVisitorCookie(cookie: String?) {
-        mVisitorCookie = cookie
+    fun updateVisitorCookie(cookie: String?) {
+        visitorCookieValue = cookie
     }
 
-    fun getClient(): AppClient? = mClient
+    val client: AppClient? get() = clientValue
 
-    fun setClient(client: AppClient?) {
-        mClient = client
+    fun updateClient(client: AppClient?) {
+        clientValue = client
     }
 
-    fun getPlaybackNonce(): String? = mPlaybackNonce
+    val playbackNonce: String? get() = playbackNonceValue
 
-    fun setPlaybackNonce(nonce: String?) {
-        mPlaybackNonce = nonce
+    fun updatePlaybackNonce(nonce: String?) {
+        playbackNonceValue = nonce
     }
 
-    fun getUrlHolder(): VideoUrlHolder {
-        if (mUrlHolder == null) {
-            mUrlHolder = VideoUrlHolder(mServerAbrStreamingUrl, null, null)
+    val urlHolder: VideoUrlHolder get() {
+        if (urlHolderValue == null) {
+            urlHolderValue = VideoUrlHolder(serverAbrStreamingUrlValue, null, null)
         }
 
-        return mUrlHolder!!
+        return requireNotNull(urlHolderValue)
     }
 
     @Serializable
@@ -807,65 +806,65 @@ class VideoInfo {
         val value0 = listOf(wire).mapNotNull { it?.streamingData }.mapNotNull { it?.formats }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
         val value1 = value0?.filterNotNull()?.takeIf { it.isNotEmpty() }
         val value2 = value1?.toMutableList()
-        value2?.let { mRegularFormats = it }
+        value2?.let { regularFormatsValue = it }
         val value3 = listOf(wire).mapNotNull { it?.streamingData }.mapNotNull { it?.adaptiveFormats }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
         val value4 = value3?.filterNotNull()?.takeIf { it.isNotEmpty() }
         val value5 = value4?.toMutableList()
-        value5?.let { mAdaptiveFormats = it }
+        value5?.let { adaptiveFormatsValue = it }
         val value6 = listOf(wire).mapNotNull { it?.captions }.mapNotNull { it?.playerCaptionsTracklistRenderer }.mapNotNull { it?.captionTracks }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
         val value7 = value6?.filterNotNull()?.takeIf { it.isNotEmpty() }
         val value8 = value7?.toMutableList()
-        value8?.let { mCaptionTracks = it }
+        value8?.let { captionTracksValue = it }
         val value9 = listOf(wire).mapNotNull { it?.captions }.mapNotNull { it?.playerCaptionsTracklistRenderer }.mapNotNull { it?.translationLanguages }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
         val value10 = value9?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value10?.let { mTranslationLanguages = it }
+        value10?.let { translationLanguagesValue = it }
         val value11 = listOf(wire).mapNotNull { it?.streamingData }.mapNotNull { it?.hlsManifestUrl }.firstOrNull()
-        value11?.let { mHlsManifestUrl = it }
+        value11?.let { hlsManifestUrlValue = it }
         val value12 = listOf(wire).mapNotNull { it?.playbackTracking }.mapNotNull { it?.videostatsWatchtimeUrl }.mapNotNull { it?.baseUrl }.firstOrNull()
-        value12?.let { mVideoStatsWatchTimeUrl = it }
+        value12?.let { videoStatsWatchTimeUrlValue = it }
         val value13 = listOf(wire).mapNotNull { it?.streamingData }.mapNotNull { it?.dashManifestUrl }.firstOrNull()
-        value13?.let { mDashManifestUrl = it }
+        value13?.let { dashManifestUrlValue = it }
         val value14 = listOf(wire).mapNotNull { it?.videoDetails }.firstOrNull()
-        value14?.let { mVideoDetails = it }
+        value14?.let { videoDetailsValue = it }
         val value15 = listOf(wire).mapNotNull { it?.playbackTracking }.mapNotNull { it?.videostatsPlaybackUrl }.mapNotNull { it?.baseUrl }.firstOrNull()
-        value15?.let { mPlaybackUrl = it }
+        value15?.let { playbackUrlValue = it }
         val value16 = listOf(wire).mapNotNull { it?.playbackTracking }.mapNotNull { it?.videostatsWatchtimeUrl }.mapNotNull { it?.baseUrl }.firstOrNull()
-        value16?.let { mWatchTimeUrl = it }
+        value16?.let { watchTimeUrlValue = it }
         val value17 = listOf(wire).mapNotNull { it?.playabilityStatus }.mapNotNull { it?.status }.firstOrNull()
-        value17?.let { mPlayabilityStatus = it }
+        value17?.let { playabilityStatusValue = it }
         val value18 = listOf(wire).mapNotNull { it?.playabilityStatus }.mapNotNull { it?.reason }.firstOrNull()
-        value18?.let { mPlayabilityReason = it }
+        value18?.let { playabilityReason = it }
         val value19 = listOf(wire).mapNotNull { it?.playabilityStatus }.mapNotNull { it?.playableInEmbed }.firstOrNull()
-        value19?.let { mIsPlayableInEmbed = it }
+        value19?.let { isPlayableInEmbed = it }
         val value20 = listOf(wire).mapNotNull { it?.playabilityStatus }.mapNotNull { it?.errorScreen }.mapNotNull { it?.playerErrorMessageRenderer }.mapNotNull { it?.subreason }.firstOrNull()
-        value20?.let { mPlayabilityDescription = it }
+        value20?.let { playabilityDescription = it }
         val value21 = listOf(wire).mapNotNull { it?.playabilityStatus }.mapNotNull { it?.desktopLegacyAgeGateReason }.firstOrNull()
-        value21?.let { mAgeGateReason = it }
+        value21?.let { ageGateReason = it }
         val value22 = listOf(wire).mapNotNull { it?.storyboards }.mapNotNull { it?.playerStoryboardSpecRenderer }.mapNotNull { it?.spec }.firstOrNull()
         val value23 = listOf(wire).mapNotNull { it?.storyboards }.mapNotNull { it?.playerLiveStoryboardSpecRenderer }.mapNotNull { it?.spec }.firstOrNull()
         val value24 = value22 ?: value23
-        value24?.let { mStoryboardSpec = it }
+        value24?.let { storyboardSpecValue = it }
         val value25 = listOf(wire).mapNotNull { it?.playabilityStatus }.mapNotNull { it?.errorScreen }.mapNotNull { it?.playerLegacyDesktopYpcTrailerRenderer }.mapNotNull { it?.trailerVideoId }.firstOrNull()
-        value25?.let { mTrailerVideoId = it }
+        value25?.let { trailerVideoIdValue = it }
         val value26 = listOf(wire).mapNotNull { it?.playabilityStatus }.mapNotNull { it?.errorScreen }.mapNotNull { it?.playerLegacyDesktopYpcOfferRenderer }.mapNotNull { it?.offerId }.firstOrNull()
-        value26?.let { mOfferId = it }
+        value26?.let { offerIdValue = it }
         val value27 = listOf(wire).mapNotNull { it?.microformat }.mapNotNull { it?.playerMicroformatRenderer }.mapNotNull { it?.liveBroadcastDetails }.mapNotNull { it?.startTimestamp }.firstOrNull()
-        value27?.let { mStartTimestamp = it }
+        value27?.let { startTimestampValue = it }
         val value28 = listOf(wire).mapNotNull { it?.microformat }.mapNotNull { it?.playerMicroformatRenderer }.mapNotNull { it?.uploadDate }.firstOrNull()
-        value28?.let { mUploadDate = it }
+        value28?.let { uploadDateValue = it }
         val value29 = listOf(wire).mapNotNull { it?.playerConfig }.mapNotNull { it?.audioConfig }.mapNotNull { it?.loudnessDb }.firstOrNull()
-        value29?.let { mLoudnessDb = it }
+        value29?.let { loudnessDbValue = it }
         val value30 = listOf(wire).mapNotNull { it?.paidContentOverlay }.mapNotNull { it?.paidContentOverlayRenderer }.mapNotNull { it?.text }.firstOrNull()
-        value30?.let { mPaidContentText = it }
+        value30?.let { paidContentTextValue = it }
         val value31 = listOf(wire).mapNotNull { it?.streamingData }.mapNotNull { it?.serverAbrStreamingUrl }.firstOrNull()
-        value31?.let { mServerAbrStreamingUrl = it }
+        value31?.let { serverAbrStreamingUrlValue = it }
         val value32 = listOf(wire).mapNotNull { it?.playerConfig }.mapNotNull { it?.mediaCommonConfig }.mapNotNull { it?.mediaUstreamerRequestConfig }.mapNotNull { it?.videoPlaybackUstreamerConfig }.firstOrNull()
-        value32?.let { mVideoPlaybackUstreamerConfig = it }
+        value32?.let { videoPlaybackUstreamerConfigValue = it }
         val value33 = listOf(wire).mapNotNull { it?.endscreen }.mapNotNull { it?.endscreenRenderer }.mapNotNull { it?.elements }.flatMap { it ?: emptyList() }.mapNotNull { it?.endscreenElementRenderer }.takeIf { it.isNotEmpty() }
         val value34 = value33?.filterNotNull()?.takeIf { it.isNotEmpty() }
         val value35 = value34?.toMutableList()
-        value35?.let { mEndScreenElements = it }
+        value35?.let { endScreenElements = it }
         val value36 = listOf(wire).mapNotNull { it?.endscreen }.mapNotNull { it?.endscreenRenderer }.mapNotNull { it?.startMs }.firstOrNull()
-        value36?.let { mEndScreenStartMs = it }
+        value36?.let { endScreenStartMs = it }
     }
 }

@@ -6,8 +6,8 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.browse.ShortsProbe
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.*
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPercentWatched
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.percentWatched
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.videoIdProp
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isEmpty
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLive
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isMix
@@ -45,13 +45,13 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
     // The videos YouTube serves as shorts though their tiles don't say so (see probeShorts)
     private var probedShortIds: Set<String> = emptySet()
 
-    private val titleItem by lazy { getTitleInt() }
+    private val titleItem by lazy { titleInt }
     protected open val mediaItemList: List<MediaItem?>? by lazy {
-        val items = getItemWrappersInt()?.mapIndexedNotNull { index, wrapper ->
+        val items = itemWrappersInt?.mapIndexedNotNull { index, wrapper ->
             wrapper
                 ?.let {
                     if (it.isEmpty()) {
-                        countFiltered(it.getVideoId())
+                        countFiltered(it.videoIdProp)
                         null
                     } else {
                         it
@@ -59,11 +59,11 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
                 }
                 ?.let {
                     createMediaItem(it).apply {
-                        setPlaylistIndex(index)
+                        updatePlaylistIndex(index)
                         // A short as everything tells one, with the guess for the tiles of its client (see YouTubeHelper.isShort): the card
                         // and the player read the mark (see Video.from), which can't tell the legacy UI's tiles
-                        if (videoId in probedShortIds || YouTubeHelper.isShort(this, options.enableLegacyUI)) setShorts(true)
-                        setContentFlags(findContentFlags(it, this))
+                        if (videoId in probedShortIds || YouTubeHelper.isShort(this, options.enableLegacyUI)) updateShorts(true)
+                        updateContentFlags(findContentFlags(it, this))
                     }
                 }
         } ?: return@lazy null
@@ -97,19 +97,19 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
 
         if (isSorted) PlaylistOrder.sort(shown) else shown
     }
-    private val nextPageKeyItem by lazy { getNextPageKeyInt() }
-    private val paramsItem by lazy { getParamsInt() }
-    private val channelIdItem by lazy { getChannelIdInt() }
+    private val nextPageKeyItem by lazy { nextPageKeyInt }
+    private val paramsItem by lazy { paramsInt }
+    private val channelIdItem by lazy { channelIdInt }
 
-    protected abstract fun getItemWrappersInt(): List<ItemWrapper?>?
-    protected abstract fun getNextPageKeyInt(): String?
-    protected abstract fun getTitleInt(): String?
-    protected open fun getParamsInt(): String? = null
-    protected open fun getChannelIdInt(): String? = null
-    protected open fun getTopicInt(): Int = MediaGroup.TOPIC_NONE
+    protected abstract val itemWrappersInt: List<ItemWrapper?>?
+    protected abstract val nextPageKeyInt: String?
+    protected abstract val titleInt: String?
+    protected open val paramsInt: String? get() = null
+    protected open val channelIdInt: String? get() = null
+    protected open val topicInt: Int get() = MediaGroup.TOPIC_NONE
     protected open fun isChannelRowInt(): Boolean = false
     protected open fun isSearchTopicRowInt(): Boolean = false
-    protected open fun getRowKindInt(): Int = MediaGroup.ROW_KIND_NONE
+    protected open val rowKindInt: Int get() = MediaGroup.ROW_KIND_NONE
 
     /**
      * The item of the row for the tile (see mediaItemList)
@@ -133,7 +133,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
         return if (mediaItemList == null) null else allItemList
     }
 
-    fun setMediaItems(list: List<MediaItem?>?) {
+    fun updateMediaItems(list: List<MediaItem?>?) {
         _mediaItemList = list
         isMediaItemListSet = true
     }
@@ -142,7 +142,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
         return _titleItem
     }
 
-    fun setTitle(title: String?) {
+    fun updateTitle(title: String?) {
         _titleItem = title
     }
 
@@ -162,7 +162,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
         return nextPageKeyVal
     }
 
-    fun setNextPageKey(key: String?) {
+    fun updateNextPageKey(key: String?) {
         nextPageKeyVal = key
     }
 
@@ -174,7 +174,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
         return _channelBannerUrl
     }
 
-    fun setChannelBannerUrl(url: String?) {
+    fun updateChannelBannerUrl(url: String?) {
         _channelBannerUrl = url
     }
 
@@ -182,14 +182,14 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
         return channelSubscribed
     }
 
-    fun setChannelSubscribed(subscribed: Boolean?) {
+    fun updateChannelSubscribed(subscribed: Boolean?) {
         channelSubscribed = subscribed
     }
 
     override fun isEmpty(): Boolean = _mediaItemList.isNullOrEmpty()
 
     override val topic: Int get() {
-        return getTopicInt()
+        return topicInt
     }
 
     override val isChannelRow: Boolean get() {
@@ -202,7 +202,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
 
     override val rowKind: Int get() {
         // The row of shorts of a feed split by kind (e.g. History's)
-        return if (options.part == FeedPart.SHORTS) MediaGroup.ROW_KIND_SHORTS else getRowKindInt()
+        return if (options.part == FeedPart.SHORTS) MediaGroup.ROW_KIND_SHORTS else rowKindInt
     }
 
     /**
@@ -227,7 +227,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
             return
         }
 
-        val items = getItemWrappersInt()?.mapNotNull { wrapper -> wrapper?.takeUnless { it.isEmpty() }?.let { WrapperMediaItem(it) } }
+        val items = itemWrappersInt?.mapNotNull { wrapper -> wrapper?.takeUnless { it.isEmpty() }?.let { WrapperMediaItem(it) } }
 
         probedShortIds = ShortsProbe.findShorts(items, options.enableLegacyUI)
     }
@@ -235,7 +235,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
     /**
      * The items the filters kept, as they came (e.g. to be kept between the runs, see HistoryShortsCache)
      */
-    internal fun getKeptItemWrappers(): List<ItemWrapper> = mediaItems?.mapNotNull { (it as? WrapperMediaItem)?.itemWrapper } ?: emptyList()
+    internal val keptItemWrappers: List<ItemWrapper> get() = mediaItems?.mapNotNull { (it as? WrapperMediaItem)?.itemWrapper } ?: emptyList()
 
     /**
      * What the filters look at in the item (see MediaItem.getContentFlags). A short as everything tells one (see YouTubeHelper.isShort),
@@ -249,7 +249,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
         }
         if (wrapper.isLive()) flags = flags or MediaItem.CONTENT_FLAG_LIVE
         if (wrapper.isUpcoming()) flags = flags or MediaItem.CONTENT_FLAG_UPCOMING
-        if ((wrapper.getPercentWatched() ?: 0) > 80 && !wrapper.isLive()) flags = flags or MediaItem.CONTENT_FLAG_WATCHED
+        if ((wrapper.percentWatched ?: 0) > 80 && !wrapper.isLive()) flags = flags or MediaItem.CONTENT_FLAG_WATCHED
         if (wrapper.isMix()) flags = flags or MediaItem.CONTENT_FLAG_MIX
         if (wrapper.isStation()) flags = flags or MediaItem.CONTENT_FLAG_STATION
 
@@ -269,7 +269,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
         val isShorts = YouTubeHelper.isShort(item, options.enableLegacyUI)
 
         if (isShorts && options.part == FeedPart.SHORTS) {
-            item.setShorts(true)
+            item.updateShorts(true)
         }
 
         return isShorts != (options.part == FeedPart.SHORTS)

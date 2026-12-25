@@ -8,54 +8,54 @@ import com.campsite1191.cove.media.youtubeapi.browse.gen.GuideItem
 import com.campsite1191.cove.media.youtubeapi.browse.gen.ReelResult
 import com.campsite1191.cove.media.youtubeapi.browse.gen.ReelWatchEndpoint
 import com.campsite1191.cove.media.youtubeapi.browse.gen.TabRenderer
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getBrowseId
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getFeedbackToken
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getFeedbackTokens
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getParams
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getReloadToken
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getSubscribedChannelId
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getSubtitle
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getThumbnails
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getTitle
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getVideoId
+import com.campsite1191.cove.media.youtubeapi.browse.gen.browseId
+import com.campsite1191.cove.media.youtubeapi.browse.gen.feedbackTokenProp
+import com.campsite1191.cove.media.youtubeapi.browse.gen.feedbackTokens
+import com.campsite1191.cove.media.youtubeapi.browse.gen.paramsProp
+import com.campsite1191.cove.media.youtubeapi.browse.gen.reloadToken
+import com.campsite1191.cove.media.youtubeapi.browse.gen.subscribedChannelId
+import com.campsite1191.cove.media.youtubeapi.browse.gen.subtitle
+import com.campsite1191.cove.media.youtubeapi.browse.gen.thumbnailsProp
+import com.campsite1191.cove.media.youtubeapi.browse.gen.titleProp
+import com.campsite1191.cove.media.youtubeapi.browse.gen.videoIdProp
 import com.campsite1191.cove.media.youtubeapi.browse.gen.hasNewContent
 import com.campsite1191.cove.media.youtubeapi.browse.gen.isLive
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.*
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.NavigationEndpointItem
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getBadgeText
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getBrowseId
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelHandle
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelId
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelParams
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelTab
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getDescriptionText
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackEndpoint
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken2
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackTokens
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getHighResThumbnailUrl
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getLengthText
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getMembersLabel
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getMovingThumbnails
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getNotificationToken
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getOptimalResThumbnailUrl
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getParams
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPercentWatched
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPlaylistId
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPlaylistIndex
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPublishedTime
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getQuery
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getStartTimeSeconds
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getSubTitle
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getSubtitle
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getThumbnails
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getTitle
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getType
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getUpcomingEventText
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getUserName
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getViewCountText
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.badgeText
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.browseId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.channelHandle
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.channelIdProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.channelParams
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.channelTab
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.descriptionText
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.feedbackEndpointValue
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.feedbackTokenProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.feedbackToken2
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.feedbackTokens
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.highResThumbnailUrl
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.lengthTextProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.membersLabelValue
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.movingThumbnails
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.notificationToken
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.optimalResThumbnailUrl
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.paramsProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.percentWatched
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.playlistIdProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.playlistIndex
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.publishedTime
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.query
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.startTimeSecondsProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.subTitle
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.subtitle
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.thumbnailsProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.titleProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.typeValue
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.upcomingEventTextProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.userName
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.videoIdProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.viewCountTextProp
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isDateMissing
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLive
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isMovie
@@ -65,31 +65,31 @@ import com.campsite1191.cove.media.youtubeapi.common.models.gen.isShow
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isUpcoming
 import com.campsite1191.cove.media.youtubeapi.next.gen.*
 import com.campsite1191.cove.media.youtubeapi.next.gen.NextVideoItem
-import com.campsite1191.cove.media.youtubeapi.next.gen.getAuthor
-import com.campsite1191.cove.media.youtubeapi.next.gen.getBrowseId
-import com.campsite1191.cove.media.youtubeapi.next.gen.getChannelHandle
-import com.campsite1191.cove.media.youtubeapi.next.gen.getChannelId
-import com.campsite1191.cove.media.youtubeapi.next.gen.getDescriptionText
-import com.campsite1191.cove.media.youtubeapi.next.gen.getMembersLabel
-import com.campsite1191.cove.media.youtubeapi.next.gen.getParams
-import com.campsite1191.cove.media.youtubeapi.next.gen.getPercentWatched
-import com.campsite1191.cove.media.youtubeapi.next.gen.getPlaylistId
-import com.campsite1191.cove.media.youtubeapi.next.gen.getPlaylistIndex
-import com.campsite1191.cove.media.youtubeapi.next.gen.getPublishedTime
-import com.campsite1191.cove.media.youtubeapi.next.gen.getThumbnails
-import com.campsite1191.cove.media.youtubeapi.next.gen.getTitle
-import com.campsite1191.cove.media.youtubeapi.next.gen.getVideoId
-import com.campsite1191.cove.media.youtubeapi.next.gen.getViewCountText
+import com.campsite1191.cove.media.youtubeapi.next.gen.authorProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.browseId
+import com.campsite1191.cove.media.youtubeapi.next.gen.channelHandle
+import com.campsite1191.cove.media.youtubeapi.next.gen.channelIdProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.descriptionText
+import com.campsite1191.cove.media.youtubeapi.next.gen.membersLabelValue
+import com.campsite1191.cove.media.youtubeapi.next.gen.paramsProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.percentWatched
+import com.campsite1191.cove.media.youtubeapi.next.gen.playlistIdProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.playlistIndex
+import com.campsite1191.cove.media.youtubeapi.next.gen.publishedTimeProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.thumbnailsProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.titleProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.videoIdProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.viewCountTextProp
 import com.campsite1191.cove.media.youtubeapi.next.gen.isLive
 import com.campsite1191.cove.media.youtubeapi.next.gen.isUpcoming
 import com.campsite1191.cove.media.youtubeapi.notifications.gen.*
 import com.campsite1191.cove.media.youtubeapi.notifications.gen.NotificationItem
-import com.campsite1191.cove.media.youtubeapi.notifications.gen.getNotificationToken
-import com.campsite1191.cove.media.youtubeapi.notifications.gen.getPublishedTime
-import com.campsite1191.cove.media.youtubeapi.notifications.gen.getThumbnails
-import com.campsite1191.cove.media.youtubeapi.notifications.gen.getTitle
-import com.campsite1191.cove.media.youtubeapi.notifications.gen.getUserName
-import com.campsite1191.cove.media.youtubeapi.notifications.gen.getVideoId
+import com.campsite1191.cove.media.youtubeapi.notifications.gen.notificationToken
+import com.campsite1191.cove.media.youtubeapi.notifications.gen.publishedTime
+import com.campsite1191.cove.media.youtubeapi.notifications.gen.thumbnailsProp
+import com.campsite1191.cove.media.youtubeapi.notifications.gen.titleProp
+import com.campsite1191.cove.media.youtubeapi.notifications.gen.userName
+import com.campsite1191.cove.media.youtubeapi.notifications.gen.videoIdProp
 import com.campsite1191.cove.media.youtubeapi.panel.PanelService
 import com.campsite1191.cove.util.helpers.Helpers
 
@@ -97,9 +97,9 @@ import com.campsite1191.cove.util.helpers.Helpers
  * @param itemWrapper as it came (e.g. to be kept between the runs, see BaseMediaGroup.getKeptItemWrappers)
  */
 internal open class WrapperMediaItem(internal val itemWrapper: ItemWrapper) : BaseMediaItem() {
-    override val typeItem by lazy { itemWrapper.getType() }
-    override val videoIdItem by lazy { itemWrapper.getVideoId() }
-    override val titleItem by lazy { itemWrapper.getTitle() }
+    override val typeItem by lazy { itemWrapper.typeValue }
+    override val videoIdItem by lazy { itemWrapper.videoIdProp }
+    override val titleItem by lazy { itemWrapper.titleProp }
     override val secondTitleItem by lazy {
         val videoInfo = arrayOf(userName, viewCountText, publishedTime, upcomingEventText)
         val hasVideoInfo = !listOf(*videoInfo).all { it == null }
@@ -109,34 +109,34 @@ internal open class WrapperMediaItem(internal val itemWrapper: ItemWrapper) : Ba
             YouTubeHelper.createInfo(subTitle)
         }
     }
-    override val subTitle by lazy { itemWrapper.getSubTitle() } // quality tag (e.g. 4K, LIVE) or full second title
-    override val userName by lazy { itemWrapper.getUserName() }
-    override val publishedTime by lazy { itemWrapper.getPublishedTime() }
-    override val viewCountText by lazy { itemWrapper.getViewCountText() }
-    override val upcomingEventText by lazy { itemWrapper.getUpcomingEventText() }
-    override val cardThumbImageUrl by lazy { itemWrapper.getThumbnails()?.getOptimalResThumbnailUrl() }
-    override val backgroundThumbImageUrl by lazy { itemWrapper.getThumbnails()?.getHighResThumbnailUrl() }
-    override val previewUrl: String? by lazy { itemWrapper.getMovingThumbnails()?.getOptimalResThumbnailUrl() }
-    override val playlistIdItem by lazy { itemWrapper.getPlaylistId() }
-    override val playlistIndexItem by lazy { itemWrapper.getPlaylistIndex() }
-    override val badgeTextItem by lazy { itemWrapper.getBadgeText() }
-    override val lengthText by lazy { itemWrapper.getLengthText() }
-    override val channelIdItem by lazy { itemWrapper.getChannelId() }
-    override val channelHandleItem by lazy { itemWrapper.getChannelHandle() }
-    override val playlistParamsItem by lazy { itemWrapper.getChannelParams() }
+    override val subTitle by lazy { itemWrapper.subTitle } // quality tag (e.g. 4K, LIVE) or full second title
+    override val userName by lazy { itemWrapper.userName }
+    override val publishedTime by lazy { itemWrapper.publishedTime }
+    override val viewCountText by lazy { itemWrapper.viewCountTextProp }
+    override val upcomingEventText by lazy { itemWrapper.upcomingEventTextProp }
+    override val cardThumbImageUrl by lazy { itemWrapper.thumbnailsProp?.optimalResThumbnailUrl }
+    override val backgroundThumbImageUrl by lazy { itemWrapper.thumbnailsProp?.highResThumbnailUrl }
+    override val previewUrl: String? by lazy { itemWrapper.movingThumbnails?.optimalResThumbnailUrl }
+    override val playlistIdItem by lazy { itemWrapper.playlistIdProp }
+    override val playlistIndexItem by lazy { itemWrapper.playlistIndex }
+    override val badgeTextItem by lazy { itemWrapper.badgeText }
+    override val lengthText by lazy { itemWrapper.lengthTextProp }
+    override val channelIdItem by lazy { itemWrapper.channelIdProp }
+    override val channelHandleItem by lazy { itemWrapper.channelHandle }
+    override val playlistParamsItem by lazy { itemWrapper.channelParams }
     override val isLiveItem by lazy { itemWrapper.isLive() }
     override val isUpcomingItem by lazy { itemWrapper.isUpcoming() }
     override val isShortsItem by lazy { itemWrapper.isShorts() }
-    override val hasPortraitThumbnailItem by lazy { itemWrapper.getThumbnails()?.isPortrait() }
+    override val hasPortraitThumbnailItem by lazy { itemWrapper.thumbnailsProp?.isPortrait() }
     override val isDateMissingItem by lazy { itemWrapper.isDateMissing() }
     override val isMovieItem by lazy { itemWrapper.isMovie() }
     override val isShowItem by lazy { itemWrapper.isShow() }
-    override val membersLabelItem by lazy { itemWrapper.getMembersLabel() }
-    override val channelTabItem by lazy { itemWrapper.getChannelTab() }
-    override val feedbackTokenItem by lazy { itemWrapper.getFeedbackToken() }
-    override val feedbackTokenItem2 by lazy { itemWrapper.getFeedbackToken2() }
+    override val membersLabelItem by lazy { itemWrapper.membersLabelValue }
+    override val channelTabItem by lazy { itemWrapper.channelTab }
+    override val feedbackTokenItem by lazy { itemWrapper.feedbackTokenProp }
+    override val feedbackTokenItem2 by lazy { itemWrapper.feedbackToken2 }
     override val feedbackEndpointItem by lazy {
-        itemWrapper.getFeedbackEndpoint()?.let {
+        itemWrapper.feedbackEndpointValue?.let {
             // Ignore endpoint on channels. It mainly contains only channel id (useless)
             if (videoId == null) {
                 return@let null
@@ -149,12 +149,12 @@ internal open class WrapperMediaItem(internal val itemWrapper: ItemWrapper) : Ba
             }
         }
     }
-    override val percentWatchedItem by lazy { itemWrapper.getPercentWatched() }
-    override val startTimeSecondsItem by lazy { itemWrapper.getStartTimeSeconds() }
-    override val searchQueryItem by lazy { itemWrapper.getQuery() }
+    override val percentWatchedItem by lazy { itemWrapper.percentWatched }
+    override val startTimeSecondsItem by lazy { itemWrapper.startTimeSecondsProp }
+    override val searchQueryItem by lazy { itemWrapper.query }
 
     // override val playlistParamsItem by lazy { itemWrapper.getParams() }
-    val descriptionText by lazy { itemWrapper.getDescriptionText() }
+    val descriptionText by lazy { itemWrapper.descriptionText }
 }
 
 /**
@@ -166,30 +166,30 @@ internal class HomeFeedbackMediaItem(itemWrapper: ItemWrapper) : WrapperMediaIte
 }
 
 internal class NextMediaItem(private val nextVideoItem: NextVideoItem) : BaseMediaItem() {
-    override val videoIdItem by lazy { nextVideoItem.getVideoId() }
+    override val videoIdItem by lazy { nextVideoItem.videoIdProp }
     override val channelIdItem: String? = null
-    override val titleItem by lazy { nextVideoItem.getTitle() }
-    override val secondTitleItem by lazy { YouTubeHelper.createInfo(nextVideoItem.getAuthor()) }
-    override val cardThumbImageUrl by lazy { nextVideoItem.getThumbnails()?.getOptimalResThumbnailUrl() }
-    override val backgroundThumbImageUrl by lazy { nextVideoItem.getThumbnails()?.getHighResThumbnailUrl() }
-    override val playlistIdItem by lazy { nextVideoItem.getPlaylistId() }
-    override val playlistIndexItem by lazy { nextVideoItem.getPlaylistIndex() }
-    override val playlistParamsItem by lazy { nextVideoItem.getParams() }
+    override val titleItem by lazy { nextVideoItem.titleProp }
+    override val secondTitleItem by lazy { YouTubeHelper.createInfo(nextVideoItem.authorProp) }
+    override val cardThumbImageUrl by lazy { nextVideoItem.thumbnailsProp?.optimalResThumbnailUrl }
+    override val backgroundThumbImageUrl by lazy { nextVideoItem.thumbnailsProp?.highResThumbnailUrl }
+    override val playlistIdItem by lazy { nextVideoItem.playlistIdProp }
+    override val playlistIndexItem by lazy { nextVideoItem.playlistIndex }
+    override val playlistParamsItem by lazy { nextVideoItem.paramsProp }
 }
 
 internal class ShuffleMediaItem(private val navigationEndpointItem: NavigationEndpointItem) : BaseMediaItem() {
-    override val videoIdItem by lazy { navigationEndpointItem.getVideoId() }
+    override val videoIdItem by lazy { navigationEndpointItem.videoIdProp }
     override val channelIdItem: String? = null
-    override val titleItem by lazy { navigationEndpointItem.getTitle() }
-    override val playlistIdItem by lazy { navigationEndpointItem.getPlaylistId() }
-    override val playlistParamsItem by lazy { navigationEndpointItem.getParams() }
+    override val titleItem by lazy { navigationEndpointItem.titleProp }
+    override val playlistIdItem by lazy { navigationEndpointItem.playlistIdProp }
+    override val playlistParamsItem by lazy { navigationEndpointItem.paramsProp }
 }
 
 internal class GuideMediaItem(private val guideItem: GuideItem) : BaseMediaItem() {
-    override val titleItem by lazy { guideItem.getTitle() }
-    override val channelIdItem by lazy { guideItem.getBrowseId() }
-    override val cardThumbImageUrl by lazy { guideItem.getThumbnails()?.getOptimalResThumbnailUrl() }
-    override val backgroundThumbImageUrl by lazy { guideItem.getThumbnails()?.getHighResThumbnailUrl() }
+    override val titleItem by lazy { guideItem.titleProp }
+    override val channelIdItem by lazy { guideItem.browseId }
+    override val cardThumbImageUrl by lazy { guideItem.thumbnailsProp?.optimalResThumbnailUrl }
+    override val backgroundThumbImageUrl by lazy { guideItem.thumbnailsProp?.highResThumbnailUrl }
     override val hasNewContentItem by lazy { guideItem.hasNewContent() }
     override val hasUploadsItem = true
 }
@@ -199,38 +199,38 @@ internal class GuideMediaItem(private val guideItem: GuideItem) : BaseMediaItem(
  * the tab (the reload page key), and a channel id would make them channels.
  */
 internal class TabMediaItem(private val tabItem: TabRenderer, private val groupType: Int, private val withChannelId: Boolean = false) : BaseMediaItem() {
-    override val titleItem by lazy { tabItem.getTitle() }
-    override val reloadPageKeyItem by lazy { tabItem.getReloadToken() }
+    override val titleItem by lazy { tabItem.titleProp }
+    override val reloadPageKeyItem by lazy { tabItem.reloadToken }
 
     // override val channelIdItem by lazy { tabItem.getBrowseId() }
-    override val channelIdItem by lazy { if (withChannelId) tabItem.getSubscribedChannelId() else null }
+    override val channelIdItem by lazy { if (withChannelId) tabItem.subscribedChannelId else null }
 
     // override val playlistParamsItem by lazy { tabItem.getBrowseParams() }
-    override val cardThumbImageUrl by lazy { tabItem.getThumbnails()?.getOptimalResThumbnailUrl() }
-    override val backgroundThumbImageUrl by lazy { tabItem.getThumbnails()?.getHighResThumbnailUrl() }
+    override val cardThumbImageUrl by lazy { tabItem.thumbnailsProp?.optimalResThumbnailUrl }
+    override val backgroundThumbImageUrl by lazy { tabItem.thumbnailsProp?.highResThumbnailUrl }
     override val hasNewContentItem by lazy { tabItem.hasNewContent() }
     override val hasUploadsItem = true
     override val typeItem = groupType
 }
 
 internal class ShortsMediaItem(private val reel: ReelWatchEndpoint?, private val reelDetails: ReelResult) : BaseMediaItem() {
-    override val videoIdItem by lazy { reel?.getVideoId() ?: reelDetails.getVideoId() }
-    override val cardThumbImageUrl by lazy { getThumbnails()?.getOptimalResThumbnailUrl() }
-    override val backgroundThumbImageUrl by lazy { getThumbnails()?.getHighResThumbnailUrl() }
-    override val titleItem by lazy { reelDetails.getTitle() }
-    override val secondTitleItem by lazy { reelDetails.getSubtitle() }
-    override val channelIdItem by lazy { reelDetails.getBrowseId() }
+    override val videoIdItem by lazy { reel?.videoIdProp ?: reelDetails.videoIdProp }
+    override val cardThumbImageUrl by lazy { thumbnailsProp?.optimalResThumbnailUrl }
+    override val backgroundThumbImageUrl by lazy { thumbnailsProp?.highResThumbnailUrl }
+    override val titleItem by lazy { reelDetails.titleProp }
+    override val secondTitleItem by lazy { reelDetails.subtitle }
+    override val channelIdItem by lazy { reelDetails.browseId }
     override val isShortsItem by lazy { true }
-    override val feedbackTokenItem by lazy { reelDetails.getFeedbackTokens()?.getOrNull(0) }
-    override val feedbackTokenItem2 by lazy { reelDetails.getFeedbackTokens()?.getOrNull(1) }
-    private fun getThumbnails() = reel?.getThumbnails() ?: reelDetails.getThumbnails()
+    override val feedbackTokenItem by lazy { reelDetails.feedbackTokens?.getOrNull(0) }
+    override val feedbackTokenItem2 by lazy { reelDetails.feedbackTokens?.getOrNull(1) }
+    private val thumbnailsProp get() = reel?.thumbnailsProp ?: reelDetails.thumbnailsProp
 }
 
 internal class NotificationMediaItem(private val item: NotificationItem) : BaseMediaItem() {
-    override val videoIdItem by lazy { item.getVideoId() }
-    override val cardThumbImageUrl by lazy { item.getThumbnails()?.getOptimalResThumbnailUrl() }
-    override val backgroundThumbImageUrl by lazy { item.getThumbnails()?.getHighResThumbnailUrl() }
-    override val titleItem by lazy { item.getTitle() }
-    override val secondTitleItem by lazy { YouTubeHelper.createInfo(item.getUserName(), item.getPublishedTime()) }
-    val hideNotificationToken: String? by lazy { item.getNotificationToken() }
+    override val videoIdItem by lazy { item.videoIdProp }
+    override val cardThumbImageUrl by lazy { item.thumbnailsProp?.optimalResThumbnailUrl }
+    override val backgroundThumbImageUrl by lazy { item.thumbnailsProp?.highResThumbnailUrl }
+    override val titleItem by lazy { item.titleProp }
+    override val secondTitleItem by lazy { YouTubeHelper.createInfo(item.userName, item.publishedTime) }
+    val hideNotificationToken: String? by lazy { item.notificationToken }
 }

@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.sabr.parser.models
 
-import androidx.core.view.isNotEmpty
 import androidx.media3.common.Format
 import com.campsite1191.cove.media.sabr.protos.misc.FormatId
 import com.campsite1191.cove.util.helpers.Helpers
@@ -34,23 +33,23 @@ open class FormatSelector {
 
         if (formats != null) {
             for (format in formats) {
-                this.formatIds.add(createFormatId(format!!))
+                this.formatIds.add(createFormatId(requireNotNull(format)))
             }
             this.formats.addAll(formats.filterNotNull())
         }
     }
 
-    open fun getMimePrefix(): String? = null
+    open val mimePrefix: String? get() = null
 
     open fun match(formatId: FormatId, mimeType: String?): Boolean = formatIds.contains(formatId) ||
-        (formatIds.isEmpty() && getMimePrefix() != null && mimeType != null && mimeType.lowercase(java.util.Locale.getDefault()).startsWith(getMimePrefix()!!)) ||
+        (formatIds.isEmpty() && mimePrefix != null && mimeType != null && mimeType.lowercase(java.util.Locale.getDefault()).startsWith(requireNotNull(mimePrefix))) ||
         formatIds.firstOrNull { fmt -> fmt.itag != null && formatId.itag != null && fmt.itag == formatId.itag } != null
 
     open fun isDiscardMedia(): Boolean = discardMedia
 
-    open fun getSelectedFormat(): Format? = if (!formats.isEmpty()) formats.get(0) else null
+    open val selectedFormat: Format? get() = if (!formats.isEmpty()) formats.get(0) else null
 
-    open fun getSelectedFormatId(): FormatId? = if (!formatIds.isEmpty()) formatIds.get(0) else null
+    open val selectedFormatId: FormatId? get() = if (!formatIds.isEmpty()) formatIds.get(0) else null
 
     companion object {
         private fun createFormatId(format: Format): FormatId {

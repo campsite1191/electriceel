@@ -5,23 +5,23 @@ abstract class DashInfoBase : DashInfo {
         private const val MAX_DURATION_MS = 24 * 60 * 60 * 1_000
     }
 
-    private var mSegmentDurationUs = -1
-    private var mStartSegmentNum = -1
-    private var mStartTimeMs = -1L
+    private var segmentDurationUsValue = -1
+    private var startSegmentNumValue = -1
+    private var startTimeMs = -1L
 
-    protected abstract fun getLastSegmentNum(): Int
+    protected abstract val lastSegmentNum: Int
 
-    protected abstract fun getLastSegmentTimeMs(): Long
+    protected abstract val lastSegmentTimeMs: Long
 
-    protected abstract fun getStreamDurationMs(): Long
+    protected abstract val streamDurationMs: Long
 
-    override fun getSegmentDurationUs(): Int {
-        if (mSegmentDurationUs == -1) {
+    override val segmentDurationUsProp: Int get() {
+        if (segmentDurationUsValue == -1) {
             // mSegmentDurationMs = (int) (getStreamDurationMs() / getLastSegmentNum());
-            mSegmentDurationUs = (getStreamDurationMs() / getLastSegmentNum().toFloat() * 1_000).toInt()
+            segmentDurationUsValue = (streamDurationMs / lastSegmentNum.toFloat() * 1_000).toInt()
         }
 
-        return mSegmentDurationUs
+        return segmentDurationUsValue
     }
 
     // override fun getStartTimeMs(): Long {
@@ -33,29 +33,29 @@ abstract class DashInfoBase : DashInfo {
     //    return mStartTimeMs;
     // }
 
-    override fun getStartTimeMs(): Long {
+    override val startTimeMsValue: Long get() {
         // stream ahead of time fix (in case system time incorrect)
-        return System.currentTimeMillis() - Math.min(getStreamDurationMs(), MAX_DURATION_MS.toLong())
+        return System.currentTimeMillis() - Math.min(streamDurationMs, MAX_DURATION_MS.toLong())
     }
 
     /**
      * -1 when the segment duration is 0 or less (e.g. a head of 0 segments): it's divided by, and an ArithmeticException failed the
      * fetch (RFH1606Q #28 l8WR0U2umJU). The dash info is asked again then (see VideoInfoServiceBase#getDashInfo).
      */
-    override fun getStartSegmentNum(): Int {
-        if (mStartSegmentNum == -1) {
-            val segmentDurationUs = getSegmentDurationUs()
+    override val startSegmentNumProp: Int get() {
+        if (startSegmentNumValue == -1) {
+            val segmentDurationUs = segmentDurationUsProp
 
             if (segmentDurationUs <= 0) {
                 return -1
             }
 
             val maxSegmentCount = (MAX_DURATION_MS * 1_000L / segmentDurationUs).toInt()
-            val startSegment = getLastSegmentNum() - maxSegmentCount
-            mStartSegmentNum = Math.max(startSegment, 0)
+            val startSegment = lastSegmentNum - maxSegmentCount
+            startSegmentNumValue = Math.max(startSegment, 0)
         }
 
-        return mStartSegmentNum
+        return startSegmentNumValue
     }
 
     /**
@@ -63,8 +63,8 @@ abstract class DashInfoBase : DashInfo {
      * microsecond, so that product is seconds off on a stream with millions of segments (4.8 s at 20.7 million, which started the
      * player 4.8 s past its buffer: upstream SmartTube #6009). From the head it's off by a day of segments at most (< 0.1 s).
      */
-    override fun getStartSegmentTimeUs(): Long {
-        val startTimeUs = getStreamDurationMs() * 1_000L - (getLastSegmentNum() - getStartSegmentNum()).toLong() * getSegmentDurationUs()
+    override val startSegmentTimeUs: Long get() {
+        val startTimeUs = streamDurationMs * 1_000L - (lastSegmentNum - startSegmentNumProp).toLong() * segmentDurationUsProp
         return Math.max(startTimeUs, 0)
     }
 

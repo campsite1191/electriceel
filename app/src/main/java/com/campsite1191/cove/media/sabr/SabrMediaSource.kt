@@ -41,7 +41,7 @@ class SabrMediaSource private constructor(
     /**
      * What it plays, e.g. for its streams to be fetched again (see SabrManifestBuilder#refresh)
      */
-    fun getManifest(): SabrManifest = manifest
+    val manifestValue: SabrManifest get() = manifest
 
     override fun getMediaItem(): MediaItem = mediaItem
 
@@ -105,7 +105,7 @@ class SabrMediaSource private constructor(
         }
         // Update the window.
         var windowChangingImplicitly = false
-        val lastPeriodIndex = manifest.getPeriodCount() - 1
+        val lastPeriodIndex = manifest.periodCount - 1
         val firstPeriodSeekInfo = PeriodSeekInfo.createPeriodSeekInfo(
             manifest.getPeriod(0),
             manifest.getPeriodDurationUs(0)
@@ -120,7 +120,7 @@ class SabrMediaSource private constructor(
         if (manifest.dynamic && !lastPeriodSeekInfo.isIndexExplicit) {
             // The manifest describes an incomplete live stream. Update the start/end times to reflect the
             // live stream duration and the manifest's time shift buffer depth.
-            val liveStreamDurationUs = getNowUnixTimeUs() - Util.msToUs(manifest.availabilityStartTimeMs)
+            val liveStreamDurationUs = nowUnixTimeUs - Util.msToUs(manifest.availabilityStartTimeMs)
             val liveStreamEndPositionInLastPeriodUs =
                 liveStreamDurationUs - Util.msToUs(manifest.getPeriod(lastPeriodIndex).startMs)
             currentEndTimeUs = Math.min(liveStreamEndPositionInLastPeriodUs, currentEndTimeUs)
@@ -142,7 +142,7 @@ class SabrMediaSource private constructor(
             windowChangingImplicitly = true
         }
         var windowDurationUs = currentEndTimeUs - currentStartTimeUs
-        for (i in 0 until manifest.getPeriodCount() - 1) {
+        for (i in 0 until manifest.periodCount - 1) {
             windowDurationUs += manifest.getPeriodDurationUs(i)
         }
         var windowDefaultStartPositionUs = 0L
@@ -180,7 +180,7 @@ class SabrMediaSource private constructor(
         refreshSourceInfo(timeline)
     }
 
-    private fun getNowUnixTimeUs(): Long = Util.msToUs(System.currentTimeMillis())
+    private val nowUnixTimeUs: Long get() = Util.msToUs(System.currentTimeMillis())
 
     class Factory(
         private val chunkSourceFactory: SabrChunkSource.Factory
@@ -260,7 +260,7 @@ class SabrMediaSource private constructor(
          * @return This factory, for convenience.
          * @throws IllegalStateException If one of the `create` methods has already been called.
          */
-        fun setTag(tag: Any?): Factory {
+        fun updateTag(tag: Any?): Factory {
             Assertions.checkState(!isCreateCalled)
             this.tag = tag
             return this
@@ -290,7 +290,7 @@ class SabrMediaSource private constructor(
         /**
          * Sets the [MediaItem] the source reports, e.g. to carry the video's metadata for the media session.
          */
-        fun setMediaItem(mediaItem: MediaItem): Factory {
+        fun updateMediaItem(mediaItem: MediaItem): Factory {
             Assertions.checkState(!isCreateCalled)
             this.mediaItem = mediaItem
             return this
@@ -304,13 +304,13 @@ class SabrMediaSource private constructor(
     private inner class ManifestLoadErrorThrower : LoaderErrorThrower {
         @Throws(IOException::class)
         override fun maybeThrowError() {
-            loader!!.maybeThrowError()
+            requireNotNull(loader).maybeThrowError()
             maybeThrowManifestError()
         }
 
         @Throws(IOException::class)
         override fun maybeThrowError(minRetryCount: Int) {
-            loader!!.maybeThrowError(minRetryCount)
+            requireNotNull(loader).maybeThrowError(minRetryCount)
             maybeThrowManifestError()
         }
 

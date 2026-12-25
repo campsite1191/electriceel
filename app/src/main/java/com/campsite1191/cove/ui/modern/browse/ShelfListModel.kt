@@ -100,7 +100,7 @@ class ShelfListModel(
         adapters[id] = adapter
         val shelf = Shelf(group.title, isShorts(group), adapter)
         shelvesById[id] = shelf
-        adapter.setOnFiltered {
+        adapter.updateOnFiltered {
             if (adapters[id] === adapter) {
                 updateShelfVisibility(shelvesById[id])
             }

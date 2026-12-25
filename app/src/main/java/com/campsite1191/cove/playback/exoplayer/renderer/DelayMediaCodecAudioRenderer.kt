@@ -19,25 +19,25 @@ class DelayMediaCodecAudioRenderer(
     eventListener: AudioRendererEventListener?,
     audioSink: AudioSink
 ) : MediaCodecAudioRenderer(context, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, audioSink) {
-    private var mDelayUs = 0
-    private var mIsAudioSyncFixEnabled = false
+    private var delayUs = 0
+    private var isAudioSyncFixEnabledValue = false
 
-    override fun getPositionUs(): Long = super.getPositionUs() + mDelayUs
+    override fun getPositionUs(): Long = super.positionUs + delayUs
 
-    fun setAudioDelayMs(delayMs: Int) {
-        mDelayUs = delayMs * 1_000
+    fun updateAudioDelayMs(delayMs: Int) {
+        delayUs = delayMs * 1_000
     }
 
-    fun getAudioDelayMs(): Int = mDelayUs / 1_000
+    val audioDelayMs: Int get() = delayUs / 1_000
 
     /**
      * Disables the use of AudioTrack.getTimestamp for all the tracks to come, a seek or the next video making a new one. The position
      * goes by AudioTrack.getPlaybackHeadPosition instead, which might help if the first one drifts but the second doesn't.
      */
     fun enableAudioSyncFix(enable: Boolean) {
-        mIsAudioSyncFixEnabled = enable
+        isAudioSyncFixEnabledValue = enable
         // Media3's DefaultAudioSink has no setAudioTimestampsDisabled: the fix no longer applies, the flag is kept for callers
     }
 
-    fun isAudioSyncFixEnabled(): Boolean = mIsAudioSyncFixEnabled
+    fun isAudioSyncFixEnabled(): Boolean = isAudioSyncFixEnabledValue
 }

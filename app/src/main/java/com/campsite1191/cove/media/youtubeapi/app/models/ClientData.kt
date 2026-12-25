@@ -13,16 +13,16 @@ open class ClientData {
      *  NOTE: old patterns (if match found) contain wrong client id (Http 401 error).
      */
     @RegExp("clientId:\"([-\\w]+\\.apps\\.googleusercontent\\.com)\",\\n?[$\\w]+:\"\\w+\"")
-    private var mClientId: String? = null
+    private var clientIdValue: String? = null
 
     /**
      *  We need first occurrence of the pattern (Android TV device).<br></br>
      *  NOTE: old patterns (if match found) contain wrong client id (Http 401 error).
      */
     @RegExp("clientId:\"[-\\w]+\\.apps\\.googleusercontent\\.com\",\\n?[$\\w]+:\"(\\w+)\"")
-    private var mClientSecret: String? = null
+    private var clientSecretValue: String? = null
 
-    open fun getClientId(): String? = mClientId
+    open val clientId: String? get() = clientIdValue
 
-    open fun getClientSecret(): String? = mClientSecret
+    open val clientSecret: String? get() = clientSecretValue
 }

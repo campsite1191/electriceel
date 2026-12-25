@@ -6,16 +6,16 @@ import com.campsite1191.cove.media.youtubeapi.playlist.models.PlaylistInfoItem
 import com.campsite1191.cove.media.youtubeapi.playlist.models.PlaylistsResult
 
 class YouTubePlaylistInfo : PlaylistInfo {
-    private var mTitle: String? = null
-    private var mPlaylistId: String? = null
-    private var mIsSelected: Boolean = false
-    private var mIsKeptOnDevice: Boolean = false
+    private var titleValue: String? = null
+    private var playlistIdValue: String? = null
+    private var isSelectedValue: Boolean = false
+    private var isKeptOnDeviceValue: Boolean = false
 
-    override val title: String? get() = mTitle
+    override val title: String? get() = titleValue
 
-    override val playlistId: String? get() = mPlaylistId
+    override val playlistId: String? get() = playlistIdValue
 
-    override val isSelected: Boolean get() = mIsSelected
+    override val isSelected: Boolean get() = isSelectedValue
 
     override val size: Int get() = -1
 
@@ -24,10 +24,10 @@ class YouTubePlaylistInfo : PlaylistInfo {
     /**
      * A playlist kept on this device, not one of YouTube's list
      */
-    fun isKeptOnDevice(): Boolean = mIsKeptOnDevice
+    fun isKeptOnDevice(): Boolean = isKeptOnDeviceValue
 
-    fun setSelected(selected: Boolean) {
-        mIsSelected = selected
+    fun updateSelected(selected: Boolean) {
+        isSelectedValue = selected
     }
 
     companion object {
@@ -38,7 +38,7 @@ class YouTubePlaylistInfo : PlaylistInfo {
 
             val result: MutableList<PlaylistInfo> = ArrayList()
 
-            for (playlist in info.getPlaylists()!!) {
+            for (playlist in requireNotNull(info.playlistsProp)) {
                 result.add(from(playlist))
             }
 
@@ -48,9 +48,9 @@ class YouTubePlaylistInfo : PlaylistInfo {
         private fun from(playlist: PlaylistInfoItem): YouTubePlaylistInfo {
             val info = YouTubePlaylistInfo()
 
-            info.mTitle = playlist.getTitle()
-            info.mPlaylistId = playlist.getPlaylistId()
-            info.mIsSelected = playlist.isSelected()
+            info.titleValue = playlist.titleProp
+            info.playlistIdValue = playlist.playlistIdProp
+            info.isSelectedValue = playlist.isSelected()
 
             return info
         }
@@ -58,10 +58,10 @@ class YouTubePlaylistInfo : PlaylistInfo {
         fun from(itemGroup: ItemGroup, isSelected: Boolean): YouTubePlaylistInfo {
             val info = YouTubePlaylistInfo()
 
-            info.mTitle = itemGroup.title
-            info.mPlaylistId = itemGroup.id.toString()
-            info.mIsSelected = isSelected
-            info.mIsKeptOnDevice = true
+            info.titleValue = itemGroup.title
+            info.playlistIdValue = itemGroup.id.toString()
+            info.isSelectedValue = isSelected
+            info.isKeptOnDeviceValue = true
 
             return info
         }

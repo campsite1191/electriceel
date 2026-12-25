@@ -20,6 +20,8 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * The web player's n/sig solver (yt-dlp ejs). The runtime is kept between the solves, with the solver's libraries and the player's
@@ -40,7 +42,7 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
      * Of the player whose solvers the runtime has, null when it has none. Under v8Lock.
      */
     private var loadedPlayerUrl: String? = null
-    private val v8Lock = Any()
+    private val v8Lock = ReentrantLock()
 
     /**
      * When a solve last ran, in the time of SystemClock#elapsedRealtime. Under v8Lock.
@@ -132,7 +134,7 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
     }
 
     override fun solvePlayer(playerUrl: String, requests: List<JsChallengeRequest>): SolverOutput {
-        val output = synchronized(v8Lock) {
+        val output = (v8Lock).withLock {
             try {
                 loadPlayer(playerUrl)
                 FetchStages.time(STAGE_SOLVE, describePlayer(playerUrl)) { solveLoaded(requests) }
@@ -326,7 +328,7 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
 
     private fun releaseIfIdle() {
         try {
-            synchronized(v8Lock) {
+            (v8Lock).withLock {
                 if (SystemClock.elapsedRealtime() - lastUsedMs >= RELEASE_IDLE_MS) {
                     disposeRuntime()
                 }

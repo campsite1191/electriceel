@@ -64,7 +64,7 @@ class PlaybackSessionTest {
     fun `the first player builds the session`() {
         val player = player()
 
-        playbackSession.setPlayer(player)
+        playbackSession.updatePlayer(player)
 
         assertNotNull(playbackSession.session)
         assertSame(player, playbackSession.session!!.player)
@@ -74,10 +74,10 @@ class PlaybackSessionTest {
     fun `a new player swaps the player of the same session`() {
         val first = player()
         val second = player()
-        playbackSession.setPlayer(first)
+        playbackSession.updatePlayer(first)
         val session = playbackSession.session
 
-        playbackSession.setPlayer(second)
+        playbackSession.updatePlayer(second)
 
         assertSame(session, playbackSession.session)
         assertSame(second, playbackSession.session!!.player)
@@ -86,13 +86,13 @@ class PlaybackSessionTest {
 
     @Test
     fun `a released session is built again by the next player`() {
-        playbackSession.setPlayer(player())
+        playbackSession.updatePlayer(player())
         val released = playbackSession.session
 
         playbackSession.release()
         assertNull(playbackSession.session)
 
-        playbackSession.setPlayer(player())
+        playbackSession.updatePlayer(player())
 
         assertNotNull(playbackSession.session)
         assertFalse(released === playbackSession.session)
@@ -100,7 +100,7 @@ class PlaybackSessionTest {
 
     @Test
     fun `the buttons are previous and next in the layout and the preferences`() {
-        playbackSession.setPlayer(player())
+        playbackSession.updatePlayer(player())
         val controller = connect(playbackSession.session!!)
 
         for (buttons in listOf(controller.customLayout, controller.mediaButtonPreferences)) {
@@ -115,10 +115,10 @@ class PlaybackSessionTest {
 
     @Test
     fun `the buttons keep their commands when the player is swapped`() {
-        playbackSession.setPlayer(player())
+        playbackSession.updatePlayer(player())
         val controller = connect(playbackSession.session!!)
 
-        playbackSession.setPlayer(player())
+        playbackSession.updatePlayer(player())
 
         assertEquals(
             listOf(PlaybackMediaSessionService.ACTION_PREVIOUS, PlaybackMediaSessionService.ACTION_NEXT),
@@ -129,7 +129,7 @@ class PlaybackSessionTest {
     @Test
     fun `a callback set before the session gets its connection and commands`() {
         val callback = RecordingCallback()
-        playbackSession.setPlayer(player())
+        playbackSession.updatePlayer(player())
         playbackSession.callback = callback
         val controller = connect(playbackSession.session!!)
 
@@ -142,7 +142,7 @@ class PlaybackSessionTest {
 
     @Test
     fun `a callback set after the session still gets its commands`() {
-        playbackSession.setPlayer(player())
+        playbackSession.updatePlayer(player())
         val controller = connect(playbackSession.session!!)
         val callback = RecordingCallback()
 
@@ -156,7 +156,7 @@ class PlaybackSessionTest {
     @Test
     fun `a cleared callback leaves the default commands`() {
         val callback = RecordingCallback()
-        playbackSession.setPlayer(player())
+        playbackSession.updatePlayer(player())
         playbackSession.callback = callback
         val controller = connect(playbackSession.session!!)
 

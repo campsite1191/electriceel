@@ -47,29 +47,30 @@ import com.campsite1191.cove.ui.mod.clickable.LineMovementMethod
 import com.campsite1191.cove.ui.mod.clickable.LinkifyCompat
 import com.campsite1191.cove.ui.mod.clickable.LinkifyCompat.LinkifyClickHandler
 import com.campsite1191.cove.util.Utils
+import kotlin.properties.Delegates
 
 open class LeanbackListPreferenceDialogFragment : Fragment() {
 
-    private var mPreference: Preference? = null
+    private var preferenceValue: Preference? = null
 
-    private var mMulti = false
-    protected lateinit var mEntries: Array<CharSequence>
-    protected lateinit var mEntryValues: Array<CharSequence>
-    private var mDialogTitle: CharSequence? = null
-    private var mDialogMessage: CharSequence? = null
+    private var multi = false
+    protected var entriesValue: Array<CharSequence> by Delegates.notNull()
+    protected var entryValuesValue: Array<CharSequence> by Delegates.notNull()
+    private var dialogTitleValue: CharSequence? = null
+    private var dialogMessageValue: CharSequence? = null
 
     /**
      * The addresses and time codes of the message are links (see StringListPreference#isLinkified)
      */
-    private var mIsMessageLinkified = true
-    private var mDialogLayoutRes = 0
-    protected lateinit var mInitialSelections: Set<String>
-    protected var mInitialSelection: String? = null
+    private var isMessageLinkified = true
+    private var dialogLayoutRes = 0
+    protected var initialSelectionsValue: Set<String> by Delegates.notNull()
+    protected var initialSelection: String? = null
 
     /**
      * MOD: the value of the row focused when the list opens (e.g. a setting the settings search opens), null for the first
      */
-    private var mFocusedValue: String? = null
+    private var focusedValue: String? = null
 
     init {
         LeanbackPreferenceFragmentTransitionHelperApi21.addTransitions(this)
@@ -81,37 +82,37 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
         // NOP
     }
 
-    fun setPreference(pref: Preference?) {
-        mPreference = pref
+    fun updatePreference(pref: Preference?) {
+        preferenceValue = pref
     }
 
     // MOD: allow use this fragment without target fragment
     val preference: DialogPreference?
-        get() = mPreference as? DialogPreference
+        get() = preferenceValue as? DialogPreference
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         if (savedInstanceState == null) {
-            val preference = this.preference!!
-            mDialogTitle = preference.dialogTitle
-            mDialogMessage = preference.dialogMessage
-            mIsMessageLinkified = preference !is StringListPreference || preference.isLinkified
-            mDialogLayoutRes = preference.dialogLayoutResource
+            val preference = requireNotNull(this.preference)
+            dialogTitleValue = preference.dialogTitle
+            dialogMessageValue = preference.dialogMessage
+            isMessageLinkified = preference !is StringListPreference || preference.isLinkified
+            dialogLayoutRes = preference.dialogLayoutResource
 
             when (preference) {
                 is ListPreference -> {
-                    mMulti = false
-                    mEntries = preference.entries
-                    mEntryValues = preference.entryValues
-                    mInitialSelection = preference.value
+                    multi = false
+                    entriesValue = preference.entries
+                    entryValuesValue = preference.entryValues
+                    initialSelection = preference.value
                 }
 
                 is MultiSelectListPreference -> {
-                    mMulti = true
-                    mEntries = preference.entries
-                    mEntryValues = preference.entryValues
-                    mInitialSelections = preference.values
+                    multi = true
+                    entriesValue = preference.entries
+                    entryValuesValue = preference.entryValues
+                    initialSelectionsValue = preference.values
                 }
 
                 else -> throw IllegalArgumentException(
@@ -120,13 +121,13 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
                 )
             }
         } else {
-            mDialogTitle = savedInstanceState.getCharSequence(SAVE_STATE_TITLE)
-            mDialogMessage = savedInstanceState.getCharSequence(SAVE_STATE_MESSAGE)
-            mIsMessageLinkified = savedInstanceState.getBoolean(SAVE_STATE_IS_MESSAGE_LINKIFIED, true)
-            mMulti = savedInstanceState.getBoolean(SAVE_STATE_IS_MULTI)
-            mEntries = savedInstanceState.getCharSequenceArray(SAVE_STATE_ENTRIES)!!
-            mEntryValues = savedInstanceState.getCharSequenceArray(SAVE_STATE_ENTRY_VALUES)!!
-            if (mMulti) {
+            dialogTitleValue = savedInstanceState.getCharSequence(SAVE_STATE_TITLE)
+            dialogMessageValue = savedInstanceState.getCharSequence(SAVE_STATE_MESSAGE)
+            isMessageLinkified = savedInstanceState.getBoolean(SAVE_STATE_IS_MESSAGE_LINKIFIED, true)
+            multi = savedInstanceState.getBoolean(SAVE_STATE_IS_MULTI)
+            entriesValue = requireNotNull(savedInstanceState.getCharSequenceArray(SAVE_STATE_ENTRIES))
+            entryValuesValue = requireNotNull(savedInstanceState.getCharSequenceArray(SAVE_STATE_ENTRY_VALUES))
+            if (multi) {
                 val initialSelections = savedInstanceState.getStringArray(
                     SAVE_STATE_INITIAL_SELECTIONS
                 )
@@ -134,25 +135,25 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
                 if (initialSelections != null) {
                     selections.addAll(initialSelections.toList())
                 }
-                mInitialSelections = selections
+                initialSelectionsValue = selections
             } else {
-                mInitialSelection = savedInstanceState.getString(SAVE_STATE_INITIAL_SELECTION)
+                initialSelection = savedInstanceState.getString(SAVE_STATE_INITIAL_SELECTION)
             }
         }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putCharSequence(SAVE_STATE_TITLE, mDialogTitle)
-        outState.putCharSequence(SAVE_STATE_MESSAGE, mDialogMessage)
-        outState.putBoolean(SAVE_STATE_IS_MESSAGE_LINKIFIED, mIsMessageLinkified)
-        outState.putBoolean(SAVE_STATE_IS_MULTI, mMulti)
-        outState.putCharSequenceArray(SAVE_STATE_ENTRIES, mEntries)
-        outState.putCharSequenceArray(SAVE_STATE_ENTRY_VALUES, mEntryValues)
-        if (mMulti) {
-            outState.putStringArray(SAVE_STATE_INITIAL_SELECTIONS, mInitialSelections.toTypedArray())
+        outState.putCharSequence(SAVE_STATE_TITLE, dialogTitleValue)
+        outState.putCharSequence(SAVE_STATE_MESSAGE, dialogMessageValue)
+        outState.putBoolean(SAVE_STATE_IS_MESSAGE_LINKIFIED, isMessageLinkified)
+        outState.putBoolean(SAVE_STATE_IS_MULTI, multi)
+        outState.putCharSequenceArray(SAVE_STATE_ENTRIES, entriesValue)
+        outState.putCharSequenceArray(SAVE_STATE_ENTRY_VALUES, entryValuesValue)
+        if (multi) {
+            outState.putStringArray(SAVE_STATE_INITIAL_SELECTIONS, initialSelectionsValue.toTypedArray())
         } else {
-            outState.putString(SAVE_STATE_INITIAL_SELECTION, mInitialSelection)
+            outState.putString(SAVE_STATE_INITIAL_SELECTION, initialSelection)
         }
     }
 
@@ -168,7 +169,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
         list.adapter = onCreateAdapter()
 
         // MOD: a row focused (see setFocusedValue)
-        val focused = findPosition(mFocusedValue)
+        val focused = findPosition(focusedValue)
 
         if (focused >= 0) {
             scrollToAndFocus(focused)
@@ -176,13 +177,13 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
             OneShotPreDrawListener.add(list) { if (!focusFirstRow(list)) list.requestFocus() }
         }
 
-        val title = mDialogTitle
+        val title = dialogTitleValue
         if (!TextUtils.isEmpty(title)) {
             val titleView = view.findViewById<TextView>(R.id.decor_title)
             titleView.setText(title)
         }
 
-        val message = mDialogMessage
+        val message = dialogMessageValue
         if (!TextUtils.isEmpty(message)) {
             val messageView = view.findViewById<TextView>(android.R.id.message)
 
@@ -195,10 +196,10 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
             messageView.setVisibility(View.VISIBLE)
             messageView.setText(message)
             // A line at a time, the top one whole. Kept by LinkifyCompat: it's a LinkMovementMethod.
-            messageView.setMovementMethod(LineMovementMethod.getInstance())
+            messageView.setMovementMethod(LineMovementMethod.instanceValue)
 
             // None: nothing is linked (see StringListPreference#isLinkified)
-            val linkMask = if (mIsMessageLinkified) LinkifyCompat.WEB_URLS or LinkifyCompat.TIME_CODES else 0
+            val linkMask = if (isMessageLinkified) LinkifyCompat.WEB_URLS or LinkifyCompat.TIME_CODES else 0
 
             LinkifyCompat.addLinks(
                 messageView,
@@ -221,7 +222,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
                     }
 
                     override fun onTimeClick(timeCode: String) {
-                        PlaybackEntryPoint.from(context).setPosition(timeCode)
+                        PlaybackEntryPoint.from(context).updatePosition(timeCode)
                     }
                 }
             )
@@ -251,10 +252,10 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
 
     open fun onCreateAdapter(): RecyclerView.Adapter<ViewHolder> {
         // final DialogPreference preference = getPreference();
-        return if (mMulti) {
-            AdapterMulti(mEntries, mEntryValues, mInitialSelections)
+        return if (multi) {
+            AdapterMulti(entriesValue, entryValuesValue, initialSelectionsValue)
         } else {
-            AdapterSingle(mEntries, mEntryValues, mInitialSelection)
+            AdapterSingle(entriesValue, entryValuesValue, initialSelection)
         }
     }
 
@@ -268,23 +269,23 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
         val preference = preference
 
         if (adapter is AdapterMulti && preference is MultiSelectListPreference) {
-            adapter.setSelections(preference.values)
+            adapter.updateSelections(preference.values)
         } else if (adapter is AdapterSingle && preference is ListPreference) {
-            adapter.setSelectedValue(preference.value)
+            adapter.updateSelectedValue(preference.value)
         }
     }
 
     /**
      * MOD: the row of this value has the focus when the list opens
      */
-    fun setFocusedValue(value: String?) {
-        mFocusedValue = value
+    fun updateFocusedValue(value: String?) {
+        focusedValue = value
     }
 
     /**
      * MOD: whether a row was given the focus when the list opened (see setFocusedValue)
      */
-    protected fun hasFocusedRow(): Boolean = findPosition(mFocusedValue) > 0
+    protected fun hasFocusedRow(): Boolean = findPosition(focusedValue) > 0
 
     /**
      * MOD: the row whose value it is, -1 when none is
@@ -294,8 +295,8 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
             return -1
         }
 
-        for (i in mEntryValues.indices) {
-            if (value.contentEquals(mEntryValues[i])) {
+        for (i in entryValuesValue.indices) {
+            if (value.contentEquals(entryValuesValue[i])) {
                 return i
             }
         }
@@ -318,7 +319,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
     open inner class AdapterSingle(
         private val entries: Array<CharSequence>,
         private val entryValues: Array<CharSequence>,
-        protected var mSelectedValue: CharSequence?
+        protected var selectedValueValue: CharSequence?
     ) : RecyclerView.Adapter<ViewHolder>(),
         ViewHolder.OnItemClickListener {
 
@@ -326,25 +327,25 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
          * MOD: the spinners of the rows with a state (see RadioListPreference#setBusyState) are shown or hidden in place as their
          * work starts and ends, the rows not bound again (which would fade them out and in). Held here: the states hold it weakly.
          */
-        private val mOnBusyChange = Runnable { showBusy() }
-        private var mRecyclerView: RecyclerView? = null
+        private val onBusyChange = { showBusy() }
+        private var recyclerViewValue: RecyclerView? = null
 
         override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
             super.onAttachedToRecyclerView(recyclerView)
-            mRecyclerView = recyclerView
+            recyclerViewValue = recyclerView
         }
 
         override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
             super.onDetachedFromRecyclerView(recyclerView)
-            mRecyclerView = null
+            recyclerViewValue = null
         }
 
         /**
          * MOD: see refreshSelections
          */
-        fun setSelectedValue(value: CharSequence?) {
-            mSelectedValue = value
-            notifyItemRangeChanged(0, getItemCount())
+        fun updateSelectedValue(value: CharSequence?) {
+            selectedValueValue = value
+            notifyItemRangeChanged(0, itemCount)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -371,14 +372,14 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            holder.widgetView.isChecked = entryValues[position] == mSelectedValue
+            holder.widgetView.isChecked = entryValues[position] == selectedValueValue
             holder.titleView.text = entries[position]
             holder.itemView.alpha = if (isDisabled(position)) DISABLED_ALPHA else 1f
 
             val busyState = getBusyState(position)
 
             if (busyState != null) {
-                busyState.addListener(mOnBusyChange)
+                busyState.addListener(onBusyChange)
                 showBusy(holder.itemView, busyState)
             }
         }
@@ -400,7 +401,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
          * MOD: the rows shown take the states of their work, in place
          */
         private fun showBusy() {
-            val list = mRecyclerView ?: return
+            val list = recyclerViewValue ?: return
 
             for (i in 0 until list.childCount) {
                 val holder = list.getChildViewHolder(list.getChildAt(i))
@@ -452,7 +453,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
                 val value = entryValues[index].toString()
                 if (listPreference.callChangeListener(value)) {
                     listPreference.value = value
-                    mSelectedValue = entry
+                    selectedValueValue = entry
                 }
             }
 
@@ -468,15 +469,15 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
     ) : RecyclerView.Adapter<ViewHolder>(),
         ViewHolder.OnItemClickListener {
 
-        protected val mSelections: MutableSet<String> = HashSet(initialSelections)
+        protected val selectionsValue: MutableSet<String> = HashSet(initialSelections)
 
         /**
          * MOD: see refreshSelections
          */
-        fun setSelections(selections: Set<String>) {
-            mSelections.clear()
-            mSelections.addAll(selections)
-            notifyItemRangeChanged(0, getItemCount())
+        fun updateSelections(selections: Set<String>) {
+            selectionsValue.clear()
+            selectionsValue.addAll(selections)
+            notifyItemRangeChanged(0, itemCount)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -544,7 +545,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
                 holder.titleView.text = entries[position]
                 return
             }
-            holder.widgetView.isChecked = mSelections.contains(entryValues[position].toString())
+            holder.widgetView.isChecked = selectionsValue.contains(entryValues[position].toString())
             holder.titleView.text = entries[position]
             // MOD: grey out entries that depend on another checked entry
             holder.itemView.alpha = if (isDisabled(position)) DISABLED_ALPHA else 1f
@@ -554,7 +555,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
             val preference = preference
 
             return preference is DependentListPreference &&
-                preference.isDisabled(entryValues[position].toString(), mSelections)
+                preference.isDisabled(entryValues[position].toString(), selectionsValue)
         }
 
         override fun getItemCount(): Int = entries.size
@@ -576,38 +577,38 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
                 return
             }
             // MOD: kept to back out an "All" entry too (see DependentListPreference)
-            val previousSelections = HashSet(mSelections)
-            if (mSelections.contains(entry)) {
-                mSelections.remove(entry)
+            val previousSelections = HashSet(selectionsValue)
+            if (selectionsValue.contains(entry)) {
+                selectionsValue.remove(entry)
             } else {
-                mSelections.add(entry)
+                selectionsValue.add(entry)
             }
             if (preference is DependentListPreference) {
-                preference.updateSelectAll(entry, mSelections)
+                preference.updateSelectAll(entry, selectionsValue)
             }
             val multiSelectListPreference = preference as MultiSelectListPreference?
             // Pass copies of the set to callChangeListener and setValues to avoid mutations
             // MOD: npe fix
             if (multiSelectListPreference != null &&
-                multiSelectListPreference.callChangeListener(HashSet(mSelections))
+                multiSelectListPreference.callChangeListener(HashSet(selectionsValue))
             ) {
                 // MOD: uncheck the radio entries only now, the listener tells the change by the one new entry
-                if (preference is DependentListPreference && mSelections.contains(entry)) {
-                    mSelections.removeAll(preference.getRadio(entry))
+                if (preference is DependentListPreference && selectionsValue.contains(entry)) {
+                    selectionsValue.removeAll(preference.getRadio(entry))
                 }
-                multiSelectListPreference.values = HashSet(mSelections)
-                mInitialSelections = mSelections
+                multiSelectListPreference.values = HashSet(selectionsValue)
+                initialSelectionsValue = selectionsValue
             } else {
                 // Change refused, back it out
-                mSelections.clear()
-                mSelections.addAll(previousSelections)
+                selectionsValue.clear()
+                selectionsValue.addAll(previousSelections)
             }
 
             notifyDataSetChanged()
         }
     }
 
-    open class ViewHolder(view: View, private val mListener: OnItemClickListener) :
+    open class ViewHolder(view: View, private val listener: OnItemClickListener) :
         RecyclerView.ViewHolder(view),
         View.OnClickListener {
 
@@ -624,7 +625,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
         }
 
         override fun onClick(v: View) {
-            mListener.onItemClick(this)
+            listener.onItemClick(this)
         }
     }
 

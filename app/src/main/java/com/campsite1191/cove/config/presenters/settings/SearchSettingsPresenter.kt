@@ -20,7 +20,7 @@ import javax.inject.Singleton
 @Singleton
 class SearchSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val searchData: SearchData,
+    override val searchData: SearchData,
     private val dialogPresenter: AppDialogPresenter,
     private val atvBridgePresenter: ATVBridgePresenter,
     private val amazonBridgePresenter: AmazonBridgePresenter,
@@ -32,7 +32,7 @@ class SearchSettingsPresenter @Inject constructor(
      */
     fun showGeneral() {
         dialogPresenter.also { it.context = context }.showPanel(
-            context!!.getString(R.string.settings_general),
+            requireNotNull(context).getString(R.string.settings_general),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@SearchSettingsPresenter.appendGeneralRows(rows)
@@ -58,7 +58,7 @@ class SearchSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.search_background_playback),
+                requireNotNull(context).getString(R.string.search_background_playback),
                 { option -> searchData.isTempBackgroundModeEnabled = option.isSelected() },
                 searchData.isTempBackgroundModeEnabled
             )
@@ -66,7 +66,7 @@ class SearchSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.instant_voice_search),
+                requireNotNull(context).getString(R.string.instant_voice_search),
                 { option -> searchData.isInstantVoiceSearchEnabled = option.isSelected() },
                 searchData.isInstantVoiceSearchEnabled
             )
@@ -74,7 +74,7 @@ class SearchSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.focus_on_search_results),
+                requireNotNull(context).getString(R.string.focus_on_search_results),
                 { option -> searchData.isFocusOnResultsEnabled = option.isSelected() },
                 searchData.isFocusOnResultsEnabled
             )
@@ -82,7 +82,7 @@ class SearchSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.keyboard_auto_show),
+                requireNotNull(context).getString(R.string.keyboard_auto_show),
                 { option -> searchData.isKeyboardAutoShowEnabled = option.isSelected() },
                 searchData.isKeyboardAutoShowEnabled
             )
@@ -90,7 +90,7 @@ class SearchSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.keyboard_fix),
+                requireNotNull(context).getString(R.string.keyboard_fix),
                 { option -> searchData.isKeyboardFixEnabled = option.isSelected() },
                 searchData.isKeyboardFixEnabled
             )
@@ -98,7 +98,7 @@ class SearchSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.typing_corrections),
+                requireNotNull(context).getString(R.string.typing_corrections),
                 { option -> searchData.isTypingCorrectionDisabled = option.isSelected() },
                 searchData.isTypingCorrectionDisabled
             )
@@ -106,7 +106,7 @@ class SearchSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                context!!.getString(R.string.disable_search_history),
+                requireNotNull(context).getString(R.string.disable_search_history),
                 { option -> searchData.isSearchHistoryDisabled = option.isSelected() },
                 searchData.isSearchHistoryDisabled
             )
@@ -114,12 +114,12 @@ class SearchSettingsPresenter @Inject constructor(
 
         // Was in About
         val globalSearch: OptionItem = UiOptionItem.from(
-            context!!.getString(R.string.enable_voice_search)
+            requireNotNull(context).getString(R.string.enable_voice_search)
         ) { startBridgePresenter() }
-        globalSearch.setMenu(true)
+        globalSearch.updateMenu(true)
         options.add(globalSearch)
 
-        rows.appendToggleCategory(context!!.getString(R.string.settings_general), options)
+        rows.appendToggleCategory(requireNotNull(context).getString(R.string.settings_general), options)
     }
 
     private fun startBridgePresenter() {
@@ -135,7 +135,7 @@ class SearchSettingsPresenter @Inject constructor(
      */
     fun showVoiceEngine() {
         dialogPresenter.also { it.context = context }.showPanel(
-            context!!.getString(R.string.settings_voice_engine),
+            requireNotNull(context).getString(R.string.settings_voice_engine),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@SearchSettingsPresenter.appendVoiceEngineRows(rows)
@@ -158,14 +158,14 @@ class SearchSettingsPresenter @Inject constructor(
         )) {
             options.add(
                 UiOptionItem.from(
-                    context!!.getString(pair[0]),
+                    requireNotNull(context).getString(pair[0]),
                     { searchData.speechRecognizerType = pair[1] },
                     searchData.speechRecognizerType == pair[1]
                 )
             )
         }
 
-        val title = context!!.getString(R.string.settings_voice_engine)
+        val title = requireNotNull(context).getString(R.string.settings_voice_engine)
         settingsPresenter.appendRadioCategory(title, options)
     }
 }

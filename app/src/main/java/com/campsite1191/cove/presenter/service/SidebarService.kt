@@ -1,7 +1,6 @@
 package com.campsite1191.cove.presenter.service
 
 import android.content.Context
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
@@ -31,7 +30,7 @@ class SidebarService @Inject constructor(
         restoreState()
     }
 
-    fun getPinnedItems(): Collection<Video?> = pinnedItems.toList()
+    val pinnedItemsValue: Collection<Video?> get() = pinnedItems.toList()
 
     fun addPinnedItem(item: Video): Int {
         if (pinnedItems.contains(item)) {
@@ -79,7 +78,7 @@ class SidebarService @Inject constructor(
         persistState()
     }
 
-    fun getDefaultSections(): Map<Int, Int> = defaultSections
+    val defaultSectionsValue: Map<Int, Int> get() = defaultSections
 
     /**
      * Right after the closest section before it in the default order (see initSections) that's in the sidebar, at the top
@@ -148,7 +147,7 @@ class SidebarService @Inject constructor(
     /**
      * The ones not in it (e.g. Settings) come after them, Settings last (see keepSettingsLast)
      */
-    fun setPinnedItemsOrder(items: List<Video>) {
+    fun updatePinnedItemsOrder(items: List<Video>) {
         val result = ArrayList<Video?>()
 
         for (item in items) {
@@ -234,12 +233,12 @@ class SidebarService @Inject constructor(
         return index
     }
 
-    fun setBootSectionId(sectionId: Int) {
+    fun updateBootSectionId(sectionId: Int) {
         bootSectionId = sectionId
         persistState()
     }
 
-    fun getBootSectionId(): Int = bootSectionId
+    val bootSectionIdValue: Int get() = bootSectionId
 
     fun enableSettingsSection(enabled: Boolean) {
         isSettingsSectionEnabled = enabled
@@ -271,7 +270,6 @@ class SidebarService @Inject constructor(
         defaultSections[R.string.watch_later] = MediaGroup.TYPE_WATCH_LATER
         defaultSections[R.string.header_notifications] = MediaGroup.TYPE_NOTIFICATIONS
         defaultSections[R.string.header_blocked_channels] = MediaGroup.TYPE_BLOCKED_CHANNELS
-        defaultSections[R.string.header_blocked_ai_channels] = MediaGroup.TYPE_BLOCKED_AI_CHANNELS
         defaultSections[R.string.unhide] = MediaGroup.TYPE_HIDDEN_VIDEOS
         defaultSections[R.string.header_playlists] = MediaGroup.TYPE_USER_PLAYLISTS
         defaultSections[R.string.my_videos] = MediaGroup.TYPE_MY_VIDEOS

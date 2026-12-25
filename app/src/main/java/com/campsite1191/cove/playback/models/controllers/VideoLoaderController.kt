@@ -5,7 +5,6 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.di.VideoActionEntryPoint
@@ -46,203 +45,203 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.yield
 
 open class VideoLoaderController : BasePlayerController() {
-    private val mPlaylist: Playlist
-    private var mPendingVideo: Video? = null
-    private var mSuggestionsController: SuggestionsController? = null
-    private var mErrorFixerController: ErrorFixerController? = null
-    private var mCensoredWordsController: CensoredWordsController? = null
-    private var mSecondSubtitlesController: SecondSubtitlesController? = null
-    private var mEndScreenController: EndScreenController? = null
-    private var mSubtitlesLookupController: SubtitlesLookupController? = null
-    private var mPlayerUIController: PlayerUIController? = null
-    private var mVideoStateController: VideoStateController? = null
-    private var mSponsorBlockController: SponsorBlockController? = null
-    private var mFormatInfoAction: Job? = null
+    private val playlistValue: Playlist
+    private var pendingVideo: Video? = null
+    private var suggestionsController: SuggestionsController? = null
+    private var errorFixerController: ErrorFixerController? = null
+    private var censoredWordsController: CensoredWordsController? = null
+    private var secondSubtitlesController: SecondSubtitlesController? = null
+    private var endScreenController: EndScreenController? = null
+    private var subtitlesLookupController: SubtitlesLookupController? = null
+    private var playerUIController: PlayerUIController? = null
+    private var videoStateController: VideoStateController? = null
+    private var sponsorBlockController: SponsorBlockController? = null
+    private var formatInfoAction: Job? = null
 
     /**
      * The streams of the SABR video playing, fetched again to play on with (see refreshStreams)
      */
-    private var mRefreshStreamsAction: Job? = null
+    private var refreshStreamsAction: Job? = null
 
     /**
      * Fetched while the engine starts (see prefetchFormatInfo), for the video in mPrefetchVideoId
      */
-    private var mPrefetchedFormatInfo: Flow<MediaItemFormatInfo>? = null
-    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private var mPrefetchVideoId: String? = null
+    private var prefetchedFormatInfo: Flow<MediaItemFormatInfo>? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var prefetchVideoId: String? = null
 
     /**
      * When the prefetch asked for its formats, and when the load asked for the ones it plays (the prefetch's when it took them), on the
      * wall clock: formats made before were cached (see FormatAttempts#onFormatsMade)
      */
-    private var mPrefetchAskedMs = 0L
-    private var mFormatsAskedMs = 0L
+    private var prefetchAskedMs = 0L
+    private var formatsAskedMs = 0L
 
     /**
      * The fetch of the formats of the video the end opens, ahead of it (see prefetchNext): one at a time, never disposed (that would
      * cancel its request, and its client would be thought to fail). Its video, once per load of the video playing.
      */
-    private var mNextPrefetchAction: Job? = null
-    private var mNextPrefetchVideoId: String? = null
-    private var mMusicAutoplayAction: Job? = null
+    private var nextPrefetchAction: Job? = null
+    private var nextPrefetchVideoId: String? = null
+    private var musicAutoplayAction: Job? = null
 
     /**
      * Shuffle (see applyShuffle), of the video in mShuffleVideo, from its metadata (see initShuffle): YouTube's next video, put back when
      * another mode is picked while it plays, and the videos of its playlist when the metadata has them all (see findWholePlaylist). Null
      * till its metadata is there.
      */
-    private var mShuffleVideo: Video? = null
-    private var mSequentialNext: MediaItem? = null
+    private var shuffleVideo: Video? = null
+    private var sequentialNext: MediaItem? = null
 
     @Nullable
-    private var mWholePlaylist: List<MediaItem>? = null
+    private var wholePlaylistValue: List<MediaItem>? = null
 
     /**
      * The random video of a playlist the metadata has part of only, fetched by its index (see shuffleNext). Not the shared action of
      * MediaServiceManager: switching to Shuffle would cancel another load.
      */
-    private var mShuffleAction: Job? = null
+    private var shuffleAction: Job? = null
 
     /**
      * Where the formats in use are from and how they're played (see PlayerFailure#source), of the video in mFormatVideoId
      */
-    private var mFormatVideoId: String? = null
-    private var mFormatClient: String? = null
-    private var mFormatProtocol: String? = null
+    private var formatVideoId: String? = null
+    private var formatClientValue: String? = null
+    private var formatProtocolValue: String? = null
 
     /**
      * When the streams of the formats in use expire (see MediaItemFormatInfo#getStreamsExpireTimeMs), of the video in mFormatVideoId:
      * 0 when unknown, or once they're being fetched again for it
      */
-    private var mStreamsExpireTimeMs = 0L
+    private var streamsExpireTimeMsValue = 0L
 
     /**
      * How long the server gave them, from when they were made: 0 when unknown (see onPlay)
      */
-    private var mStreamsLifetimeMs = 0L
+    private var streamsLifetimeMs = 0L
 
     /**
      * The live stream the clients are switched for, and how many times (see MAX_LIVE_CLIENT_SWITCHES)
      */
-    private var mLiveSwitchVideoId: String? = null
-    private var mLiveClientSwitches = 0
+    private var liveSwitchVideoId: String? = null
+    private var liveClientSwitches = 0
 
     /**
      * By video and channel: the switches a live stream took in this run (see applyKnownLiveSwitches)
      */
-    private val mLiveSwitches = HashMap<String, Int>()
+    private val liveSwitches = HashMap<String, Int>()
 
     /**
      * The client picked in the player for the video in mPickedClientVideoId, its formats asked of it first (see pickClient)
      */
-    private var mPickedClient: String? = null
-    private var mPickedClientVideoId: String? = null
+    private var pickedClientValue: String? = null
+    private var pickedClientVideoId: String? = null
 
     /**
      * The video the client it was moved to before was picked for again (see applyKnownClientPick): once per opening, not on its reloads,
      * where the error fixer may have switched past it
      */
-    private var mKnownPickVideoId: String? = null
+    private var knownPickVideoId: String? = null
 
     /**
      * The client remembered for the video in mKnownPickVideoId from a run or an opening before, asked first at this opening (see
      * applyKnownClientPick): null when it had none, or was moved since (see pickNextClientForVideo)
      */
     @Nullable
-    private var mKnownPickClient: String? = null
+    private var knownPickClient: String? = null
 
     /**
      * The client the video was moved to (see pickNextClientForVideo), remembered for it once it plays there (see confirmClientPick)
      */
-    private var mPendingPick: String? = null
-    private var mPendingPickVideoId: String? = null
+    private var pendingPick: String? = null
+    private var pendingPickVideoId: String? = null
 
     /**
      * Of the video in mRefusedVideoId, the clients whose servers refused it and when, elapsed realtime (see onClientRefused)
      */
-    private val mRefusedClients = HashMap<String, Long>()
+    private val refusedClients = HashMap<String, Long>()
 
     @Nullable
-    private var mRefusedVideoId: String? = null
+    private var refusedVideoId: String? = null
 
     /**
      * The formats came from another client than the one picked, said once (see showPickedClientFallback)
      */
-    private var mIsPickedClientFallbackShown = false
+    private var isPickedClientFallbackShown = false
 
     /**
      * The video openVideoInt started last and how (see VideoStart#TRIGGER_AUTOPLAY): a video only the channel's members watch is skipped
      * when it came next, not when the user opened it (see skipMembersVideo). Null once a video starts another way (see onNewVideo).
      */
-    private var mStartVideo: Video? = null
-    private var mStartTrigger: String? = null
+    private var startVideoValue: Video? = null
+    private var startTrigger: String? = null
 
     /**
      * The videos skipped in a row for only the channel's members watching them (see skipMembersVideo), till one plays
      */
-    private var mMembersSkips = 0
+    private var membersSkips = 0
 
     /**
      * Skipped before its metadata loaded, which says what's next: the next one plays once it has (see skipMembersVideo)
      */
-    private var mMembersSkipVideoId: String? = null
+    private var membersSkipVideoId: String? = null
 
     /**
      * When the reload and the engine restart asked for run (elapsed realtime), -1 for none asked for (see isFixPending)
      */
-    private var mReloadDueMs = -1L
-    private var mRestartDueMs = -1L
+    private var reloadDueMs = -1L
+    private var restartDueMs = -1L
 
     /**
      * The reload asked for ends a wait for the network or a stalled load (see reloadVideoAfterWait): not needed once the video plays
      */
-    private var mIsReloadWait = false
+    private var isReloadWait = false
 
     /**
      * The reload asked for next is a wait's (see reloadVideoAfterWait), taken by #reloadVideo(int)
      */
-    private var mIsNextReloadWait = false
+    private var isNextReloadWait = false
 
     /**
      * Why the reload and the engine restart asked for last are done, for their start (see VideoStart#reason): the kind of failure the
      * error fixer acted on, or a REASON_ constant. Null when not told.
      */
     @Nullable
-    private var mReloadReason: String? = null
+    private var reloadReason: String? = null
 
     @Nullable
-    private var mRestartReason: String? = null
+    private var restartReason: String? = null
 
     /**
      * The reason told for the reload or restart being asked for (see #reloadVideo(int, String)), taken by the one asked for: one
      * asked for without (see #reloadVideo(int)) has none
      */
     @Nullable
-    private var mNextReloadReason: String? = null
+    private var nextReloadReason: String? = null
 
     @Nullable
-    private var mNextRestartReason: String? = null
+    private var nextRestartReason: String? = null
 
     /**
      * An engine restart with a reason (the error fixer's, see #restartEngine(int, String)) that the user's keys put off (see
      * deferRestartForKeys): when it was due first (elapsed realtime), -1 for none, and how many times it was put off
      */
-    private var mRestartFirstDueMs = -1L
-    private var mRestartDeferrals = 0
-    private val mReloadVideo = Runnable {
-        mReloadDueMs = -1
-        mIsReloadWait = false
-        val video = getVideo()
+    private var restartFirstDueMs = -1L
+    private var restartDeferrals = 0
+    private val reloadVideoValue: Runnable = {
+        reloadDueMs = -1
+        isReloadWait = false
+        val video = videoProp
 
         if (video != null) {
             video.fromReload = true
         }
 
-        getMainController()?.onNewVideo(video)
+        mainController?.onNewVideo(video)
     }
-    private val mLoadNext = Runnable { loadNext(TRIGGER_AUTOPLAY) }
-    private val mMetadataSync = Runnable {
-        if (getPlayer() != null) {
+    private val loadNextValue: Runnable = { loadNext(TRIGGER_AUTOPLAY) }
+    private val metadataSync: Runnable = {
+        if (playerProp != null) {
             pollNextVideo()
         }
     }
@@ -250,18 +249,18 @@ open class VideoLoaderController : BasePlayerController() {
     /**
      * Of the start of the next video, while the end of the video or the Next button waits for it (see waitMetadataSync)
      */
-    private var mNextWaitTrigger: String = TRIGGER_AUTOPLAY
-    private val mRestartEngine = Runnable {
-        mRestartDueMs = -1
+    private var nextWaitTrigger: String = TRIGGER_AUTOPLAY
+    private val restartEngineValue: Runnable = {
+        restartDueMs = -1
         // Put off by the user's keys (see deferRestartForKeys): its start says how long
-        val deferredMs = if (mRestartFirstDueMs >= 0) Math.max(0, SystemClock.elapsedRealtime() - mRestartFirstDueMs) else 0
-        val deferrals = mRestartDeferrals
-        mRestartFirstDueMs = -1
-        mRestartDeferrals = 0
+        val deferredMs = if (restartFirstDueMs >= 0) Math.max(0, SystemClock.elapsedRealtime() - restartFirstDueMs) else 0
+        val deferrals = restartDeferrals
+        restartFirstDueMs = -1
+        restartDeferrals = 0
 
-        val player = getPlayer()
+        val player = playerProp
         if (player != null) {
-            val video = getVideo()
+            val video = videoProp
 
             if (video != null) {
             }
@@ -277,40 +276,40 @@ open class VideoLoaderController : BasePlayerController() {
     /**
      * A live stream that ended, left at its end (see stopPlayback): its player is stopped once the controllers have had the end
      */
-    private val mStopEndedLive = Runnable { stopEndedLive() }
+    private val stopEndedLiveValue: Runnable = { stopEndedLive() }
 
     /**
      * The live stream that ended whose player was stopped (see stopEndedLive): a play loads it again. Null for none.
      */
     @Nullable
-    private var mStoppedLiveVideoId: String? = null
-    private val mOnApplyPlaybackMode = Runnable {
-        if (getPlayer() != null && getPlayer()!!.getPositionMs() >= getPlayer()!!.getDurationMs()) {
-            applyPlaybackMode(getPlaybackMode())
+    private var stoppedLiveVideoId: String? = null
+    private val onApplyPlaybackMode: Runnable = {
+        if (playerProp != null && requireNotNull(playerProp).positionMsValue >= requireNotNull(playerProp).durationMsValue) {
+            applyPlaybackMode(playbackModeValue)
         }
     }
-    private val mShowProgressBar = Runnable {
-        if (getPlayer() != null) {
-            getPlayer()!!.showProgressBar(true)
+    private val showProgressBarValue: Runnable = {
+        if (playerProp != null) {
+            requireNotNull(playerProp).showProgressBar(true)
         }
     }
-    private val mPrefetchNext = Runnable { prefetchNextIfNeeded() }
-    private val mRefreshStreams = Runnable { refreshStreamsWhilePlaying() }
+    private val prefetchNextValue: Runnable = { prefetchNextIfNeeded() }
+    private val refreshStreamsValue: Runnable = { refreshStreamsWhilePlaying() }
 
     init {
-        mPlaylist = Playlist.instance()
+        playlistValue = Playlist.instance
     }
 
     override fun onInit() {
-        mSuggestionsController = getController(SuggestionsController::class.java)
-        mErrorFixerController = getController(ErrorFixerController::class.java)
-        mCensoredWordsController = getController(CensoredWordsController::class.java)
-        mSecondSubtitlesController = getController(SecondSubtitlesController::class.java)
-        mEndScreenController = getController(EndScreenController::class.java)
-        mVideoStateController = getController(VideoStateController::class.java)
-        mSubtitlesLookupController = getController(SubtitlesLookupController::class.java)
-        mSponsorBlockController = getController(SponsorBlockController::class.java)
-        mPlayerUIController = getController(PlayerUIController::class.java)
+        suggestionsController = getController(SuggestionsController::class.java)
+        errorFixerController = getController(ErrorFixerController::class.java)
+        censoredWordsController = getController(CensoredWordsController::class.java)
+        secondSubtitlesController = getController(SecondSubtitlesController::class.java)
+        endScreenController = getController(EndScreenController::class.java)
+        videoStateController = getController(VideoStateController::class.java)
+        subtitlesLookupController = getController(SubtitlesLookupController::class.java)
+        sponsorBlockController = getController(SponsorBlockController::class.java)
+        playerUIController = getController(PlayerUIController::class.java)
     }
 
     override fun onNewVideo(item: Video?) {
@@ -319,12 +318,12 @@ open class VideoLoaderController : BasePlayerController() {
         }
 
         // Loaded (again): it has media to play (see stopEndedLive)
-        mStoppedLiveVideoId = null
+        stoppedLiveVideoId = null
 
         // Not started by openVideoInt (a card, a link, the queue): it didn't come next. A reload is of the same video.
-        if (item !== mStartVideo) {
-            mStartVideo = null
-            mStartTrigger = null
+        if (item !== startVideoValue) {
+            startVideoValue = null
+            startTrigger = null
         }
 
         // A reload of the same video too: its metadata, loaded again, picks again (see onMetadata)
@@ -332,7 +331,7 @@ open class VideoLoaderController : BasePlayerController() {
         resetShuffle()
 
         if (!item.fromQueue && !item.belongsToPlaybackQueue()) {
-            mPlaylist.add(item)
+            playlistValue.add(item)
         } else {
             item.fromQueue = false
         }
@@ -342,39 +341,39 @@ open class VideoLoaderController : BasePlayerController() {
             unqueue(item)
         }
 
-        val player = getPlayer()
+        val player = playerProp
         if (player != null && player.isEngineInitialized()) { // player is initialized
             // Fix improperly resized video after exit from PIP (Device Formuler Z8 Pro)
             loadVideo(item) // force play immediately even the same video
         } else {
-            mPendingVideo = item
+            pendingVideo = item
             prefetchFormatInfo(item)
         }
     }
 
     override fun onEngineInitialized() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        loadVideo(mPendingVideo ?: getVideo())
+        loadVideo(pendingVideo ?: videoProp)
         updateRepeatButton()
-        mPendingVideo = null
+        pendingVideo = null
     }
 
     override fun onEngineReleased() {
         disposeActions()
         // The player closed (or restarts): the cards' fetches ahead go on
-        sNextPrefetchVideoId = null
+        heldNextPrefetchVideoId = null
     }
 
     override fun onVideoLoaded(video: Video?) {
-        if (sIsStartInProgress) {
-            sIsStartInProgress = false
-            YouTubeServiceManager.instance().setStartInProgress(false)
+        if (isStartInProgress) {
+            isStartInProgress = false
+            YouTubeServiceManager.instance.updateStartInProgress(false)
         }
 
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
@@ -391,7 +390,7 @@ open class VideoLoaderController : BasePlayerController() {
     }
 
     override fun onNextClicked(): Boolean {
-        if (getGeneralData().isChildModeEnabled) {
+        if (generalData.isChildModeEnabled) {
             onPlayEnd()
         } else {
             loadNext()
@@ -401,14 +400,14 @@ open class VideoLoaderController : BasePlayerController() {
     }
 
     fun loadPrevious() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        openVideoInt(mSuggestionsController?.getPrevious(), TRIGGER_PREVIOUS)
+        openVideoInt(suggestionsController?.previousValue, TRIGGER_PREVIOUS)
 
-        if (getPlayerTweaksData().isPlayerUiOnNextEnabled) {
-            getPlayer()!!.showOverlay(true)
+        if (playerTweaksData.isPlayerUiOnNextEnabled) {
+            requireNotNull(playerProp).showOverlay(true)
         }
     }
 
@@ -420,23 +419,23 @@ open class VideoLoaderController : BasePlayerController() {
      * @param trigger of the start of the next video, see VideoStart#TRIGGER_NEXT
      */
     private fun loadNext(trigger: String) {
-        if (getPlayer() == null || getVideo() == null) {
+        if (playerProp == null || videoProp == null) {
             return
         }
 
-        val next = mSuggestionsController?.getNext()
+        val next = suggestionsController?.nextValue
 
         if (next != null) {
             openVideoInt(next, trigger)
-        } else if (mSuggestionsController?.isShortsGroupPlaying() == true) {
+        } else if (suggestionsController?.isShortsGroupPlaying() == true) {
             // The last of its group's cards: the group's next page has the next Short, never YouTube's next video (SmartTube #6490)
-            mSuggestionsController?.loadNextShort { loadNext(trigger) }
+            suggestionsController?.loadNextShort { loadNext(trigger) }
         } else {
-            waitMetadataSync(getVideo()!!, trigger)
+            waitMetadataSync(requireNotNull(videoProp), trigger)
         }
 
-        if (getPlayerTweaksData().isPlayerUiOnNextEnabled) {
-            getPlayer()!!.showOverlay(true)
+        if (playerTweaksData.isPlayerUiOnNextEnabled) {
+            requireNotNull(playerProp).showOverlay(true)
         }
     }
 
@@ -446,37 +445,37 @@ open class VideoLoaderController : BasePlayerController() {
      * expired yet; else first, reloaded from where it is.
      */
     override fun onPlay() {
-        val video = getVideo()
+        val video = videoProp
         confirmClientPick(video)
 
         // Streams given for no longer than that: the ones fetched again would be as close to expiring, fetched again at their start, and
         // so on. Only their last minutes then, as before.
-        val marginMs = if (mStreamsLifetimeMs > RESUME_REFRESH_BEFORE_EXPIRY_MS) {
+        val marginMs = if (streamsLifetimeMs > RESUME_REFRESH_BEFORE_EXPIRY_MS) {
             RESUME_REFRESH_BEFORE_EXPIRY_MS
         } else {
             MediaItemFormatInfo.STREAMS_EXPIRE_MARGIN_MS
         }
 
-        if (getPlayer() == null || video == null || video.isLive || !isFormatOfVideo() || mStreamsExpireTimeMs <= 0 ||
-            System.currentTimeMillis() < mStreamsExpireTimeMs - marginMs
+        if (playerProp == null || video == null || video.isLive || !isFormatOfVideo() || streamsExpireTimeMsValue <= 0 ||
+            System.currentTimeMillis() < streamsExpireTimeMsValue - marginMs
         ) {
             // Not with a reload: its fetch would wait for the prefetch
             prefetchNextIfNeeded()
             return
         }
 
-        val leftMs = mStreamsExpireTimeMs - System.currentTimeMillis()
+        val leftMs = streamsExpireTimeMsValue - System.currentTimeMillis()
         // Once for these formats: the ones fetched have their own time
-        mStreamsExpireTimeMs = 0
+        streamsExpireTimeMsValue = 0
 
-        if (PROTOCOL_SABR == mFormatProtocol && leftMs >= MIN_REFRESH_WHILE_PLAYING_MS) {
+        if (PROTOCOL_SABR == formatProtocolValue && leftMs >= MIN_REFRESH_WHILE_PLAYING_MS) {
             Log.d(TAG, "The streams expire in " + leftMs / 1_000 + " s: fetching them again while it plays on")
             refreshStreams(video, true)
             return
         }
 
         Log.d(TAG, "The streams expire: fetching them again before playing on")
-        YouTubeServiceManager.instance().reloadPlayerResponse(video.videoId, null)
+        YouTubeServiceManager.instance.reloadPlayerResponse(video.videoId, null)
         reloadVideo(0, REASON_STREAMS_EXPIRED)
     }
 
@@ -486,8 +485,8 @@ open class VideoLoaderController : BasePlayerController() {
      * they expire.
      */
     override fun onStreamsRefreshed(formatInfo: MediaItemFormatInfo?) {
-        if (formatInfo != null && isFormatOfVideo() && Helpers.equals(formatInfo.videoId, mFormatVideoId)) {
-            setStreamsExpireTime(formatInfo)
+        if (formatInfo != null && isFormatOfVideo() && Helpers.equals(formatInfo.videoId, formatVideoId)) {
+            updateStreamsExpireTime(formatInfo)
             scheduleStreamsRefresh()
             // The fetch cleared the cache (see SabrSessionRefresher#fetchFormatInfo): the next video's formats fetched ahead too, as
             // refreshStreams sees to
@@ -501,8 +500,8 @@ open class VideoLoaderController : BasePlayerController() {
      * would stop it for a reload (6 h after they were fetched, FARAJV5R #100). Not while it's paused: played again, onPlay sees to them.
      */
     private fun refreshStreamsWhilePlaying() {
-        val video = getVideo()
-        val player = getPlayer()
+        val video = videoProp
+        val player = playerProp
 
         if (player == null || video == null || !isStreamsToRefresh() || !player.isPlaying()) {
             return
@@ -517,13 +516,13 @@ open class VideoLoaderController : BasePlayerController() {
      * refreshStreamsWhilePlaying)
      */
     private fun scheduleStreamsRefresh() {
-        Utils.removeCallbacks(mRefreshStreams)
+        Utils.removeCallbacks(refreshStreamsValue)
 
         if (!isStreamsToRefresh()) {
             return
         }
 
-        val delayMs = mStreamsExpireTimeMs - STREAMS_REFRESH_BEFORE_EXPIRY_MS - System.currentTimeMillis()
+        val delayMs = streamsExpireTimeMsValue - STREAMS_REFRESH_BEFORE_EXPIRY_MS - System.currentTimeMillis()
 
         // As close to expiring when they came (e.g. streams given for less than that): the ones fetched again would be too, fetched
         // again at once, and so on. Played again, onPlay sees to them.
@@ -531,17 +530,17 @@ open class VideoLoaderController : BasePlayerController() {
             return
         }
 
-        Utils.postDelayed(mRefreshStreams, delayMs)
+        Utils.postDelayed(refreshStreamsValue, delayMs)
     }
 
     /**
      * A SABR video's whose streams expire at a known time: a live stream's are fetched again by the player
      */
     private fun isStreamsToRefresh(): Boolean {
-        val video = getVideo()
+        val video = videoProp
 
-        return video != null && !video.isLive && isFormatOfVideo() && PROTOCOL_SABR == mFormatProtocol &&
-            mStreamsExpireTimeMs > 0
+        return video != null && !video.isLive && isFormatOfVideo() && PROTOCOL_SABR == formatProtocolValue &&
+            streamsExpireTimeMsValue > 0
     }
 
     /**
@@ -552,15 +551,15 @@ open class VideoLoaderController : BasePlayerController() {
      *                        the server's ask for a reload when they expire (see ErrorFixerController#applySabrReloadPlayerAction)
      */
     private fun refreshStreams(video: Video, reloadOnFailure: Boolean) {
-        Utils.removeCallbacks(mRefreshStreams)
-        Coroutines.disposeActions(mRefreshStreamsAction)
+        Utils.removeCallbacks(refreshStreamsValue)
+        Coroutines.disposeActions(refreshStreamsAction)
         val videoId = video.videoId
-        val client = mFormatClient
-        YouTubeServiceManager.instance().reloadPlayerResponse(videoId, null)
+        val client = formatClientValue
+        YouTubeServiceManager.instance.reloadPlayerResponse(videoId, null)
         // The cache is cleared: the next video's formats fetched ahead too
         setNextPrefetchVideoId(null)
 
-        mRefreshStreamsAction = fetchStreams(videoId)
+        refreshStreamsAction = fetchStreams(videoId)
             .subscribe(
                 { formatInfo -> onStreamsRefreshed(videoId, client, formatInfo, reloadOnFailure) },
                 { error ->
@@ -570,10 +569,10 @@ open class VideoLoaderController : BasePlayerController() {
             )
     }
 
-    private fun setStreamsExpireTime(formatInfo: MediaItemFormatInfo) {
-        mStreamsExpireTimeMs = formatInfo.streamsExpireTimeMs
-        mStreamsLifetimeMs = if (mStreamsExpireTimeMs > 0 && formatInfo.createdTimeMs > 0) {
-            mStreamsExpireTimeMs - formatInfo.createdTimeMs
+    private fun updateStreamsExpireTime(formatInfo: MediaItemFormatInfo) {
+        streamsExpireTimeMsValue = formatInfo.streamsExpireTimeMs
+        streamsLifetimeMs = if (streamsExpireTimeMsValue > 0 && formatInfo.createdTimeMs > 0) {
+            streamsExpireTimeMsValue - formatInfo.createdTimeMs
         } else {
             0
         }
@@ -591,11 +590,11 @@ open class VideoLoaderController : BasePlayerController() {
         @Nullable formatInfo: MediaItemFormatInfo?,
         reloadOnFailure: Boolean
     ) {
-        val player = getPlayer()
+        val player = playerProp
 
         // Another video, or the formats again (e.g. a reload), came meanwhile
-        if (player == null || !isFormatOfVideo() || videoId != mFormatVideoId || PROTOCOL_SABR != mFormatProtocol ||
-            !Helpers.equals(client, mFormatClient)
+        if (player == null || !isFormatOfVideo() || videoId != formatVideoId || PROTOCOL_SABR != formatProtocolValue ||
+            !Helpers.equals(client, formatClientValue)
         ) {
             return
         }
@@ -604,7 +603,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         if (formatInfo != null && Helpers.equals(client, newClient) && player.refreshSabr(formatInfo)) {
             Log.d(TAG, "Playing on with the streams fetched again")
-            setStreamsExpireTime(formatInfo)
+            updateStreamsExpireTime(formatInfo)
             scheduleStreamsRefresh()
             return
         }
@@ -627,14 +626,14 @@ open class VideoLoaderController : BasePlayerController() {
     }
 
     override fun onPlayEnd() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
         // Stop the playback if the user is browsing options or reading comments
-        val playbackMode = getPlaybackMode()
-        if (getAppDialogPresenter().isDialogShown() && !getAppDialogPresenter().isOverlay() && playbackMode != PlayerConstants.PLAYBACK_MODE_ONE) {
-            getAppDialogPresenter().setOnFinish(mOnApplyPlaybackMode)
+        val playbackMode = playbackModeValue
+        if (appDialogPresenter.isDialogShown() && !appDialogPresenter.isOverlay() && playbackMode != PlayerConstants.PLAYBACK_MODE_ONE) {
+            appDialogPresenter.updateOnFinish(onApplyPlaybackMode)
         } else {
             applyPlaybackMode(playbackMode)
         }
@@ -647,7 +646,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         openVideoInt(item, TRIGGER_SUGGESTION)
 
-        getPlayer()?.showControls(false)
+        playerProp?.showControls(false)
     }
 
     override fun onKeyDown(keyCode: Int): Boolean {
@@ -663,38 +662,38 @@ open class VideoLoaderController : BasePlayerController() {
      * dropping format 17 min after). Its start says how long it was put off (see VideoStarts#onReload(String, String, long)).
      */
     private fun deferRestartForKeys() {
-        if (mRestartDueMs < 0) {
+        if (restartDueMs < 0) {
             return
         }
 
-        if (mRestartReason == null) {
-            Utils.removeCallbacks(mRestartEngine)
-            mRestartDueMs = -1
-            mRestartFirstDueMs = -1
-            mRestartDeferrals = 0
+        if (restartReason == null) {
+            Utils.removeCallbacks(restartEngineValue)
+            restartDueMs = -1
+            restartFirstDueMs = -1
+            restartDeferrals = 0
             return
         }
 
         val nowMs = SystemClock.elapsedRealtime()
-        val delayMs = Math.max(mRestartDueMs - nowMs, RESTART_AFTER_KEYS_MS)
+        val delayMs = Math.max(restartDueMs - nowMs, RESTART_AFTER_KEYS_MS)
 
-        if (mRestartFirstDueMs < 0) {
-            mRestartFirstDueMs = mRestartDueMs
+        if (restartFirstDueMs < 0) {
+            restartFirstDueMs = restartDueMs
         }
 
-        mRestartDeferrals++
-        Utils.postDelayed(mRestartEngine, delayMs.toLong())
-        mRestartDueMs = nowMs + delayMs
+        restartDeferrals++
+        Utils.postDelayed(restartEngineValue, delayMs.toLong())
+        restartDueMs = nowMs + delayMs
     }
 
     /**
      * Force load and play!
      */
     private fun loadVideo(item: Video?) {
-        if (getPlayer() != null && item != null) {
-            mPlaylist.current = item
-            getPlayer()!!.setVideo(item)
-            getPlayer()!!.resetPlayerState()
+        if (playerProp != null && item != null) {
+            playlistValue.current = item
+            requireNotNull(playerProp).updateVideo(item)
+            requireNotNull(playerProp).resetPlayerState()
             loadFormatInfo(item)
         }
     }
@@ -703,14 +702,14 @@ open class VideoLoaderController : BasePlayerController() {
      * Force load suggestions.
      */
     private fun loadSuggestions(item: Video?) {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
         if (item != null) {
-            mPlaylist.current = item
-            getPlayer()!!.setVideo(item)
-            mSuggestionsController?.loadSuggestions(item)
+            playlistValue.current = item
+            requireNotNull(playerProp).updateVideo(item)
+            suggestionsController?.loadSuggestions(item)
         }
     }
 
@@ -729,7 +728,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         // As getNext gives it: past a video only the channel's members watch, which the Members setting hides (see MembersVideos). None
         // when YouTube's next one is the video playing (see SuggestionsController#isSameVideo): as when none is known.
-        val next = if (current.nextMediaItem != null) mSuggestionsController?.getNext() else null
+        val next = if (current.nextMediaItem != null) suggestionsController?.nextValue else null
 
         if (next != null) {
             openVideoInt(next, trigger)
@@ -737,10 +736,10 @@ open class VideoLoaderController : BasePlayerController() {
             val isNextButton = TRIGGER_NEXT == trigger
             val by = if (isNextButton) SuggestionsController.METADATA_NEXT else SuggestionsController.METADATA_END
             // Of the load before this one, if it failed
-            val error = mSuggestionsController?.getMetadataError()
+            val error = suggestionsController?.metadataError
 
-            mSuggestionsController?.requestMetadata(current, by)
-            val context = getContext()
+            suggestionsController?.requestMetadata(current, by)
+            val context = contextValue
 
             if (context != null) {
                 MessageHelpers.showMessage(
@@ -754,11 +753,11 @@ open class VideoLoaderController : BasePlayerController() {
             }
 
             // Short videos next fix (suggestions aren't loaded yet). The Next button's opens it too, once known.
-            Utils.removeCallbacks(mMetadataSync)
+            Utils.removeCallbacks(metadataSync)
 
             if (isNextButton || isAtEnd()) {
-                mNextWaitTrigger = trigger
-                Utils.postDelayed(mMetadataSync, 1_000)
+                nextWaitTrigger = trigger
+                Utils.postDelayed(metadataSync, 1_000)
             }
         }
     }
@@ -768,28 +767,28 @@ open class VideoLoaderController : BasePlayerController() {
      * or is due, the user told why when none is (asked again till it gave up, see SuggestionsController#METADATA_RETRY_MS)
      */
     private fun pollNextVideo() {
-        val current = getVideo() ?: return
+        val current = videoProp ?: return
 
-        val next = mSuggestionsController?.getNext()
+        val next = suggestionsController?.nextValue
 
         if (next != null) {
-            openVideoInt(next, mNextWaitTrigger)
+            openVideoInt(next, nextWaitTrigger)
         } else if (current.isSynced) {
             // Nothing plays next (e.g. its suggestions are hidden): it stays, as with its metadata loaded before the end
-        } else if (mSuggestionsController?.isMetadataPending() == true) {
-            Utils.postDelayed(mMetadataSync, 1_000)
+        } else if (suggestionsController?.isMetadataPending() == true) {
+            Utils.postDelayed(metadataSync, 1_000)
         } else {
-            val error = mSuggestionsController?.getMetadataError()
+            val error = suggestionsController?.metadataError
             val ofRow = getNextOfRow(current)
 
             if (ofRow != null) {
                 // What YouTube plays next never came: the card after the video in the row it was opened from plays instead of nothing.
                 // YA5NJ51X: every /next refused for two days (Google's "automated queries" page), no autoplay, and Next did nothing.
-                openVideoInt(ofRow, mNextWaitTrigger)
+                openVideoInt(ofRow, nextWaitTrigger)
                 return
             }
 
-            val context = getContext()
+            val context = contextValue
 
             if (context != null) {
                 MessageHelpers.showLongMessage(
@@ -834,12 +833,12 @@ open class VideoLoaderController : BasePlayerController() {
      * At the end of the video, or about: the end of a short video can come before its metadata does
      */
     private fun isAtEnd(): Boolean {
-        val player = getPlayer() ?: return false
-        return isEnded() || Math.abs(player.getDurationMs() - player.getPositionMs()) < 100
+        val player = playerProp ?: return false
+        return isEnded() || Math.abs(player.durationMsValue - player.positionMsValue) < 100
     }
 
     private fun loadFormatInfo(video: Video) {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
@@ -848,24 +847,24 @@ open class VideoLoaderController : BasePlayerController() {
         applyKnownClientPick(video)
         // Fix no progress on next video (the engine may still buffering a bit)
         // getPlayer().showProgressBar(true);
-        Utils.post(mShowProgressBar)
+        Utils.post(showProgressBarValue)
         disposeActions()
         // Its own next video, or the same one fetched again (e.g. a reload dropped it, see FormatInfoWrapper#invalidateCache)
         setNextPrefetchVideoId(null)
 
-        if (mPrefetchedFormatInfo == null || !Helpers.equals(video.videoId, mPrefetchVideoId)) {
-            mFormatsAskedMs = System.currentTimeMillis()
+        if (prefetchedFormatInfo == null || !Helpers.equals(video.videoId, prefetchVideoId)) {
+            formatsAskedMs = System.currentTimeMillis()
         } else {
-            mFormatsAskedMs = mPrefetchAskedMs
+            formatsAskedMs = prefetchAskedMs
         }
 
-        mFormatInfoAction = takeFormatInfoObserve(video)
+        formatInfoAction = takeFormatInfoObserve(video)
             .subscribe(
                 { processFormatInfo(it) },
                 { error ->
-                    getPlayer()?.showProgressBar(false)
+                    playerProp?.showProgressBar(false)
                     showPoTokenNetworkFailure()
-                    mErrorFixerController?.runFormatErrorAction(error)
+                    errorFixerController?.runFormatErrorAction(error)
                 }
             )
     }
@@ -881,15 +880,15 @@ open class VideoLoaderController : BasePlayerController() {
         applyKnownClientPick(video)
 
         // Its WebView runs on the main thread mostly: the player screen comes up first, the load of the video fetches them
-        if (YouTubeServiceManager.instance().isPoTokenToMake()) {
+        if (YouTubeServiceManager.instance.isPoTokenToMake()) {
             return
         }
 
-        mPrefetchAskedMs = System.currentTimeMillis()
+        prefetchAskedMs = System.currentTimeMillis()
         // Cached: its fetch isn't disposed with the load, which waits for it rather than fetching again
-        val prefetched = getFormatInfoObserve(videoId).cacheIn(mScope)
-        mPrefetchedFormatInfo = prefetched
-        mPrefetchVideoId = videoId
+        val prefetched = getFormatInfoObserve(videoId).cacheIn(scope)
+        prefetchedFormatInfo = prefetched
+        prefetchVideoId = videoId
         Coroutines.execute(prefetched, { }) // the load handles the error
     }
 
@@ -897,10 +896,10 @@ open class VideoLoaderController : BasePlayerController() {
      * The formats fetched while the engine started, once. A reload of the video fetches them again.
      */
     private fun takeFormatInfoObserve(video: Video): Flow<MediaItemFormatInfo> {
-        val prefetched = if (Helpers.equals(video.videoId, mPrefetchVideoId)) mPrefetchedFormatInfo else null
+        val prefetched = if (Helpers.equals(video.videoId, prefetchVideoId)) prefetchedFormatInfo else null
 
-        mPrefetchedFormatInfo = null
-        mPrefetchVideoId = null
+        prefetchedFormatInfo = null
+        prefetchVideoId = null
 
         // Delivered after the load returns, like a fetch: a prefetch that's done (e.g. its formats were cached) would otherwise reach
         // the player inside onEngineInitialized, before the other controllers have had theirs
@@ -913,8 +912,8 @@ open class VideoLoaderController : BasePlayerController() {
     private fun getFormatInfoObserve(videoId: String?): Flow<MediaItemFormatInfo> = MediaServiceManager.getFormatInfoObserveNow(videoId)
 
     private fun processFormatInfo(formatInfo: MediaItemFormatInfo) {
-        val player = getPlayer() ?: return
-        val video = getVideo() ?: return
+        val player = playerProp ?: return
+        val video = videoProp ?: return
 
         var bgImageUrl: String? = null
 
@@ -922,30 +921,30 @@ open class VideoLoaderController : BasePlayerController() {
         video.sync(formatInfo)
 
         // Of the formats before, the same video's (e.g. a reload's) or another's
-        val previousClient = getFormatClient()
-        mFormatVideoId = video.videoId
-        mFormatClient = getClientName(formatInfo)
-        forgetFailedClientPick(video, previousClient, mFormatClient)
-        mFormatProtocol = null
-        setStreamsExpireTime(formatInfo)
+        val previousClient = formatClient
+        formatVideoId = video.videoId
+        formatClientValue = getClientName(formatInfo)
+        forgetFailedClientPick(video, previousClient, formatClientValue)
+        formatProtocolValue = null
+        updateStreamsExpireTime(formatInfo)
         showPickedClientFallback(formatInfo)
         showPoTokenNetworkFailure()
         // Fetched again from another client: the start goes on (see VideoStarts#onFetch)
         var isRefetched = false
 
         // Before the others read the subtitles: the ones another client was asked for when the client's answer had none
-        mSubtitlesLookupController?.onFormatInfo(video, formatInfo, mFormatClient)
+        subtitlesLookupController?.onFormatInfo(video, formatInfo, formatClientValue)
         // The "Original language" subtitle row's language (see PlayerUIController#addOriginalOption)
-        mPlayerUIController?.onFormatInfo(video, formatInfo)
-        mCensoredWordsController?.onFormatInfo(video, formatInfo)
-        mSecondSubtitlesController?.onFormatInfo(video, formatInfo)
-        mEndScreenController?.onFormatInfo(video, formatInfo)
+        playerUIController?.onFormatInfo(video, formatInfo)
+        censoredWordsController?.onFormatInfo(video, formatInfo)
+        secondSubtitlesController?.onFormatInfo(video, formatInfo)
+        endScreenController?.onFormatInfo(video, formatInfo)
 
         // Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
         applyAspectRatio(formatInfo)
 
-        if (formatInfo.paidContentText != null && getSponsorBlockData().isPaidContentNotificationEnabled()) {
-            MessageHelpers.showMessage(getContext(), formatInfo.paidContentText)
+        if (formatInfo.paidContentText != null && sponsorBlockData.isPaidContentNotificationEnabled()) {
+            MessageHelpers.showMessage(contextValue, formatInfo.paidContentText)
         }
 
         if (formatInfo.isUnplayable) {
@@ -954,10 +953,10 @@ open class VideoLoaderController : BasePlayerController() {
                 return
             }
 
-            player.setTitle(formatInfo.playabilityReason)
+            player.updateTitle(formatInfo.playabilityReason)
             player.showProgressBar(false)
-            mSuggestionsController?.loadSuggestions(getVideo())
-            bgImageUrl = getVideo()?.backgroundUrl
+            suggestionsController?.loadSuggestions(videoProp)
+            bgImageUrl = videoProp?.backgroundUrl
 
             // 18+ video or the video is hidden/removed
             player.showOverlay(true)
@@ -970,29 +969,29 @@ open class VideoLoaderController : BasePlayerController() {
             // }
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsSabrFormats()) {
             Log.d(TAG, "Loading video in sabr format...")
-            mFormatProtocol = PROTOCOL_SABR
+            formatProtocolValue = PROTOCOL_SABR
             player.openSabr(formatInfo)
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsDashFormats()) {
             Log.d(TAG, "Loading regular video in dash format...")
 
             if (formatInfo.hasExtendedHlsFormats() && isHlsMergeAllowed() && !hasNativePremiumFormats(formatInfo)) {
-                mFormatProtocol = PROTOCOL_DASH + "+" + PROTOCOL_HLS
-                player.openMerged(formatInfo, formatInfo.hlsManifestUrl!!)
+                formatProtocolValue = PROTOCOL_DASH + "+" + PROTOCOL_HLS
+                player.openMerged(formatInfo, requireNotNull(formatInfo.hlsManifestUrl))
             } else {
-                mFormatProtocol = PROTOCOL_DASH
+                formatProtocolValue = PROTOCOL_DASH
                 player.openDash(formatInfo)
             }
         } else if (acceptDashLive(formatInfo)) {
             Log.d(TAG, "Loading live video (current or past live stream) in dash format...")
-            mFormatProtocol = PROTOCOL_DASH_LIVE
-            player.openDashUrl(formatInfo.dashManifestUrl!!)
+            formatProtocolValue = PROTOCOL_DASH_LIVE
+            player.openDashUrl(requireNotNull(formatInfo.dashManifestUrl))
         } else if (formatInfo.isLive && formatInfo.containsHlsUrl()) {
             Log.d(TAG, "Loading live video (current or past live stream) in hls format...")
-            mFormatProtocol = PROTOCOL_HLS
-            player.openHlsUrl(formatInfo.hlsManifestUrl!!)
+            formatProtocolValue = PROTOCOL_HLS
+            player.openHlsUrl(requireNotNull(formatInfo.hlsManifestUrl))
         } else if (formatInfo.containsUrlFormats()) {
             Log.d(TAG, "Loading url list video. This is always LQ...")
-            mFormatProtocol = PROTOCOL_URL_LIST
+            formatProtocolValue = PROTOCOL_URL_LIST
             player.openUrlList(formatInfo.createUrlList() ?: emptyList())
         } else {
             Log.d(TAG, "Empty format info received. Seems future live translation. No video data to pass to the player.")
@@ -1000,18 +999,18 @@ open class VideoLoaderController : BasePlayerController() {
                 // The client says the live stream plays and has nothing to play it from (e.g. TV for some music channels): the same
                 // client again would say the same
                 MessageHelpers.showLongMessage(
-                    getContext(),
-                    getContext()!!.getString(R.string.msg_live_no_media, mFormatClient ?: "YouTube")
+                    contextValue,
+                    requireNotNull(contextValue).getString(R.string.msg_live_no_media, formatClientValue ?: "YouTube")
                 )
-                YouTubeServiceManager.instance().switchNextClientNow()
+                YouTubeServiceManager.instance.switchNextClientNow()
                 reloadVideo(0, KIND_EMPTY_FORMATS)
                 isRefetched = true
             } else {
                 val reason = formatInfo.playabilityReason
-                player.setTitle(reason ?: getContext()!!.getString(R.string.msg_no_media_retry))
+                player.updateTitle(reason ?: requireNotNull(contextValue).getString(R.string.msg_no_media_retry))
                 player.showProgressBar(false)
-                mSuggestionsController?.loadSuggestions(getVideo())
-                bgImageUrl = getVideo()?.backgroundUrl
+                suggestionsController?.loadSuggestions(videoProp)
+                bgImageUrl = videoProp?.backgroundUrl
                 player.showOverlay(true)
                 reloadVideo(getEmptyFormatsReloadMs(formatInfo, System.currentTimeMillis()), KIND_EMPTY_FORMATS)
             }
@@ -1019,10 +1018,10 @@ open class VideoLoaderController : BasePlayerController() {
 
         // Where a live stream's segments begin, for its join (see VideoStateController#setLiveSegmentDurationUs): the manifest made of
         // the formats (SABR's, or DASH's) has one every segment duration from the start of its timeline. A DASH or HLS URL's isn't known.
-        mVideoStateController?.let { stateController ->
-            val isMadeOfFormats = PROTOCOL_SABR == mFormatProtocol || PROTOCOL_DASH == mFormatProtocol
+        videoStateController?.let { stateController ->
+            val isMadeOfFormats = PROTOCOL_SABR == formatProtocolValue || PROTOCOL_DASH == formatProtocolValue
             stateController.setLiveSegmentDurationUs(
-                getVideo()?.videoId,
+                videoProp?.videoId,
                 if (formatInfo.isLive && isMadeOfFormats) formatInfo.segmentDurationUs.toLong() else -1L
             )
         }
@@ -1032,8 +1031,8 @@ open class VideoLoaderController : BasePlayerController() {
 
         scheduleStreamsRefresh()
 
-        if (mFormatProtocol != null) {
-            mMembersSkips = 0 // one plays: the next run of members' videos is skipped again
+        if (formatProtocolValue != null) {
+            membersSkips = 0 // one plays: the next run of members' videos is skipped again
         }
 
         player.showBackground(bgImageUrl) // remove bg (if video playing) or set another bg
@@ -1062,28 +1061,28 @@ open class VideoLoaderController : BasePlayerController() {
      * TimedLoadControl#shouldContinueLoading), 2M97DBJ5's had a load that never opened.
      */
     private fun isHlsMergeAllowed(): Boolean {
-        val client = mFormatClient
-        val order = MediaServiceData.instance().getClientOrder()
+        val client = formatClientValue
+        val order = MediaServiceData.instance.clientOrder
 
-        return client == null || order.isEmpty() || client == order[0] || client == getPickedClient()
+        return client == null || order.isEmpty() || client == order[0] || client == pickedClient
     }
 
     /**
      * Of the video playing (or failing to): null when it has none yet
      */
-    open fun getFormatClient(): String? = if (isFormatOfVideo()) mFormatClient else null
+    open val formatClient: String? get() = if (isFormatOfVideo()) formatClientValue else null
 
     /**
      * See PROTOCOL_ constants. Of the video playing (or failing to): null when it has none yet.
      */
-    open fun getFormatProtocol(): String? = if (isFormatOfVideo()) mFormatProtocol else null
+    open val formatProtocol: String? get() = if (isFormatOfVideo()) formatProtocolValue else null
 
     /**
      * The formats the player has are of the video: they reached the player (see processFormatInfo). The video before's until then.
      */
     fun isFormatOfVideo(): Boolean {
-        val video = getVideo()
-        return video != null && mFormatVideoId != null && mFormatVideoId == video.videoId
+        val video = videoProp
+        return video != null && formatVideoId != null && formatVideoId == video.videoId
     }
 
     /**
@@ -1099,18 +1098,18 @@ open class VideoLoaderController : BasePlayerController() {
      * A live stream the client says plays (not one that's yet to start), for the first few times: another client may have it
      */
     private fun isLiveClientToSwitch(formatInfo: MediaItemFormatInfo): Boolean {
-        val video = getVideo() ?: return false
+        val video = videoProp ?: return false
 
         if (!formatInfo.isLive || "OK" != formatInfo.playabilityStatus) {
             return false
         }
 
-        if (!Helpers.equals(video.videoId, mLiveSwitchVideoId)) {
-            mLiveSwitchVideoId = video.videoId
-            mLiveClientSwitches = 0
+        if (!Helpers.equals(video.videoId, liveSwitchVideoId)) {
+            liveSwitchVideoId = video.videoId
+            liveClientSwitches = 0
         }
 
-        val isToSwitch = ++mLiveClientSwitches <= MAX_LIVE_CLIENT_SWITCHES
+        val isToSwitch = ++liveClientSwitches <= MAX_LIVE_CLIENT_SWITCHES
         rememberLiveSwitches(video.videoId, isToSwitch)
         rememberLiveSwitches(formatInfo.channelId, isToSwitch)
 
@@ -1123,9 +1122,9 @@ open class VideoLoaderController : BasePlayerController() {
         }
 
         if (isToSwitch) {
-            mLiveSwitches[id] = mLiveClientSwitches
+            liveSwitches[id] = liveClientSwitches
         } else {
-            mLiveSwitches.remove(id) // none of them had it
+            liveSwitches.remove(id) // none of them had it
         }
     }
 
@@ -1138,16 +1137,16 @@ open class VideoLoaderController : BasePlayerController() {
      * @param client e.g. WEB, one of the order's (see MediaServiceData#getClientOrder)
      */
     fun pickClient(client: String?) {
-        val video = getVideo()
+        val video = videoProp
 
-        if (getPlayer() == null || video == null || video.videoId == null || client == null) {
+        if (playerProp == null || video == null || video.videoId == null || client == null) {
             return
         }
 
-        mPickedClient = client
-        mPickedClientVideoId = video.videoId
-        mIsPickedClientFallbackShown = false
-        YouTubeServiceManager.instance().pickClient(video.videoId, client)
+        pickedClientValue = client
+        pickedClientVideoId = video.videoId
+        isPickedClientFallbackShown = false
+        YouTubeServiceManager.instance.pickClient(video.videoId, client)
         reloadVideo(0, REASON_PICK_CLIENT)
     }
 
@@ -1160,27 +1159,27 @@ open class VideoLoaderController : BasePlayerController() {
      */
     @Nullable
     open fun pickNextClientForVideo(): String? {
-        val video = getVideo()
+        val video = videoProp
 
         if (video == null || video.videoId == null) {
             return null
         }
 
-        val order = MediaServiceData.instance().getClientOrder()
-        val index = order.indexOf(getFormatClient())
+        val order = MediaServiceData.instance.clientOrder
+        val index = order.indexOf(formatClient)
 
         if (order.size < 2 || index < 0) {
             return null
         }
 
         val next = getNextClient(order, index) { client ->
-            YouTubeServiceManager.instance().isClientAtBotCheck(client) || isRefusedForVideo(video.videoId, client)
+            YouTubeServiceManager.instance.isClientAtBotCheck(client) || isRefusedForVideo(video.videoId, client)
         }
-        mPendingPick = next
-        mPendingPickVideoId = video.videoId
-        YouTubeServiceManager.instance().pickClient(video.videoId, next)
-        mKnownPickVideoId = video.videoId
-        mKnownPickClient = null
+        pendingPick = next
+        pendingPickVideoId = video.videoId
+        YouTubeServiceManager.instance.pickClient(video.videoId, next)
+        knownPickVideoId = video.videoId
+        knownPickClient = null
 
         return next
     }
@@ -1190,10 +1189,10 @@ open class VideoLoaderController : BasePlayerController() {
      * there: the error fixer goes on from it for this video (see ErrorFixerController#applyAttestationWallSwitch)
      */
     open fun isMovedForVideo(): Boolean {
-        val video = getVideo()
-        val client = getFormatClient()
+        val video = videoProp
+        val client = formatClient
 
-        return video != null && client != null && client == mPendingPick && Helpers.equals(video.videoId, mPendingPickVideoId)
+        return video != null && client != null && client == pendingPick && Helpers.equals(video.videoId, pendingPickVideoId)
     }
 
     /**
@@ -1208,35 +1207,35 @@ open class VideoLoaderController : BasePlayerController() {
      */
     @Nullable
     open fun dropClientPick(): String? {
-        val video = getVideo()
-        val client = getFormatClient()
+        val video = videoProp
+        val client = formatClient
 
         if (video == null || video.videoId == null || client == null) {
             return null
         }
 
-        val order = MediaServiceData.instance().getClientOrder()
+        val order = MediaServiceData.instance.clientOrder
 
         // The order's first is the run's as much as the video's
         if (order.isNotEmpty() && client == order[0]) {
             return null
         }
 
-        val isPickedInPlayer = client == getPickedClient()
-        val isRemembered = client == mKnownPickClient && video.videoId == mKnownPickVideoId
+        val isPickedInPlayer = client == pickedClient
+        val isRemembered = client == knownPickClient && video.videoId == knownPickVideoId
 
         if (!isPickedInPlayer && !isRemembered) {
             return null
         }
 
         Log.d(TAG, String.format("%s failed on %s, the video's own client: asked of the order's clients again", video.videoId, client))
-        mKnownPickClient = null
-        VideoClientPicks.forget(getContext(), video.videoId)
-        YouTubeServiceManager.instance().clearPickedClient()
+        knownPickClient = null
+        VideoClientPicks.forget(contextValue, video.videoId)
+        YouTubeServiceManager.instance.clearPickedClient()
         // The formats kept are the dropped client's, and the reload would take them again (the service drops them when a client is
         // picked, see FormatInfoWrapper#pickClient, not when the pick is cleared): the same client, the same failure, and its fix the
         // run's
-        YouTubeServiceManager.instance().invalidateFormatCache()
+        YouTubeServiceManager.instance.invalidateFormatCache()
 
         return client
     }
@@ -1246,18 +1245,18 @@ open class VideoLoaderController : BasePlayerController() {
      * it for a while (see isRefusedForVideo), whatever moves it next
      */
     fun onClientRefused(@Nullable client: String?) {
-        val video = getVideo()
+        val video = videoProp
 
         if (video == null || video.videoId == null || client == null) {
             return
         }
 
-        if (video.videoId != mRefusedVideoId) {
-            mRefusedVideoId = video.videoId
-            mRefusedClients.clear()
+        if (video.videoId != refusedVideoId) {
+            refusedVideoId = video.videoId
+            refusedClients.clear()
         }
 
-        mRefusedClients[client] = SystemClock.elapsedRealtime()
+        refusedClients[client] = SystemClock.elapsedRealtime()
     }
 
     /**
@@ -1266,7 +1265,7 @@ open class VideoLoaderController : BasePlayerController() {
      * HLS 46 s later moved the video to VISIONOS again, which answered 403 again, 32 s on.
      */
     private fun isRefusedForVideo(videoId: String?, client: String): Boolean {
-        val refusedMs = if (videoId == mRefusedVideoId) mRefusedClients[client] else null
+        val refusedMs = if (videoId == refusedVideoId) refusedClients[client] else null
 
         return refusedMs != null && SystemClock.elapsedRealtime() - refusedMs <= REFUSED_CLIENT_MS
     }
@@ -1283,15 +1282,15 @@ open class VideoLoaderController : BasePlayerController() {
      * may fail it too (H8ZP1GPV: TV_SAMSUNG answered 503 to every segment, and was asked first again when the video was reopened)
      */
     private fun confirmClientPick(@Nullable video: Video?) {
-        if (video == null || mPendingPick == null || !Helpers.equals(video.videoId, mPendingPickVideoId) ||
-            mPendingPick != getFormatClient()
+        if (video == null || pendingPick == null || !Helpers.equals(video.videoId, pendingPickVideoId) ||
+            pendingPick != formatClient
         ) {
             return
         }
 
-        VideoClientPicks.remember(getContext(), video.videoId, mPendingPick)
-        mPendingPick = null
-        mPendingPickVideoId = null
+        VideoClientPicks.remember(contextValue, video.videoId, pendingPick)
+        pendingPick = null
+        pendingPickVideoId = null
     }
 
     /**
@@ -1301,21 +1300,21 @@ open class VideoLoaderController : BasePlayerController() {
      * stopped at the wall, none come: it would be asked first for a week, signed in too (97Z1YWD3).
      */
     fun forgetWallClientPick() {
-        val video = getVideo()
-        val client = getFormatClient()
+        val video = videoProp
+        val client = formatClient
 
         if (video == null || video.videoId == null || client == null) {
             return
         }
 
-        if (client == mPendingPick && video.videoId == mPendingPickVideoId) {
-            mPendingPick = null
-            mPendingPickVideoId = null
+        if (client == pendingPick && video.videoId == pendingPickVideoId) {
+            pendingPick = null
+            pendingPickVideoId = null
         }
 
-        if (client == VideoClientPicks.get(getContext(), video.videoId)) {
+        if (client == VideoClientPicks.get(contextValue, video.videoId)) {
             Log.d(TAG, String.format("%s stopped at the attestation wall on %s: not asked first again", video.videoId, client))
-            VideoClientPicks.forget(getContext(), video.videoId)
+            VideoClientPicks.forget(contextValue, video.videoId)
         }
     }
 
@@ -1329,11 +1328,11 @@ open class VideoLoaderController : BasePlayerController() {
      */
     private fun forgetFailedClientPick(video: Video, @Nullable previousClient: String?, @Nullable client: String?) {
         val videoId = video.videoId
-        if (videoId == null || client == null || videoId == mPickedClientVideoId) {
+        if (videoId == null || client == null || videoId == pickedClientVideoId) {
             return
         }
 
-        val remembered = VideoClientPicks.get(getContext(), videoId)
+        val remembered = VideoClientPicks.get(contextValue, videoId)
 
         if (remembered == null || remembered == client) {
             return
@@ -1341,7 +1340,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         if (remembered == previousClient || hasFailedOn(videoId, remembered)) {
             Log.d(TAG, String.format("%s was moved to %s before, which failed it: asked of the order's clients again", videoId, remembered))
-            VideoClientPicks.forget(getContext(), videoId)
+            VideoClientPicks.forget(contextValue, videoId)
         }
     }
 
@@ -1366,47 +1365,47 @@ open class VideoLoaderController : BasePlayerController() {
      */
     private fun applyKnownClientPick(video: Video) {
         val videoId = video.videoId
-        if (videoId == null || videoId == mKnownPickVideoId) {
+        if (videoId == null || videoId == knownPickVideoId) {
             return
         }
 
-        mKnownPickVideoId = videoId
-        mKnownPickClient = null
+        knownPickVideoId = videoId
+        knownPickClient = null
 
-        if (videoId == mPickedClientVideoId) {
+        if (videoId == pickedClientVideoId) {
             return
         }
 
-        val client = VideoClientPicks.get(getContext(), videoId)
+        val client = VideoClientPicks.get(contextValue, videoId)
 
-        if (client != null && MediaServiceData.instance().getClientOrder().contains(client)) {
+        if (client != null && MediaServiceData.instance.clientOrder.contains(client)) {
             Log.d(TAG, String.format("%s was moved to %s before: asked of it first", videoId, client))
-            YouTubeServiceManager.instance().pickClient(videoId, client)
-            mKnownPickClient = client
+            YouTubeServiceManager.instance.pickClient(videoId, client)
+            knownPickClient = client
         }
     }
 
     /**
      * Picked for the video playing (see pickClient), null for none
      */
-    @Nullable
-    fun getPickedClient(): String? {
-        val video = getVideo()
+    @get:Nullable
+    val pickedClient: String? get() {
+        val video = videoProp
 
-        return if (video != null && Helpers.equals(video.videoId, mPickedClientVideoId)) mPickedClient else null
+        return if (video != null && Helpers.equals(video.videoId, pickedClientVideoId)) pickedClientValue else null
     }
 
     /**
      * Another video than the one a client was picked for: the order's clients again, from the next one
      */
     private fun resetPickedClient(video: Video) {
-        if (mPickedClientVideoId == null || Helpers.equals(video.videoId, mPickedClientVideoId)) {
+        if (pickedClientVideoId == null || Helpers.equals(video.videoId, pickedClientVideoId)) {
             return
         }
 
-        mPickedClient = null
-        mPickedClientVideoId = null
-        YouTubeServiceManager.instance().clearPickedClient()
+        pickedClientValue = null
+        pickedClientVideoId = null
+        YouTubeServiceManager.instance.clearPickedClient()
     }
 
     /**
@@ -1414,16 +1413,16 @@ open class VideoLoaderController : BasePlayerController() {
      * one that did. Not when none could: the player's title says why (see processFormatInfo).
      */
     private fun showPickedClientFallback(formatInfo: MediaItemFormatInfo) {
-        val picked = getPickedClient()
+        val picked = pickedClient
 
-        if (picked == null || picked == mFormatClient || formatInfo.isUnplayable || mIsPickedClientFallbackShown) {
+        if (picked == null || picked == formatClientValue || formatInfo.isUnplayable || isPickedClientFallbackShown) {
             return
         }
 
-        mIsPickedClientFallbackShown = true
+        isPickedClientFallbackShown = true
         MessageHelpers.showLongMessage(
-            getContext(),
-            getContext()!!.getString(R.string.msg_client_fallback, picked, mFormatClient ?: "YouTube")
+            contextValue,
+            requireNotNull(contextValue).getString(R.string.msg_client_fallback, picked, formatClientValue ?: "YouTube")
         )
     }
 
@@ -1433,15 +1432,15 @@ open class VideoLoaderController : BasePlayerController() {
      * start waited for it, and only the starts' timings said so. It isn't made again for a while (see PoTokenBackoff).
      */
     private fun showPoTokenNetworkFailure() {
-        val failure = YouTubeServiceManager.instance().takePoTokenNetworkFailure()
+        val failure = YouTubeServiceManager.instance.takePoTokenNetworkFailure()
 
-        if (failure == null || getContext() == null || !sToldPoTokenFailures.add(failure)) {
+        if (failure == null || contextValue == null || !toldPoTokenFailures.add(failure)) {
             return
         }
 
-        MessageHelpers.showLongMessage(getContext(), getContext()!!.getString(R.string.msg_potoken_network_failure, failure))
+        MessageHelpers.showLongMessage(contextValue, requireNotNull(contextValue).getString(R.string.msg_potoken_network_failure, failure))
         // Told in the start's record too (see VideoStarts#onNotice)
-        val video = getVideo()
+        val video = videoProp
     }
 
     /**
@@ -1449,13 +1448,13 @@ open class VideoLoaderController : BasePlayerController() {
      * played till the app restarts, without what that client has (e.g. being signed in)
      */
     private fun resetLiveClientSwitch(video: Video) {
-        if (mLiveSwitchVideoId != null && !Helpers.equals(video.videoId, mLiveSwitchVideoId)) {
-            mLiveSwitchVideoId = null
-            mLiveClientSwitches = 0
-            YouTubeServiceManager.instance().resetClient()
+        if (liveSwitchVideoId != null && !Helpers.equals(video.videoId, liveSwitchVideoId)) {
+            liveSwitchVideoId = null
+            liveClientSwitches = 0
+            YouTubeServiceManager.instance.resetClient()
         }
 
-        if (mLiveSwitchVideoId == null) {
+        if (liveSwitchVideoId == null) {
             applyKnownLiveSwitches(video)
         }
     }
@@ -1465,21 +1464,21 @@ open class VideoLoaderController : BasePlayerController() {
      * the fetch and the message. Only for those: the first client has what others don't (e.g. being signed in).
      */
     private fun applyKnownLiveSwitches(video: Video) {
-        var switches = mLiveSwitches[video.videoId]
+        var switches = liveSwitches[video.videoId]
 
         if (switches == null && video.isLive && video.channelId != null) {
-            switches = mLiveSwitches[video.channelId]
+            switches = liveSwitches[video.channelId]
         }
 
         if (switches == null) {
             return
         }
 
-        mLiveSwitchVideoId = video.videoId
-        mLiveClientSwitches = switches
+        liveSwitchVideoId = video.videoId
+        liveClientSwitches = switches
 
         for (i in 0 until switches) {
-            YouTubeServiceManager.instance().switchNextClientNow()
+            YouTubeServiceManager.instance.switchNextClientNow()
         }
     }
 
@@ -1487,7 +1486,7 @@ open class VideoLoaderController : BasePlayerController() {
      * @param reason why, for the start it makes (see VideoStart#reason): e.g. the kind of failure the error fixer acted on
      */
     open fun reloadVideo(delayMs: Int, @Nullable reason: String?) {
-        mNextReloadReason = reason
+        nextReloadReason = reason
         reloadVideo(delayMs)
     }
 
@@ -1495,33 +1494,33 @@ open class VideoLoaderController : BasePlayerController() {
      * With the reason told for it (see #reloadVideo(int, String)), none otherwise
      */
     open fun reloadVideo(delayMs: Int) {
-        val reason = mNextReloadReason
-        mNextReloadReason = null
+        val reason = nextReloadReason
+        nextReloadReason = null
         // Another reload asked for takes its place (see Utils#postDelayed): a wait's only when asked as one, and posted
-        val isWait = mIsNextReloadWait
-        mIsNextReloadWait = false
-        mIsReloadWait = false
+        val isWait = isNextReloadWait
+        isNextReloadWait = false
+        isReloadWait = false
 
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         if (player.isEngineInitialized()) {
             Log.d(TAG, "Reloading the video...")
-            mReloadReason = reason
-            Utils.postDelayed(mReloadVideo, delayMs.toLong())
+            reloadReason = reason
+            Utils.postDelayed(reloadVideoValue, delayMs.toLong())
 
             if (delayMs >= 0) { // posted (see Utils#postDelayed)
-                mReloadDueMs = SystemClock.elapsedRealtime() + delayMs
-                mIsReloadWait = isWait
+                reloadDueMs = SystemClock.elapsedRealtime() + delayMs
+                isReloadWait = isWait
             }
         }
     }
 
     private fun loadNextVideo(delayMs: Int) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         if (player.isEngineInitialized()) {
             Log.d(TAG, "Starting the next video...")
-            Utils.postDelayed(mLoadNext, delayMs.toLong())
+            Utils.postDelayed(loadNextValue, delayMs.toLong())
         }
     }
 
@@ -1530,7 +1529,7 @@ open class VideoLoaderController : BasePlayerController() {
      * @param reason why, for the start it makes (see VideoStart#reason): e.g. the kind of failure the error fixer acted on
      */
     open fun restartEngine(delayMs: Int, @Nullable reason: String?) {
-        mNextRestartReason = reason
+        nextRestartReason = reason
         restartEngine(delayMs)
     }
 
@@ -1538,19 +1537,19 @@ open class VideoLoaderController : BasePlayerController() {
      * With the reason told for it (see #restartEngine(int, String)), none otherwise
      */
     open fun restartEngine(delayMs: Int) {
-        val reason = mNextRestartReason
-        mNextRestartReason = null
+        val reason = nextRestartReason
+        nextRestartReason = null
 
-        if (getPlayer() != null) {
+        if (playerProp != null) {
             Log.d(TAG, "Restarting the engine...")
-            mRestartReason = reason
+            restartReason = reason
             // Asked for again: the one the keys put off before is this one now
-            mRestartFirstDueMs = -1
-            mRestartDeferrals = 0
-            Utils.postDelayed(mRestartEngine, delayMs.toLong())
+            restartFirstDueMs = -1
+            restartDeferrals = 0
+            Utils.postDelayed(restartEngineValue, delayMs.toLong())
 
             if (delayMs >= 0) { // posted (see Utils#postDelayed)
-                mRestartDueMs = SystemClock.elapsedRealtime() + delayMs
+                restartDueMs = SystemClock.elapsedRealtime() + delayMs
             }
         }
     }
@@ -1562,7 +1561,7 @@ open class VideoLoaderController : BasePlayerController() {
     fun isFixPending(): Boolean {
         val nowMs = SystemClock.elapsedRealtime()
 
-        return (mReloadDueMs >= 0 && nowMs < mReloadDueMs) || (mRestartDueMs >= 0 && nowMs < mRestartDueMs)
+        return (reloadDueMs >= 0 && nowMs < reloadDueMs) || (restartDueMs >= 0 && nowMs < restartDueMs)
     }
 
     /**
@@ -1570,7 +1569,7 @@ open class VideoLoaderController : BasePlayerController() {
      * the video plays before it (see cancelWaitReload)
      */
     fun reloadVideoAfterWait(delayMs: Int, @Nullable reason: String?) {
-        mIsNextReloadWait = true
+        isNextReloadWait = true
         reloadVideo(delayMs, reason)
     }
 
@@ -1581,13 +1580,13 @@ open class VideoLoaderController : BasePlayerController() {
      * @return whether one was dropped
      */
     fun cancelWaitReload(): Boolean {
-        if (!mIsReloadWait || mReloadDueMs < 0) {
+        if (!isReloadWait || reloadDueMs < 0) {
             return false
         }
 
-        Utils.removeCallbacks(mReloadVideo)
-        mReloadDueMs = -1
-        mIsReloadWait = false
+        Utils.removeCallbacks(reloadVideoValue)
+        reloadDueMs = -1
+        isReloadWait = false
 
         return true
     }
@@ -1600,12 +1599,12 @@ open class VideoLoaderController : BasePlayerController() {
     open fun runPendingReloadNow(): Boolean {
         val nowMs = SystemClock.elapsedRealtime()
 
-        if (mReloadDueMs < 0 || nowMs >= mReloadDueMs) {
+        if (reloadDueMs < 0 || nowMs >= reloadDueMs) {
             return false
         }
 
-        Utils.postDelayed(mReloadVideo, 0)
-        mReloadDueMs = nowMs
+        Utils.postDelayed(reloadVideoValue, 0)
+        reloadDueMs = nowMs
 
         return true
     }
@@ -1615,12 +1614,12 @@ open class VideoLoaderController : BasePlayerController() {
      * ErrorFixerController#checkLiveEnd): not run
      */
     open fun cancelPendingFixes() {
-        Utils.removeCallbacks(mReloadVideo, mRestartEngine)
-        mReloadDueMs = -1
-        mIsReloadWait = false
-        mRestartDueMs = -1
-        mRestartFirstDueMs = -1
-        mRestartDeferrals = 0
+        Utils.removeCallbacks(reloadVideoValue, restartEngineValue)
+        reloadDueMs = -1
+        isReloadWait = false
+        restartDueMs = -1
+        restartFirstDueMs = -1
+        restartDeferrals = 0
     }
 
     /**
@@ -1634,20 +1633,20 @@ open class VideoLoaderController : BasePlayerController() {
         disposeActions()
 
         if (item.hasVideo()) {
-            mStartVideo = item
-            mStartTrigger = trigger
+            startVideoValue = item
+            startTrigger = trigger
 
             if (!isEmbedPlayer()) { // a card's preview isn't timed
-                sIsStartInProgress = true
-                YouTubeServiceManager.instance().setStartInProgress(true)
+                isStartInProgress = true
+                YouTubeServiceManager.instance.updateStartInProgress(true)
             }
 
             // NOTE: Next clicked: instant playback even a mix
             // NOTE: Bypass PIP fullscreen on next caused by startView
-            getMainController()?.onNewVideo(item)
+            mainController?.onNewVideo(item)
             // getPlayer().showOverlay(true);
         } else {
-            VideoActionEntryPoint.from(getContext()).apply(item)
+            VideoActionEntryPoint.from(contextValue).apply(item)
         }
     }
 
@@ -1661,23 +1660,23 @@ open class VideoLoaderController : BasePlayerController() {
      * @return whether the next one is played, now or once its metadata loaded
      */
     fun skipMembersVideo(video: Video?): Boolean {
-        val startVideo = mStartVideo
+        val startVideo = startVideoValue
         val isStartedAsNext = video != null && startVideo != null && Helpers.equals(video.videoId, startVideo.videoId) &&
-            Helpers.equalsAny(mStartTrigger, TRIGGER_AUTOPLAY, TRIGGER_NEXT)
+            Helpers.equalsAny(startTrigger, TRIGGER_AUTOPLAY, TRIGGER_NEXT)
 
-        if (getPlayer() == null || video == null || !isStartedAsNext) {
+        if (playerProp == null || video == null || !isStartedAsNext) {
             return false
         }
 
         // Skipped already, before its metadata said what's next: it has now
         val isPending = isMembersSkipPending(video)
-        mMembersSkipVideoId = null
+        membersSkipVideoId = null
 
-        if (!isPending && mMembersSkips >= MAX_MEMBERS_SKIPS) {
+        if (!isPending && membersSkips >= MAX_MEMBERS_SKIPS) {
             return false
         }
 
-        val hasNext = mSuggestionsController?.getNext() != null
+        val hasNext = suggestionsController?.nextValue != null
 
         // Nothing to play instead (e.g. its suggestions are hidden too): it stays
         if (!hasNext && (isPending || video.isSynced)) {
@@ -1685,14 +1684,14 @@ open class VideoLoaderController : BasePlayerController() {
         }
 
         if (!isPending) {
-            mMembersSkips++
+            membersSkips++
         }
 
         if (hasNext) {
             loadNext(TRIGGER_AUTOPLAY)
         } else {
-            mMembersSkipVideoId = video.videoId
-            mSuggestionsController?.loadSuggestions(video)
+            membersSkipVideoId = video.videoId
+            suggestionsController?.loadSuggestions(video)
         }
 
         return true
@@ -1701,19 +1700,19 @@ open class VideoLoaderController : BasePlayerController() {
     /**
      * Skipped before its metadata loaded, which says what's next (see skipMembersVideo)
      */
-    fun isMembersSkipPending(@Nullable video: Video?): Boolean = video != null && mMembersSkipVideoId != null && mMembersSkipVideoId == video.videoId
+    fun isMembersSkipPending(@Nullable video: Video?): Boolean = video != null && membersSkipVideoId != null && membersSkipVideoId == video.videoId
 
-    private fun isActionsRunning(): Boolean = Coroutines.isAnyActionRunning(mFormatInfoAction)
+    private fun isActionsRunning(): Boolean = Coroutines.isAnyActionRunning(formatInfoAction)
 
     private fun disposeActions() {
-        getServiceManager().disposeActions()
-        Coroutines.disposeActions(mFormatInfoAction, mMusicAutoplayAction, mRefreshStreamsAction)
-        Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync, mPrefetchNext, mRefreshStreams, mStopEndedLive)
-        mReloadDueMs = -1
-        mIsReloadWait = false
-        mRestartDueMs = -1
-        mRestartFirstDueMs = -1
-        mRestartDeferrals = 0
+        serviceManager.disposeActions()
+        Coroutines.disposeActions(formatInfoAction, musicAutoplayAction, refreshStreamsAction)
+        Utils.removeCallbacks(reloadVideoValue, loadNextValue, restartEngineValue, metadataSync, prefetchNextValue, refreshStreamsValue, stopEndedLiveValue)
+        reloadDueMs = -1
+        isReloadWait = false
+        restartDueMs = -1
+        restartFirstDueMs = -1
+        restartDeferrals = 0
     }
 
     open fun restartEngine() {
@@ -1733,11 +1732,11 @@ open class VideoLoaderController : BasePlayerController() {
     }
 
     private fun applyPlaybackMode(playbackMode: Int) {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        val video = getVideo()
+        val video = videoProp
         // Fix simultaneous videos loading (e.g. when playback ends and user opens new video)
         if (video == null || isActionsRunning()) {
             return
@@ -1747,7 +1746,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         if (isEmbedPlayer()) {
             mode = PlayerConstants.PLAYBACK_MODE_CLOSE
-        } else if (isNextVideoMode(video, mode) && getMusicAutoplayManager().isMusicVideo(video)) {
+        } else if (isNextVideoMode(video, mode) && musicAutoplayManager.isMusicVideo(video)) {
             applyMusicPlaybackMode(video, mode)
             return
         }
@@ -1774,21 +1773,21 @@ open class VideoLoaderController : BasePlayerController() {
             }
 
             PlayerConstants.PLAYBACK_MODE_ONE -> {
-                if (!getPlayer()!!.containsMedia()) {
+                if (!requireNotNull(playerProp).containsMedia()) {
                     // An error ended it (see ErrorFixerController): a seek doesn't play an idle player. Reloaded from its start.
-                    getStateService().save(State(video, 0L, getPlayer()!!.getDurationMs(), getPlayer()!!.getSpeed()))
+                    stateService.save(State(video, 0L, requireNotNull(playerProp).durationMsValue, requireNotNull(playerProp).speedValue))
                     reloadVideo(REASON_REPEAT)
                 } else {
-                    getPlayer()!!.setPositionMs(0)
+                    requireNotNull(playerProp).updatePositionMs(0)
                 }
             }
 
             PlayerConstants.PLAYBACK_MODE_CLOSE -> {
                 // Close player if suggestions not shown
-                val dialog = getAppDialogPresenter()
-                if (!getPlayer()!!.isSuggestionsShown() && (!dialog.isDialogShown() || dialog.isOverlay())) {
+                val dialog = appDialogPresenter
+                if (!requireNotNull(playerProp).isSuggestionsShown() && (!dialog.isDialogShown() || dialog.isOverlay())) {
                     dialog.closeDialog()
-                    getPlayer()!!.finishReally()
+                    requireNotNull(playerProp).finishReally()
                 }
             }
 
@@ -1826,10 +1825,10 @@ open class VideoLoaderController : BasePlayerController() {
 
         // Except when playing from queue
         PlayerConstants.PLAYBACK_MODE_CLOSE, PlayerConstants.PLAYBACK_MODE_PAUSE ->
-            if (hasQueuedNext() && !getPlayerTweaksData().isQueueRespectsPlaybackMode) END_NEXT else END_STAY
+            if (hasQueuedNext() && !playerTweaksData.isQueueRespectsPlaybackMode) END_NEXT else END_STAY
 
         // if video has a playlist load next
-        PlayerConstants.PLAYBACK_MODE_LIST -> if (video.hasNextPlaylist() || mPlaylist.next != null) END_NEXT else END_STAY
+        PlayerConstants.PLAYBACK_MODE_LIST -> if (video.hasNextPlaylist() || playlistValue.next != null) END_NEXT else END_STAY
 
         else -> END_STAY
     }
@@ -1840,8 +1839,8 @@ open class VideoLoaderController : BasePlayerController() {
      * and Close and Pause after each video played it on.
      */
     private fun hasQueuedNext(): Boolean {
-        val next = mSuggestionsController?.getNext()
-        return next != null && next.isQueued && mPlaylist.containsAfterCurrent(next)
+        val next = suggestionsController?.nextValue
+        return next != null && next.isQueued && playlistValue.containsAfterCurrent(next)
     }
 
     /**
@@ -1851,7 +1850,7 @@ open class VideoLoaderController : BasePlayerController() {
     private fun unqueue(item: Video) {
         item.isQueued = false
 
-        for (video in mPlaylist.all) {
+        for (video in playlistValue.all) {
             if (video.isQueued && video == item) {
                 video.isQueued = false
             }
@@ -1865,13 +1864,13 @@ open class VideoLoaderController : BasePlayerController() {
      * A video still unknown after that isn't music.
      */
     private fun applyMusicPlaybackMode(video: Video, playbackMode: Int) {
-        val next = mSuggestionsController?.getNext()
+        val next = suggestionsController?.nextValue
         // Not ended when it's the Next button of the child mode (see onNextClicked)
         val isEnded = isEnded()
 
-        Coroutines.disposeActions(mMusicAutoplayAction)
-        mMusicAutoplayAction = Coroutines.execute(
-            VideoCategoryEntryPoint.from(getContext()).resolveVideos(listOf(next?.videoId)),
+        Coroutines.disposeActions(musicAutoplayAction)
+        musicAutoplayAction = Coroutines.execute(
+            VideoCategoryEntryPoint.from(contextValue).resolveVideos(listOf(next?.videoId)),
             null,
             { onNextVideoResolved(video, isEnded, playbackMode) },
             { onNextVideoResolved(video, isEnded, playbackMode) }
@@ -1880,14 +1879,14 @@ open class VideoLoaderController : BasePlayerController() {
 
     private fun onNextVideoResolved(video: Video, isEnded: Boolean, playbackMode: Int) {
         // Another video was opened, or the user went on with this one meanwhile
-        if (getPlayer() == null || video != getVideo() || (isEnded && !isEnded())) {
+        if (playerProp == null || video != videoProp || (isEnded && !isEnded())) {
             return
         }
 
         // The next video may have changed meanwhile (e.g. added to the queue)
         val mode = if (!isNextMusic()) {
             Log.d(TAG, "Music autoplay: the next video isn't music, the playback mode of the other videos applies")
-            getPlayerData().playbackMode
+            playerData.playbackMode
         } else {
             playbackMode
         }
@@ -1899,9 +1898,9 @@ open class VideoLoaderController : BasePlayerController() {
      * The category of the next video is known, and it's music (see applyMusicPlaybackMode)
      */
     private fun isNextMusic(): Boolean {
-        val next = mSuggestionsController?.getNext()
+        val next = suggestionsController?.nextValue
 
-        return next != null && VideoCategoryEntryPoint.from(getContext()).isMusic(next.videoId)
+        return next != null && VideoCategoryEntryPoint.from(contextValue).isMusic(next.videoId)
     }
 
     /**
@@ -1909,23 +1908,23 @@ open class VideoLoaderController : BasePlayerController() {
      * it, or nothing's known to come next yet). A music video with Music autoplay goes on in the mode of the music videos only to
      * music, with the category of the next video known by now (see resolveMusicCategory). Not an embed's: it's a card's preview.
      */
-    @Nullable
-    private fun getVideoAtEnd(): Video? {
-        val video = getVideo()
+    @get:Nullable
+    private val videoAtEnd: Video? get() {
+        val video = videoProp
 
         if (video == null || isEmbedPlayer()) {
             return null
         }
 
-        var playbackMode = getPlaybackMode()
+        var playbackMode = playbackModeValue
 
-        if (isNextVideoMode(video, playbackMode) && getMusicAutoplayManager().isMusicVideo(video) && !isNextMusic()) {
-            playbackMode = getPlayerData().playbackMode
+        if (isNextVideoMode(video, playbackMode) && musicAutoplayManager.isMusicVideo(video) && !isNextMusic()) {
+            playbackMode = playerData.playbackMode
         }
 
         return when (getEndStep(video, playbackMode)) {
-            END_NEXT -> mSuggestionsController?.getNext()
-            END_PREVIOUS -> mSuggestionsController?.getPrevious()
+            END_NEXT -> suggestionsController?.nextValue
+            END_PREVIOUS -> suggestionsController?.previousValue
             else -> null
         }
     }
@@ -1937,28 +1936,28 @@ open class VideoLoaderController : BasePlayerController() {
      * a video that starts or buffers.
      */
     private fun prefetchNextIfNeeded() {
-        Utils.removeCallbacks(mPrefetchNext)
+        Utils.removeCallbacks(prefetchNextValue)
 
-        val player = getPlayer()
-        val video = getVideo()
+        val player = playerProp
+        val video = videoProp
 
         if (player == null || video == null || video.isLive || !player.isPlaying()) {
             return
         }
 
-        val durationMs = player.getDurationMs()
+        val durationMs = player.durationMsValue
 
         if (durationMs <= 0) {
             return
         }
 
-        val speed = if (player.getSpeed() > 0) player.getSpeed() else 1.0f
-        val positionMs = player.getPositionMs()
+        val speed = if (player.speedValue > 0) player.speedValue else 1.0f
+        val positionMs = player.positionMsValue
         var endMs = durationMs
         // A skip that runs to the end ends the video where it begins (SponsorBlock's outro, its credits): the lead is of that. BPK85E69
         // _WGVY3EIX2M: the video before skipped from 27:45 to 28:05.5 of 28:05.6, past the point 20 s before its end, so the prefetch
         // began 0.1 s before it ended, and the autoplay waited 1.1 s for it.
-        val skipFromMs = mSponsorBlockController?.getSkipToEndStartMs() ?: -1
+        val skipFromMs = sponsorBlockController?.skipToEndStartMs ?: -1
 
         if (skipFromMs >= 0) {
             endMs = Math.min(endMs, Math.max(skipFromMs, positionMs))
@@ -1967,11 +1966,11 @@ open class VideoLoaderController : BasePlayerController() {
         val untilMs = ((endMs - positionMs - PREFETCH_BEFORE_END_MS) / speed).toLong()
 
         if (untilMs > 0) {
-            Utils.postDelayed(mPrefetchNext, untilMs)
+            Utils.postDelayed(prefetchNextValue, untilMs)
             return
         }
 
-        prefetchNext(getVideoAtEnd())
+        prefetchNext(videoAtEnd)
     }
 
     /**
@@ -1988,19 +1987,19 @@ open class VideoLoaderController : BasePlayerController() {
      * Not while offline, nor when a poToken would be made: its WebView runs on the main thread mostly, the start of the video makes it.
      */
     private fun prefetchNext(@Nullable next: Video?) {
-        val video = getVideo()
+        val video = videoProp
         val nextVideoId = next?.videoId
 
         if (next == null || nextVideoId == null || !next.hasVideo() || next.isLive || next.isUpcoming || video == null ||
-            nextVideoId == video.videoId || nextVideoId == mNextPrefetchVideoId ||
-            Coroutines.isAnyActionRunning(mNextPrefetchAction) || !isPrefetchAllowed()
+            nextVideoId == video.videoId || nextVideoId == nextPrefetchVideoId ||
+            Coroutines.isAnyActionRunning(nextPrefetchAction) || !isPrefetchAllowed()
         ) {
             return
         }
 
         Log.d(TAG, String.format("Fetching the formats of the video the end opens: %s", nextVideoId))
         setNextPrefetchVideoId(nextVideoId)
-        mNextPrefetchAction = Coroutines.execute(
+        nextPrefetchAction = Coroutines.execute(
             getPrefetchObserve(nextVideoId),
             null,
             { error -> Log.e(TAG, String.format("Can't fetch the formats of the next video: %s", error?.message)) },
@@ -2009,15 +2008,15 @@ open class VideoLoaderController : BasePlayerController() {
     }
 
     private fun setNextPrefetchVideoId(@Nullable videoId: String?) {
-        mNextPrefetchVideoId = videoId
-        sNextPrefetchVideoId = videoId
+        nextPrefetchVideoId = videoId
+        heldNextPrefetchVideoId = videoId
     }
 
     @VisibleForTesting
     open fun isPrefetchAllowed(): Boolean = isPrefetchAllowedNow()
 
     @VisibleForTesting
-    open fun getPrefetchObserve(videoId: String): Flow<Unit> = YouTubeServiceManager.instance().getMediaItemService().prefetchFormatInfoObserve(videoId)
+    open fun getPrefetchObserve(videoId: String): Flow<Unit> = YouTubeServiceManager.instance.mediaItemService.prefetchFormatInfoObserve(videoId)
 
     /**
      * The mode goes on to the next video (the queue aside). The reverse order is the next video too outside a playlist or a channel.
@@ -2030,8 +2029,8 @@ open class VideoLoaderController : BasePlayerController() {
             )
 
     private fun isEnded(): Boolean {
-        val player = getPlayer() ?: return false
-        return player.getPositionMs() >= player.getDurationMs()
+        val player = playerProp ?: return false
+        return player.positionMsValue >= player.durationMsValue
     }
 
     /**
@@ -2039,17 +2038,17 @@ open class VideoLoaderController : BasePlayerController() {
      * of the music videos once the current one is known to be music, and the end of the video doesn't wait for the next one.
      */
     private fun resolveMusicCategory(item: Video?) {
-        val current = getVideo()
+        val current = videoProp
 
-        if (item == null || current == null || !getMusicAutoplayManager().isEnabled()) {
+        if (item == null || current == null || !musicAutoplayManager.isEnabled()) {
             return
         }
 
         // Not disposed with the video: the categories are kept for later
         Coroutines.execute(
-            VideoCategoryEntryPoint.from(getContext()).resolveVideos(listOf(item.videoId)),
+            VideoCategoryEntryPoint.from(contextValue).resolveVideos(listOf(item.videoId)),
             {
-                if (current != getVideo()) {
+                if (current != videoProp) {
                     return@execute
                 }
 
@@ -2069,9 +2068,9 @@ open class VideoLoaderController : BasePlayerController() {
      * The playback mode of the video: a music video has its own with Music autoplay on (see MusicAutoplayManager)
      */
     private fun updateRepeatButton() {
-        val video = getVideo()
+        val video = videoProp
 
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
         if (video == null) {
             return
         }
@@ -2081,47 +2080,47 @@ open class VideoLoaderController : BasePlayerController() {
             if (video.finishOnEnded) {
                 PlayerConstants.PLAYBACK_MODE_CLOSE
             } else {
-                getMusicAutoplayManager().getPlaybackMode(video)
+                musicAutoplayManager.getPlaybackMode(video)
             }
         )
     }
 
     private fun stopPlayback() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        val video = getVideo()
+        val video = videoProp
 
         // A live stream that ended (see ErrorFixerController#checkLiveEnd): sent to its live end and left prepared, its loader went on
         // asking for the segments past it, and their 404s and SABR backoffs were recorded as failures, with actions, after the end
         // (RFH1606Q #10-#12, #81, #110). Nothing is left to load: its player is stopped.
         if (video != null && video.isLive && video.isLiveEnd) {
-            getPlayer()!!.setPlayWhenReady(false)
-            getPlayer()!!.showSuggestions(true)
+            requireNotNull(playerProp).updatePlayWhenReady(false)
+            requireNotNull(playerProp).showSuggestions(true)
             // After the other controllers have had the end (e.g. its position saved, see VideoStateController#onPlayEnd)
-            Utils.post(mStopEndedLive)
+            Utils.post(stopEndedLiveValue)
             return
         }
 
-        getPlayer()!!.setPositionMs(getStopPositionMs())
-        getPlayer()!!.setPlayWhenReady(false)
-        getPlayer()!!.showSuggestions(true)
+        requireNotNull(playerProp).updatePositionMs(stopPositionMs)
+        requireNotNull(playerProp).updatePlayWhenReady(false)
+        requireNotNull(playerProp).showSuggestions(true)
     }
 
     /**
      * The live stream that ended is left at its end with nothing loading (see stopPlayback). Not once it plays again.
      */
     private fun stopEndedLive() {
-        val video = getVideo()
-        val player = getPlayer()
+        val video = videoProp
+        val player = playerProp
 
-        if (player == null || video == null || !video.isLive || !video.isLiveEnd || player.getPlayWhenReady()) {
+        if (player == null || video == null || !video.isLive || !video.isLiveEnd || player.playWhenReady) {
             return
         }
 
         Log.d(TAG, String.format("The live stream ended: its player is stopped, nothing more to load: %s", video.videoId))
-        mStoppedLiveVideoId = video.videoId
+        stoppedLiveVideoId = video.videoId
         player.resetPlayerState()
     }
 
@@ -2130,16 +2129,16 @@ open class VideoLoaderController : BasePlayerController() {
      * what the server has of it now
      */
     override fun onPlayClicked() {
-        val video = getVideo()
-        val player = getPlayer()
+        val video = videoProp
+        val player = playerProp
 
-        if (player == null || video == null || mStoppedLiveVideoId == null || mStoppedLiveVideoId != video.videoId ||
+        if (player == null || video == null || stoppedLiveVideoId == null || stoppedLiveVideoId != video.videoId ||
             player.containsMedia()
         ) {
             return
         }
 
-        mStoppedLiveVideoId = null
+        stoppedLiveVideoId = null
         reloadVideo(0)
     }
 
@@ -2147,10 +2146,10 @@ open class VideoLoaderController : BasePlayerController() {
      * A second before the end of a video. At its length the player is past the media (e.g. 1972 s of 9lKpEOEbr0U's 1971.719 s)
      * and over DASH never gets ready there: the stall check reloaded the video, from 0:00. A live stream is left at its end
      */
-    private fun getStopPositionMs(): Long {
-        val player = getPlayer() ?: return 0
-        val durationMs = player.getDurationMs()
-        val video = getVideo()
+    private val stopPositionMs: Long get() {
+        val player = playerProp ?: return 0
+        val durationMs = player.durationMsValue
+        val video = videoProp
 
         if ((video != null && video.isLive) || durationMs <= STOP_BEFORE_END_MS) {
             return durationMs
@@ -2160,13 +2159,13 @@ open class VideoLoaderController : BasePlayerController() {
     }
 
     private fun restartPlaylistIfNeeded() {
-        if (getPlayer() == null || getVideo() == null) {
+        if (playerProp == null || videoProp == null) {
             return
         }
 
-        val group = getVideo()!!.group // Get the VideoGroup (playlist)
+        val group = requireNotNull(videoProp).group // Get the VideoGroup (playlist)
 
-        if (group != null && !group.isEmpty() && getVideo()!!.belongsToSamePlaylistGroup()) {
+        if (group != null && !group.isEmpty() && requireNotNull(videoProp).belongsToSamePlaylistGroup()) {
             openVideoInt(group.get(0), TRIGGER_AUTOPLAY)
         } else {
             Log.e(TAG, "VideoGroup is null or empty. Can't restart playlist.")
@@ -2175,11 +2174,11 @@ open class VideoLoaderController : BasePlayerController() {
     }
 
     private fun acceptAdaptiveFormats(formatInfo: MediaItemFormatInfo): Boolean {
-        if (getPlayerData().isLegacyCodecsForced && formatInfo.containsUrlFormats()) {
+        if (playerData.isLegacyCodecsForced && formatInfo.containsUrlFormats()) {
             return false
         }
 
-        if (getPlayerTweaksData().isHlsStreamsForced && formatInfo.isLive && formatInfo.containsHlsUrl()) {
+        if (playerTweaksData.isHlsStreamsForced && formatInfo.isLive && formatInfo.containsHlsUrl()) {
             return false
         }
 
@@ -2190,11 +2189,11 @@ open class VideoLoaderController : BasePlayerController() {
 
         // Live dash url doesn't work with None buffer
         // if (formatInfo.isLive() && (getPlayerTweaksData().isDashUrlStreamsForced() || getPlayerData().getVideoBufferType() == PlayerData.BUFFER_NONE)) {
-        if (formatInfo.isLive && getPlayerTweaksData().isDashUrlStreamsForced && formatInfo.containsDashUrl()) {
+        if (formatInfo.isLive && playerTweaksData.isDashUrlStreamsForced && formatInfo.containsDashUrl()) {
             return false
         }
 
-        if (formatInfo.isLive && getPlayerTweaksData().isHlsStreamsForced && formatInfo.containsHlsUrl()) {
+        if (formatInfo.isLive && playerTweaksData.isHlsStreamsForced && formatInfo.containsHlsUrl()) {
             return false
         }
 
@@ -2202,7 +2201,7 @@ open class VideoLoaderController : BasePlayerController() {
     }
 
     private fun acceptDashLive(formatInfo: MediaItemFormatInfo): Boolean {
-        if (getPlayerTweaksData().isHlsStreamsForced && formatInfo.isLive && formatInfo.containsHlsUrl()) {
+        if (playerTweaksData.isHlsStreamsForced && formatInfo.isLive && formatInfo.containsHlsUrl()) {
             return false
         }
 
@@ -2211,7 +2210,7 @@ open class VideoLoaderController : BasePlayerController() {
 
     override fun onMetadata(metadata: MediaItemMetadata?) {
         initShuffle(metadata)
-        resolveMusicCategory(mSuggestionsController?.getNext())
+        resolveMusicCategory(suggestionsController?.nextValue)
         prefetchNextIfNeeded()
     }
 
@@ -2227,7 +2226,7 @@ open class VideoLoaderController : BasePlayerController() {
      * The metadata of the video playing was just synced (see SuggestionsController.syncCurrentVideo): its next video is YouTube's
      */
     private fun initShuffle(metadata: MediaItemMetadata?) {
-        val current = getVideo()
+        val current = videoProp
 
         resetShuffle()
 
@@ -2236,12 +2235,12 @@ open class VideoLoaderController : BasePlayerController() {
         }
 
         current.isShuffled = false
-        mShuffleVideo = current
-        mSequentialNext = current.nextMediaItem
+        shuffleVideo = current
+        sequentialNext = current.nextMediaItem
         val playlistInfo = current.playlistInfo
 
         if (playlistInfo != null) {
-            mWholePlaylist = findWholePlaylist(
+            wholePlaylistValue = findWholePlaylist(
                 metadata?.suggestions?.filterNotNull(),
                 getShufflePlaylistId(current),
                 current.videoId,
@@ -2259,20 +2258,20 @@ open class VideoLoaderController : BasePlayerController() {
      * Applied once the video's metadata is there (see initShuffle).
      */
     private fun applyShuffle() {
-        val current = getVideo()
+        val current = videoProp
 
-        if (getPlayer() == null || current == null || current !== mShuffleVideo) {
+        if (playerProp == null || current == null || current !== shuffleVideo) {
             return
         }
 
-        if (getMusicAutoplayManager().getPlaybackMode(current) != PlayerConstants.PLAYBACK_MODE_SHUFFLE) {
-            Coroutines.disposeActions(mShuffleAction)
+        if (musicAutoplayManager.getPlaybackMode(current) != PlayerConstants.PLAYBACK_MODE_SHUFFLE) {
+            Coroutines.disposeActions(shuffleAction)
 
             if (current.isShuffled) {
                 unshuffle(current)
                 onNextChanged()
             }
-        } else if (!current.isShuffled && !Coroutines.isAnyActionRunning(mShuffleAction)) {
+        } else if (!current.isShuffled && !Coroutines.isAnyActionRunning(shuffleAction)) {
             shuffleNext(current)
         }
     }
@@ -2288,9 +2287,9 @@ open class VideoLoaderController : BasePlayerController() {
             return
         }
 
-        val wholePlaylist = mWholePlaylist
+        val wholePlaylist = wholePlaylistValue
         if (wholePlaylist != null) {
-            val next = pickRandomOther(wholePlaylist, current.videoId, sRandom)
+            val next = pickRandomOther(wholePlaylist, current.videoId, randomValue)
 
             if (next != null) {
                 setShuffledNext(current, next)
@@ -2300,13 +2299,13 @@ open class VideoLoaderController : BasePlayerController() {
         }
 
         val playlistId = getShufflePlaylistId(current)
-        val index = pickRandomIndex(playlistInfo.currentIndex, playlistInfo.size, sRandom)
+        val index = pickRandomIndex(playlistInfo.currentIndex, playlistInfo.size, randomValue)
 
         if (playlistId == null || index < 0) {
             return
         }
 
-        mShuffleAction = Coroutines.execute(
+        shuffleAction = Coroutines.execute(
             getShuffleObserve(playlistId, index),
             { metadata ->
                 if (metadata == null) {
@@ -2314,8 +2313,8 @@ open class VideoLoaderController : BasePlayerController() {
                 }
 
                 // Another video or another mode meanwhile (its metadata loaded again disposes it, see initShuffle)
-                if (current != getVideo() || current !== mShuffleVideo || current.isShuffled ||
-                    getMusicAutoplayManager().getPlaybackMode(current) != PlayerConstants.PLAYBACK_MODE_SHUFFLE
+                if (current != videoProp || current !== shuffleVideo || current.isShuffled ||
+                    musicAutoplayManager.getPlaybackMode(current) != PlayerConstants.PLAYBACK_MODE_SHUFFLE
                 ) {
                     return@execute
                 }
@@ -2337,7 +2336,7 @@ open class VideoLoaderController : BasePlayerController() {
      * The video of the playlist at the index, which YouTube honours without the video's id (e.g. 2000 of 4779 uploads)
      */
     @VisibleForTesting
-    fun getShuffleObserve(playlistId: String, index: Int): Flow<MediaItemMetadata> = YouTubeServiceManager.instance().getMediaItemService().getMetadataObserve(null, playlistId, index, null)
+    fun getShuffleObserve(playlistId: String, index: Int): Flow<MediaItemMetadata> = YouTubeServiceManager.instance.mediaItemService.getMetadataObserve(null, playlistId, index, null)
 
     private fun setShuffledNext(current: Video, next: MediaItem) {
         current.nextMediaItem = next
@@ -2349,26 +2348,26 @@ open class VideoLoaderController : BasePlayerController() {
      * YouTube's next video is the next one again, of a video Shuffle picked another one for (see applyShuffle)
      */
     private fun unshuffle(video: Video) {
-        if (video.isShuffled && video === mShuffleVideo) {
-            video.nextMediaItem = mSequentialNext
+        if (video.isShuffled && video === shuffleVideo) {
+            video.nextMediaItem = sequentialNext
         }
 
         video.isShuffled = false
     }
 
     private fun resetShuffle() {
-        Coroutines.disposeActions(mShuffleAction)
-        mShuffleVideo = null
-        mSequentialNext = null
-        mWholePlaylist = null
+        Coroutines.disposeActions(shuffleAction)
+        shuffleVideo = null
+        sequentialNext = null
+        wholePlaylistValue = null
     }
 
     private fun onNextChanged() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        getPlayer()!!.setNextTitle(mSuggestionsController?.getNext())
+        requireNotNull(playerProp).updateNextTitle(suggestionsController?.nextValue)
         prefetchNextIfNeeded()
     }
 
@@ -2387,13 +2386,13 @@ open class VideoLoaderController : BasePlayerController() {
      * Video#belongsToShortsGroup, issue #134). Only isShorts tells it: a Short played as a regular video (issue #133) has to be one
      * without it, to play by the playback mode.
      */
-    private fun getPlaybackMode(): Int {
-        val video = getVideo()
-        var playbackMode = getMusicAutoplayManager().getPlaybackMode(video)
+    private val playbackModeValue: Int get() {
+        val video = videoProp
+        var playbackMode = musicAutoplayManager.getPlaybackMode(video)
 
         if (video != null && video.finishOnEnded) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_CLOSE
-        } else if (video != null && video.isShorts && getPlayerTweaksData().isLoopShortsEnabled) {
+        } else if (video != null && video.isShorts && playerTweaksData.isLoopShortsEnabled) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_ONE
         }
         return playbackMode
@@ -2403,18 +2402,18 @@ open class VideoLoaderController : BasePlayerController() {
      * Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
      */
     private fun applyAspectRatio(formatInfo: MediaItemFormatInfo) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         // Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
         if (formatInfo.containsDashFormats()) {
-            val format = formatInfo.adaptiveFormats!![0]
+            val format = requireNotNull(formatInfo.adaptiveFormats)[0]
             val width = format.width
             val height = format.height
             val isShorts = width < height
-            if (width > 0 && height > 0 && (getPlayerData().aspectRatio == PlayerConstants.ASPECT_RATIO_DEFAULT || isShorts)) {
-                player.setAspectRatio(width.toFloat() / height)
+            if (width > 0 && height > 0 && (playerData.aspectRatio == PlayerConstants.ASPECT_RATIO_DEFAULT || isShorts)) {
+                player.updateAspectRatio(width.toFloat() / height)
             } else {
-                player.setAspectRatio(getPlayerData().aspectRatio)
+                player.updateAspectRatio(playerData.aspectRatio)
             }
         }
     }
@@ -2559,7 +2558,7 @@ open class VideoLoaderController : BasePlayerController() {
         }
 
         private val TAG = VideoLoaderController::class.java.simpleName
-        private val sRandom = Random.Default
+        private val randomValue = Random.Default
 
         /**
          * A live stream a client answered OK for with nothing to play it from: the clients tried for it, one after another, before it's
@@ -2641,31 +2640,31 @@ open class VideoLoaderController : BasePlayerController() {
          * video's (see mNextPrefetchAction). Its video, and the one focused while it ran, fetched after it. On the main thread.
          */
         @Nullable
-        private var sFocusPrefetchAction: Job? = null
+        private var focusPrefetchAction: Job? = null
 
         @Nullable
-        private var sFocusPrefetchVideoId: String? = null
+        private var focusPrefetchVideoId: String? = null
 
         @Nullable
-        private var sFocusPendingVideoId: String? = null
+        private var focusPendingVideoId: String? = null
 
         /**
          * The video the end opens, its formats fetched ahead while this one plays (see prefetchNext): a card's fetch ahead doesn't replace
          * them, one video's are kept fetched ahead (see FormatInfoCache). On the main thread.
          */
         @Nullable
-        private var sNextPrefetchVideoId: String? = null
+        private var heldNextPrefetchVideoId: String? = null
 
         /**
          * A video start goes on: its formats are being fetched and switched in.
          */
         @Volatile
-        private var sIsStartInProgress = false
+        private var isStartInProgress = false
 
         /**
          * The poToken's network failures said this run (see showPoTokenNetworkFailure), e.g. "TLS failed (www.google.com)"
          */
-        private val sToldPoTokenFailures: MutableSet<String> = HashSet()
+        private val toldPoTokenFailures: MutableSet<String> = HashSet()
 
         /**
          * In a row, at most: each one skipped asks for its formats first
@@ -2686,8 +2685,8 @@ open class VideoLoaderController : BasePlayerController() {
                 return
             }
 
-            if (Coroutines.isAnyActionRunning(sFocusPrefetchAction)) {
-                sFocusPendingVideoId = if (videoId == sFocusPrefetchVideoId) null else videoId
+            if (Coroutines.isAnyActionRunning(focusPrefetchAction)) {
+                focusPendingVideoId = if (videoId == focusPrefetchVideoId) null else videoId
                 return
             }
 
@@ -2698,29 +2697,29 @@ open class VideoLoaderController : BasePlayerController() {
          * The focus left the video's card: not fetched after the fetch running (see #prefetchFocused)
          */
         fun onFocusLeft(@Nullable video: Video?) {
-            if (video != null && video.videoId != null && video.videoId == sFocusPendingVideoId) {
-                sFocusPendingVideoId = null
+            if (video != null && video.videoId != null && video.videoId == focusPendingVideoId) {
+                focusPendingVideoId = null
             }
         }
 
         private fun startFocusPrefetch(videoId: String) {
-            sFocusPendingVideoId = null
+            focusPendingVideoId = null
 
-            if (!isPrefetchAllowedNow() || sIsStartInProgress) {
+            if (!isPrefetchAllowedNow() || isStartInProgress) {
                 return
             }
 
             // The next video's, fetched ahead near the end of the one playing, stay for its autoplay (e.g. a suggestion's card rested on):
             // the cache keeps one video's fetched ahead (see FormatInfoCache). Here, for the card fetched after the one running too.
-            if (sNextPrefetchVideoId != null && sNextPrefetchVideoId != videoId) {
+            if (heldNextPrefetchVideoId != null && heldNextPrefetchVideoId != videoId) {
                 return
             }
 
             Log.d(TAG, String.format("Fetching the formats of the focused video: %s", videoId))
-            sFocusPrefetchVideoId = videoId
+            focusPrefetchVideoId = videoId
             // Named as the focused card's in a start's lock wait (see FormatInfoWrapper#LOCK_FOCUS_PREFETCH in MediaServiceCore)
-            val prefetch = YouTubeServiceManager.instance().getMediaItemService().prefetchFocusedFormatInfoObserve(videoId)
-            sFocusPrefetchAction = Coroutines.execute(
+            val prefetch = YouTubeServiceManager.instance.mediaItemService.prefetchFocusedFormatInfoObserve(videoId)
+            focusPrefetchAction = Coroutines.execute(
                 prefetch,
                 null,
                 { error ->
@@ -2732,8 +2731,8 @@ open class VideoLoaderController : BasePlayerController() {
         }
 
         private fun onFocusPrefetchEnded() {
-            val pending = sFocusPendingVideoId
-            sFocusPrefetchVideoId = null
+            val pending = focusPendingVideoId
+            focusPrefetchVideoId = null
 
             if (pending != null) {
                 startFocusPrefetch(pending)
@@ -2743,6 +2742,6 @@ open class VideoLoaderController : BasePlayerController() {
         /**
          * Online, and no poToken would be made: its WebView runs on the main thread mostly, the start of the video makes it
          */
-        private fun isPrefetchAllowedNow(): Boolean = ValidatedNetwork.isAvailable() && !YouTubeServiceManager.instance().isPoTokenToMake()
+        private fun isPrefetchAllowedNow(): Boolean = ValidatedNetwork.isAvailable() && !YouTubeServiceManager.instance.isPoTokenToMake()
     }
 }

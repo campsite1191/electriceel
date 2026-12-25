@@ -2,7 +2,6 @@ package com.campsite1191.cove.playback.models.controllers
 
 import android.content.Context
 import android.util.Log
-import android.util.Pair
 import androidx.annotation.Nullable
 import com.campsite1191.cove.R
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentGroup
@@ -23,33 +22,33 @@ import com.campsite1191.cove.util.helpers.MessageHelpers
 import kotlinx.coroutines.Job
 
 class CommentsController : BasePlayerController {
-    private var mCommentsAction: Job? = null
+    private var commentsAction: Job? = null
 
     /**
      * The next try of a failed load, null for none
      */
-    private var mCommentsRetry: Runnable? = null
+    private var commentsRetry: Runnable? = null
 
     /**
      * The panel the load going on (or its next try) is for, null for none: closed, its load is dropped (see #onPanelClosed)
      */
-    private var mCommentsReceiver: CommentsReceiver? = null
+    private var commentsReceiverValue: CommentsReceiver? = null
 
-    private var mLiveChatKey: String? = null
-    private var mCommentsKey: String? = null
-    private var mCommentCount: String? = null
-    private var mTitle: String? = null
-    private var mBackup: Pair<String?, Backup?>? = null
+    private var liveChatKeyValue: String? = null
+    private var commentsKeyValue: String? = null
+    private var commentCountValue: String? = null
+    private var titleValue: String? = null
+    private var backupValue: Pair<String?, Backup?>? = null
 
     /**
      * The metadata of the video playing came (see #onMetadata): till then the keys are of none, and the comments button waits
      */
-    private var mIsMetadataLoaded = false
+    private var isMetadataLoaded = false
 
     constructor() : super()
 
     constructor(context: Context, metadata: MediaItemMetadata?) : this() {
-        setAltContext(context)
+        updateAltContext(context)
         onInit()
         onMetadata(metadata)
     }
@@ -58,23 +57,23 @@ class CommentsController : BasePlayerController {
      * Another video: the keys of the previous one are dropped, or its comments were opened while this one's metadata loaded
      */
     override fun onNewVideo(item: Video?) {
-        if (item != null && item != getVideo()) {
-            mIsMetadataLoaded = false
-            mLiveChatKey = null
-            mCommentsKey = null
-            mCommentCount = null
-            mTitle = null
+        if (item != null && item != videoProp) {
+            isMetadataLoaded = false
+            liveChatKeyValue = null
+            commentsKeyValue = null
+            commentCountValue = null
+            titleValue = null
         }
     }
 
     override fun onMetadata(metadata: MediaItemMetadata?) {
-        mIsMetadataLoaded = true
-        mLiveChatKey = metadata?.liveChatKey
-        mCommentsKey = metadata?.commentsKey
-        mCommentCount = metadata?.commentCount
-        mTitle = metadata?.title
-        if (mBackup != null && !Helpers.equals(mBackup!!.first, mCommentsKey)) {
-            mBackup = null
+        isMetadataLoaded = true
+        liveChatKeyValue = metadata?.liveChatKey
+        commentsKeyValue = metadata?.commentsKey
+        commentCountValue = metadata?.commentCount
+        titleValue = metadata?.title
+        if (backupValue != null && !Helpers.equals(requireNotNull(backupValue).first, commentsKeyValue)) {
+            backupValue = null
         }
     }
 
@@ -83,17 +82,17 @@ class CommentsController : BasePlayerController {
 
         disposeActions()
 
-        val commentsKey = mCommentsKey ?: return
+        val commentsKey = commentsKeyValue ?: return
 
         val backupKey = commentsKey
 
-        val player = getPlayer()
+        val player = playerProp
         player?.showControls(false)
 
-        val video = player?.getVideo()
-        val title = if (video != null) video.titleFull else mTitle
+        val video = player?.videoProp
+        val title = if (video != null) video.titleFull else titleValue
 
-        val commentsReceiver = object : AbstractCommentsReceiver(getContext()) {
+        val commentsReceiver = object : AbstractCommentsReceiver(contextValue) {
             override fun onLoadMore(commentGroup: CommentGroup?) {
                 if (commentGroup == null) {
                     return
@@ -103,13 +102,13 @@ class CommentsController : BasePlayerController {
             }
 
             override fun onStart() {
-                val backup = mBackup
-                if (backup != null && Helpers.equals(backup.first, mCommentsKey)) {
+                val backup = backupValue
+                if (backup != null && Helpers.equals(backup.first, commentsKeyValue)) {
                     loadBackup(backup.second)
                     return
                 }
 
-                loadComments(this, mCommentsKey)
+                loadComments(this, commentsKeyValue)
             }
 
             override fun onCommentClicked(commentItem: CommentItem?) {
@@ -117,7 +116,7 @@ class CommentsController : BasePlayerController {
                     return
                 }
 
-                val nestedReceiver = object : AbstractCommentsReceiver(getContext()) {
+                val nestedReceiver = object : AbstractCommentsReceiver(contextValue) {
                     override fun onLoadMore(commentGroup: CommentGroup?) {
                         loadComments(this, commentGroup?.nextCommentsKey)
                     }
@@ -146,8 +145,8 @@ class CommentsController : BasePlayerController {
             override fun onFinish(backup: Backup) {
                 super.onFinish(backup)
                 onPanelClosed(this)
-                if (Helpers.equals(backupKey, mCommentsKey)) {
-                    mBackup = Pair(mCommentsKey, backup)
+                if (Helpers.equals(backupKey, commentsKeyValue)) {
+                    backupValue = Pair(commentsKeyValue, backup)
                 }
             }
         }
@@ -158,24 +157,24 @@ class CommentsController : BasePlayerController {
     override fun onButtonClicked(buttonId: Int, buttonState: Int) {
         if (buttonId == R.id.action_chat) {
             // As the like buttons do (see PlayerUIController)
-            if (!mIsMetadataLoaded) {
-                MessageHelpers.showMessage(getContext(), R.string.wait_data_loading)
+            if (!isMetadataLoaded) {
+                MessageHelpers.showMessage(contextValue, R.string.wait_data_loading)
                 return
             }
 
-            if (mCommentsKey != null && mLiveChatKey == null) {
+            if (commentsKeyValue != null && liveChatKeyValue == null) {
                 openCommentsDialog()
             }
 
-            if (mCommentsKey == null && mLiveChatKey == null) {
-                MessageHelpers.showMessage(getContext(), R.string.comments_disabled)
+            if (commentsKeyValue == null && liveChatKeyValue == null) {
+                MessageHelpers.showMessage(contextValue, R.string.comments_disabled)
             }
         }
     }
 
     override fun onEngineReleased() {
         disposeActions()
-        mBackup = null
+        backupValue = null
     }
 
     override fun onFinish() {
@@ -186,21 +185,21 @@ class CommentsController : BasePlayerController {
      * The load going on, or the next try of a failed one, is dropped
      */
     private fun disposeActions() {
-        val retry = mCommentsRetry
+        val retry = commentsRetry
         if (retry != null) {
             Utils.removeCallbacks(retry)
-            mCommentsRetry = null
+            commentsRetry = null
         }
 
-        mCommentsReceiver = null
-        Coroutines.disposeActions(mCommentsAction)
+        commentsReceiverValue = null
+        Coroutines.disposeActions(commentsAction)
     }
 
     /**
      * A panel closed: its load is dropped, not another panel's (a comment's replies opened over it)
      */
     private fun onPanelClosed(receiver: CommentsReceiver) {
-        if (mCommentsReceiver === receiver) {
+        if (commentsReceiverValue === receiver) {
             disposeActions()
         }
     }
@@ -223,12 +222,12 @@ class CommentsController : BasePlayerController {
 
         disposeActions()
 
-        mCommentsReceiver = receiver
+        commentsReceiverValue = receiver
 
-        mCommentsAction = getCommentsService().getCommentsObserve(commentsKey)
+        commentsAction = commentsService.getCommentsObserve(commentsKey)
             .subscribe(
                 { commentGroup ->
-                    mCommentsReceiver = null
+                    commentsReceiverValue = null
                     receiver.addCommentGroup(commentGroup)
                 },
                 { error ->
@@ -238,12 +237,12 @@ class CommentsController : BasePlayerController {
                     Log.e(TAG, String.format("Comments not loaded: %s", reason))
 
                     if (!isEmpty && failures < COMMENTS_RETRY_MS.size) {
-                        mCommentsRetry = Runnable { loadComments(receiver, commentsKey, failures + 1) }
-                        Utils.postDelayed(mCommentsRetry, COMMENTS_RETRY_MS[failures])
+                        commentsRetry = { loadComments(receiver, commentsKey, failures + 1) }
+                        Utils.postDelayed(commentsRetry, COMMENTS_RETRY_MS[failures])
                         return@subscribe
                     }
 
-                    mCommentsReceiver = null
+                    commentsReceiverValue = null
                     receiver.addError(if (isEmpty) null else reason)
                 }
             )
@@ -253,9 +252,9 @@ class CommentsController : BasePlayerController {
      * The video's title, then the number of its comments on a line of its own (the replies of a comment too)
      */
     private fun showDialog(receiver: CommentsReceiver, title: String?) {
-        val appDialogPresenter = getAppDialogPresenter()
+        val appDialogPresenter = appDialogPresenter
 
-        appDialogPresenter.appendCommentsCategory(title, getCommentCountText(), UiOptionItem.from(title, receiver))
+        appDialogPresenter.appendCommentsCategory(title, commentCountText, UiOptionItem.from(title, receiver))
         // appDialogPresenter.enableTransparent(true);
         appDialogPresenter.showDialog()
     }
@@ -265,9 +264,9 @@ class CommentsController : BasePlayerController {
      * YouTube gives it exactly below a thousand ("212") and shortened above ("1.1K"), so a shortened one takes the plural
      * form of a thousand.
      */
-    private fun getCommentCountText(): String? {
-        val commentCount = mCommentCount ?: return null
-        val context = getContext() ?: return null
+    private val commentCountText: String? get() {
+        val commentCount = commentCountValue ?: return null
+        val context = contextValue ?: return null
 
         val quantity = if (Helpers.isInteger(commentCount)) Helpers.parseInt(commentCount) else 1_000
 
@@ -280,65 +279,65 @@ class CommentsController : BasePlayerController {
         }
 
         val myCommentItem = MyCommentItem.from(commentItem)
-        myCommentItem.setLiked(!myCommentItem.isLiked)
+        myCommentItem.updateLiked(!myCommentItem.isLiked)
 
         receiver.sync(myCommentItem)
 
         Coroutines.execute(
-            getCommentsService().toggleLikeObserve(commentItem.nestedCommentsKey),
-            { e -> MessageHelpers.showMessage(getContext(), ErrorMessages.describe(e)) }
+            commentsService.toggleLikeObserve(commentItem.nestedCommentsKey),
+            { e -> MessageHelpers.showMessage(contextValue, ErrorMessages.describe(e)) }
         )
     }
 
     private class MyCommentItem(
-        private val mId: String?,
-        private val mMessage: String?,
-        private val mAuthorName: String?,
-        private val mAuthorPhoto: String?,
-        private val mPublishedDate: String?,
-        private val mNestedCommentsKey: String?,
-        private var mIsLiked: Boolean,
-        private var mLikeCount: String?,
-        private val mReplyCount: String?,
-        private val mIsEmpty: Boolean
+        private val idValue: String?,
+        private val messageValue: String?,
+        private val authorNameValue: String?,
+        private val authorPhotoValue: String?,
+        private val publishedDateValue: String?,
+        private val nestedCommentsKeyValue: String?,
+        private var isLikedValue: Boolean,
+        private var likeCountValue: String?,
+        private val replyCountValue: String?,
+        private val isEmptyValue: Boolean
     ) : CommentItem {
-        override val id: String? get() = mId
+        override val id: String? get() = idValue
 
-        override val message: String? get() = mMessage
+        override val message: String? get() = messageValue
 
-        override val authorName: String? get() = mAuthorName
+        override val authorName: String? get() = authorNameValue
 
-        override val authorPhoto: String? get() = mAuthorPhoto
+        override val authorPhoto: String? get() = authorPhotoValue
 
-        override val publishedDate: String? get() = mPublishedDate
+        override val publishedDate: String? get() = publishedDateValue
 
-        override val nestedCommentsKey: String? get() = mNestedCommentsKey
+        override val nestedCommentsKey: String? get() = nestedCommentsKeyValue
 
-        override val isLiked: Boolean get() = mIsLiked
+        override val isLiked: Boolean get() = isLikedValue
 
-        fun setLiked(isLiked: Boolean) {
-            if (mIsLiked == isLiked) {
+        fun updateLiked(isLiked: Boolean) {
+            if (isLikedValue == isLiked) {
                 return
             }
 
-            mIsLiked = isLiked
+            isLikedValue = isLiked
 
-            if (mLikeCount == null) {
-                mLikeCount = (0).toString()
+            if (likeCountValue == null) {
+                likeCountValue = (0).toString()
             }
 
             if (Helpers.isInteger(likeCount)) {
                 var likeCount = Helpers.parseInt(likeCount)
                 val count = if (isLiked) ++likeCount else --likeCount
-                mLikeCount = if (count > 0) count.toString() else null
+                likeCountValue = if (count > 0) count.toString() else null
             }
         }
 
-        override val likeCount: String? get() = mLikeCount
+        override val likeCount: String? get() = likeCountValue
 
-        override val replyCount: String? get() = mReplyCount
+        override val replyCount: String? get() = replyCountValue
 
-        override fun isEmpty(): Boolean = mIsEmpty
+        override fun isEmpty(): Boolean = isEmptyValue
 
         companion object {
             fun from(commentItem: CommentItem): MyCommentItem = MyCommentItem(

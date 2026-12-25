@@ -34,7 +34,7 @@ class ChannelGroupMenuProvider(
     private val service: ChannelGroupServiceWrapper
 ) : ContextMenuProvider(context, idx) {
 
-    override fun getTitleResId(): Int = R.string.add_to_subscriptions_group
+    override val titleResId: Int get() = R.string.add_to_subscriptions_group
 
     override fun onClicked(item: Video, callback: VideoMenuCallback?) {
         showGroupDialogAndFetchChannel(item, callback)
@@ -42,7 +42,7 @@ class ChannelGroupMenuProvider(
 
     override fun isEnabled(item: Video?): Boolean = item != null && (item.channelId != null || item.videoId != null)
 
-    override fun getMenuType(): Int = ContextMenuProvider.MENU_TYPE_VIDEO
+    override val menuType: Int get() = ContextMenuProvider.MENU_TYPE_VIDEO
 
     /**
      * The card's channel and its name are known, or found in the video's metadata: of a collaboration ("X and Y"), the name of
@@ -76,7 +76,7 @@ class ChannelGroupMenuProvider(
         MessageHelpers.showMessage(context, R.string.wait_data_loading)
 
         Coroutines.execute(
-            YouTubeServiceManager.instance().getContentService().getSubscribedChannelsWithIdsObserve(),
+            YouTubeServiceManager.instance.contentService.subscribedChannelsWithIdsObserve,
             { channels ->
                 // The activity is gone (see ContextMenuProvider)
                 val currentContext = context ?: return@execute
@@ -164,7 +164,7 @@ class ChannelGroupMenuProvider(
 
         val dialogPresenter = AppDialogEntryPoint.from(currentContext)
 
-        val groups = service.getChannelGroups()
+        val groups = service.channelGroups
 
         val options = ArrayList<OptionItem>()
 
@@ -208,7 +208,7 @@ class ChannelGroupMenuProvider(
             }
         } ?: return
 
-        newGroup.setMenu(true)
+        newGroup.updateMenu(true)
         options.add(newGroup)
 
         for (group in groups) {
@@ -241,8 +241,8 @@ class ChannelGroupMenuProvider(
             )
         }
 
-        dialogPresenter.appendCheckedCategory(currentContext.getString(getTitleResId()), options)
-        dialogPresenter.showDialog(currentContext.getString(getTitleResId()))
+        dialogPresenter.appendCheckedCategory(currentContext.getString(titleResId), options)
+        dialogPresenter.showDialog(currentContext.getString(titleResId))
     }
 
     private fun pinGroups(newGroups: List<ItemGroup>?) {

@@ -33,8 +33,8 @@ class DisplaySyncHelperModeListTest {
     fun setUp() {
         uhdHelper = FakeUhdHelper(RuntimeEnvironment.getApplication())
         helper = TestHelper(RuntimeEnvironment.getApplication(), uhdHelper)
-        helper.setDoubleRefreshRateEnabled(false)
-        helper.setListener(object : DisplaySyncHelper.AutoFrameRateListener {
+        helper.updateDoubleRefreshRateEnabled(false)
+        helper.updateListener(object : DisplaySyncHelper.AutoFrameRateListener {
             override fun onModeStart(newMode: Mode, seamless: Boolean) {
                 events.add("start " + newMode.modeId)
             }
@@ -130,7 +130,7 @@ class DisplaySyncHelperModeListTest {
         helper.syncDisplayMode(window, 3840, UhdHelper.NTSC_50)
         assertEquals(6, uhdHelper.requestedModeId)
 
-        helper.setDoubleRefreshRateEnabled(true)
+        helper.updateDoubleRefreshRateEnabled(true)
         uhdHelper.requestedModeId = 0
         helper.syncDisplayMode(window, 3840, UhdHelper.NTSC_50)
         assertEquals(6, uhdHelper.requestedModeId)
@@ -143,7 +143,7 @@ class DisplaySyncHelperModeListTest {
     fun skip24PlaysInTheOriginalMode() {
         uhdHelper.set(UHD_60, UHD_60, UHD_24, UHD_50)
         helper.saveOriginalState()
-        helper.setSkip24RateEnabled(true)
+        helper.updateSkip24RateEnabled(true)
         uhdHelper.set(UHD_50, UHD_60, UHD_24, UHD_50) // the previous video's 25 fps
 
         helper.syncDisplayMode(window, 3840, 24f)
@@ -159,7 +159,7 @@ class DisplaySyncHelperModeListTest {
         uhdHelper.set(UHD_60, UHD_60, UHD_24)
         helper.saveOriginalState()
         uhdHelper.set(UHD_24, UHD_60, UHD_24)
-        helper.setSkip24RateEnabled(true)
+        helper.updateSkip24RateEnabled(true)
 
         helper.syncDisplayMode(window, 3840, 24f)
 
@@ -333,7 +333,7 @@ class DisplaySyncHelperModeListTest {
     @Test
     fun aMatchingModeKeptForASkippedOneIsToldAsKept() {
         val uhd48 = Mode(5, 3840, 2160, 48f)
-        helper.setDoubleRefreshRateEnabled(true)
+        helper.updateDoubleRefreshRateEnabled(true)
         uhdHelper.set(UHD_60, UHD_60, UHD_24, uhd48)
 
         repeat(DisplaySyncHelper.FAILED_SWITCHES_TO_SKIP) {
@@ -672,7 +672,7 @@ class DisplaySyncHelperModeListTest {
         val uhd47 = Mode(5, 3840, 2160, 48_000f / 1_001f)
         val uhd23 = Mode(6, 3840, 2160, 24_000f / 1_001f)
         uhdHelper.set(uhd23, UHD_60, uhd47, uhd23)
-        helper.setDoubleRefreshRateEnabled(true)
+        helper.updateDoubleRefreshRateEnabled(true)
 
         helper.syncDisplayMode(window, 3840, 24_000f / 1_001f)
 
@@ -687,7 +687,7 @@ class DisplaySyncHelperModeListTest {
     fun aSkippedRefreshRateGivesWayToTheNextRate() {
         val uhd23 = Mode(6, 3840, 2160, 24_000f / 1_001f)
         uhdHelper.set(UHD_60, UHD_60, UHD_24, uhd23)
-        helper.setSkippedRefreshRates(listOf(24_000))
+        helper.updateSkippedRefreshRates(listOf(24_000))
 
         helper.syncDisplayMode(window, 3840, 24f)
 
@@ -704,8 +704,8 @@ class DisplaySyncHelperModeListTest {
         val uhd48 = Mode(7, 3840, 2160, 48f)
         val uhd23 = Mode(6, 3840, 2160, 24_000f / 1_001f)
         uhdHelper.set(UHD_60, UHD_60, uhd47, uhd23)
-        helper.setDoubleRefreshRateEnabled(true)
-        helper.setSkippedRefreshRates(listOf(47_952))
+        helper.updateDoubleRefreshRateEnabled(true)
+        helper.updateSkippedRefreshRates(listOf(47_952))
 
         assertEquals(uhd23, helper.getTargetMode(3840, 24_000f / 1_001f))
         assertEquals(uhd47, helper.getTargetMode(3840, 24_000f / 1_001f, false))
@@ -723,8 +723,8 @@ class DisplaySyncHelperModeListTest {
     fun noRateLeftButASkippedOneIsNoModeForTheVideo() {
         val uhd48 = Mode(5, 3840, 2160, 48_000f / 1_001f)
         uhdHelper.set(UHD_60, UHD_60, uhd48)
-        helper.setDoubleRefreshRateEnabled(true)
-        helper.setSkippedRefreshRates(listOf(47_952))
+        helper.updateDoubleRefreshRateEnabled(true)
+        helper.updateSkippedRefreshRates(listOf(47_952))
 
         assertNull(helper.getTargetMode(3840, 24_000f / 1_001f))
         assertEquals(uhd48, helper.getTargetMode(3840, 24_000f / 1_001f, false))
@@ -736,7 +736,7 @@ class DisplaySyncHelperModeListTest {
     @Test
     fun theModeTheDisplayIsInIsntKeptAtASkippedRate() {
         uhdHelper.set(UHD_24, UHD_60, UHD_24)
-        helper.setSkippedRefreshRates(listOf(24_000))
+        helper.updateSkippedRefreshRates(listOf(24_000))
 
         assertEquals(UHD_60, helper.getTargetMode(3840, 24f))
     }
@@ -750,9 +750,9 @@ class DisplaySyncHelperModeListTest {
     private class TestHelper(context: Context, private val fakeUhdHelper: UhdHelper) : DisplaySyncHelper(context) {
         var nowMs = 1_000L
 
-        override fun getUhdHelper(): UhdHelper = fakeUhdHelper
+        override val uhdHelperValue: UhdHelper get() = fakeUhdHelper
 
-        override fun getTimeMs(): Long = nowMs
+        override val timeMs: Long get() = nowMs
     }
 
     /**
@@ -777,7 +777,7 @@ class DisplaySyncHelperModeListTest {
         override val supportedModes: Array<Mode>
             get() = modes.clone()
 
-        override fun getCurrentMode(): Mode? = current
+        override val currentModeValue: Mode? get() = current
 
         override fun setPreferredDisplayModeId(targetWindow: Window, modeId: Int, allowOverlayDisplay: Boolean) {
             requestedModeId = modeId

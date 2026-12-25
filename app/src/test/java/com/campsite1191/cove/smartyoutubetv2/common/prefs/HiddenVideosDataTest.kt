@@ -25,20 +25,20 @@ import org.robolectric.annotation.Config
 class HiddenVideosDataTest {
     @Before
     fun setUp() {
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
     }
 
     @Test
     fun nothingIsHiddenByDefault() {
-        val data = getData()
+        val data = dataProp
 
         assertTrue(data.isEmpty)
         assertFalse(data.isHidden(MediaGroup.TYPE_HOME, "video1"))
@@ -51,7 +51,7 @@ class HiddenVideosDataTest {
      */
     @Test
     fun videoIsHiddenFromEverySection() {
-        val data = getData()
+        val data = dataProp
 
         data.hide(MediaGroup.TYPE_HOME, null, createVideo("video1"))
 
@@ -78,7 +78,7 @@ class HiddenVideosDataTest {
      */
     @Test
     fun unsupportedSectionsHideNothing() {
-        val data = getData()
+        val data = dataProp
         val sections = intArrayOf(
             MediaGroup.TYPE_HIDDEN_VIDEOS,
             MediaGroup.TYPE_PLAYBACK_QUEUE,
@@ -113,7 +113,7 @@ class HiddenVideosDataTest {
 
     @Test
     fun videoWithoutIdIsNotHidden() {
-        val data = getData()
+        val data = dataProp
 
         data.hide(MediaGroup.TYPE_HOME, null, createVideo(null))
         data.hide(MediaGroup.TYPE_HOME, null, null)
@@ -123,7 +123,7 @@ class HiddenVideosDataTest {
 
     @Test
     fun unhideShowsItAgainEverywhere() {
-        val data = getData()
+        val data = dataProp
 
         data.hide(MediaGroup.TYPE_HOME, null, createVideo("video1"))
         data.hide(MediaGroup.TYPE_HOME, null, createVideo("video2"))
@@ -146,7 +146,7 @@ class HiddenVideosDataTest {
      */
     @Test
     fun hiddenAgainFromAnotherSectionMovesToItsRow() {
-        val data = getData()
+        val data = dataProp
 
         data.hide(MediaGroup.TYPE_HOME, null, createVideo("video1"))
         data.hide(MediaGroup.TYPE_HOME, null, createVideo("video2"))
@@ -162,10 +162,10 @@ class HiddenVideosDataTest {
             assertEquals(listOf("video1"), getIds(sections[1]))
         }
 
-        getData().unhide("video1")
+        dataProp.unhide("video1")
 
-        assertEquals(1, getData().sections.size)
-        assertFalse(getData().isHidden(MediaGroup.TYPE_HOME, "video1"))
+        assertEquals(1, dataProp.sections.size)
+        assertFalse(dataProp.isHidden(MediaGroup.TYPE_HOME, "video1"))
     }
 
     /**
@@ -180,7 +180,7 @@ class HiddenVideosDataTest {
             createVideo("video2").toString(),
             createVideo("video1").toString()
         )
-        getPrefs().setProfileData(
+        prefsValue.setProfileData(
             HiddenVideosData.HIDDEN_VIDEOS_DATA,
             Helpers.mergeData(
                 Helpers.mergeList(sectionIds),
@@ -188,9 +188,9 @@ class HiddenVideosDataTest {
                 Helpers.mergeList(cards)
             )
         )
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
 
-        val data = getData()
+        val data = dataProp
         val sections = data.sections
 
         assertEquals(2, sections.size)
@@ -211,7 +211,7 @@ class HiddenVideosDataTest {
      */
     @Test
     fun sectionsHaveTheNewestHiddenFirst() {
-        val data = getData()
+        val data = dataProp
 
         data.hide(MediaGroup.TYPE_SEARCH, null, createVideo("search1"))
         data.hide(MediaGroup.TYPE_HOME, null, createVideo("home1"))
@@ -246,10 +246,10 @@ class HiddenVideosDataTest {
         video.badge = "12:34"
         video.reloadPageKey = "continuation"
         video.percentWatched = 50f
-        getData().hide(MediaGroup.TYPE_HOME, null, video)
-        getData().onProfileChanged()
+        dataProp.hide(MediaGroup.TYPE_HOME, null, video)
+        dataProp.onProfileChanged()
 
-        val restored = getData()
+        val restored = dataProp
 
         assertTrue(restored.isHidden(MediaGroup.TYPE_HOME, "video1"))
 
@@ -270,11 +270,11 @@ class HiddenVideosDataTest {
      */
     @Test
     fun titleOfThePinnedSectionSurvivesRestart() {
-        getData().hide(PINNED_CHANNEL, "Climbing channel", createVideo("video1"))
-        getData().hide(MediaGroup.TYPE_HOME, null, createVideo("video2"))
-        getData().onProfileChanged()
+        dataProp.hide(PINNED_CHANNEL, "Climbing channel", createVideo("video1"))
+        dataProp.hide(MediaGroup.TYPE_HOME, null, createVideo("video2"))
+        dataProp.onProfileChanged()
 
-        val sections = getData().sections
+        val sections = dataProp.sections
 
         assertEquals("Climbing channel", sections[0].title)
         assertNull(sections[1].title)
@@ -282,7 +282,7 @@ class HiddenVideosDataTest {
 
     @Test
     fun oldestHiddenAreShownAgainPastTheLimit() {
-        val data = getData()
+        val data = dataProp
 
         for (i in 0 until HiddenVideosData.MAX_VIDEOS) {
             data.hide(MediaGroup.TYPE_HOME, null, createVideo("video$i"))
@@ -296,8 +296,8 @@ class HiddenVideosDataTest {
         assertTrue(data.isHidden(MediaGroup.TYPE_HOME, "video2"))
         assertTrue(data.isHidden(MediaGroup.TYPE_SEARCH, "newest"))
 
-        getData().onProfileChanged()
-        val restored = getData()
+        dataProp.onProfileChanged()
+        val restored = dataProp
 
         assertEquals(HiddenVideosData.MAX_VIDEOS, restored.sections[0].videos.size + restored.sections[1].videos.size)
         assertFalse(restored.isHidden(MediaGroup.TYPE_HOME, "video1"))
@@ -306,8 +306,8 @@ class HiddenVideosDataTest {
 
     @Test
     fun eachAccountHasItsOwn() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
 
         prefs.onAccountChanged(TestAccounts.FIRST)
         data.hide(MediaGroup.TYPE_HOME, null, createVideo("first"))
@@ -334,8 +334,8 @@ class HiddenVideosDataTest {
      */
     @Test
     fun copyingSettingsKeepsTheHiddenVideos() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
 
         prefs.onAccountChanged(TestAccounts.FIRST)
         data.hide(MediaGroup.TYPE_HOME, null, createVideo("first"))
@@ -343,10 +343,10 @@ class HiddenVideosDataTest {
         data.hide(MediaGroup.TYPE_HOME, null, createVideo("second"))
 
         prefs.copyProfileData(TestAccounts.FIRST)
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
 
-        assertTrue(getData().isHidden(MediaGroup.TYPE_HOME, "second"))
-        assertFalse(getData().isHidden(MediaGroup.TYPE_HOME, "first"))
+        assertTrue(dataProp.isHidden(MediaGroup.TYPE_HOME, "second"))
+        assertFalse(dataProp.isHidden(MediaGroup.TYPE_HOME, "first"))
     }
 
     /**
@@ -403,7 +403,7 @@ class HiddenVideosDataTest {
      */
     @Test
     fun hiddenVideosGoWithTheirSectionsNewId() {
-        val data = getData()
+        val data = dataProp
         val newSection = "New climbing channel".hashCode()
 
         data.hide(PINNED_CHANNEL, "Climbing", createVideo("video1"))
@@ -436,8 +436,8 @@ class HiddenVideosDataTest {
         private val PINNED_CHANNEL = "Climbing channel".hashCode()
 
         private fun getDataReadAgain(): HiddenVideosData {
-            getData().onProfileChanged()
-            return getData()
+            dataProp.onProfileChanged()
+            return dataProp
         }
 
         private fun getIds(section: Section): List<String?> {
@@ -459,12 +459,12 @@ class HiddenVideosDataTest {
         }
 
         private fun clearSaved() {
-            TestAccounts.clearSaved(getPrefs(), HiddenVideosData.HIDDEN_VIDEOS_DATA)
-            getData().onProfileChanged()
+            TestAccounts.clearSaved(prefsValue, HiddenVideosData.HIDDEN_VIDEOS_DATA)
+            dataProp.onProfileChanged()
         }
 
-        private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        private fun getData(): HiddenVideosData = HiddenVideosEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val dataProp: HiddenVideosData get() = HiddenVideosEntryPoint.from(RuntimeEnvironment.getApplication())
     }
 }

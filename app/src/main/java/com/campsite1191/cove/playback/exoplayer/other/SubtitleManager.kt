@@ -89,11 +89,11 @@ class SubtitleManager(view: SubtitleView) :
         subtitleView.visibility = if (show) View.VISIBLE else View.GONE
     }
 
-    private fun getSubtitleStyles(): List<SubtitleStyle> = subtitleStyles
+    private val subtitleStylesValue: List<SubtitleStyle> get() = subtitleStyles
 
-    private fun getSubtitleStyle(): SubtitleStyle = playerData.subtitleStyle
+    private val subtitleStyleValue: SubtitleStyle get() = playerData.subtitleStyle
 
-    private fun setSubtitleStyle(subtitleStyle: SubtitleStyle) {
+    private fun updateSubtitleStyle(subtitleStyle: SubtitleStyle) {
         playerData.selectSubtitleStyle(subtitleStyle)
         configureSubtitleView()
     }
@@ -192,7 +192,7 @@ class SubtitleManager(view: SubtitleView) :
         subtitleView.setApplyEmbeddedStyles(captionStylesData.isApplied)
         subtitleView.setApplyEmbeddedFontSizes(false)
 
-        val subtitleStyle = getSubtitleStyle()
+        val subtitleStyle = subtitleStyleValue
 
         if (subtitleStyle.isSystem()) {
             applySystemStyle()
@@ -218,7 +218,7 @@ class SubtitleManager(view: SubtitleView) :
         )
         subtitleView.setStyle(style)
 
-        val textSize = getTextSizePx()
+        val textSize = textSizePxValue
         subtitleView.setFixedTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
     }
 
@@ -239,12 +239,12 @@ class SubtitleManager(view: SubtitleView) :
             )
             subtitleView.setStyle(style)
 
-            val textSizePx = getTextSizePx()
+            val textSizePx = textSizePxValue
             subtitleView.setFixedTextSize(TypedValue.COMPLEX_UNIT_PX, textSizePx * captioningManager.fontScale)
         }
     }
 
-    private fun getTextSizePx(): Float {
+    private val textSizePxValue: Float get() {
         val textSizePx = subtitleView.context.resources.getDimension(R.dimen.subtitle_text_size)
         return textSizePx * playerData.subtitleScale
     }

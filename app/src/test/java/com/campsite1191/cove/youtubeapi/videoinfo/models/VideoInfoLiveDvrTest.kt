@@ -22,7 +22,7 @@ class VideoInfoLiveDvrTest {
     fun aLiveStreamWhoseAnswerSaysItsDvrIsOffHasItOff() {
         val info = read(details("\"isLive\": true, \"isLiveContent\": true, \"isLiveDvrEnabled\": false"))
 
-        assertTrue(info.getVideoDetails()!!.isLiveDvrDisabled())
+        assertTrue(info.videoDetailsProp!!.isLiveDvrDisabled())
         assertTrue(YouTubeMediaItemFormatInfo.from(info)!!.isLiveDvrDisabled)
     }
 
@@ -30,7 +30,7 @@ class VideoInfoLiveDvrTest {
     fun aLiveStreamWithItsDvrOnHasntItOff() {
         val info = read(details("\"isLive\": true, \"isLiveContent\": true, \"isLiveDvrEnabled\": true"))
 
-        assertFalse(info.getVideoDetails()!!.isLiveDvrDisabled())
+        assertFalse(info.videoDetailsProp!!.isLiveDvrDisabled())
         assertFalse(YouTubeMediaItemFormatInfo.from(info)!!.isLiveDvrDisabled)
     }
 
@@ -41,7 +41,7 @@ class VideoInfoLiveDvrTest {
     fun aLiveStreamWhoseAnswerDoesntSayHasntItOff() {
         val info = read(details("\"isLive\": true, \"isLiveContent\": true"))
 
-        assertFalse(info.getVideoDetails()!!.isLiveDvrDisabled())
+        assertFalse(info.videoDetailsProp!!.isLiveDvrDisabled())
         assertFalse(YouTubeMediaItemFormatInfo.from(info)!!.isLiveDvrDisabled)
     }
 
@@ -52,7 +52,7 @@ class VideoInfoLiveDvrTest {
     fun aStreamThatIsntLiveHasntItOff() {
         val info = read(details("\"isLiveContent\": true, \"isLiveDvrEnabled\": false"))
 
-        assertFalse(info.getVideoDetails()!!.isLiveDvrDisabled())
+        assertFalse(info.videoDetailsProp!!.isLiveDvrDisabled())
         assertFalse(YouTubeMediaItemFormatInfo.from(info)!!.isLiveDvrDisabled)
     }
 

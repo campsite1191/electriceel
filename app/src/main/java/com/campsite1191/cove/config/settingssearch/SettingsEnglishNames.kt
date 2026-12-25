@@ -21,31 +21,13 @@ internal class SettingsEnglishNames(english: Map<String, List<String>>) {
     /**
      * Normalized (see SettingsSearch.normalize): a text of the app to the English texts of its strings, when they differ
      */
-    private val mEnglish: Map<String, List<String>> = english
+    private val englishNamesByText: Map<String, List<String>> = english
 
     /**
      * @param texts normalized
      * @return the English texts of these, not among them
      */
-    fun get(texts: List<String>): List<String> {
-        var result: MutableList<String>? = null
-
-        for (text in texts) {
-            val english = mEnglish[text] ?: continue
-
-            for (item in english) {
-                if (!texts.contains(item) && (result == null || !result.contains(item))) {
-                    if (result == null) {
-                        result = ArrayList(1)
-                    }
-
-                    result.add(item)
-                }
-            }
-        }
-
-        return result ?: emptyList()
-    }
+    fun get(texts: List<String>): List<String> = texts.flatMap { englishNamesByText[it].orEmpty() }.filterNot { it in texts }.distinct()
 
     companion object {
         private val TAG = SettingsEnglishNames::class.java.simpleName
@@ -53,8 +35,8 @@ internal class SettingsEnglishNames(english: Map<String, List<String>>) {
         /**
          * Of the language read last: the strings don't change while the app runs, the settings do (the catalog is listed again)
          */
-        private var sCached: SettingsEnglishNames? = null
-        private var sCachedLocale: String? = null
+        private var englishNamesCache: SettingsEnglishNames? = null
+        private var cachedLocale: String? = null
 
         /**
          * Read in the background as the settings show (see [prefetch]), so the first search doesn't wait for them
@@ -80,9 +62,9 @@ internal class SettingsEnglishNames(english: Map<String, List<String>>) {
                 return null
             }
 
-            val cached = sCached
+            val cached = englishNamesCache
 
-            if (cached != null && locale.toString() == sCachedLocale) {
+            if (cached != null && locale.toString() == cachedLocale) {
                 return cached
             }
 
@@ -92,37 +74,32 @@ internal class SettingsEnglishNames(english: Map<String, List<String>>) {
                 val english = context.createConfigurationContext(config).resources
                 val result = HashMap<String, MutableList<String>>()
 
-                for (field in R.string::class.java.fields) {
-                    if (field.type != Int::class.javaPrimitiveType || !Modifier.isStatic(field.modifiers)) {
-                        continue
+                R.string::class.java.fields
+                    .filter { it.type == Int::class.javaPrimitiveType && Modifier.isStatic(it.modifiers) }
+                    .forEach { field ->
+                        val id = field.getInt(null)
+                        val text = resources.getString(id)
+                        val englishText = english.getString(id)
+
+                        // Not translated
+                        if (text == englishText) {
+                            return@forEach
+                        }
+
+                        val normalizedText = SettingsSearch.normalize(text)
+                        val normalizedEnglish = SettingsSearch.normalize(englishText)
+
+                        if (normalizedText.isEmpty() || normalizedEnglish.isEmpty() || normalizedText == normalizedEnglish) {
+                            return@forEach
+                        }
+
+                        result.getOrPut(normalizedText) { ArrayList(1) }
+                            .let { if (normalizedEnglish !in it) it.add(normalizedEnglish) }
                     }
-
-                    val id = field.getInt(null)
-                    var text = resources.getString(id)
-                    var englishText = english.getString(id)
-
-                    // Not translated
-                    if (text == englishText) {
-                        continue
-                    }
-
-                    text = SettingsSearch.normalize(text)
-                    englishText = SettingsSearch.normalize(englishText)
-
-                    if (text.isEmpty() || englishText.isEmpty() || text == englishText) {
-                        continue
-                    }
-
-                    val texts = result[text] ?: ArrayList<String>(1).also { result[text] = it }
-
-                    if (!texts.contains(englishText)) {
-                        texts.add(englishText)
-                    }
-                }
 
                 val names = SettingsEnglishNames(result)
-                sCached = names
-                sCachedLocale = locale.toString()
+                englishNamesCache = names
+                cachedLocale = locale.toString()
                 return names
             } catch (e: IllegalAccessException) {
                 Log.e(TAG, "Can't read the English names: $e")

@@ -11,7 +11,7 @@ import kotlinx.serialization.json.contentOrNull
 
 internal object PoTokenService {
     private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
-    private val appService = AppService.instance()
+    private val appService = AppService.instance
 
     @Serializable
     data class Data(
@@ -24,15 +24,15 @@ internal object PoTokenService {
     @Serializable
     data class BotGuardResult(val integrityTokenData: Data?, val postProcessFunction: String?)
 
-    fun getChallenge(): Challenge.Result? {
+    val challengeValue: Challenge.Result? get() {
         val challenge = Challenge()
 
-        val result = challenge.create(getConfig())
+        val result = challenge.create(config)
         return result
     }
 
     fun generateIntegrityToken(requestKey: String, botguardResponse: String): BotGuardResult? {
-        val wrapper = getConfig().api.generateIntegrityToken(listOf(requestKey, botguardResponse))
+        val wrapper = config.api.generateIntegrityToken(listOf(requestKey, botguardResponse))
 
         val response = RetrofitHelper.get(wrapper) ?: return null
 
@@ -47,7 +47,7 @@ internal object PoTokenService {
         )
     }
 
-    private fun getConfig() = BotGuardConfig(RetrofitHelper.create(PoTokenApi::class.java), requestKey = REQUEST_KEY, identifier = appService.getVisitorData()!!)
+    private val config get() = BotGuardConfig(RetrofitHelper.create(PoTokenApi::class.java), requestKey = REQUEST_KEY, identifier = requireNotNull(appService.visitorDataProp))
 
     private fun asInt(intElem: JsonElement?) = (intElem as? JsonPrimitive)?.contentOrNull?.toInt()
 

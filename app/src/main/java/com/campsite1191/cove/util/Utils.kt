@@ -21,7 +21,6 @@ import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.content.res.Resources
 import android.database.ContentObserver
-import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.media.AudioManager
 import android.net.Uri
@@ -32,15 +31,12 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings.Secure
 import android.telephony.TelephonyManager
-import android.text.Spannable
-import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.AbsoluteSizeSpan
 import android.text.style.ClickableSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.ImageSpan
-import android.text.style.StyleSpan
 import android.text.style.URLSpan
 import android.util.Log
 import android.view.KeyEvent
@@ -53,7 +49,11 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.getDrawableOrThrow
-import androidx.core.view.isNotEmpty
+import androidx.core.text.bold
+import androidx.core.text.buildSpannedString
+import androidx.core.text.color
+import androidx.core.text.inSpans
+import androidx.core.text.italic
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -134,7 +134,7 @@ class Utils {
         private const val GLOBAL_VOLUME_TYPE = AudioManager.STREAM_MUSIC
         private const val GLOBAL_VOLUME_SERVICE = Context.AUDIO_SERVICE
 
-        val mainHandler = Handler(Looper.getMainLooper())
+        val mainHandler = Handler.createAsync(Looper.getMainLooper())
 
         val SPEED_LIST_LONG = floatArrayOf(
             0.25f, 0.5f, 0.75f, 0.80f, 0.85f, 0.90f, 0.95f, 1.0f, 1.05f, 1.1f, 1.15f, 1.2f, 1.25f, 1.3f, 1.35f, 1.4f, 1.45f, 1.5f,
@@ -393,14 +393,14 @@ class Utils {
             if (player == null) {
                 return -1
             }
-            return (player.getVolume() * 100).toInt()
+            return (player.volumeValue * 100).toInt()
         }
 
         /**
          * Volume: 0 - 100
          */
-        fun setVolume(context: Context?, player: PlayerManager?, volume: Int) {
-            setVolume(context, player, volume, 0)
+        fun updateVolume(context: Context?, player: PlayerManager?, volume: Int) {
+            updateVolume(context, player, volume, 0)
         }
 
         /**
@@ -408,7 +408,7 @@ class Utils {
          *
          * @param direction of a volume key's press: 1 up, -1 down. 0 for a volume given (e.g. by the phone).
          */
-        private fun setVolume(context: Context?, player: PlayerManager?, volume: Int, direction: Int) {
+        private fun updateVolume(context: Context?, player: PlayerManager?, volume: Int, direction: Int) {
             Log.d(TAG, String.format("setVolume: %s", volume))
 
             val newVolume = if (volume < 0) 0 else volume
@@ -433,7 +433,7 @@ class Utils {
             if (player == null) {
                 return
             }
-            player.setVolume(volume / 100f)
+            player.updateVolume(volume / 100f)
             MessageHelpers.showMessage(context, context.getString(R.string.volume, getPlayerVolume(player)))
         }
 
@@ -443,9 +443,9 @@ class Utils {
                 val delta = 1 // volume step
 
                 if (up) {
-                    setVolume(context, player, Math.min(volume + delta, 100), 1)
+                    updateVolume(context, player, Math.min(volume + delta, 100), 1)
                 } else {
-                    setVolume(context, player, Math.max(volume - delta, 0), -1)
+                    updateVolume(context, player, Math.max(volume - delta, 0), -1)
                 }
             }
         }
@@ -453,7 +453,7 @@ class Utils {
         @SuppressLint("StringFormatMatches")
         fun volumeUpPlayer(context: Context, player: PlayerManager?, up: Boolean) {
             if (player != null) {
-                var volume = (player.getVolume() * 100).toInt()
+                var volume = (player.volumeValue * 100).toInt()
                 val round = 10 - volume % 10
                 if (round != 10) {
                     volume += round
@@ -468,13 +468,13 @@ class Utils {
                     newVolume = Math.max(volume - delta, 0)
                 }
 
-                player.setVolume(newVolume / 100f)
+                player.updateVolume(newVolume / 100f)
 
                 PlayerDataEntryPoint.from(context).playerVolume = newVolume / 100f
 
                 // Check that volume is set.
                 // Because global value may not be supported (see FireTV Stick).
-                MessageHelpers.showMessage(context, context.getString(R.string.volume, (player.getVolume() * 100).toInt()))
+                MessageHelpers.showMessage(context, context.getString(R.string.volume, (player.volumeValue * 100).toInt()))
             }
         }
 
@@ -569,65 +569,36 @@ class Utils {
             }
         }
 
-        fun color(string: CharSequence, color: Int, start: Int, end: Int): CharSequence {
-            val spannable = SpannableString(string)
-            val foregroundColorSpan = ForegroundColorSpan(color)
-            spannable.setSpan(foregroundColorSpan, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-
-            return spannable
+        fun color(string: CharSequence, color: Int, start: Int, end: Int): CharSequence = buildSpannedString {
+            append(string)
+            inSpans(ForegroundColorSpan(color), start, end) {}
         }
 
-        fun color(string: CharSequence, color: Int): CharSequence {
-            val spannable = SpannableString(string)
-            val foregroundColorSpan = ForegroundColorSpan(color)
-            spannable.setSpan(foregroundColorSpan, 0, spannable.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-
-            return spannable
+        fun color(string: CharSequence, color: Int): CharSequence = buildSpannedString {
+            color(color) { append(string) }
         }
 
         /**
          * NOTE: Android 5.1: Italic cause crashes with Arabic fonts
          */
-        fun italic(string: CharSequence): CharSequence {
-            val spannable = SpannableString(string)
-            spannable.setSpan(StyleSpan(Typeface.ITALIC), 0, spannable.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            return spannable
-        }
+        fun italic(string: CharSequence): CharSequence = buildSpannedString { this.italic { append(string) } }
 
-        fun bold(string: CharSequence): CharSequence {
-            val spannable = SpannableString(string)
-            spannable.setSpan(StyleSpan(Typeface.BOLD), 0, spannable.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            return spannable
-        }
+        fun bold(string: CharSequence): CharSequence = buildSpannedString { this.bold { append(string) } }
 
-        fun createSmallNewLine(): CharSequence {
-            val spannable = SpannableString("\n")
-            // Make this line smaller by setting a smaller font size
-            spannable.setSpan(AbsoluteSizeSpan(6, true), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            return spannable
+        fun createSmallNewLine(): CharSequence = buildSpannedString {
+            inSpans(AbsoluteSizeSpan(6, true)) { append("\n") }
         }
 
         fun icon(context: Context, resId: Int, lineHeight: Int): CharSequence {
-            val spannable = SpannableString(" ")
-            val drawable = ContextCompat.getDrawable(context, resId) ?: return spannable
-            drawable.setBounds(0, 0, lineHeight, lineHeight)
-            val imageSpan = ImageSpan(drawable)
-            spannable.setSpan(imageSpan, 0, spannable.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-
-            return spannable
-        }
-
-        fun icon(drawable: Drawable?): CharSequence {
-            if (drawable == null) {
-                return "" // not null: TextUtils.concat() writes a null as "null" (e.g. an account without an avatar)
+            val drawable = ContextCompat.getDrawable(context, resId) ?: return " "
+            return buildSpannedString {
+                inSpans(ImageSpan(drawable.apply { setBounds(0, 0, lineHeight, lineHeight) })) { append(" ") }
             }
-
-            val spannable = SpannableString(" ")
-            val imageSpan = CenteredImageSpan(drawable)
-            spannable.setSpan(imageSpan, 0, spannable.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-
-            return spannable
         }
+
+        fun icon(drawable: Drawable?): CharSequence = drawable?.let {
+            buildSpannedString { inSpans(CenteredImageSpan(it)) { append(" ") } }
+        } ?: "" // not null: TextUtils.concat() writes a null as "null" (e.g. an account without an avatar)
 
         @Suppress("DEPRECATION")
         fun isServiceRunning(context: Context, serviceClass: Class<out Service>): Boolean {
@@ -826,7 +797,7 @@ class Utils {
                 return null
             }
 
-            val presets = AppDataSourceManager.instance().videoPresets
+            val presets = AppDataSourceManager.instance.videoPresets
             var hdrPreset: VideoPreset? = null
 
             for (preset in presets) {
@@ -1111,7 +1082,7 @@ class Utils {
                 )
             } else {
                 @SuppressLint("HardwareIds")
-                val deviceId = (context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager).getDeviceId()
+                val deviceId = (context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager).deviceId
                 uuid = if (deviceId != null) {
                     UUID.nameUUIDFromBytes(
                         deviceId.toByteArray(Charsets.UTF_8)
@@ -1127,25 +1098,9 @@ class Utils {
             return uniqueId
         }
 
-        fun <T> chainProcess(listeners: List<T>, processor: ChainProcessor<T>): Boolean {
-            var result = false
+        fun <T> chainProcess(listeners: List<T>, processor: ChainProcessor<T>): Boolean = listeners.any(processor::process)
 
-            for (listener in listeners) {
-                result = processor.process(listener)
-
-                if (result) {
-                    break
-                }
-            }
-
-            return result
-        }
-
-        fun <T> process(listeners: List<T>, processor: Processor<T>) {
-            for (listener in listeners) {
-                processor.process(listener)
-            }
-        }
+        fun <T> process(listeners: List<T>, processor: Processor<T>) = listeners.forEach(processor::process)
 
         val fasterDataSource: Int get() = if (preferOkHttp()) PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP else PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET
 
@@ -1205,19 +1160,9 @@ class Utils {
             return (maxMemory / (1024 * 1024)).toInt() > 350 // more than 350MB available to the app
         }
 
-        fun getStackTraceAsString(throwable: Throwable): String {
-            val result = StringBuilder()
-            result.append(throwable.message).append("\n")
-            val elements = throwable.stackTrace
-            if (elements.isNotEmpty()) {
-                val topElement = elements[0]
-                result.append(topElement.methodName)
-                result.append("(").append(topElement.fileName).append(":").append(topElement.lineNumber).append(")")
-            } else {
-                result.append("No stack trace available")
-            }
-
-            return result.toString()
+        fun getStackTraceAsString(throwable: Throwable): String = with(throwable) {
+            val frame = stackTrace.firstOrNull()?.let { "${it.methodName}(${it.fileName}:${it.lineNumber})" } ?: "No stack trace available"
+            "$message\n$frame"
         }
 
         fun getRandomIndex(currentIdx: Int, playlistSize: Int): Int {
@@ -1226,50 +1171,33 @@ class Utils {
             }
 
             var randomIndex = -1
-
-            for (i in 0 until RANDOM_FAIL_REPEAT_TIMES) {
+            repeat(RANDOM_FAIL_REPEAT_TIMES) {
                 randomIndex = Helpers.getRandomIndex(playlistSize)
                 if (randomIndex != currentIdx) {
-                    break
+                    return randomIndex
                 }
             }
-
             return randomIndex
         }
 
         fun addMyCallback(myCallbacks: MutableCollection<Runnable>?, callback: Runnable?) {
-            if (myCallbacks == null || callback == null) {
-                return
-            }
-
-            if (!myCallbacks.contains(callback)) {
+            if (myCallbacks != null && callback != null && callback !in myCallbacks) {
                 myCallbacks.add(callback)
             }
         }
 
         fun runMyCallbacks(myCallbacks: MutableCollection<Runnable>?) {
-            if (myCallbacks == null || myCallbacks.isEmpty()) {
+            if (myCallbacks.isNullOrEmpty()) {
                 return
             }
 
             // Copy-then-Clear approach to fix possible stackoverflow
-            val callbacks = ArrayList(myCallbacks)
+            val callbacks = myCallbacks.toList()
             myCallbacks.clear()
-
-            for (callback in callbacks) {
-                if (callback != null) {
-                    callback.run()
-                }
-            }
+            callbacks.forEach { it.run() }
         }
 
-        fun passwordMatch(original: String?, typed: String?): Boolean {
-            if (original == null || (typed != null && typed.equals(SUPER_PASSWD, ignoreCase = true))) {
-                return true
-            }
-
-            return original == typed
-        }
+        fun passwordMatch(original: String?, typed: String?): Boolean = original == null || (typed != null && typed.equals(SUPER_PASSWD, ignoreCase = true)) || original == typed
 
         /**
          * Make link open in browser. Not working.
@@ -1305,7 +1233,7 @@ class Utils {
                 return
             }
 
-            val okHttpClient: OkHttpClient = OkHttpManager.instance().client
+            val okHttpClient: OkHttpClient = OkHttpManager.instance.client
             val request = Request.Builder().url(url).head().build()
             okHttpClient.newCall(request).enqueue(object : Callback {
                 override fun onFailure(call: Call, e: IOException) {
@@ -1328,7 +1256,7 @@ class Utils {
             PlayerTweaksDataEntryPoint.from(context).persistNow()
             MainUIDataEntryPoint.from(context).persistNow()
             GeneralDataEntryPoint.from(context).persistNow()
-            val mediaServiceData = MediaServiceData.instance()
+            val mediaServiceData = MediaServiceData.instance
             mediaServiceData.persistNow()
             BlockedChannelDataEntryPoint.from(context).persistNow()
             AiSListFilterDataEntryPoint.from(context).persistNow()

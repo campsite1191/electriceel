@@ -34,275 +34,333 @@ open class VideoFormat {
         // End Regular params
     }
 
-    protected var mITag = 0
+    @get:JvmName("getMITag")
+    @set:JvmName("setMITag")
+    protected var iTag = 0
 
-    protected var mUrl: String? = null
+    @get:JvmName("getMUrl")
+    @set:JvmName("setMUrl")
+    protected var url: String? = null
 
-    protected var mCipher: String? = null
+    @get:JvmName("getMCipher")
+    @set:JvmName("setMCipher")
+    protected var cipher: String? = null
 
-    protected var mSignatureCipher: String? = null
+    @get:JvmName("getMSignatureCipher")
+    @set:JvmName("setMSignatureCipher")
+    protected var signatureCipher: String? = null
 
-    protected var mMimeType: String? = null
+    @get:JvmName("getMMimeType")
+    @set:JvmName("setMMimeType")
+    protected var mimeType: String? = null
 
-    protected var mContentLength: String? = null
+    @get:JvmName("getMContentLength")
+    @set:JvmName("setMContentLength")
+    protected var contentLength: String? = null
 
-    protected var mBitrate = 0
+    @get:JvmName("getMBitrate")
+    @set:JvmName("setMBitrate")
+    protected var bitrate = 0
 
-    protected var mAverageBitrate = 0
+    @get:JvmName("getMAverageBitrate")
+    @set:JvmName("setMAverageBitrate")
+    protected var averageBitrate = 0
 
-    protected var mProjectionType: String? = null
+    @get:JvmName("getMProjectionType")
+    @set:JvmName("setMProjectionType")
+    protected var projectionType: String? = null
 
-    protected var mXtags: String? = null
+    @get:JvmName("getMXtags")
+    @set:JvmName("setMXtags")
+    protected var xtags: String? = null
 
-    protected var mAudioTrackId: String? = null
+    @get:JvmName("getMAudioTrackId")
+    @set:JvmName("setMAudioTrackId")
+    protected var audioTrackId: String? = null
 
-    protected var mIsDefaultAudio = false
+    @get:JvmName("getMIsDefaultAudio")
+    @set:JvmName("setMIsDefaultAudio")
+    protected var isDefaultAudio = false
 
-    protected var mIsAutoDubbed = false
+    @get:JvmName("getMIsAutoDubbed")
+    @set:JvmName("setMIsAutoDubbed")
+    protected var isAutoDubbed = false
 
-    protected var mWidth = -1
+    @get:JvmName("getMWidth")
+    @set:JvmName("setMWidth")
+    protected var width = -1
 
-    protected var mHeight = -1
+    @get:JvmName("getMHeight")
+    @set:JvmName("setMHeight")
+    protected var height = -1
 
-    protected var mFps = 0
+    @get:JvmName("getMFps")
+    @set:JvmName("setMFps")
+    protected var fps = 0
 
-    private var mLmt: String? = null
+    private var lmtValue: String? = null
 
-    protected var mQualityLabel: String? = null
+    @get:JvmName("getMQualityLabel")
+    @set:JvmName("setMQualityLabel")
+    protected var qualityLabel: String? = null
 
-    protected var mQuality: String? = null
+    @get:JvmName("getMQuality")
+    @set:JvmName("setMQuality")
+    protected var quality: String? = null
 
-    private var mRealSignature: String? = null
+    private var realSignature: String? = null
 
-    protected var mAudioSamplingRate: String? = null
+    @get:JvmName("getMAudioSamplingRate")
+    @set:JvmName("setMAudioSamplingRate")
+    protected var audioSamplingRate: String? = null
 
-    private var mSourceURL: String? = null
-    private var mSegmentUrlList: List<String>? = null
-    private var mGlobalSegmentList: List<String>? = null
+    private var sourceURLValue: String? = null
+    private var segmentUrlListValue: List<String>? = null
+    private var globalSegmentListValue: List<String>? = null
 
     /**
      * New format type FORMAT_STREAM_TYPE_OTF or null
      */
-    protected var mFormat: String? = null
+    @get:JvmName("getMFormat")
+    @set:JvmName("setMFormat")
+    protected var format: String? = null
 
-    private var mTemplateMetadataUrl: String? = null
-    private var mTemplateSegmentUrl: String? = null
+    private var templateMetadataUrl: String? = null
+    private var templateSegmentUrl: String? = null
 
-    protected var mApproxDurationMs: String? = null
+    @get:JvmName("getMApproxDurationMs")
+    @set:JvmName("setMApproxDurationMs")
+    protected var approxDurationMs: String? = null
 
-    protected var mLastModified: String? = null
+    @get:JvmName("getMLastModified")
+    @set:JvmName("setMLastModified")
+    protected var lastModified: String? = null
 
-    private var mLanguage: String? = null
+    private var languageValue: String? = null
 
-    protected var mTargetDurationSec = 0
+    @get:JvmName("getMTargetDurationSec")
+    @set:JvmName("setMTargetDurationSec")
+    protected var targetDurationSec = 0
 
-    protected var mMaxDvrDurationSec = 0
+    @get:JvmName("getMMaxDvrDurationSec")
+    @set:JvmName("setMMaxDvrDurationSec")
+    protected var maxDvrDurationSec = 0
 
-    protected var mIsDrc = false
+    @get:JvmName("getMIsDrc")
+    @set:JvmName("setMIsDrc")
+    protected var isDrc = false
 
-    protected var mIsVb = false
+    @get:JvmName("getMIsVb")
+    @set:JvmName("setMIsVb")
+    protected var isVb = false
 
     // A live stream's caption formats (text/mp4) name the caption track they carry
-    protected var mCaptionName: String? = null
+    @get:JvmName("getMCaptionName")
+    @set:JvmName("setMCaptionName")
+    protected var captionName: String? = null
 
-    protected var mCaptionVssId: String? = null
+    @get:JvmName("getMCaptionVssId")
+    @set:JvmName("setMCaptionVssId")
+    protected var captionVssId: String? = null
 
-    protected var mCaptionKind: String? = null
+    @get:JvmName("getMCaptionKind")
+    @set:JvmName("setMCaptionKind")
+    protected var captionKind: String? = null
 
-    private var mUrlHolder: VideoUrlHolder? = null
+    private var urlHolderValue: VideoUrlHolder? = null
 
-    fun getUrl(): String? = getUrlHolder().getUrl()
+    val urlProp: String? get() = urlHolder.urlProp
 
-    fun setUrl(url: String?) {
-        getUrlHolder().setUrl(url)
+    fun updateUrl(url: String?) {
+        urlHolder.updateUrl(url)
     }
 
-    fun getMimeType(): String? = mMimeType
+    val mimeTypeValue: String? get() = mimeType
 
-    fun setMimeType(mimeType: String?) {
-        mMimeType = mimeType
+    fun updateMimeType(mimeType: String?) {
+        this.mimeType = mimeType
     }
 
-    fun getITag(): Int = mITag
+    val iTagValue: Int get() = iTag
 
-    fun setITag(itag: Int) {
-        mITag = itag
+    fun updateITag(itag: Int) {
+        iTag = itag
     }
 
-    fun isDrc(): Boolean = mIsDrc
+    fun isDrc(): Boolean = isDrc
 
-    fun isVb(): Boolean = mIsVb
+    fun isVb(): Boolean = isVb
 
-    fun getContentLength(): String? = mContentLength
+    val contentLengthValue: String? get() = contentLength
 
-    fun setContentLength(contentLength: String?) {
-        mContentLength = contentLength
+    fun updateContentLength(contentLength: String?) {
+        this.contentLength = contentLength
     }
 
-    fun getBitrate(): Int = mBitrate
+    val bitrateValue: Int get() = bitrate
 
-    fun setBitrate(bitrate: Int) {
-        mBitrate = bitrate
+    fun updateBitrate(bitrate: Int) {
+        this.bitrate = bitrate
     }
 
-    fun getProjectionType(): String? = mProjectionType
+    val projectionTypeValue: String? get() = projectionType
 
-    fun setProjectionType(projectionType: String?) {
-        mProjectionType = projectionType
+    fun updateProjectionType(projectionType: String?) {
+        this.projectionType = projectionType
     }
 
-    fun getXtags(): String? = mXtags
+    val xtagsValue: String? get() = xtags
 
-    fun setXtags(xtags: String?) {
-        mXtags = xtags
+    fun updateXtags(xtags: String?) {
+        this.xtags = xtags
     }
 
-    fun getAudioTrackId(): String? = mAudioTrackId
+    val audioTrackIdValue: String? get() = audioTrackId
 
-    fun isAutoDubbed(): Boolean = mIsAutoDubbed
+    fun isAutoDubbed(): Boolean = isAutoDubbed
 
-    fun getWidth(): Int = mWidth
+    val widthProp: Int get() = width
 
-    fun setWidth(width: Int) {
-        mWidth = width
+    fun updateWidth(width: Int) {
+        this.width = width
     }
 
-    fun getHeight(): Int = mHeight
+    val heightProp: Int get() = height
 
-    fun setHeight(height: Int) {
-        mHeight = height
+    fun updateHeight(height: Int) {
+        this.height = height
     }
 
-    fun getFps(): Int = mFps
+    val fpsValue: Int get() = fps
 
-    fun setFps(fps: Int) {
-        mFps = fps
+    fun updateFps(fps: Int) {
+        this.fps = fps
     }
 
-    fun getLmt(): String? = mLmt
+    val lmt: String? get() = lmtValue
 
-    fun setLmt(lmt: String?) {
-        mLmt = lmt
+    fun updateLmt(lmt: String?) {
+        lmtValue = lmt
     }
 
-    fun getQualityLabel(): String? = mQualityLabel
+    val qualityLabelValue: String? get() = qualityLabel
 
-    fun setQualityLabel(qualityLabel: String?) {
-        mQualityLabel = qualityLabel
+    fun updateQualityLabel(qualityLabel: String?) {
+        this.qualityLabel = qualityLabel
     }
 
-    fun getQuality(): String? = mQuality
+    val qualityValue: String? get() = quality
 
-    fun setQuality(quality: String?) {
-        mQuality = quality
+    fun updateQuality(quality: String?) {
+        this.quality = quality
     }
 
-    fun belongsToType(type: String?): Boolean = type == null || ITagUtils.belongsToType(type, getITag())
+    fun belongsToType(type: String?): Boolean = type == null || ITagUtils.belongsToType(type, iTagValue)
 
-    fun setAudioSamplingRate(audioSamplingRate: String?) {
-        mAudioSamplingRate = audioSamplingRate
+    fun updateAudioSamplingRate(audioSamplingRate: String?) {
+        this.audioSamplingRate = audioSamplingRate
     }
 
-    fun getAudioSamplingRate(): String? = mAudioSamplingRate
+    val audioSamplingRateValue: String? get() = audioSamplingRate
 
-    fun getSourceURL(): String? = mSourceURL
+    val sourceURL: String? get() = sourceURLValue
 
-    fun setSourceURL(sourceURL: String?) {
-        mSourceURL = sourceURL
+    fun updateSourceURL(sourceURL: String?) {
+        sourceURLValue = sourceURL
     }
 
-    fun getSegmentUrlList(): List<String>? = mSegmentUrlList
+    val segmentUrlList: List<String>? get() = segmentUrlListValue
 
-    fun setSegmentUrlList(urls: List<String>?) {
-        mSegmentUrlList = urls
+    fun updateSegmentUrlList(urls: List<String>?) {
+        segmentUrlListValue = urls
     }
 
-    fun getGlobalSegmentList(): List<String>? = mGlobalSegmentList
+    val globalSegmentList: List<String>? get() = globalSegmentListValue
 
-    fun setGlobalSegmentList(segments: List<String>?) {
-        mGlobalSegmentList = segments
+    fun updateGlobalSegmentList(segments: List<String>?) {
+        globalSegmentListValue = segments
     }
 
-    fun getFormat(): String? = mFormat
+    val formatValue: String? get() = format
 
-    fun isOTF(): Boolean = mFormat == FORMAT_STREAM_TYPE_OTF
+    fun isOTF(): Boolean = format == FORMAT_STREAM_TYPE_OTF
 
     /**
      * Contains segments list and durations (required for stream switch!!!)
      */
-    fun getOtfInitUrl(): String? {
-        if (mTemplateMetadataUrl == null && getUrl() != null) {
-            mTemplateMetadataUrl = getUrl() + "&sq=0"
+    val otfInitUrl: String? get() {
+        if (templateMetadataUrl == null && urlProp != null) {
+            templateMetadataUrl = urlProp + "&sq=0"
         }
 
-        return mTemplateMetadataUrl
+        return templateMetadataUrl
     }
 
-    fun getOtfTemplateUrl(): String? {
-        if (mTemplateSegmentUrl == null && getUrl() != null) {
-            mTemplateSegmentUrl = getUrl() + "&sq=\$Number$"
+    val otfTemplateUrl: String? get() {
+        if (templateSegmentUrl == null && urlProp != null) {
+            templateSegmentUrl = urlProp + "&sq=\$Number$"
         }
 
-        return mTemplateSegmentUrl
+        return templateSegmentUrl
     }
 
-    fun getLanguage(): String? {
-        if (mLanguage != null) {
-            return mLanguage
+    val language: String? get() {
+        if (languageValue != null) {
+            return languageValue
         }
 
-        val urlHolderLang = getUrlHolder().getLanguage()
+        val urlHolderLang = urlHolder.language
 
-        return urlHolderLang ?: YouTubeHelper.getSabrLanguage(mAudioTrackId, mIsAutoDubbed, mIsDefaultAudio)
+        return urlHolderLang ?: YouTubeHelper.getSabrLanguage(audioTrackId, isAutoDubbed, isDefaultAudio)
     }
 
     /**
      * Named as a video's subtitles are (see CaptionTrack#getName): auto-generated ones end with the translate marker
      */
-    fun getCaptionName(): String? = CaptionTrack.toName(mCaptionName, mCaptionKind)
+    val captionNameValue: String? get() = CaptionTrack.toName(captionName, captionKind)
 
-    fun getCaptionVssId(): String? = mCaptionVssId
+    val captionVssIdValue: String? get() = captionVssId
 
-    fun getApproxDurationMs(): String? = mApproxDurationMs
+    val approxDurationMsValue: String? get() = approxDurationMs
 
-    fun getAverageBitrate(): Int = mAverageBitrate
+    val averageBitrateValue: Int get() = averageBitrate
 
-    fun getLastModified(): String? = mLastModified
+    val lastModifiedValue: String? get() = lastModified
 
-    fun getTargetDurationSec(): Int = mTargetDurationSec
+    val targetDurationSecValue: Int get() = targetDurationSec
 
-    fun getMaxDvrDurationSec(): Int = mMaxDvrDurationSec
+    val maxDvrDurationSecValue: Int get() = maxDvrDurationSec
 
-    fun getUrlHolder(): VideoUrlHolder {
-        if (mUrlHolder == null) {
-            mUrlHolder = VideoUrlHolder(mUrl, mCipher, mSignatureCipher)
+    val urlHolder: VideoUrlHolder get() {
+        if (urlHolderValue == null) {
+            urlHolderValue = VideoUrlHolder(url, cipher, signatureCipher)
         }
 
-        return mUrlHolder!!
+        return requireNotNull(urlHolderValue)
     }
 
     override fun toString(): String = String.format(
         "{Url: %s, Source url: %s, Signature: %s, Clen: %s, Width: %s, Height: %s, ITag: %s}",
-        getUrl(),
-        getSourceURL(),
-        getUrlHolder().getSignature(),
-        getContentLength(),
-        getWidth(),
-        getHeight(),
-        getITag()
+        urlProp,
+        sourceURL,
+        urlHolder.signature,
+        contentLengthValue,
+        widthProp,
+        heightProp,
+        iTagValue
     )
 
     /**
      * Its URL was refused (see FormatUrlRefusedException): the format is the SABR URL's, as when the answer has no URLs (see isBroken)
      */
     fun clearUrl() {
-        mUrl = null
-        mCipher = null
-        mSignatureCipher = null
-        getUrlHolder().clear()
+        url = null
+        cipher = null
+        signatureCipher = null
+        urlHolder.clear()
     }
 
-    fun isBroken(): Boolean = listOf(mUrl, mCipher, mSignatureCipher).all { it == null }
+    fun isBroken(): Boolean = listOf(url, cipher, signatureCipher).all { it == null }
 
     @Serializable
     internal data class JsonWire(
@@ -358,62 +416,62 @@ open class VideoFormat {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.itag }.firstOrNull()
-        value0?.let { mITag = it }
+        value0?.let { iTag = it }
         val value1 = listOf(wire).mapNotNull { it?.url }.firstOrNull()
-        value1?.let { mUrl = it }
+        value1?.let { url = it }
         val value2 = listOf(wire).mapNotNull { it?.cipher }.firstOrNull()
-        value2?.let { mCipher = it }
+        value2?.let { cipher = it }
         val value3 = listOf(wire).mapNotNull { it?.signatureCipher }.firstOrNull()
-        value3?.let { mSignatureCipher = it }
+        value3?.let { signatureCipher = it }
         val value4 = listOf(wire).mapNotNull { it?.mimeType }.firstOrNull()
-        value4?.let { mMimeType = it }
+        value4?.let { mimeType = it }
         val value5 = listOf(wire).mapNotNull { it?.contentLength }.firstOrNull()
-        value5?.let { mContentLength = it }
+        value5?.let { contentLength = it }
         val value6 = listOf(wire).mapNotNull { it?.bitrate }.firstOrNull()
-        value6?.let { mBitrate = it }
+        value6?.let { bitrate = it }
         val value7 = listOf(wire).mapNotNull { it?.averageBitrate }.firstOrNull()
-        value7?.let { mAverageBitrate = it }
+        value7?.let { averageBitrate = it }
         val value8 = listOf(wire).mapNotNull { it?.projectionType }.firstOrNull()
-        value8?.let { mProjectionType = it }
+        value8?.let { projectionType = it }
         val value9 = listOf(wire).mapNotNull { it?.xtags }.firstOrNull()
-        value9?.let { mXtags = it }
+        value9?.let { xtags = it }
         val value10 = listOf(wire).mapNotNull { it?.audioTrack }.mapNotNull { it?.id }.firstOrNull()
-        value10?.let { mAudioTrackId = it }
+        value10?.let { audioTrackId = it }
         val value11 = listOf(wire).mapNotNull { it?.audioTrack }.mapNotNull { it?.audioIsDefault }.firstOrNull()
-        value11?.let { mIsDefaultAudio = it }
+        value11?.let { isDefaultAudio = it }
         val value12 = listOf(wire).mapNotNull { it?.audioTrack }.mapNotNull { it?.isAutoDubbed }.firstOrNull()
-        value12?.let { mIsAutoDubbed = it }
+        value12?.let { isAutoDubbed = it }
         val value13 = listOf(wire).mapNotNull { it?.width }.firstOrNull()
-        value13?.let { mWidth = it }
+        value13?.let { width = it }
         val value14 = listOf(wire).mapNotNull { it?.height }.firstOrNull()
-        value14?.let { mHeight = it }
+        value14?.let { height = it }
         val value15 = listOf(wire).mapNotNull { it?.fps }.firstOrNull()
-        value15?.let { mFps = it }
+        value15?.let { fps = it }
         val value16 = listOf(wire).mapNotNull { it?.qualityLabel }.firstOrNull()
-        value16?.let { mQualityLabel = it }
+        value16?.let { qualityLabel = it }
         val value17 = listOf(wire).mapNotNull { it?.quality }.firstOrNull()
-        value17?.let { mQuality = it }
+        value17?.let { quality = it }
         val value18 = listOf(wire).mapNotNull { it?.audioSampleRate }.firstOrNull()
-        value18?.let { mAudioSamplingRate = it }
+        value18?.let { audioSamplingRate = it }
         val value19 = listOf(wire).mapNotNull { it?.type }.firstOrNull()
-        value19?.let { mFormat = it }
+        value19?.let { format = it }
         val value20 = listOf(wire).mapNotNull { it?.approxDurationMs }.firstOrNull()
-        value20?.let { mApproxDurationMs = it }
+        value20?.let { approxDurationMs = it }
         val value21 = listOf(wire).mapNotNull { it?.lastModified }.firstOrNull()
-        value21?.let { mLastModified = it }
+        value21?.let { lastModified = it }
         val value22 = listOf(wire).mapNotNull { it?.targetDurationSec }.firstOrNull()
-        value22?.let { mTargetDurationSec = it }
+        value22?.let { targetDurationSec = it }
         val value23 = listOf(wire).mapNotNull { it?.maxDvrDurationSec }.firstOrNull()
-        value23?.let { mMaxDvrDurationSec = it }
+        value23?.let { maxDvrDurationSec = it }
         val value24 = listOf(wire).mapNotNull { it?.isDrc }.firstOrNull()
-        value24?.let { mIsDrc = it }
+        value24?.let { isDrc = it }
         val value25 = listOf(wire).mapNotNull { it?.isVb }.firstOrNull()
-        value25?.let { mIsVb = it }
+        value25?.let { isVb = it }
         val value26 = listOf(wire).mapNotNull { it?.captionTrack }.mapNotNull { it?.displayName }.firstOrNull()
-        value26?.let { mCaptionName = it }
+        value26?.let { captionName = it }
         val value27 = listOf(wire).mapNotNull { it?.captionTrack }.mapNotNull { it?.vssId }.firstOrNull()
-        value27?.let { mCaptionVssId = it }
+        value27?.let { captionVssId = it }
         val value28 = listOf(wire).mapNotNull { it?.captionTrack }.mapNotNull { it?.kind }.firstOrNull()
-        value28?.let { mCaptionKind = it }
+        value28?.let { captionKind = it }
     }
 }

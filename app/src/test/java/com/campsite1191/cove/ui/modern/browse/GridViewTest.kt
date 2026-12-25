@@ -67,15 +67,15 @@ class GridViewTest {
         val grid = grid()
         grid.update(group(1, "a", "b", "c", "d", "e", "f"))
 
-        grid.setPosition(2)
+        grid.updatePosition(2)
         assertTrue(grid.isAtTopEdge())
         assertFalse(grid.isAtStartEdge())
 
-        grid.setPosition(3)
+        grid.updatePosition(3)
         assertFalse(grid.isAtTopEdge())
         assertTrue(grid.isAtStartEdge())
 
-        grid.setPosition(5)
+        grid.updatePosition(5)
         assertFalse(grid.isAtTopEdge())
         assertFalse(grid.isAtStartEdge())
     }
@@ -83,7 +83,7 @@ class GridViewTest {
     @Test
     fun softReplace_keepsTilesDimmedUntilReplacedOrFinished() {
         val grid = grid()
-        grid.setSoftReplace(true)
+        grid.updateSoftReplace(true)
         grid.update(group(1, "a", "b"))
         assertFalse(grid.stale)
 
@@ -100,7 +100,7 @@ class GridViewTest {
     @Test
     fun softReplace_onLoadFinishedDropsUnreplacedTiles() {
         val grid = grid()
-        grid.setSoftReplace(true)
+        grid.updateSoftReplace(true)
         grid.update(group(1, "a", "b"))
         grid.update(group(2, action = VideoGroup.ACTION_REPLACE))
         assertTrue(grid.stale)
@@ -124,9 +124,9 @@ class GridViewTest {
     @Test
     fun shorts_changesColumnsWidth() {
         val grid = grid()
-        val rowWidth = grid.getColumnsWidth()
-        grid.setShorts(true)
-        val shortsWidth = grid.getColumnsWidth()
+        val rowWidth = grid.columnsWidth
+        grid.updateShorts(true)
+        val shortsWidth = grid.columnsWidth
 
         assertTrue(rowWidth > 0)
         assertTrue(shortsWidth > 0)
@@ -140,6 +140,6 @@ class GridViewTest {
         val target = grid.state.value.videos[1]
 
         grid.selectItem(target)
-        assertEquals(1, grid.getPosition())
+        assertEquals(1, grid.positionValue)
     }
 }

@@ -44,7 +44,7 @@ class NetworkReturn private constructor() {
     }
 
     companion object {
-        private val handler = Handler(Looper.getMainLooper())
+        private val handler = Handler.createAsync(Looper.getMainLooper())
         private val listeners: MutableList<Listener> = ArrayList()
         private var connectivityManager: ConnectivityManager? = null
         private var networkCallback: Callback? = null

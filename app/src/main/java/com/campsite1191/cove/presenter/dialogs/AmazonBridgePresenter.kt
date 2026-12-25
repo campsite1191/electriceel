@@ -8,11 +8,11 @@ import javax.inject.Singleton
 
 @Singleton
 class AmazonBridgePresenter @Inject constructor(@ApplicationContext context: Context) : BridgePresenter(context) {
-    override fun getPackageName(): String = AMAZON_YOUTUBE_PKG_NAME
+    override val packageName: String get() = AMAZON_YOUTUBE_PKG_NAME
 
-    override fun getPackageUrl(): String = AMAZON_BRIDGE_PKG_URL
+    override val packageUrl: String get() = AMAZON_BRIDGE_PKG_URL
 
-    override fun getPackageSignatureHash(): Array<Int> = AMAZON_YOUTUBE_PKG_HASH
+    override val packageSignatureHash: Array<Int> get() = AMAZON_YOUTUBE_PKG_HASH
 
     override fun checkLauncher(): Boolean = Helpers.isAmazonFireTVDevice()
 

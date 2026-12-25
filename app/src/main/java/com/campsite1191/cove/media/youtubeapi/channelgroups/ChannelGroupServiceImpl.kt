@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.channelgroups
 
 import android.net.Uri
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googleapi.youtubedata3.YouTubeDataServiceInt
 import com.campsite1191.cove.media.mediaserviceinterfaces.ChannelGroupService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
@@ -19,23 +18,27 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
+import kotlin.properties.Delegates
 
 internal object ChannelGroupServiceImpl :
     MediaServicePrefs.ProfileChangeListener,
     ChannelGroupService {
+        private val stateLock = ReentrantLock()
     private const val SUBSCRIPTIONS_GROUP_ID: String = "1000"
     private const val SUBSCRIPTIONS_GROUP_NAME: String = "Subscriptions"
     private const val NOTIFICATIONS_GROUP_ID: String = "1001"
     private const val NOTIFICATIONS_GROUP_NAME: String = "Notifications"
     const val CHANNEL_GROUP_DATA = "channel_group_data"
-    private val mImportServices = listOf(PocketTubeService, GrayJayService, NewPipeService)
-    private lateinit var mChannelGroups: MutableList<ItemGroup>
-    private var mPersistAction: Job? = null
+    private val importServices = listOf(PocketTubeService, GrayJayService, NewPipeService)
+    private var allChannelGroups: MutableList<ItemGroup> by Delegates.notNull()
+    private var persistAction: Job? = null
 
     /**
      * One write of the groups at a time (see persistDataReal), apart from the lock of the groups
      */
-    private val mWriteLock = Any()
+    private val writeLock = ReentrantLock()
     var cachedChannel: Item? = null
 
     init {
@@ -52,21 +55,21 @@ internal object ChannelGroupServiceImpl :
      * edited on several threads (a video's metadata, the Notifications' sync, the subscribe and bell buttons, an import), and two edits
      * of the list at once could leave a null in it, as one of a group's items did (see ItemGroupImpl.getItems). A copy.
      */
-    @Synchronized
-    override fun getChannelGroups(): List<ItemGroup> = mChannelGroups.filter { it.id != SUBSCRIPTIONS_GROUP_ID && it.id != NOTIFICATIONS_GROUP_ID }
+    @get:Synchronized
+    override val channelGroups: List<ItemGroup> get() = allChannelGroups.filter { it.id != SUBSCRIPTIONS_GROUP_ID && it.id != NOTIFICATIONS_GROUP_ID }
 
     @Synchronized
     override fun addChannelGroup(group: ItemGroup) {
         // Move to the top
-        mChannelGroups.remove(group)
-        mChannelGroups.add(0, group)
+        allChannelGroups.remove(group)
+        allChannelGroups.add(0, group)
         persistData()
     }
 
     @Synchronized
     override fun removeChannelGroup(group: ItemGroup?) {
-        if (mChannelGroups.contains(group)) {
-            mChannelGroups.remove(group)
+        if (allChannelGroups.contains(group)) {
+            allChannelGroups.remove(group)
             persistData()
         }
     }
@@ -78,12 +81,12 @@ internal object ChannelGroupServiceImpl :
         }
 
         // Else by an id the group had before its id came from its title: a reference made before, here or on another device
-        return mChannelGroups.firstOrNull { it.id == channelGroupId } ?: mChannelGroups.firstOrNull { ItemGroupImpl.hasId(it, channelGroupId) }
+        return allChannelGroups.firstOrNull { it.id == channelGroupId } ?: allChannelGroups.firstOrNull { ItemGroupImpl.hasId(it, channelGroupId) }
     }
 
     @Synchronized
     override fun findChannelGroupByTitle(title: String): ItemGroup? {
-        for (group in mChannelGroups) {
+        for (group in allChannelGroups) {
             if (group.title == title) {
                 return group
             }
@@ -100,13 +103,13 @@ internal object ChannelGroupServiceImpl :
     //    addChannelGroup(group)
     // }
 
-    fun getSubscribedChannelGroup(): ItemGroup = findOrInitGroup(SUBSCRIPTIONS_GROUP_ID, SUBSCRIPTIONS_GROUP_NAME)
+    val subscribedChannelGroup: ItemGroup get() = findOrInitGroup(SUBSCRIPTIONS_GROUP_ID, SUBSCRIPTIONS_GROUP_NAME)
 
-    fun getSubscribedChannelIds(): Array<String>? = findChannelIdsForGroup(SUBSCRIPTIONS_GROUP_ID)
+    val subscribedChannelIds: Array<String>? get() = findChannelIdsForGroup(SUBSCRIPTIONS_GROUP_ID)
 
-    fun getNotificationChannelGroup(): ItemGroup = findOrInitGroup(NOTIFICATIONS_GROUP_ID, NOTIFICATIONS_GROUP_NAME)
+    val notificationChannelGroup: ItemGroup get() = findOrInitGroup(NOTIFICATIONS_GROUP_ID, NOTIFICATIONS_GROUP_NAME)
 
-    fun getNotificationChannelIds(): Array<String>? = findChannelIdsForGroup(NOTIFICATIONS_GROUP_ID)
+    val notificationChannelIds: Array<String>? get() = findChannelIdsForGroup(NOTIFICATIONS_GROUP_ID)
 
     override fun findChannelIdsForGroup(channelGroupId: String?): Array<String>? {
         if (channelGroupId == null) {
@@ -125,7 +128,7 @@ internal object ChannelGroupServiceImpl :
     }
 
     @Synchronized
-    override fun isEmpty(): Boolean = mChannelGroups.isEmpty()
+    override fun isEmpty(): Boolean = allChannelGroups.isEmpty()
 
     override fun importGroupsObserve(uri: Uri): Flow<List<ItemGroup>> = Coroutines.fromCallable { importGroupsReal(uri) }
 
@@ -158,17 +161,17 @@ internal object ChannelGroupServiceImpl :
     override fun createChannel(channelId: String, title: String?, iconUrl: String?): Item = ItemImpl(channelId = channelId, title = title, iconUrlValue = iconUrl)
 
     private fun importGroupsReal(uri: Uri): List<ItemGroup>? {
-        val groups = mImportServices.firstNotNullOfOrNull { it.importGroups(uri) } ?: return null
+        val groups = importServices.firstNotNullOfOrNull { it.importGroups(uri) } ?: return null
         return persistGroups(groups)
     }
 
     private fun importGroupsReal(file: File): List<ItemGroup>? {
-        val groups = mImportServices.firstNotNullOfOrNull {
+        val groups = importServices.firstNotNullOfOrNull {
             val result = it.importGroups(file)
             if (it is NewPipeService && result != null) {
                 // NewPipe can export only subscribed channels
                 result.firstOrNull()?.items?.let {
-                    getSubscribedChannelGroup().addAll(it)
+                    subscribedChannelGroup.addAll(it)
                 }
                 emptyList()
             } else {
@@ -184,7 +187,7 @@ internal object ChannelGroupServiceImpl :
 
         groups.forEach {
             // val idx = mChannelGroups?.indexOf(it) ?: -1
-            val contains = mChannelGroups.any { item -> item.title == it.title }
+            val contains = allChannelGroups.any { item -> item.title == it.title }
             if (contains) { // already exists
                 // mChannelGroups?.add(ChannelGroupImpl(title = "${it.title} 2", iconUrl = it.iconUrl, channels = it.channels))
                 return@forEach
@@ -202,7 +205,7 @@ internal object ChannelGroupServiceImpl :
                     it.badge
                 )
             }
-            mChannelGroups.add(group)
+            allChannelGroups.add(group)
             result.add(group)
         }
 
@@ -221,7 +224,7 @@ internal object ChannelGroupServiceImpl :
     }
 
     fun subscribe(subscribe: Boolean, channelId: String, title: String?, iconUrl: String?) {
-        val group: ItemGroup = getSubscribedChannelGroup()
+        val group: ItemGroup = subscribedChannelGroup
 
         if (subscribe) {
             val realCachedChannel = cachedChannel
@@ -256,7 +259,7 @@ internal object ChannelGroupServiceImpl :
         val split = Helpers.splitData(data)
         val (groups, changed) = normalized(Helpers.parseList(split, 0, ItemGroupImpl::fromString))
 
-        mChannelGroups = groups
+        allChannelGroups = groups
 
         if (changed) {
             persistData()
@@ -264,16 +267,16 @@ internal object ChannelGroupServiceImpl :
     }
 
     fun persistData() {
-        Coroutines.disposeActions(mPersistAction)
-        mPersistAction = Coroutines.runAsync(::persistDataReal)
+        Coroutines.disposeActions(persistAction)
+        persistAction = Coroutines.runAsync(::persistDataReal)
     }
 
     // One write at a time, each taking the groups as they are when it starts: the one that runs last writes the newest. The file is
     // written outside the lock of the groups (see getChannelGroups): a lookup on the main thread (Home's rows, the menus) doesn't wait
     // for the disk.
     private fun persistDataReal() {
-        synchronized(mWriteLock) {
-            val data = synchronized(this) { Helpers.mergeData(mChannelGroups) }
+        (writeLock).withLock {
+            val data = (stateLock).withLock { Helpers.mergeData(allChannelGroups) }
             MediaServicePrefs.setProfileData(CHANNEL_GROUP_DATA, data)
         }
     }

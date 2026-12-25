@@ -21,21 +21,21 @@ class SponsorBlockDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
     }
 
     @Test
     fun eachAccountHasItsOwnSettings() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
 
         prefs.onAccountChanged(TestAccounts.FIRST)
         data.setAction(SponsorSegment.CATEGORY_SPONSOR, SponsorBlockData.ACTION_SHOW_DIALOG)
@@ -59,22 +59,22 @@ class SponsorBlockDataTest {
 
     @Test
     fun actionsSurviveRestart() {
-        getData().setAction(SponsorSegment.CATEGORY_INTRO, SponsorBlockData.ACTION_DO_NOTHING)
+        dataProp.setAction(SponsorSegment.CATEGORY_INTRO, SponsorBlockData.ACTION_DO_NOTHING)
 
         // Reads the saved values again: what the next start does
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
 
-        assertEquals(SponsorBlockData.ACTION_DO_NOTHING, getData().getAction(SponsorSegment.CATEGORY_INTRO))
+        assertEquals(SponsorBlockData.ACTION_DO_NOTHING, dataProp.getAction(SponsorSegment.CATEGORY_INTRO))
     }
 
     companion object {
         private fun clearSaved() {
-            TestAccounts.clearSaved(getPrefs(), SponsorBlockData.SPONSOR_BLOCK_DATA)
-            getData().onProfileChanged()
+            TestAccounts.clearSaved(prefsValue, SponsorBlockData.SPONSOR_BLOCK_DATA)
+            dataProp.onProfileChanged()
         }
 
-        private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        private fun getData(): SponsorBlockData = SponsorBlockDataEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val dataProp: SponsorBlockData get() = SponsorBlockDataEntryPoint.from(RuntimeEnvironment.getApplication())
     }
 }

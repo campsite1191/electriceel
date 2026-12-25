@@ -29,18 +29,18 @@ class ChannelUploadsMenuPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val itemManager: MediaItemService,
     private val dialogPresenter: AppDialogPresenter,
-    private val serviceManager: MediaServiceManager,
+    override val serviceManager: MediaServiceManager,
     private val collaboratorsPresenter: CollaboratorsPresenter
 ) : BaseMenuPresenter(context) {
     private var unsubscribeAction: Job? = null
     private var video: Video? = null
     private var callback: VideoMenuCallback? = null
 
-    override fun getVideo(): Video? = video
+    override val videoProp: Video? get() = video
 
-    override fun getDialogPresenter(): AppDialogPresenter = dialogPresenter
+    override val dialogPresenterValue: AppDialogPresenter get() = dialogPresenter
 
-    override fun getCallback(): VideoMenuCallback? = callback
+    override val callbackValue: VideoMenuCallback? get() = callback
 
     fun showMenu(video: Video?, callback: VideoMenuCallback?) {
         this.callback = callback
@@ -146,12 +146,12 @@ class ChannelUploadsMenuPresenter @Inject constructor(
             return
         }
 
-        for (provider in ContextMenuManager(requireContext()).getProviders()) {
+        for (provider in ContextMenuManager(requireContext()).providersValue) {
             if (provider is ChannelGroupMenuProvider &&
-                MainUIDataEntryPoint.from(context).isMenuItemEnabled(getMenu(), provider.id)
+                MainUIDataEntryPoint.from(context).isMenuItemEnabled(menuValue, provider.id)
             ) {
                 dialogPresenter.appendSingleButton(
-                    UiOptionItem.from(requireContext().getString(provider.getTitleResId())) {
+                    UiOptionItem.from(requireContext().getString(provider.titleResId)) {
                         provider.showGroupDialogForChannelsCard(video)
                     }
                 )

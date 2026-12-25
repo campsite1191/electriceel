@@ -24,8 +24,8 @@ internal class SabrCdnSelector(initialUrl: String?) {
         }
     }
 
-    @Synchronized
-    fun getCurrentUrl(): String? = if (candidateUrls.isEmpty()) null else candidateUrls[selectedIndex]
+    @get:Synchronized
+    val currentUrl: String? get() = if (candidateUrls.isEmpty()) null else candidateUrls[selectedIndex]
 
     /**
      * Advances after a failure on the current network. If another track already

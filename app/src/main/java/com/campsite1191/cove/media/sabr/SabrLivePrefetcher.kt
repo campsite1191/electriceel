@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.sabr
 
+import kotlin.concurrent.thread
 import android.net.Uri
 import android.os.SystemClock
 import androidx.annotation.VisibleForTesting
@@ -101,7 +102,7 @@ internal class SabrLivePrefetcher(
 
         val fetch = Fetch(sequenceNumber)
         fetches[sequenceNumber] = fetch
-        sExecutor.execute {
+        prefetchExecutor.execute {
             fetch.load(dataSource, dataSpec, maxBytes) {
                 pausedUntilMs = SystemClock.elapsedRealtime() + BURST_PAUSE_MS
             }
@@ -242,7 +243,7 @@ internal class SabrLivePrefetcher(
 
         override fun getUri(): Uri? = upstream.getUri()
 
-        override fun getResponseHeaders(): Map<String, List<String>> = upstream.getResponseHeaders()
+        override fun getResponseHeaders(): Map<String, List<String>> = upstream.responseHeaders
 
         @Throws(IOException::class)
         override fun close() {
@@ -280,8 +281,8 @@ internal class SabrLivePrefetcher(
             }
 
             // A load retried after an error resumes where it stopped (see ContainerMediaChunk#load)
-            position = Math.min(Math.max(dataSpec.position, 0), data!!.size.toLong()).toInt()
-            return (data!!.size - position).toLong()
+            position = Math.min(Math.max(dataSpec.position, 0), requireNotNull(data).size.toLong()).toInt()
+            return (requireNotNull(data).size - position).toLong()
         }
 
         @Throws(IOException::class)
@@ -290,19 +291,19 @@ internal class SabrLivePrefetcher(
                 return upstream.read(buffer, offset, readLength)
             }
 
-            if (data == null || position >= data!!.size) {
+            if (data == null || position >= requireNotNull(data).size) {
                 return C.RESULT_END_OF_INPUT
             }
 
-            val length = Math.min(readLength, data!!.size - position)
-            System.arraycopy(data!!, position, buffer, offset, length)
+            val length = Math.min(readLength, requireNotNull(data).size - position)
+            System.arraycopy(requireNotNull(data), position, buffer, offset, length)
             position += length
             return length
         }
 
         override fun getUri(): Uri? = if (isUpstream) upstream.getUri() else uri
 
-        override fun getResponseHeaders(): Map<String, List<String>> = if (isUpstream) upstream.getResponseHeaders() else emptyMap()
+        override fun getResponseHeaders(): Map<String, List<String>> = if (isUpstream) upstream.responseHeaders else emptyMap()
 
         @Throws(IOException::class)
         override fun close() {
@@ -355,7 +356,7 @@ internal class SabrLivePrefetcher(
          */
         private const val WAIT_MS = 10_000L
         private const val READ_BUFFER_BYTES = 32 * 1024
-        private val sExecutor: Executor = createExecutor()
+        private val prefetchExecutor: Executor = createExecutor()
 
         /**
          * Of a response asked for ahead: about its segments of the format, a few more at most (see MAX_RESPONSE_SEGMENTS)
@@ -379,9 +380,7 @@ internal class SabrLivePrefetcher(
                 TimeUnit.SECONDS,
                 LinkedBlockingQueue(),
                 { runnable ->
-                    val thread = Thread(runnable, "SabrLivePrefetcher-" + count.incrementAndGet())
-                    thread.isDaemon = true
-                    thread
+                    thread(start = false, isDaemon = true, name = "SabrLivePrefetcher-" + count.incrementAndGet()) { runnable.run() }
                 }
             )
             executor.allowCoreThreadTimeOut(true)

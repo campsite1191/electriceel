@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.innertube.utils
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.TextItem
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getText
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.textValue
 import com.campsite1191.cove.media.youtubeapi.innertube.models.CaptionTrack
 import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult
 import com.campsite1191.cove.media.youtubeapi.innertube.models.StreamingFormat
@@ -11,26 +11,26 @@ import com.campsite1191.cove.util.helpers.Helpers
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-internal fun PlayerResult.getVideoPlaybackUstreamerConfig() = playerConfig?.mediaCommonConfig?.mediaUstreamerRequestConfig?.videoPlaybackUstreamerConfig
-internal fun PlayerResult.getServerAbrStreamingUrl() = streamingData?.serverAbrStreamingUrl
-internal fun PlayerResult.getAdaptiveFormats() = streamingData?.adaptiveFormats
-internal fun PlayerResult.getLegacyFormats() = streamingData?.formats
-internal fun PlayerResult.getLoudnessDb() = playerConfig?.audioConfig?.loudnessDb ?: 0f
-internal fun PlayerResult.getStoryboardSpec() = storyboards?.let { it.playerStoryboardSpecRenderer ?: it.playerLiveStoryboardSpecRenderer }?.spec
-internal fun PlayerResult.getTrailerVideoId() = playabilityStatus?.errorScreen?.playerLegacyDesktopYpcTrailerRenderer?.trailerVideoId
-internal fun PlayerResult.getPlayabilityStatus() = playabilityStatus?.status
-internal fun PlayerResult.getPlayabilityReason() = playabilityStatus?.reason
-internal fun PlayerResult.getPlayabilityDescription() = playabilityStatus?.errorScreen?.playerErrorMessageRenderer?.subreason?.getText()
+internal val PlayerResult.videoPlaybackUstreamerConfigProp get() = playerConfig?.mediaCommonConfig?.mediaUstreamerRequestConfig?.videoPlaybackUstreamerConfig
+internal val PlayerResult.serverAbrStreamingUrlProp get() = streamingData?.serverAbrStreamingUrl
+internal val PlayerResult.adaptiveFormatsProp get() = streamingData?.adaptiveFormats
+internal val PlayerResult.legacyFormats get() = streamingData?.formats
+internal val PlayerResult.loudnessDbProp get() = playerConfig?.audioConfig?.loudnessDb ?: 0f
+internal val PlayerResult.storyboardSpec get() = storyboards?.let { it.playerStoryboardSpecRenderer ?: it.playerLiveStoryboardSpecRenderer }?.spec
+internal val PlayerResult.trailerVideoIdProp get() = playabilityStatus?.errorScreen?.playerLegacyDesktopYpcTrailerRenderer?.trailerVideoId
+internal val PlayerResult.playabilityStatusProp get() = playabilityStatus?.status
+internal val PlayerResult.playabilityReason get() = playabilityStatus?.reason
+internal val PlayerResult.playabilityDescription get() = playabilityStatus?.errorScreen?.playerErrorMessageRenderer?.subreason?.textValue
 internal fun PlayerResult.isPlayableInEmbed() = playabilityStatus?.playableInEmbed ?: false
-internal fun PlayerResult.getStartTimestamp() = microformat?.playerMicroformatRenderer?.liveBroadcastDetails?.startTimestamp
-internal fun PlayerResult.getUploadDate() = microformat?.playerMicroformatRenderer?.uploadDate
-internal fun PlayerResult.getPaidContentText() = paidContentOverlay?.paidContentOverlayRenderer?.text?.getText()
-internal fun PlayerResult.getWatchTimeUrl() = playbackTracking?.videostatsWatchtimeUrl?.baseUrl
-private fun PlayerResult.getCaptionTracks() = captions?.playerCaptionsTracklistRenderer?.captionTracks
-private fun PlayerResult.getTranslationLanguages() = captions?.playerCaptionsTracklistRenderer?.translationLanguages
-internal fun PlayerResult.getMergeCaptionTracks(): List<CaptionTrack>? {
-    val translationLanguages = getTranslationLanguages()
-    val captionTracks = getCaptionTracks()
+internal val PlayerResult.startTimestampProp get() = microformat?.playerMicroformatRenderer?.liveBroadcastDetails?.startTimestamp
+internal val PlayerResult.uploadDateProp get() = microformat?.playerMicroformatRenderer?.uploadDate
+internal val PlayerResult.paidContentText get() = paidContentOverlay?.paidContentOverlayRenderer?.text?.textValue
+internal val PlayerResult.watchTimeUrl get() = playbackTracking?.videostatsWatchtimeUrl?.baseUrl
+private val PlayerResult.captionTracksProp get() = captions?.playerCaptionsTracklistRenderer?.captionTracks
+private val PlayerResult.translationLanguagesProp get() = captions?.playerCaptionsTracklistRenderer?.translationLanguages
+internal val PlayerResult.mergeCaptionTracks: List<CaptionTrack>? get() {
+    val translationLanguages = translationLanguagesProp
+    val captionTracks = captionTracksProp
 
     if (translationLanguages.isNullOrEmpty() || captionTracks.isNullOrEmpty()) {
         return captionTracks
@@ -61,7 +61,7 @@ internal fun PlayerResult.getMergeCaptionTracks(): List<CaptionTrack>? {
                 originTrack.isTranslatable,
                 language.languageCode,
                 originTrack.vssId,
-                TextItem(null, YouTubeHelper.exoNameFix(language.languageName?.getText()), null, null),
+                TextItem(null, YouTubeHelper.exoNameFix(language.languageName?.textValue), null, null),
                 TYPE_ASR // add autogenerated marker
             )
         )
@@ -87,7 +87,7 @@ private fun PlayerResult.findOriginTrack(captionTracks: List<CaptionTrack>): Cap
  * for none.
  */
 private fun PlayerResult.findOwnAutoTrack(captionTracks: List<CaptionTrack>): CaptionTrack? {
-    val dubbedLanguages = getAutoDubbedLanguages()
+    val dubbedLanguages = autoDubbedLanguages
 
     return captionTracks.firstOrNull {
         it.isAutogenerated() && !it.isDubTranscript() && !Helpers.containsIgnoreCase(dubbedLanguages, it.languageCode)
@@ -100,15 +100,15 @@ private fun PlayerResult.findOwnAutoTrack(captionTracks: List<CaptionTrack>): Ca
  * else the uploaded ones (MediaSubtitle.isOriginalAuto). With no auto-generated ones, the uploaded ones in the language of its original
  * audio track (see YouTubeHelper.getOriginalAudioLang). Nulls when the language isn't known.
  */
-internal fun PlayerResult.getOriginalCaptionTracks(): Pair<CaptionTrack?, CaptionTrack?> {
-    val captionTracks = getCaptionTracks()
+internal val PlayerResult.originalCaptionTracks: Pair<CaptionTrack?, CaptionTrack?> get() {
+    val captionTracks = captionTracksProp
 
     if (captionTracks.isNullOrEmpty()) {
         return Pair(null, null)
     }
 
     val autoTrack = findOwnAutoTrack(captionTracks)
-    val language = autoTrack?.languageCode ?: getOriginalAudioLanguage() ?: return Pair(autoTrack, autoTrack)
+    val language = autoTrack?.languageCode ?: originalAudioLanguage ?: return Pair(autoTrack, autoTrack)
     val uploadedTracks = captionTracks.filter { !it.isAutogenerated() }
 
     // Of the same code first (e.g. "en-GB" over "en" for "en-GB"), else the first of the language
@@ -122,9 +122,9 @@ internal fun PlayerResult.getOriginalCaptionTracks(): Pair<CaptionTrack?, Captio
  * Of the audio track the video was made with, when it has more than one (e.g. "ru" of "ru.4"): null when it has one, or none is told
  * original
  */
-private fun PlayerResult.getOriginalAudioLanguage(): String? = streamingData?.adaptiveFormats?.firstNotNullOfOrNull { YouTubeHelper.getOriginalAudioLang(it.audioTrack?.id) }
+private val PlayerResult.originalAudioLanguage: String? get() = streamingData?.adaptiveFormats?.firstNotNullOfOrNull { YouTubeHelper.getOriginalAudioLang(it.audioTrack?.id) }
 
-private fun PlayerResult.getAutoDubbedLanguages(): List<String> {
+private val PlayerResult.autoDubbedLanguages: List<String> get() {
     val result = mutableListOf<String>()
 
     streamingData?.adaptiveFormats?.forEach {
@@ -147,14 +147,14 @@ private fun CaptionTrack.isDubTranscript() = baseUrl?.contains(PARAM_VARIANT_DUB
  * The auto-generated subtitles of the auto-dubbed audio tracks (MediaSubtitle.isAutoDub): of the video's own tracks, not the
  * translations of [getMergeCaptionTracks] (made from one, with its URL, when the video's own audio has none)
  */
-internal fun PlayerResult.getDubTranscripts(): List<CaptionTrack> = getCaptionTracks()?.filter { it.isDubTranscript() } ?: emptyList()
+internal val PlayerResult.dubTranscripts: List<CaptionTrack> get() = captionTracksProp?.filter { it.isDubTranscript() } ?: emptyList()
 
 private const val FORMAT_STREAM_TYPE_OTF = "FORMAT_STREAM_TYPE_OTF"
 
 internal fun StreamingFormat.isBroken() = listOf(url, cipher, signatureCipher).all { it == null }
 internal fun StreamingFormat.hasRange() = indexRange != null || initRange != null
-internal fun StreamingFormat.getIndexRange() = indexRange?.toRangeString()
-internal fun StreamingFormat.getInitRange() = initRange?.toRangeString()
+internal val StreamingFormat.indexRangeProp get() = indexRange?.toRangeString()
+internal val StreamingFormat.initRangeProp get() = initRange?.toRangeString()
 internal fun StreamingFormat.isOtf() = type == FORMAT_STREAM_TYPE_OTF
 
 internal fun StreamingFormat.Range.toRangeString() = if (start == null || end == null) "" else "$start-$end"
@@ -163,20 +163,20 @@ const val TRANSLATE_MARKER = "*"
 private const val TYPE_ASR = "asr"
 var selectedCaptionFormat = CaptionFormat.TTML
 
-internal fun CaptionTrack.getName(): String? {
-    val name = name?.getText()
+internal val CaptionTrack.nameProp: String? get() {
+    val name = name?.textValue
     return if (isAutogenerated() && name != null) name + TRANSLATE_MARKER else name
 }
 internal fun CaptionTrack.isAutogenerated(): Boolean = TYPE_ASR == kind
-internal fun CaptionTrack.getMimeType() = selectedCaptionFormat.mimeType
-internal fun CaptionTrack.getCodecs() = selectedCaptionFormat.codecs
-internal fun CaptionTrack.getBaseUrl(): String? {
-    val baseUrlQuery = getBaseUrlQuery() ?: return null
+internal val CaptionTrack.mimeTypeValue get() = selectedCaptionFormat.mimeType
+internal val CaptionTrack.codecsValue get() = selectedCaptionFormat.codecs
+internal val CaptionTrack.baseUrlProp: String? get() {
+    val baseUrlQuery = baseUrlQueryProp ?: return null
 
     return baseUrlQuery.newBuilder().setQueryParameter("fmt", selectedCaptionFormat.formatName).build().toString()
 }
 
-private fun CaptionTrack.getBaseUrlQuery(): HttpUrl? {
+private val CaptionTrack.baseUrlQueryProp: HttpUrl? get() {
     if (baseUrl == null) {
         return null
     }

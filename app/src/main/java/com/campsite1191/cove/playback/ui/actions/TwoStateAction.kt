@@ -54,29 +54,29 @@ open class TwoStateAction : PlaybackAction {
         drawables[INDEX_ON] = offDrawable?.let {
             ActionHelpers.createBitmap(it.bitmap, highlightColor).toDrawable(context.resources)
         }
-        setDrawables(drawables)
+        updateDrawables(drawables)
 
         val labels = arrayOfNulls<String>(drawables.size)
         // Note, labels denote the action taken when clicked
         val simpleName = Helpers.getSimpleClassName(javaClass.simpleName)
         labels[INDEX_OFF] = "$simpleName Off"
         labels[INDEX_ON] = "$simpleName On"
-        setLabels(labels)
+        updateLabels(labels)
 
-        setIndex(INDEX_OFF) // default state
+        updateIndex(INDEX_OFF) // default state
     }
 
-    override fun setIndex(index: Int) {
-        super.setIndex(index)
+    override fun updateIndex(index: Int) {
+        super.updateIndex(index)
 
         if (index == INDEX_ON && boundAction != null) {
-            boundAction!!.setIndex(INDEX_OFF)
+            requireNotNull(boundAction).updateIndex(INDEX_OFF)
         }
     }
 
-    fun getBoundAction(): TwoStateAction? = boundAction
+    val boundActionValue: TwoStateAction? get() = boundAction
 
-    fun setBoundAction(boundAction: TwoStateAction?) {
+    fun updateBoundAction(boundAction: TwoStateAction?) {
         this.boundAction = boundAction
     }
 }

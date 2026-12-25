@@ -32,7 +32,7 @@ class SabrExtractorInputLiveInitTest {
     @Test
     fun aLiveInitResponseEndsAtItsFirstSample() {
         val sabrStream = newStream(true)
-        sabrStream.setInitRequest(true)
+        sabrStream.updateInitRequest(true)
         val response = FakeExtractorInput.Builder().setData(liveResponse(true)).build()
         val input = SabrExtractorInput(sabrStream)
         input.init(response)
@@ -53,7 +53,7 @@ class SabrExtractorInputLiveInitTest {
     @Test
     fun aLiveInitResponseBeforeItsPolicyIsReadOn() {
         val sabrStream = newStream(true)
-        sabrStream.setInitRequest(true)
+        sabrStream.updateInitRequest(true)
         val input = SabrExtractorInput(sabrStream)
         input.init(FakeExtractorInput.Builder().setData(liveResponse(false)).build())
 
@@ -68,7 +68,7 @@ class SabrExtractorInputLiveInitTest {
     @Test
     fun aLiveMediaResponseIsReadOn() {
         val sabrStream = newStream(true)
-        sabrStream.setInitRequest(false)
+        sabrStream.updateInitRequest(false)
         val input = SabrExtractorInput(sabrStream)
         input.init(FakeExtractorInput.Builder().setData(liveResponse(true)).build())
 
@@ -83,7 +83,7 @@ class SabrExtractorInputLiveInitTest {
     @Test
     fun aVideosInitResponseIsReadOn() {
         val sabrStream = newStream(false)
-        sabrStream.setInitRequest(true)
+        sabrStream.updateInitRequest(true)
         val input = SabrExtractorInput(sabrStream)
         input.init(FakeExtractorInput.Builder().setData(videoResponse()).build())
 
@@ -100,8 +100,8 @@ class SabrExtractorInputLiveInitTest {
             "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
             if (isLive) 2 else -1, -1, -1, null, false, "test", if (isLive) C.TIME_UNSET else 60_000
         )
-        sabrStream.setFormatSelector(AudioSelector("audio", false, FormatId(itag = ITAG)))
-        sabrStream.setLive(isLive)
+        sabrStream.updateFormatSelector(AudioSelector("audio", false, FormatId(itag = ITAG)))
+        sabrStream.updateLive(isLive)
         return sabrStream
     }
 

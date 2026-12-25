@@ -22,20 +22,20 @@ class KeywordFilterDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
     }
 
     @Test
     fun emptyByDefault() {
-        val data = getData()
+        val data = dataProp
 
         assertTrue(data.isEmpty)
         assertFalse(data.isHidden("Anything at all"))
@@ -43,7 +43,7 @@ class KeywordFilterDataTest {
 
     @Test
     fun keywordsAreSorted() {
-        val data = getData()
+        val data = dataProp
 
         data.addKeyword("unboxing")
         data.addKeyword("Asmr")
@@ -54,14 +54,14 @@ class KeywordFilterDataTest {
 
     @Test
     fun keywordsSurviveRestart() {
-        val data = getData()
+        val data = dataProp
 
         data.addKeyword("reaction")
         data.addKeyword("Tier List")
         data.addKeyword("null") // a word, not a missing value
-        getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
+        prefsValue.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertEquals(listOf("null", "reaction", "tier list"), restored.keywords)
         assertTrue(restored.isHidden("My tier list"))
@@ -70,13 +70,13 @@ class KeywordFilterDataTest {
 
     @Test
     fun aListOfKeywordsIsAddedAndSaved() {
-        val data = getData()
+        val data = dataProp
 
         data.addKeyword("asmr")
         data.addKeywords(listOf("Prank", "asmr", "!!!", "tier list"))
-        getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
+        prefsValue.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertEquals(listOf("asmr", "prank", "tier list"), restored.keywords)
         assertTrue(restored.isHidden("Best PRANK ever"))
@@ -85,7 +85,7 @@ class KeywordFilterDataTest {
 
     @Test
     fun anEmptyListChangesNothing() {
-        val data = getData()
+        val data = dataProp
 
         data.addKeywords(listOf("!!!", ""))
         data.addKeywords(emptyList<String>())
@@ -95,19 +95,19 @@ class KeywordFilterDataTest {
 
     @Test
     fun removingTheLastKeywordIsSaved() {
-        val data = getData()
+        val data = dataProp
 
         data.addKeyword("reaction")
         data.removeKeyword("reaction")
-        getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
+        prefsValue.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        assertTrue(getData().isEmpty)
+        assertTrue(dataProp.isEmpty)
     }
 
     @Test
     fun eachAccountHasItsOwnKeywords() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
 
         prefs.onAccountChanged(TestAccounts.FIRST)
         data.addKeyword("reaction")
@@ -134,12 +134,12 @@ class KeywordFilterDataTest {
         private const val DATA_KEY = "keyword_filter_data"
 
         private fun clearSaved() {
-            TestAccounts.clearSaved(getPrefs(), DATA_KEY)
-            getPrefs().onAccountChanged(null) // reads the cleared values again
+            TestAccounts.clearSaved(prefsValue, DATA_KEY)
+            prefsValue.onAccountChanged(null) // reads the cleared values again
         }
 
-        private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        private fun getData(): KeywordFilterData = KeywordFilterDataEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val dataProp: KeywordFilterData get() = KeywordFilterDataEntryPoint.from(RuntimeEnvironment.getApplication())
     }
 }

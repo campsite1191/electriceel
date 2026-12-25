@@ -4,65 +4,65 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 
 class YouTubeMediaGroup(type: Int) : MediaGroup {
-    private val mType: Int = type
-    private var mTitle: String? = null
-    private var mMediaItems: List<MediaItem?>? = null
+    private val groupType: Int = type
+    private var titleValue: String? = null
+    private var mediaItemsValue: List<MediaItem?>? = null
 
     // Every item, also the ones the Hide content filters left out, while some are (see getAllMediaItems)
-    private var mAllMediaItems: List<MediaItem?>? = null
+    private var allMediaItemsValue: List<MediaItem?>? = null
 
-    var mNextPageKey: String? = null
+    var nextPageKeyValue: String? = null
 
-    private var mChannelUrl: String? = null
-    private var mChannelId: String? = null
-    private var mParams: String? = null
-    private var mReloadPageKey: String? = null
+    private var channelUrlValue: String? = null
+    private var channelIdValue: String? = null
+    private var paramsValue: String? = null
+    private var reloadPageKeyValue: String? = null
 
-    override val mediaItems: List<MediaItem?>? get() = mMediaItems
+    override val mediaItems: List<MediaItem?>? get() = mediaItemsValue
 
-    fun setMediaItems(items: List<MediaItem?>?) {
-        mMediaItems = items
-        mAllMediaItems = null // not the ones of the items given
+    fun updateMediaItems(items: List<MediaItem?>?) {
+        mediaItemsValue = items
+        allMediaItemsValue = null // not the ones of the items given
     }
 
-    override val allMediaItems: List<MediaItem?>? get() = mAllMediaItems
+    override val allMediaItems: List<MediaItem?>? get() = allMediaItemsValue
 
     /**
      * Every item of the row, also the ones the Hide content filters left out of the items (see YouTubeHelper.filterIfNeeded).
      * After setMediaItems.
      */
-    fun setAllMediaItems(items: List<MediaItem?>?) {
-        mAllMediaItems = items
+    fun updateAllMediaItems(items: List<MediaItem?>?) {
+        allMediaItemsValue = items
     }
 
-    override val title: String? get() = mTitle
+    override val title: String? get() = titleValue
 
-    fun setTitle(title: String?) {
-        mTitle = title
+    fun updateTitle(title: String?) {
+        titleValue = title
     }
 
-    override val type: Int get() = mType
+    override val type: Int get() = groupType
 
-    override val channelId: String? get() = mChannelId
+    override val channelId: String? get() = channelIdValue
 
-    override val channelUrl: String? get() = mChannelUrl
+    override val channelUrl: String? get() = channelUrlValue
 
-    override val params: String? get() = mParams
+    override val params: String? get() = paramsValue
 
-    override val reloadPageKey: String? get() = mReloadPageKey
+    override val reloadPageKey: String? get() = reloadPageKeyValue
 
     /**
      * The videos of a playlist kept on this device, read from here (see BrowseServiceWrapper)
      */
     var isKeptOnDevice: Boolean = false
 
-    override val nextPageKey: String? get() = mNextPageKey
+    override val nextPageKey: String? get() = nextPageKeyValue
 
-    fun setNextPageKey(nextPageKey: String?) {
-        mNextPageKey = nextPageKey
+    fun updateNextPageKey(nextPageKey: String?) {
+        nextPageKeyValue = nextPageKey
     }
 
-    override fun isEmpty(): Boolean = mMediaItems == null || mMediaItems!!.isEmpty()
+    override fun isEmpty(): Boolean = mediaItemsValue == null || requireNotNull(mediaItemsValue).isEmpty()
 
     override val topic: Int get() = MediaGroup.TOPIC_NONE
 

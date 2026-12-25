@@ -3,7 +3,6 @@ package com.campsite1191.cove.playback.models.controllers
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
@@ -20,77 +19,77 @@ import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.Helpers
 
 open class VideoStateController : BasePlayerController() {
-    private var mIsPlayEnabled = false
+    private var isPlayEnabledValue = false
 
     /**
      * What blocks the play state restored at a load (see blockPlay), e.g. the AFR's hold for a mode switch
      */
-    private val mPlayBlocks = HashSet<String>()
+    private val playBlocks = HashSet<String>()
 
     /**
      * A load's play state, and the controls with it, wait for the blocks to let go (see restorePlayState)
      */
-    private var mIsPlayStatePending = false
-    private var mTickleCount = 0
-    private var mIncognito = false
+    private var isPlayStatePending = false
+    private var tickleCount = 0
+    private var incognitoValue = false
 
     /**
      * The video the temp (dialog-picked) video format was restored for: a pick is for that video only
      */
-    private var mTempVideoFormatVideoId: String? = null
-    private val mUpdateHistory = Runnable { saveState() }
-    private var mNewVideoTimeMs = 0L
+    private var tempVideoFormatVideoId: String? = null
+    private val updateHistoryValue: Runnable = { saveState() }
+    private var newVideoTimeMs = 0L
 
-    private var mIsRestoreActualLive: Boolean? = null
+    private var isRestoreActualLiveValue: Boolean? = null
 
     /**
      * The live position is being restored (see restoreActualLivePosition): the play after that seek's buffering isn't a new one
      */
-    private var mIsRestoringActualLive = false
+    private var isRestoringActualLive = false
 
     /**
      * The start has played (onPlay since onSourceChanged): before, the position is the one restorePosition placed
      */
-    private var mIsStartPlayed = false
+    private var isStartPlayed = false
 
     /**
      * Of the live stream in mLiveSegmentsVideoId: how long its segments are on its timeline (see setLiveSegmentDurationUs), -1 when not
      * known
      */
-    private var mLiveSegmentsVideoId: String? = null
-    private var mLiveSegmentDurationUs = -1L
+    private var liveSegmentsVideoId: String? = null
+    private var liveSegmentDurationUs = -1L
 
     /**
      * Fired after user clicked on video in browse activity<br/>
      * or video is opened from the intent
      */
     override fun onNewVideo(item: Video?) {
-        val player = getPlayer()
+        val player = playerProp
         // Ensure that we aren't running on presenter init stage
         if (player != null && player.containsMedia()) {
             // if (!item.equals(getVideo())) { // a video might be opened twice (when remote connection enabled). Fix for that.
 
             // NOTE: even for the same videos it's good to save state (switch from embed, video reload etc)
             // Reset auto-save history timer
-            mTickleCount = 0
+            tickleCount = 0
             // Save state of the previous video.
             // In case video opened from phone and other stuff.
             saveState()
         }
 
-        if (item != null && item != getVideo()) {
-            mNewVideoTimeMs = System.currentTimeMillis()
+        if (item != null && item != videoProp) {
+            newVideoTimeMs = System.currentTimeMillis()
         }
 
-        mIsPlayStatePending = false
-        setPlayEnabled(true) // video just added
+        isPlayStatePending = false
+        updatePlayEnabled(true) // video just added
 
-        getPlayerData().tempVideoFormat = null
+        playerData.tempVideoFormat = null
 
         // The audio format picked in the player is for that video only. Kept when it's reloaded.
-        val video = getVideo()
+        val video = videoProp
         if (item == null || video == null || !Helpers.equals(item.videoId, video.videoId)) {
-            getPlayerData().tempAudioFormat = null
+            playerData.tempAudioFormat = null
         }
 
         enableIncognitoIfNeeded(item)
@@ -102,15 +101,15 @@ open class VideoStateController : BasePlayerController() {
 
     override fun onPreviousClicked(): Boolean {
         // Seek to the start on prev
-        val player = getPlayer()
-        if (player != null && player.getPositionMs() > BEGIN_THRESHOLD_MS) {
+        val player = playerProp
+        if (player != null && player.positionMsValue > BEGIN_THRESHOLD_MS) {
             if (refuseRewind(START_POSITION_MS)) {
                 return true // said: not the previous video instead
             }
 
             saveState() // in case the user wants to go to previous video
-            player.setPositionMs(START_POSITION_MS)
-            mIsRestoreActualLive = false
+            player.updatePositionMs(START_POSITION_MS)
+            isRestoreActualLiveValue = false
             return true
         }
 
@@ -124,7 +123,7 @@ open class VideoStateController : BasePlayerController() {
             return true
         }
 
-        setPlayEnabled(true)
+        updatePlayEnabled(true)
 
         saveState()
 
@@ -138,14 +137,14 @@ open class VideoStateController : BasePlayerController() {
     }
 
     override fun onSuggestionItemClicked(item: Video?) {
-        setPlayEnabled(true) // autoplay video from suggestions
+        updatePlayEnabled(true) // autoplay video from suggestions
 
         saveState()
     }
 
     override fun onEngineInitialized() {
         // Reset auto-save history timer
-        mTickleCount = 0
+        tickleCount = 0
 
         // Show user info instead of black screen.
         // if (getPlayer() != null && !getPlayEnabled()) {
@@ -154,13 +153,13 @@ open class VideoStateController : BasePlayerController() {
     }
 
     override fun onEngineReleased() {
-        mIsPlayStatePending = false
+        isPlayStatePending = false
 
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         // Save previous state
         if (player.containsMedia()) {
-            setPlayEnabled(player.getPlayWhenReady())
+            updatePlayEnabled(player.playWhenReady)
             saveState()
         }
     }
@@ -168,20 +167,20 @@ open class VideoStateController : BasePlayerController() {
     override fun onKeyDown(keyCode: Int): Boolean = false
 
     override fun onTickle() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
         if (!player.isEngineInitialized()) {
             return
         }
 
-        if (++mTickleCount > HISTORY_UPDATE_INTERVAL_MINUTES && player.isPlaying()) {
-            mTickleCount = 0
+        if (++tickleCount > HISTORY_UPDATE_INTERVAL_MINUTES && player.isPlaying()) {
+            tickleCount = 0
             saveState()
         }
     }
 
     override fun onMetadata(metadata: MediaItemMetadata?) {
         // Channel info should be loaded at this point
-        val video = getVideo()
+        val video = videoProp
         if (video != null && !video.isRemote) {
             restoreSubtitleFormat()
         }
@@ -195,17 +194,17 @@ open class VideoStateController : BasePlayerController() {
 
     override fun onSeekPositionChanged(positionMs: Long) {
         // Need a delay while player internal state changed
-        Utils.post(mUpdateHistory)
-        mIsRestoreActualLive = false
+        Utils.post(updateHistoryValue)
+        isRestoreActualLiveValue = false
     }
 
     override fun onEngineError(type: Int, rendererIndex: Int, error: Throwable?) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         // Oops. Error happens while playing (network lost etc). At the start, before it played, a position of 0 isn't saved over the
         // resume point; once it played, where it is now is (the user's seek to 0:00 too). EMSTDCVP #1: played 3 min, sent back to 0:00
         // by the user and paused there, and the network reload restored 2:54.4, the place saved before the seek.
-        if (player.getPositionMs() > 1_000 || mIsStartPlayed) {
+        if (player.positionMsValue > 1_000 || isStartPlayed) {
             saveState()
         }
     }
@@ -225,14 +224,14 @@ open class VideoStateController : BasePlayerController() {
     }
 
     override fun onPlay() {
-        mIsStartPlayed = true
-        setPlayEnabled(true)
+        isStartPlayed = true
+        updatePlayEnabled(true)
 
         // throttle seeking calls
-        Utils.removeCallbacks(mUpdateHistory)
+        Utils.removeCallbacks(updateHistoryValue)
 
-        if (mIsRestoringActualLive) {
-            mIsRestoringActualLive = false
+        if (isRestoringActualLive) {
+            isRestoringActualLive = false
         } else if (isRestoreActualLive()) {
             restoreActualLivePosition()
         }
@@ -245,12 +244,12 @@ open class VideoStateController : BasePlayerController() {
     override fun onPause() {
         // FIX: not the AFR's own pause, for its hold or pause (see blockPlay): taken as the user's, the play state it restores once let go
         // paused the video and showed the controls, and the AFR played it on under them
-        if (mPlayBlocks.isEmpty()) {
-            setPlayEnabled(false)
+        if (playBlocks.isEmpty()) {
+            updatePlayEnabled(false)
         }
 
         // throttle seeking calls
-        Utils.postDelayed(mUpdateHistory, 10_000)
+        Utils.postDelayed(updateHistoryValue, 10_000)
     }
 
     override fun onTrackSelected(track: FormatItem?) {
@@ -288,15 +287,15 @@ open class VideoStateController : BasePlayerController() {
         restoreFormats()
 
         // A new start (see setRestoreActualLive), not the previous video's
-        mIsRestoreActualLive = null
-        mIsRestoringActualLive = false
-        mIsStartPlayed = false
+        isRestoreActualLiveValue = null
+        isRestoringActualLive = false
+        isStartPlayed = false
     }
 
     override fun onSpeedChanged(speed: Float) {
-        val video = getVideo() ?: return
+        val video = videoProp ?: return
 
-        getPlayerData().setSpeed(video.channelId, speed)
+        playerData.updateSpeed(video.channelId, speed)
     }
 
     override fun onButtonClicked(buttonId: Int, buttonState: Int) {
@@ -312,54 +311,54 @@ open class VideoStateController : BasePlayerController() {
     }
 
     private fun onSpeedClicked(enabled: Boolean) {
-        val player = getPlayer() ?: return
-        val video = getVideo() ?: return
+        val player = playerProp ?: return
+        val video = videoProp ?: return
 
         fitVideoIntoDialog()
 
-        var lastSpeed = getPlayerData().getSpeed(video.channelId)
+        var lastSpeed = playerData.getSpeed(video.channelId)
         if (Helpers.floatEquals(lastSpeed, 1.0f)) {
-            lastSpeed = getPlayerData().lastSpeed
+            lastSpeed = playerData.lastSpeed
         }
-        val state = getStateService().getByVideoId(video.videoId)
-        if (state != null && getPlayerData().isSpeedPerVideoEnabled) {
+        val state = stateService.getByVideoId(video.videoId)
+        if (state != null && playerData.isSpeedPerVideoEnabled) {
             lastSpeed = if (!Helpers.floatEquals(1.0f, state.speed)) state.speed else lastSpeed
-            getStateService().save(State(state.video, state.positionMs, state.durationMs, if (enabled) 1.0f else lastSpeed))
+            stateService.save(State(state.video, state.positionMs, state.durationMs, if (enabled) 1.0f else lastSpeed))
         }
 
-        if (Helpers.floatEquals(lastSpeed, 1.0f) || getPlayerTweaksData().isSpeedButtonOldBehaviorEnabled) {
+        if (Helpers.floatEquals(lastSpeed, 1.0f) || playerTweaksData.isSpeedButtonOldBehaviorEnabled) {
             onSpeedLongClicked(enabled)
         } else {
-            player.setSpeed(if (enabled) 1.0f else lastSpeed)
+            player.updateSpeed(if (enabled) 1.0f else lastSpeed)
         }
     }
 
     private fun onSpeedLongClicked(enabled: Boolean) {
         fitVideoIntoDialog()
 
-        val context = getContext() ?: return
+        val context = contextValue ?: return
         val settingsPresenter = AppDialogEntryPoint.from(context)
 
         // suppose live stream if buffering near the end
         // boolean isStream = Math.abs(player.getDuration() - player.getCurrentPosition()) < 10_000;
-        settingsPresenter.appendCategory(AppDialogUtil.createSpeedListCategory(context, getPlayer()))
+        settingsPresenter.appendCategory(AppDialogUtil.createSpeedListCategory(context, playerProp))
 
         settingsPresenter.showDialog(context.getString(R.string.video_speed)) {
-            val video = getVideo()
-            val state = getStateService().getByVideoId(video?.videoId)
-            if (state != null && getPlayerData().isSpeedPerVideoEnabled) {
-                getStateService().save(State(state.video, state.positionMs, state.durationMs, getPlayerData().getSpeed(video?.channelId)))
+            val video = videoProp
+            val state = stateService.getByVideoId(video?.videoId)
+            if (state != null && playerData.isSpeedPerVideoEnabled) {
+                stateService.save(State(state.video, state.positionMs, state.durationMs, playerData.getSpeed(video?.channelId)))
             }
         }
     }
 
     override fun onFinish() {
-        mIncognito = false
-        mIsPlayStatePending = false
+        incognitoValue = false
+        isPlayStatePending = false
     }
 
     private fun clearStateOfNextVideo() {
-        val video = getVideo()
+        val video = videoProp
         val nextMediaItem = video?.nextMediaItem
         if (nextMediaItem != null) {
             resetPosition(Video.from(nextMediaItem))
@@ -383,20 +382,20 @@ open class VideoStateController : BasePlayerController() {
             return
         }
 
-        val state = getStateService().getByVideoId(item.videoId)
+        val state = stateService.getByVideoId(item.videoId)
 
         // Reset position of music videos
         var isShort = state != null && state.durationMs < MUSIC_VIDEO_MAX_DURATION_MS &&
-            !getPlayerTweaksData().isRememberPositionOfShortVideosEnabled
+            !playerTweaksData.isRememberPositionOfShortVideosEnabled
         val isVideoEnded = !isReload && state != null && state.durationMs - state.positionMs < 3_000
         var isLive = item.isLive
 
-        if (getPlayerTweaksData().isRememberPositionOfLiveVideosEnabled && item.isFullLive()) {
+        if (playerTweaksData.isRememberPositionOfLiveVideosEnabled && item.isFullLive()) {
             isLive = false
         }
 
         // Don't reset if doing switch from the embed to the fullscreen one
-        val sameVideo = item == getVideo()
+        val sameVideo = item == videoProp
         if (sameVideo) {
             isShort = false
         }
@@ -407,8 +406,8 @@ open class VideoStateController : BasePlayerController() {
     }
 
     private fun resetGlobalSpeedIfNeeded() {
-        if (!getPlayerData().isAllSpeedEnabled) {
-            getPlayerData().applySpeed(1.0f)
+        if (!playerData.isAllSpeedEnabled) {
+            playerData.applySpeed(1.0f)
         }
     }
 
@@ -418,13 +417,13 @@ open class VideoStateController : BasePlayerController() {
         }
 
         video.markNotViewed()
-        val state = getStateService().getByVideoId(video.videoId)
+        val state = stateService.getByVideoId(video.videoId)
 
         if (state != null) {
-            if (getPlayerData().isSpeedPerVideoEnabled) {
-                getStateService().save(State(video, 0L, state.durationMs, state.speed))
+            if (playerData.isSpeedPerVideoEnabled) {
+                stateService.save(State(video, 0L, state.durationMs, state.speed))
             } else {
-                getStateService().removeByVideoId(video.videoId)
+                stateService.removeByVideoId(video.videoId)
             }
         }
     }
@@ -437,29 +436,29 @@ open class VideoStateController : BasePlayerController() {
         // Enable incognito per session
         // Reset to default when player finished
         if (item.incognito) {
-            mIncognito = true
+            incognitoValue = true
             item.incognito = false
         }
     }
 
     private fun restoreVideoFormat() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         // A pick in the dialog is for this video only: another video's temp format is gone
-        val video = player.getVideo()
+        val video = player.videoProp
         val videoId = video?.videoId
 
-        if (!Helpers.equals(videoId, mTempVideoFormatVideoId)) {
-            getPlayerData().tempVideoFormat = null
-            mTempVideoFormatVideoId = videoId
+        if (!Helpers.equals(videoId, tempVideoFormatVideoId)) {
+            playerData.tempVideoFormat = null
+            tempVideoFormatVideoId = videoId
         }
 
         // Audio only (see PlayerData#setVideoOff): over the format picked for this video
-        val tempVideoFormat = getPlayerData().tempVideoFormat
-        if (tempVideoFormat != null && !getPlayerData().isVideoOff) {
-            player.setFormat(tempVideoFormat)
-        } else if (getPlayerData().isVideoOff) {
-            player.setFormat(FormatItem.NO_VIDEO)
+        val tempVideoFormat = playerData.tempVideoFormat
+        if (tempVideoFormat != null && !playerData.isVideoOff) {
+            player.applyFormat(tempVideoFormat)
+        } else if (playerData.isVideoOff) {
+            player.applyFormat(FormatItem.NO_VIDEO)
         } else {
             // Nothing persists across videos: the policy ranking (see VideoTrack#compareByPolicy)
             player.selectVideoByPolicy()
@@ -467,14 +466,14 @@ open class VideoStateController : BasePlayerController() {
     }
 
     private fun restoreAudioFormat() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         // The temp format is cleared per video in onNewVideo (a pick is for that video only)
-        val tempAudioFormat = getPlayerData().tempAudioFormat
-        if (tempAudioFormat != null && !getPlayerData().isSoundOff) {
-            player.setFormat(tempAudioFormat)
-        } else if (getPlayerData().isSoundOff) {
-            player.setFormat(FormatItem.NO_AUDIO)
+        val tempAudioFormat = playerData.tempAudioFormat
+        if (tempAudioFormat != null && !playerData.isSoundOff) {
+            player.applyFormat(tempAudioFormat)
+        } else if (playerData.isSoundOff) {
+            player.applyFormat(FormatItem.NO_AUDIO)
         } else {
             // Nothing persists across videos: the policy ranking (see AudioTrack#compareByPolicy)
             player.selectAudioByPolicy()
@@ -482,14 +481,14 @@ open class VideoStateController : BasePlayerController() {
     }
 
     private fun restoreSubtitleFormat() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
-        var result = getPlayerData().getFormat(FormatItem.TYPE_SUBTITLE)
-        val video = player.getVideo()
+        var result = playerData.getFormat(FormatItem.TYPE_SUBTITLE)
+        val video = player.videoProp
 
-        if (getPlayerData().isSubtitlesPerChannelEnabled) {
-            result = if (getPlayerData().isSubtitlesPerChannelEnabled(video?.channelId)) {
-                getPlayerData().lastSubtitleFormat
+        if (playerData.isSubtitlesPerChannelEnabled) {
+            result = if (playerData.isSubtitlesPerChannelEnabled(video?.channelId)) {
+                playerData.lastSubtitleFormat
             } else {
                 FormatItem.SUBTITLE_NONE
             }
@@ -498,11 +497,11 @@ open class VideoStateController : BasePlayerController() {
         // Off for this video by the error fixer (e.g. their server answered 429 too many requests), for a while (see
         // PlayerData#setSubtitlesOffFor). Another video's restore, a card's preview among them, no longer turns it back on: it did, and
         // the video's subtitles failed again when it was opened again (EQ82C19S, 5BNBH1NN).
-        if (video != null && getPlayerData().isSubtitlesOffFor(video.videoId)) {
+        if (video != null && playerData.isSubtitlesOffFor(video.videoId)) {
             result = FormatItem.SUBTITLE_NONE
         }
 
-        player.setFormat(result!!)
+        player.applyFormat(requireNotNull(result))
     }
 
     private fun saveState() {
@@ -520,7 +519,7 @@ open class VideoStateController : BasePlayerController() {
     }
 
     private fun restoreState() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
@@ -543,8 +542,8 @@ open class VideoStateController : BasePlayerController() {
     // }
 
     private fun savePosition() {
-        val video = getVideo() ?: return
-        val player = getPlayer() ?: return
+        val video = videoProp ?: return
+        val player = playerProp ?: return
         if (!player.containsMedia()) {
             return
         }
@@ -553,35 +552,35 @@ open class VideoStateController : BasePlayerController() {
         // 1) Track is ended
         // 2) Pause on end enabled
         // 3) Watching live stream in real time
-        val durationMs = player.getDurationMs()
-        val positionMs = player.getPositionMs()
+        val durationMs = player.durationMsValue
+        val positionMs = player.positionMsValue
         val remainsMs = durationMs - positionMs
         val isPositionActual = remainsMs > 1_000
         val isLiveBroken = video.isLive && durationMs <= 30_000 // live without a history
         if (isPositionActual && !isLiveBroken) { // partially viewed
-            val state = State(video, positionMs, durationMs, player.getSpeed())
-            getStateService().save(state)
+            val state = State(video, positionMs, durationMs, player.speedValue)
+            stateService.save(state)
             // Sync video. You could safely use it later to restore state.
             video.sync(state)
         } else { // fully viewed
             // Mark video as fully viewed. This could help to restore proper progress marker on the video card later.
-            getStateService().save(State(video, durationMs, durationMs, player.getSpeed()))
+            stateService.save(State(video, durationMs, durationMs, player.speedValue))
             video.markFullyViewed()
         }
 
-        Playlist.instance().sync(video)
+        Playlist.instance.sync(video)
     }
 
     private fun restorePosition() {
-        val player = getPlayer() ?: return
-        val item = getVideo() ?: return
+        val player = playerProp ?: return
+        val item = videoProp ?: return
 
-        var state: State? = getStateService().getByVideoId(item.videoId)
+        var state: State? = stateService.getByVideoId(item.videoId)
 
         val stateIsOutdated = isStateOutdated(state, item)
         if (stateIsOutdated) { // check that the user logged in
             // Web state is buggy on short videos (e.g. video clips)
-            val isLongVideo = player.getDurationMs() > MUSIC_VIDEO_MAX_DURATION_MS
+            val isLongVideo = player.durationMsValue > MUSIC_VIDEO_MAX_DURATION_MS
             if (isLongVideo) {
                 state = State(item, item.positionMs)
             }
@@ -593,11 +592,11 @@ open class VideoStateController : BasePlayerController() {
 
         if (item.isLive && (
                 state == null || state.positionMs <= 0 ||
-                    state.durationMs - state.positionMs < Math.max(RESTORE_LIVE_BUFFER_MS, getLiveThreshold())
+                    state.durationMs - state.positionMs < Math.max(RESTORE_LIVE_BUFFER_MS, liveThreshold)
                 )
         ) {
             // Add buffer. The start of the segment that has it is joined (see getLiveJoinMs).
-            state = State(item, player.getDurationMs() - getLiveBuffer())
+            state = State(item, player.durationMsValue - liveBuffer)
             isLiveJoin = true
         }
 
@@ -607,11 +606,11 @@ open class VideoStateController : BasePlayerController() {
         if (currentState != null) {
             if (isLiveJoin) {
                 // The start of a segment: a keyframe
-                player.setPositionMs(getLiveJoinMs(item, currentState.positionMs))
+                player.updatePositionMs(getLiveJoinMs(item, currentState.positionMs))
             } else {
                 // From the keyframe before it, without decoding every frame to it first. A live stream's place in its window too:
                 // JKNY4QKW 19:27:52 decoded 132 frames in 3.8 s to a live restore 15.9 s before the end, from a chunk 1.6 s before it.
-                player.setResumePositionMs(if (item.isLive) currentState.positionMs else getBeforeEndMs(currentState.positionMs))
+                player.updateResumePositionMs(if (item.isLive) currentState.positionMs else getBeforeEndMs(currentState.positionMs))
             }
         }
 
@@ -623,15 +622,15 @@ open class VideoStateController : BasePlayerController() {
      */
     @VisibleForTesting
     fun restorePlayState() {
-        if (mPlayBlocks.isNotEmpty()) {
-            mIsPlayStatePending = true
+        if (playBlocks.isNotEmpty()) {
+            isPlayStatePending = true
             return
         }
 
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         val playEnabled = isPlayEnabled()
-        player.setPlayWhenReady(playEnabled)
+        player.updatePlayWhenReady(playEnabled)
         if (!player.isOverlayShown()) {
             player.showOverlay(!playEnabled)
         }
@@ -645,8 +644,8 @@ open class VideoStateController : BasePlayerController() {
      * @param segmentDurationUs -1 when not known (e.g. a DASH or HLS URL's manifest)
      */
     fun setLiveSegmentDurationUs(videoId: String?, segmentDurationUs: Long) {
-        mLiveSegmentsVideoId = videoId
-        mLiveSegmentDurationUs = segmentDurationUs
+        liveSegmentsVideoId = videoId
+        liveSegmentDurationUs = segmentDurationUs
     }
 
     /**
@@ -658,7 +657,7 @@ open class VideoStateController : BasePlayerController() {
      */
     private fun getLiveJoinMs(video: Video, positionMs: Long): Long {
         val videoId = video.videoId
-        val segmentUs = if (videoId != null && videoId == mLiveSegmentsVideoId) mLiveSegmentDurationUs else -1L
+        val segmentUs = if (videoId != null && videoId == liveSegmentsVideoId) liveSegmentDurationUs else -1L
 
         if (segmentUs <= 0 || positionMs <= 0) {
             return positionMs
@@ -677,47 +676,47 @@ open class VideoStateController : BasePlayerController() {
      * length, past its media, the player doesn't get ready
      */
     private fun getBeforeEndMs(positionMs: Long): Long {
-        val lastMs = getPlayer()!!.getDurationMs() - VideoLoaderController.STOP_BEFORE_END_MS
+        val lastMs = requireNotNull(playerProp).durationMsValue - VideoLoaderController.STOP_BEFORE_END_MS
 
         return if (lastMs > 0 && positionMs > lastMs) lastMs else positionMs
     }
 
     private fun updateHistory() {
-        val video = getVideo() ?: return
-        val player = getPlayer() ?: return
-        if (mIncognito || !player.containsMedia() ||
-            getGeneralData().isHistoryPaused
+        val video = videoProp ?: return
+        val player = playerProp ?: return
+        if (incognitoValue || !player.containsMedia() ||
+            generalData.isHistoryPaused
         ) {
             return
         }
 
-        getServiceManager().updateHistory(video, maxOf(player.getPositionMs(), 3_000L)) // 0 == fully watched
+        serviceManager.updateHistory(video, maxOf(player.positionMsValue, 3_000L)) // 0 == fully watched
     }
 
     /**
      * Restore position from description time code
      */
     private fun restorePendingPosition() {
-        val video = getVideo() ?: return
+        val video = videoProp ?: return
 
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
         if (video.pendingPosMs > 0) {
-            getPlayer()!!.setPositionMs(video.pendingPosMs)
+            requireNotNull(playerProp).updatePositionMs(video.pendingPosMs)
             video.pendingPosMs = 0
 
             // The user picked this position: don't jump back to the live edge on play
             if (video.isLive) {
-                mIsRestoreActualLive = false
+                isRestoreActualLiveValue = false
             }
         }
     }
 
     private fun restoreSpeedAndPositionIfNeeded() {
-        val player = getPlayer() ?: return
-        val item = getVideo() ?: return
+        val player = playerProp ?: return
+        val item = videoProp ?: return
 
         val liveEnd = isLiveEnd()
 
@@ -726,20 +725,20 @@ open class VideoStateController : BasePlayerController() {
         // seeks each). Nor with the buffer on streams off: the live position is the end itself, so the position was at the end again
         // straight away, and each call sent it to the end as it was by then (2M1DY5CD -BwLZBMKW4g: placed at the end at 0.74 s, sent
         // there again 26 ms and 1.02 s later, the last cutting off its first media loads; 4961 ms).
-        if (liveEnd && mIsStartPlayed && getLiveBuffer() > LIVE_END_MS) {
-            player.setPositionMs(player.getDurationMs() - getLiveBuffer())
+        if (liveEnd && isStartPlayed && liveBuffer > LIVE_END_MS) {
+            player.updatePositionMs(player.durationMsValue - liveBuffer)
         }
 
         // Speed
         if (liveEnd || isMusicVideo()) {
-            player.setSpeed(1.0f)
+            player.updateSpeed(1.0f)
         } else {
-            val state = getStateService().getByVideoId(item.videoId)
-            val speed = getPlayerData().getSpeed(item.channelId)
-            player.setSpeed(
-                if (state != null && getPlayerData().isSpeedPerVideoEnabled) {
+            val state = stateService.getByVideoId(item.videoId)
+            val speed = playerData.getSpeed(item.channelId)
+            player.updateSpeed(
+                if (state != null && playerData.isSpeedPerVideoEnabled) {
                     state.speed
-                } else if (getPlayerData().isAllSpeedEnabled || item.channelId != null) {
+                } else if (playerData.isAllSpeedEnabled || item.channelId != null) {
                     speed
                 } else {
                     1.0f
@@ -757,9 +756,9 @@ open class VideoStateController : BasePlayerController() {
      */
     fun blockPlay(owner: String, block: Boolean) {
         if (block) {
-            mPlayBlocks.add(owner)
-        } else if (mPlayBlocks.remove(owner) && mPlayBlocks.isEmpty() && mIsPlayStatePending) {
-            mIsPlayStatePending = false
+            playBlocks.add(owner)
+        } else if (playBlocks.remove(owner) && playBlocks.isEmpty() && isPlayStatePending) {
+            isPlayStatePending = false
             restorePlayState()
         }
     }
@@ -768,25 +767,25 @@ open class VideoStateController : BasePlayerController() {
      * Drops the owner's block without restoring a pending play state (e.g. when leaving the player or switching videos).
      */
     fun dropPlayBlock(owner: String) {
-        if (mPlayBlocks.remove(owner) && mPlayBlocks.isEmpty()) {
-            mIsPlayStatePending = false
+        if (playBlocks.remove(owner) && playBlocks.isEmpty()) {
+            isPlayStatePending = false
         }
     }
 
-    fun isPlayEnabled(): Boolean = mIsPlayEnabled
+    fun isPlayEnabled(): Boolean = isPlayEnabledValue
 
-    fun setPlayEnabled(isPlayEnabled: Boolean) {
+    fun updatePlayEnabled(isPlayEnabled: Boolean) {
         Log.d(TAG, String.format("setPlayEnabled %s", isPlayEnabled))
-        mIsPlayEnabled = isPlayEnabled
+        isPlayEnabledValue = isPlayEnabled
     }
 
     private fun restoreVolume() {
-        val video = getVideo() ?: return
-        val player = getPlayer() ?: return
+        val video = videoProp ?: return
+        val player = playerProp ?: return
 
-        var newVolume = getPlayerData().playerVolume
+        var newVolume = playerData.playerVolume
 
-        if (getPlayerTweaksData().isPlayerAutoVolumeEnabled) {
+        if (playerTweaksData.isPlayerAutoVolumeEnabled) {
             // newVolume *= getVideo().volume;
             // newVolume = getVideo().volume;
             if (newVolume < 1f) {
@@ -800,15 +799,15 @@ open class VideoStateController : BasePlayerController() {
             newVolume /= 2
         }
 
-        player.setVolume(newVolume)
+        player.updateVolume(newVolume)
     }
 
     private fun restorePitch() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        getPlayer()!!.setPitch(getPlayerData().pitch)
+        requireNotNull(playerProp).updatePitch(playerData.pitch)
     }
 
     private fun restoreFormats() {
@@ -820,7 +819,7 @@ open class VideoStateController : BasePlayerController() {
     }
 
     private fun isMusicVideo(): Boolean {
-        val item = getVideo() ?: return false
+        val item = videoProp ?: return false
 
         return item.belongsToMusic()
     }
@@ -849,44 +848,44 @@ open class VideoStateController : BasePlayerController() {
     }
 
     private fun syncWithNotifications() {
-        val video = getVideo() ?: return
+        val video = videoProp ?: return
 
-        if (getGeneralData().isHideWatchedFromNotificationsEnabled) { // remove any watched length
-            getServiceManager().hideNotification(video)
+        if (generalData.isHideWatchedFromNotificationsEnabled) { // remove any watched length
+            serviceManager.hideNotification(video)
         }
     }
 
     private fun isLiveEnd(): Boolean {
-        val player = getPlayer() ?: return false
-        val video = getVideo() ?: return false
+        val player = playerProp ?: return false
+        val video = videoProp ?: return false
 
         if (!video.isLive) {
             return false
         }
 
-        return player.getDurationMs() - player.getPositionMs() <= LIVE_END_MS
+        return player.durationMsValue - player.positionMsValue <= LIVE_END_MS
     }
 
-    private fun getLiveThreshold(): Long = LiveEdge.getThresholdMs(getPlayerTweaksData().isBufferOnStreamsDisabled)
+    private val liveThreshold: Long get() = LiveEdge.getThresholdMs(playerTweaksData.isBufferOnStreamsDisabled)
 
-    private fun getLiveBuffer(): Long = LiveEdge.getBufferMs(getPlayerTweaksData().isBufferOnStreamsDisabled)
+    private val liveBuffer: Long get() = LiveEdge.getBufferMs(playerTweaksData.isBufferOnStreamsDisabled)
 
     private fun isMutedEmbed(): Boolean {
-        val player = getPlayer()
-        return isEmbedPlayer() && player != null && Helpers.floatEquals(player.getVolume(), 0f)
+        val player = playerProp
+        return isEmbedPlayer() && player != null && Helpers.floatEquals(player.volumeValue, 0f)
     }
 
     private fun isBeginEmbed(): Boolean {
-        val player = getPlayer()
-        return isEmbedPlayer() && System.currentTimeMillis() - mNewVideoTimeMs <= EMBED_THRESHOLD_MS &&
-            player != null && player.getPositionMs() < player.getDurationMs()
+        val player = playerProp
+        return isEmbedPlayer() && System.currentTimeMillis() - newVideoTimeMs <= EMBED_THRESHOLD_MS &&
+            player != null && player.positionMsValue < player.durationMsValue
     }
 
     private fun seekToActualLivePosition(): Boolean {
-        val player = getPlayer()
+        val player = playerProp
         if (player != null && isBehindActualLive()) {
-            player.setPositionMs(player.getDurationMs() - getLiveBuffer())
-            mIsRestoreActualLive = true
+            player.updatePositionMs(player.durationMsValue - liveBuffer)
+            isRestoreActualLiveValue = true
             return true
         }
 
@@ -898,40 +897,40 @@ open class VideoStateController : BasePlayerController() {
      * the clock may not exist yet (a broadcaster behind real time), and seeking past what's loaded buffers again
      */
     private fun restoreActualLivePosition() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
-        val targetMs = Math.min(player.getDurationMs() - getLiveBuffer(), player.getBufferedPositionMs() - LIVE_RESTORE_MARGIN_MS)
+        val targetMs = Math.min(player.durationMsValue - liveBuffer, player.bufferedPositionMs - LIVE_RESTORE_MARGIN_MS)
 
-        if (targetMs - player.getPositionMs() >= LIVE_RESTORE_MIN_GAIN_MS) {
-            mIsRestoringActualLive = true
-            player.setPositionMs(targetMs)
+        if (targetMs - player.positionMsValue >= LIVE_RESTORE_MIN_GAIN_MS) {
+            isRestoringActualLive = true
+            player.updatePositionMs(targetMs)
         }
     }
 
-    private fun isRestoreActualLive(): Boolean = mIsRestoreActualLive == true && isBehindActualLive()
+    private fun isRestoreActualLive(): Boolean = isRestoreActualLiveValue == true && isBehindActualLive()
 
     private fun setRestoreActualLive() {
-        if (mIsRestoreActualLive == null) {
-            mIsRestoreActualLive = isInsideActualLive()
+        if (isRestoreActualLiveValue == null) {
+            isRestoreActualLiveValue = isInsideActualLive()
         }
     }
 
     private fun isBehindActualLive(): Boolean {
-        val video = getVideo() ?: return false
-        val player = getPlayer() ?: return false
+        val video = videoProp ?: return false
+        val player = playerProp ?: return false
 
         return video.isLive && LiveEdge.isBehind(
-            player.getDurationMs(),
-            player.getPositionMs(),
-            getPlayerTweaksData().isBufferOnStreamsDisabled
+            player.durationMsValue,
+            player.positionMsValue,
+            playerTweaksData.isBufferOnStreamsDisabled
         )
     }
 
     private fun isInsideActualLive(): Boolean {
-        val video = getVideo() ?: return false
-        val player = getPlayer() ?: return false
+        val video = videoProp ?: return false
+        val player = playerProp ?: return false
 
-        return video.isLive && (player.getDurationMs() - player.getPositionMs() < Math.max(RESTORE_LIVE_BUFFER_MS, getLiveThreshold()))
+        return video.isLive && (player.durationMsValue - player.positionMsValue < Math.max(RESTORE_LIVE_BUFFER_MS, liveThreshold))
     }
 
     companion object {

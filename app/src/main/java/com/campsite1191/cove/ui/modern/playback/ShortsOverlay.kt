@@ -1,5 +1,4 @@
 package com.campsite1191.cove.ui.modern.playback
-
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -25,12 +24,13 @@ import coil3.load
 import coil3.request.transformations
 import coil3.transform.CircleCropTransformation
 import com.campsite1191.cove.R
+import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.util.ChannelAvatars
-import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.properties.Delegates
 
 /**
  * Shorts screen: vertical video on the start side, details and actions on the end side.<br></br>
@@ -40,18 +40,23 @@ class ShortsOverlay(context: Context, attrs: AttributeSet?) : FrameLayout(contex
     private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val background = Path()
     private val videoRect = RectF()
-    private lateinit var title: TextView
-    private lateinit var channel: View
-    private lateinit var subscribe: View
-    private lateinit var actions: LinearLayout
-    private lateinit var panel: LinearLayout
+    private var title: TextView by Delegates.notNull()
+    private var channelBacking: View? = null
+    private var channel: View
+        get() = requireNotNull(channelBacking)
+        set(value) {
+            channelBacking = value
+        }
+    private var subscribe: View by Delegates.notNull()
+    private var actions: LinearLayout by Delegates.notNull()
+    private var panel: LinearLayout by Delegates.notNull()
     private var listener: Listener? = null
     private val trackPaint = Paint()
     private val progressPaint = Paint()
     private val videoClip = Path()
-    private val tick = Runnable { updatePlaybackState() }
-    private lateinit var state: ImageView
-    private lateinit var time: TextView
+    private val tick: Runnable = { updatePlaybackState() }
+    private var state: ImageView by Delegates.notNull()
+    private var time: TextView by Delegates.notNull()
     private var progress = 0f
 
     // A load started for an earlier video doesn't replace the avatar of the next one
@@ -64,8 +69,8 @@ class ShortsOverlay(context: Context, attrs: AttributeSet?) : FrameLayout(contex
         fun onShortsTogglePlayback()
         fun onShortsMore()
         fun isShortsActionActive(actionId: Int): Boolean
-        fun getShortsPositionMs(): Long
-        fun getShortsDurationMs(): Long
+        val shortsPositionMs: Long
+        val shortsDurationMs: Long
         fun isShortsPlaying(): Boolean
     }
 
@@ -87,9 +92,9 @@ class ShortsOverlay(context: Context, attrs: AttributeSet?) : FrameLayout(contex
         time = findViewById(R.id.modern_shorts_time)
 
         bindRow(subscribe, R.drawable.ic_add, context.getString(com.campsite1191.cove.R.string.action_subscribe))
-        channel.setOnClickListener { listener!!.onShortsAction(com.campsite1191.cove.R.id.action_channel) }
+        channel.setOnClickListener { requireNotNull(listener).onShortsAction(com.campsite1191.cove.R.id.action_channel) }
         subscribe.setOnClickListener {
-            listener!!.onShortsAction(com.campsite1191.cove.R.id.action_subscribe)
+            requireNotNull(listener).onShortsAction(com.campsite1191.cove.R.id.action_subscribe)
             // The player updates the state asynchronously
             postDelayed({ refreshActions() }, 500)
         }
@@ -98,10 +103,10 @@ class ShortsOverlay(context: Context, attrs: AttributeSet?) : FrameLayout(contex
         addAction(com.campsite1191.cove.R.id.action_thumbs_down, com.campsite1191.cove.R.string.action_dislike)
         addAction(com.campsite1191.cove.R.id.action_chat, com.campsite1191.cove.R.string.open_comments)
         val more = addButton(R.drawable.ic_more_vert, com.campsite1191.cove.R.string.context_menu)
-        more.setOnClickListener { listener!!.onShortsMore() }
+        more.setOnClickListener { requireNotNull(listener).onShortsMore() }
     }
 
-    fun setListener(listener: Listener?) {
+    fun updateListener(listener: Listener?) {
         this.listener = listener
     }
 
@@ -116,10 +121,10 @@ class ShortsOverlay(context: Context, attrs: AttributeSet?) : FrameLayout(contex
     /**
      * A collaboration's first two channels as a group (see ChannelAvatars)
      */
-    fun setChannelIcons(urls: List<String>?) {
+    fun updateChannelIcons(urls: List<String>?) {
         val request = ++channelIconRequest
 
-        if (urls == null || urls.isEmpty() || !this::channel.isInitialized) {
+        if (urls == null || urls.isEmpty() || !(channelBacking != null)) {
             return
         }
 
@@ -195,8 +200,8 @@ class ShortsOverlay(context: Context, attrs: AttributeSet?) : FrameLayout(contex
             return
         }
 
-        val duration = listener.getShortsDurationMs()
-        val position = max(0, listener.getShortsPositionMs())
+        val duration = listener.shortsDurationMs
+        val position = max(0, listener.shortsPositionMs)
         val progress = if (duration > 0) min(1f, position / duration.toFloat()) else 0f
         val paused = !listener.isShortsPlaying()
 
@@ -209,7 +214,7 @@ class ShortsOverlay(context: Context, attrs: AttributeSet?) : FrameLayout(contex
         time.visibility = if (paused && duration > 0) View.VISIBLE else View.GONE
 
         if (paused && duration > 0) {
-            time.text = String.format("%s / %s", formatTime(position), formatTime(duration))
+            time.text = "${ServiceHelper.millisToTimeText(position)} / ${ServiceHelper.millisToTimeText(duration)}"
         }
 
         postDelayed(tick, TICK_MS)
@@ -242,17 +247,17 @@ class ShortsOverlay(context: Context, attrs: AttributeSet?) : FrameLayout(contex
 
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_DOWN -> {
-                listener!!.onShortsNext()
+                requireNotNull(listener).onShortsNext()
                 return true
             }
 
             KeyEvent.KEYCODE_DPAD_UP -> {
-                listener!!.onShortsPrevious()
+                requireNotNull(listener).onShortsPrevious()
                 return true
             }
 
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
-                listener!!.onShortsTogglePlayback()
+                requireNotNull(listener).onShortsTogglePlayback()
                 // The new state shows at once, not at the next tick
                 post { updatePlaybackState() }
                 return true
@@ -376,7 +381,7 @@ class ShortsOverlay(context: Context, attrs: AttributeSet?) : FrameLayout(contex
         val button = addButton(ActionStyle.iconOf(actionId, false), labelResId)
         button.tag = actionId
         button.setOnClickListener {
-            listener!!.onShortsAction(actionId)
+            requireNotNull(listener).onShortsAction(actionId)
             // The player updates the state asynchronously
             postDelayed({ refreshActions() }, 500)
         }
@@ -402,11 +407,6 @@ class ShortsOverlay(context: Context, attrs: AttributeSet?) : FrameLayout(contex
 
     companion object {
         private const val TICK_MS = 250L
-
-        private fun formatTime(ms: Long): String {
-            val seconds = ms / 1_000
-            return String.format(Locale.US, "%d:%02d", seconds / 60, seconds % 60)
-        }
 
         private fun isHandledKey(keyCode: Int): Boolean = keyCode == KeyEvent.KEYCODE_DPAD_DOWN || keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
             keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT

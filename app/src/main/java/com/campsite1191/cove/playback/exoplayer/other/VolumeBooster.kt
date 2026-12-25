@@ -64,7 +64,7 @@ class VolumeBooster(
             supported = true
 
             // DRIFT FIX: periodically reset the native compressor state.
-            TickleManager.instance().addListener(this)
+            TickleManager.instance.addListener(this)
             tickleCount = 0
         } catch (e: Throwable) {
             // Cannot initialize effect engine
@@ -100,7 +100,7 @@ class VolumeBooster(
 
     fun isEnabled(): Boolean = enabled
 
-    fun setEnabled(enabled: Boolean) {
+    fun updateEnabled(enabled: Boolean) {
         this.enabled = enabled
         booster?.setEnabled(enabled)
     }
@@ -108,7 +108,7 @@ class VolumeBooster(
     fun isSupported(): Boolean = supported
 
     fun release() {
-        TickleManager.instance().removeListener(this)
+        TickleManager.instance.removeListener(this)
         val booster = booster
         if (booster != null) {
             booster.release()

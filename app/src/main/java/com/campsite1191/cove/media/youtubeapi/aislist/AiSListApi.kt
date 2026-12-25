@@ -10,10 +10,10 @@ import retrofit2.http.POST
 @WithJson
 internal interface AiSListApi {
     @GET(AiSListApiHelper.BLOCKLIST_URL)
-    fun getBlocklist(): Call<ResponseBody?>?
+    fun blocklist(): Call<ResponseBody?>?
 
     @GET(AiSListApiHelper.WARNLIST_URL)
-    fun getWarnlist(): Call<ResponseBody?>?
+    fun warnlist(): Call<ResponseBody?>?
 
     /**
      * @param report the channel being reported, see [AiSListService.createReportRequest]

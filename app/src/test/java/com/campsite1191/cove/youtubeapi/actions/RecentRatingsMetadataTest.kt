@@ -28,7 +28,7 @@ class RecentRatingsMetadataTest {
     @Before
     fun setUp() {
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        ratings = ActionsServiceWrapper.instance().mRecentRatings
+        ratings = ActionsServiceWrapper.instance.recentRatings
     }
 
     @After

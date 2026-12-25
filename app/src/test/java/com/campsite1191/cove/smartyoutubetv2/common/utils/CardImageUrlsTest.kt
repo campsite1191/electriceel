@@ -15,16 +15,16 @@ class CardImageUrlsTest {
     }
 
     @Test
-    fun theMainThumbnailIsTheLastResort() {
+    fun dearrowThenHighResolutionThenTheFeed() {
         val urls = CardImageUrls()
 
         assertEquals(
-            listOf(VARIANT_URL, MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
-            urls.get(VARIANT_URL, VARIANT_URL, "fHY0sjAejcA")
+            listOf(MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL, VARIANT_URL),
+            urls.get(null, VARIANT_URL, VARIANT_URL, "fHY0sjAejcA")
         )
         assertEquals(
-            listOf(DEARROW_URL, VARIANT_URL, MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
-            urls.get(DEARROW_URL, VARIANT_URL, "fHY0sjAejcA")
+            listOf(DEARROW_URL, MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL, VARIANT_URL),
+            urls.get(DEARROW_URL, VARIANT_URL, VARIANT_URL, "fHY0sjAejcA")
         )
     }
 
@@ -36,8 +36,8 @@ class CardImageUrlsTest {
         val urls = CardImageUrls()
 
         assertEquals(
-            listOf(MAIN_THUMB_URL, MAXRES_URL, HQ720_URL, SD_URL),
-            urls.get(MAIN_THUMB_URL, MAIN_THUMB_URL, "fHY0sjAejcA")
+            listOf(MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
+            urls.get(null, MAIN_THUMB_URL, MAIN_THUMB_URL, "fHY0sjAejcA")
         )
     }
 
@@ -49,22 +49,23 @@ class CardImageUrlsTest {
         val urls = CardImageUrls()
         val iconUrl = "https://yt3.ggpht.com/ytc/channel-icon=s176-c-k-c0x00ffffff-no-rj"
 
-        assertEquals(listOf(iconUrl), urls.get(iconUrl, iconUrl, null))
+        assertEquals(listOf(iconUrl), urls.get(null, iconUrl, iconUrl, null))
     }
 
     @Test
     fun theMissingOnesAreLeftOut() {
         val urls = CardImageUrls()
 
-        urls.markMissing(VARIANT_URL)
+        urls.markMissing(MAXRES_URL)
+        urls.markMissing(HQ720_URL)
 
         assertEquals(
-            listOf(MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
-            urls.get(VARIANT_URL, VARIANT_URL, "fHY0sjAejcA")
+            listOf(SD_URL, MAIN_THUMB_URL, VARIANT_URL),
+            urls.get(null, null, VARIANT_URL, "fHY0sjAejcA")
         )
         assertEquals(
-            listOf(DEARROW_URL, MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
-            urls.get(DEARROW_URL, VARIANT_URL, "fHY0sjAejcA")
+            listOf(DEARROW_URL, SD_URL, MAIN_THUMB_URL, VARIANT_URL),
+            urls.get(DEARROW_URL, null, VARIANT_URL, "fHY0sjAejcA")
         )
     }
 
@@ -75,13 +76,13 @@ class CardImageUrlsTest {
     fun theLastIsTriedAnyway() {
         val urls = CardImageUrls()
 
-        urls.markMissing(VARIANT_URL)
+        urls.markMissing(MAXRES_URL)
+        urls.markMissing(HQ720_URL)
+        urls.markMissing(SD_URL)
         urls.markMissing(MAIN_THUMB_URL)
+        urls.markMissing(VARIANT_URL)
 
-        assertEquals(
-            listOf(MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
-            urls.get(VARIANT_URL, VARIANT_URL, "fHY0sjAejcA")
-        )
+        assertEquals(listOf(VARIANT_URL), urls.get(null, null, VARIANT_URL, "fHY0sjAejcA"))
     }
 
     /**
@@ -89,6 +90,6 @@ class CardImageUrlsTest {
      */
     @Test
     fun noUrlAtAll() {
-        assertEquals(listOf<String?>(null), CardImageUrls().get(null, null, null))
+        assertEquals(listOf<String?>(null), CardImageUrls().get(null, null, null, null))
     }
 }

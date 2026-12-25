@@ -7,7 +7,7 @@ import java.io.File
 import kotlinx.coroutines.flow.Flow
 
 interface ChannelGroupService {
-    fun getChannelGroups(): List<ItemGroup>
+    val channelGroups: List<ItemGroup>
     fun addChannelGroup(group: ItemGroup)
     fun removeChannelGroup(group: ItemGroup?)
     fun createChannelGroup(title: String, iconUrl: String?, channels: List<Item>): ItemGroup

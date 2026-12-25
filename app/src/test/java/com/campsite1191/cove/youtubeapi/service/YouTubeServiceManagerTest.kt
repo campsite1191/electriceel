@@ -21,8 +21,8 @@ class YouTubeServiceManagerTest {
         // https://github.com/robolectric/robolectric/issues/5115
         System.setProperty("javax.net.ssl.trustStoreType", "JKS")
 
-        mService = YouTubeServiceManager.instance()
-        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
+        mService = YouTubeServiceManager.instance
+        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
     }
 
     /**
@@ -30,7 +30,7 @@ class YouTubeServiceManagerTest {
      */
     @Test
     fun testThatSearchNotEmpty() {
-        val mediaGroup = mService.getContentService().getSearch("hello world")!!
+        val mediaGroup = mService.contentService.getSearch("hello world")!!
 
         val list = ArrayList<MediaItem>()
 
@@ -43,7 +43,7 @@ class YouTubeServiceManagerTest {
 
     @Test
     fun testThatRecommendedNotEmpty() {
-        val mediaGroup = mService.getContentService().getRecommended()!!
+        val mediaGroup = mService.contentService.recommended!!
 
         assertTrue("Has media items", !mediaGroup.isEmpty())
 

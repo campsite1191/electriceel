@@ -9,7 +9,7 @@ interface SearchView {
     fun clearSearch()
     fun clearSearchTags()
     fun removeSearchTag(tag: Tag)
-    fun setTagsProvider(provider: MediaServiceSearchTagProvider)
+    fun updateTagsProvider(provider: MediaServiceSearchTagProvider)
     fun showProgressBar(show: Boolean)
     fun startSearch(searchText: String?)
     val searchText: String
@@ -19,7 +19,7 @@ interface SearchView {
     /**
      * Any search filter or sort order other than the default is set
      */
-    fun setSearchOptionsActive(active: Boolean)
+    fun updateSearchOptionsActive(active: Boolean)
 
     /**
      * The search request failed

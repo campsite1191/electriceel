@@ -3,7 +3,6 @@ package com.campsite1191.cove.manager
 import android.content.Context
 import android.util.Log
 import androidx.annotation.VisibleForTesting
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
@@ -70,7 +69,7 @@ class ChannelUploadsResolver private constructor() {
 
         // The collaborations whose channels are read (a request each), of the first of the uploads
         private const val MAX_COLLABORATIONS = 5
-        private var sResolveAction: Job? = null
+        private var resolveAction: Job? = null
 
         /**
          * Once the subscriptions are known (see SubscriptionsManager.resolve). A newer call takes the place of a running one.
@@ -84,7 +83,7 @@ class ChannelUploadsResolver private constructor() {
 
             val cardItem = card
 
-            Coroutines.disposeActions(sResolveAction)
+            Coroutines.disposeActions(resolveAction)
 
             if (cardItem.channelId != null) {
                 callback.onChannelId(cardItem.channelId)
@@ -94,7 +93,7 @@ class ChannelUploadsResolver private constructor() {
             val name = getName(cardItem)
             LoadingManager.showLoading(context, true)
 
-            sResolveAction = SubscriptionsEntryPoint.from(context).resolve()
+            resolveAction = SubscriptionsEntryPoint.from(context).resolve()
                 .take(1)
                 .flatMapConcat {
                     val channelId = findSubscribedId(SubscriptionsEntryPoint.from(context).getChannelIds(name))
@@ -122,15 +121,15 @@ class ChannelUploadsResolver private constructor() {
 
             val cardItem = card
 
-            Coroutines.disposeActions(sResolveAction)
+            Coroutines.disposeActions(resolveAction)
 
             val name = getName(cardItem)
             LoadingManager.showLoading(context, true)
 
-            sResolveAction = SubscriptionsEntryPoint.from(context).resolve()
+            resolveAction = SubscriptionsEntryPoint.from(context).resolve()
                 .take(1)
                 .flatMapConcat {
-                    val uploads = ChannelUploadsEntryPoint.from(context!!).obtainUploadsObservable(cardItem)
+                    val uploads = ChannelUploadsEntryPoint.from(requireNotNull(context)).obtainUploadsObservable(cardItem)
 
                     if (uploads != null) uploads.take(1) else emptyFlow<MediaGroup>()
                 }
@@ -156,7 +155,7 @@ class ChannelUploadsResolver private constructor() {
                 val found = coroutineScope {
                     collaborations.map { video ->
                         async {
-                            YouTubeServiceManager.instance().getMediaItemService().getMetadataObserve(video)
+                            YouTubeServiceManager.instance.mediaItemService.getMetadataObserve(video)
                                 .map { metadata -> listOf(Video.fromCollaborators(metadata.collaborators)) }
                                 // One that can't be read leaves its channels out
                                 .catch { emit(emptyList()) }
@@ -224,7 +223,7 @@ class ChannelUploadsResolver private constructor() {
          * The channel's own id when the row of uploads has it, else as a video of the row tells it
          */
         private fun resolveByUploads(context: Context?, card: Video, name: String?): Flow<Result> {
-            val uploads = ChannelUploadsEntryPoint.from(context!!).obtainUploadsObservable(card)
+            val uploads = ChannelUploadsEntryPoint.from(requireNotNull(context)).obtainUploadsObservable(card)
 
             if (uploads == null) {
                 return emptyFlow()
@@ -250,7 +249,7 @@ class ChannelUploadsResolver private constructor() {
                 return flowOf(Result.of(video.channelId))
             }
 
-            return YouTubeServiceManager.instance().getMediaItemService().getMetadataObserve(video)
+            return YouTubeServiceManager.instance.mediaItemService.getMetadataObserve(video)
                 .map { metadata -> toResult(metadata, name) }
         }
 

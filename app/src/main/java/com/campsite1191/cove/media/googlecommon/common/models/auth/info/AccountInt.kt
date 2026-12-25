@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.googlecommon.common.models.auth.info
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.models.items.TextItem
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import kotlinx.serialization.KSerializer
@@ -11,45 +10,45 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = AccountInt.JsonSerializer2::class)
 class AccountInt {
-    private var mName: TextItem? = null
+    private var name: TextItem? = null
 
-    private var mEmail: TextItem? = null
+    private var email: TextItem? = null
 
-    private var mChannelName: TextItem? = null
+    private var channelName: TextItem? = null
 
-    private var mAccountThumbnails: List<Thumbnail>? = null
+    private var accountThumbnails: List<Thumbnail>? = null
 
-    private var mIsSelected: Boolean = false
+    private var isSelectedValue: Boolean = false
 
-    private var mIsDisabled: Boolean = false
+    private var isDisabledValue: Boolean = false
 
-    private var mHasChannel: Boolean = false
+    private var hasChannelValue: Boolean = false
 
-    private var mPageIdTokens: List<String>? = null
+    private var pageIdTokens: List<String>? = null
 
-    fun getName(): String? = mName?.toString()
+    val nameProp: String? get() = name?.toString()
 
-    fun getEmail(): String? = mEmail?.toString()
+    val emailValue: String? get() = email?.toString()
 
-    fun getChannelName(): String? = mChannelName?.toString()
+    val channelNameValue: String? get() = channelName?.toString()
 
-    fun getThumbnails(): List<Thumbnail>? = mAccountThumbnails
+    val thumbnailsProp: List<Thumbnail>? get() = accountThumbnails
 
-    fun isSelected(): Boolean = mIsSelected
+    fun isSelected(): Boolean = isSelectedValue
 
-    fun isDisabled(): Boolean = mIsDisabled
+    fun isDisabled(): Boolean = isDisabledValue
 
     /**
      * Every YouTube account has a channel<br/>
      * This method could be served as a simple testing<br/>
      * whether the account is belongs to YouTube
      */
-    fun hasChannel(): Boolean = mHasChannel
+    fun hasChannel(): Boolean = hasChannelValue
 
     /**
      * This token token used along with the access token to support restricted videos
      */
-    fun getPageIdToken(): String? = mPageIdTokens?.get(0)
+    val pageIdTokenValue: String? get() = pageIdTokens?.get(0)
 
     @Serializable
     internal data class JsonWire(
@@ -99,22 +98,22 @@ class AccountInt {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.accountName }.firstOrNull()
-        value0?.let { mName = it }
+        value0?.let { name = it }
         val value1 = listOf(wire).mapNotNull { it?.accountByline }.firstOrNull()
-        value1?.let { mEmail = it }
+        value1?.let { email = it }
         val value2 = listOf(wire).mapNotNull { it?.channelHandle }.firstOrNull()
-        value2?.let { mChannelName = it }
+        value2?.let { channelName = it }
         val value3 = listOf(wire).mapNotNull { it?.accountPhoto }.mapNotNull { it?.thumbnails }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
         val value4 = value3?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value4?.let { mAccountThumbnails = it }
+        value4?.let { accountThumbnails = it }
         val value5 = listOf(wire).mapNotNull { it?.isSelected }.firstOrNull()
-        value5?.let { mIsSelected = it }
+        value5?.let { isSelectedValue = it }
         val value6 = listOf(wire).mapNotNull { it?.isDisabled }.firstOrNull()
-        value6?.let { mIsDisabled = it }
+        value6?.let { isDisabledValue = it }
         val value7 = listOf(wire).mapNotNull { it?.hasChannel }.firstOrNull()
-        value7?.let { mHasChannel = it }
+        value7?.let { hasChannelValue = it }
         val value8 = listOf(wire).mapNotNull { it?.serviceEndpoint }.mapNotNull { it?.selectActiveIdentityEndpoint }.mapNotNull { it?.supportedTokens }.flatMap { it ?: emptyList() }.mapNotNull { it?.pageIdToken }.mapNotNull { it?.pageId }.takeIf { it.isNotEmpty() }
         val value9 = value8?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value9?.let { mPageIdTokens = it }
+        value9?.let { pageIdTokens = it }
     }
 }

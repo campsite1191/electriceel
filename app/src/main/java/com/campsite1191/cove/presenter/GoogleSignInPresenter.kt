@@ -14,7 +14,7 @@ import kotlinx.coroutines.Job
 @Singleton
 class GoogleSignInPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val signInService: GoogleSignInService
+    private val googleSignInService: GoogleSignInService
 ) : SignInPresenter(context) {
     private var signInAction: Job? = null
     private var callback: Runnable? = null
@@ -42,9 +42,9 @@ class GoogleSignInPresenter @Inject constructor(
     }
 
     private fun updateUserCode() {
-        signInAction = signInService.signInObserve()
+        signInAction = googleSignInService.signInObserve()
             .subscribe(
-                { code -> view?.showCode(code.getSignInCode() ?: "", code.getSignInUrl() ?: "") },
+                { code -> view?.showCode(code.signInCode ?: "", code.signInUrl ?: "") },
                 { error ->
                     Log.e(TAG, String.format("Sign in error: %s", error?.message))
                     view?.showCode(ErrorMessages.describe(error) ?: "", "")

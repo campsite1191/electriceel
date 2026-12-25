@@ -4,7 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.annotation.Nullable
 import androidx.core.net.toUri
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.util.helpers.GlobalConstants
 import com.campsite1191.cove.util.helpers.Helpers
 

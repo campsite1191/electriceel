@@ -30,7 +30,7 @@ class SabrMatroskaAdapterLiveTest {
     @Test
     fun readsEachLiveSegmentOfAResponse() {
         val sabrStream = newStream()
-        sabrStream.setLive(true)
+        sabrStream.updateLive(true)
         val output = FakeExtractorOutput()
         val adapter = SabrMatroskaAdapter(sabrStream)
         adapter.init(output)
@@ -48,7 +48,7 @@ class SabrMatroskaAdapterLiveTest {
             "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
             1, -1, -1, null, false, "test", 60_000
         )
-        sabrStream.setFormatSelector(VideoSelector("video", false, FormatId(itag = ITAG)))
+        sabrStream.updateFormatSelector(VideoSelector("video", false, FormatId(itag = ITAG)))
         return sabrStream
     }
 

@@ -1,7 +1,5 @@
 package com.campsite1191.cove.playback.exoplayer.other
-
 import androidx.annotation.VisibleForTesting
-import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.text.Cue
 import androidx.media3.common.util.Util
@@ -10,6 +8,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
+
 
 /**
  * A translation of the first subtitles, put in step with them (see SecondSubtitles). YouTube's translation of a caption track keeps
@@ -23,7 +22,7 @@ import kotlin.math.sqrt
  * Unpunctuated automatic captions have no sentences to go by: those are left as YouTube gave them.<br></br>
  * A video's own captions in another language are only shifted, when they're off by one time (see #shift).
  */
-object SubtitleAligner {
+internal object SubtitleAligner {
     private const val NOTE = "\u266a"
 
     // Sentence ends, also Chinese and Japanese, Armenian's full stop, Arabic's question mark and full stop

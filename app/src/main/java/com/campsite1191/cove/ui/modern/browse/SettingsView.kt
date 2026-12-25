@@ -173,7 +173,7 @@ class SettingsView(context: Context, title: CharSequence) :
 
     private fun clampIndex(index: Int): Int = maxOf(0, minOf(index, list.childCount - 1))
 
-    override fun getView(): View = this
+    override val view: View get() = this
 
     override fun update(group: VideoGroup?) {
         // NOP
@@ -186,9 +186,9 @@ class SettingsView(context: Context, title: CharSequence) :
 
     override fun isEmpty(): Boolean = items.isEmpty()
 
-    override fun getPosition(): Int = lastIndex
+    override val positionValue: Int get() = lastIndex
 
-    override fun setPosition(index: Int) {
+    override fun updatePosition(index: Int) {
         lastIndex = index
         if (index >= 0 && index < list.childCount) {
             list.getChildAt(index).requestFocus()

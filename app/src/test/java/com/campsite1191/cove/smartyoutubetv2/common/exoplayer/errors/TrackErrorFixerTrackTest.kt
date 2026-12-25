@@ -110,7 +110,7 @@ class TrackErrorFixerTrackTest {
     @Test
     fun aRegularVideosServerErrorOrASubtitlesErrorSwapsNothing() {
         val fixer = TrackErrorFixer(null)
-        fixer.setLiveCheck(TrackErrorFixer.LiveCheck { false })
+        fixer.updateLiveCheck(TrackErrorFixer.LiveCheck { false })
 
         assertFalse(fixer.fixError(httpError(503), TrackErrorFixer.TRACK_VIDEO))
         assertFalse(fixer.fixError(httpError(500), TrackErrorFixer.TRACK_AUDIO))
@@ -164,7 +164,7 @@ class TrackErrorFixerTrackTest {
         val avc = tracks.addVideo(video("avc1.640028", 1920, 1080), false)
         val fixer = liveFixer(tracks)
         val videoId = arrayOf("jZ5fuS2R0eE")
-        fixer.setVideoId { videoId[0] }
+        fixer.updateVideoId { videoId[0] }
 
         assertFalse(fixer.fixError(httpError(503), TrackErrorFixer.TRACK_VIDEO, avc.format))
 
@@ -187,7 +187,7 @@ class TrackErrorFixerTrackTest {
 
     private fun liveFixer(tracks: TrackSelectorManager): TrackErrorFixer {
         val fixer = TrackErrorFixer(tracks)
-        fixer.setLiveCheck(TrackErrorFixer.LiveCheck { true })
+        fixer.updateLiveCheck(TrackErrorFixer.LiveCheck { true })
 
         return fixer
     }
@@ -196,21 +196,21 @@ class TrackErrorFixerTrackTest {
      * A stream's video tracks, the one selected swapped by the fixer
      */
     private class Tracks : TrackSelectorManager(RuntimeEnvironment.getApplication()) {
-        private val videoTracks = LinkedHashSet<MediaTrack>()
+        private val trackSet = LinkedHashSet<MediaTrack>()
 
         fun addVideo(format: Format, isSelected: Boolean): MediaTrack {
             val track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO)!!
             track.format = format
             track.isSelected = isSelected
-            videoTracks.add(track)
+            trackSet.add(track)
 
             return track
         }
 
-        override fun getVideoTracks(): Set<MediaTrack> = videoTracks
+        override val videoTracks: Set<MediaTrack> get() = trackSet
 
         override fun selectTrack(track: MediaTrack?) {
-            for (videoTrack in videoTracks) {
+            for (videoTrack in trackSet) {
                 videoTrack.isSelected = videoTrack === track
             }
         }

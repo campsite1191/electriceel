@@ -26,7 +26,7 @@ import org.robolectric.shadows.ShadowSystemClock
 class FormatInfoWrapperYieldLockTest {
     @After
     fun tearDown() {
-        FormatInfoWrapper.setStartInProgress(false)
+        FormatInfoWrapper.updateStartInProgress(false)
     }
 
     @Test
@@ -78,7 +78,7 @@ class FormatInfoWrapperYieldLockTest {
     fun anotherVideosFetchFromBeforeTheStartIsCancelledLate() {
         // The holder took the lock a second before the start began: the clock past its first second
         ShadowSystemClock.advanceBy(Duration.ofSeconds(10))
-        FormatInfoWrapper.setStartInProgress(true)
+        FormatInfoWrapper.updateStartInProgress(true)
         val holderScope = holdAndFetch("${FormatInfoWrapper.LOCK_FETCH} other001", SystemClock.elapsedRealtime() - 1_000, waitMs = 3_000)
 
         assertTrue(holderScope.isCancelled())
@@ -105,14 +105,14 @@ class FormatInfoWrapperYieldLockTest {
         try {
             executor.execute {
                 synchronized(lock) {
-                    setStatic("mLockHolder", holder)
-                    setStatic("mLockTakenMs", takenMs)
-                    setStatic("mLockHolderScope", holderScope)
+                    setStatic("lockHolderValue", holder)
+                    setStatic("lockTakenMs", takenMs)
+                    setStatic("lockHolderScope", holderScope)
                     holding.countDown()
                     release.await(5, TimeUnit.SECONDS)
-                    setStatic("mLockHolder", null)
-                    setStatic("mLockTakenMs", -1L)
-                    setStatic("mLockHolderScope", null)
+                    setStatic("lockHolderValue", null)
+                    setStatic("lockTakenMs", -1L)
+                    setStatic("lockHolderScope", null)
                 }
             }
             assertTrue(holding.await(5, TimeUnit.SECONDS))

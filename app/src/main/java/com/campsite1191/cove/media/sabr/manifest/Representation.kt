@@ -52,28 +52,28 @@ abstract class Representation protected constructor(
 
     init {
         initializationUri = segmentBase.getInitialization(this)
-        presentationTimeOffsetUs = segmentBase.getPresentationTimeOffsetUs()
+        presentationTimeOffsetUs = segmentBase.presentationTimeOffsetUs
     }
 
     /**
      * Returns a [RangedUri] defining the location of the representation's initialization data,
      * or null if no initialization data exists.
      */
-    fun getInitializationUri(): RangedUri? = initializationUri
+    val initializationUriValue: RangedUri? get() = initializationUri
 
     /**
      * Returns a [RangedUri] defining the location of the representation's segment index, or
      * null if the representation provides an index directly.
      */
-    abstract fun getIndexUri(): RangedUri?
+    abstract val indexUriValue: RangedUri?
 
     /**
      * Returns an index if the representation provides one directly, or null otherwise.
      */
-    abstract fun getIndex(): SabrSegmentIndex?
+    abstract val indexProp: SabrSegmentIndex?
 
     /** Returns a cache key for the representation if set, or null. */
-    abstract fun getCacheKey(): String?
+    abstract val cacheKeyValue: String?
 
     /**
      * A DASH representation consisting of a single segment.
@@ -97,17 +97,17 @@ abstract class Representation protected constructor(
         private val segmentIndex: SingleSegmentIndex?
 
         init {
-            indexUri = segmentBase.getIndex()
+            indexUri = segmentBase.indexProp
             // If we have an index uri then the index is defined externally, and we shouldn't return one
             // directly. If we don't, then we can't do better than an index defining a single segment.
             segmentIndex = if (indexUri != null) null else SingleSegmentIndex(RangedUri(null, 0, contentLength))
         }
 
-        override fun getIndexUri(): RangedUri? = indexUri
+        override val indexUriValue: RangedUri? get() = indexUri
 
-        override fun getIndex(): SabrSegmentIndex? = segmentIndex
+        override val indexProp: SabrSegmentIndex? get() = segmentIndex
 
-        override fun getCacheKey(): String? = cacheKey
+        override val cacheKeyValue: String? get() = cacheKey
 
         companion object {
             fun newInstance(
@@ -154,14 +154,14 @@ abstract class Representation protected constructor(
         baseUrl: String,
         private val segmentBase: MultiSegmentBase
     ) : Representation(revisionId, format, baseUrl, segmentBase) {
-        override fun getIndexUri(): RangedUri? = null
+        override val indexUriValue: RangedUri? get() = null
 
-        override fun getIndex(): SabrSegmentIndex? {
+        override val indexProp: SabrSegmentIndex? get() {
             // return this
             return null
         }
 
-        override fun getCacheKey(): String? = null
+        override val cacheKeyValue: String? get() = null
     }
 
     companion object {

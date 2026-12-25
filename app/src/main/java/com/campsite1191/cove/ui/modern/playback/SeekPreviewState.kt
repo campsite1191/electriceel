@@ -102,7 +102,7 @@ class SeekPreviewState(context: Context) {
 
     private fun seekPositions(): LongArray? {
         // Null until the storyboard arrives: asked again on every preview until it does
-        val positions = positions ?: storyboardManager.getSeekPositions()?.also { positions = it }
+        val positions = positions ?: storyboardManager.seekPositionsValue?.also { positions = it }
 
         return positions
     }

@@ -52,11 +52,11 @@ class FrameDropCodecsTest {
 
     @Test
     fun theVideosOfAKindAreCounted() {
-        assertEquals(0, FrameDropCodecs.count(getContext(), AV1_1080P50))
-        FrameDropCodecs.add(getContext(), AV1_1080P50, "1YKvmLD3QW4")
-        FrameDropCodecs.add(getContext(), AV1_1080P50, "g1T4NT2f_dA")
+        assertEquals(0, FrameDropCodecs.count(contextValue, AV1_1080P50))
+        FrameDropCodecs.add(contextValue, AV1_1080P50, "1YKvmLD3QW4")
+        FrameDropCodecs.add(contextValue, AV1_1080P50, "g1T4NT2f_dA")
 
-        assertEquals(2, FrameDropCodecs.count(getContext(), AV1_1080P50))
+        assertEquals(2, FrameDropCodecs.count(contextValue, AV1_1080P50))
         assertEquals(0, FrameDropCodecs.count(null, AV1_1080P50))
     }
 
@@ -65,10 +65,10 @@ class FrameDropCodecsTest {
      */
     @Test
     fun theKindsKeptByTheVideosFrameRateAreCleared() {
-        val old: SharedPreferences = getContext().getSharedPreferences("frame_drop_codecs", Context.MODE_PRIVATE)
+        val old: SharedPreferences = contextValue.getSharedPreferences("frame_drop_codecs", Context.MODE_PRIVATE)
         old.edit().putString(AV1_1080P50, "1YKvmLD3QW4:${now[0]},g1T4NT2f_dA:${now[0]}").commit()
 
-        assertFalse(FrameDropCodecs.hasDropped(getContext(), AV1_1080P50))
+        assertFalse(FrameDropCodecs.hasDropped(contextValue, AV1_1080P50))
         assertTrue(old.all.isEmpty())
     }
 
@@ -78,26 +78,26 @@ class FrameDropCodecsTest {
      */
     @Test
     fun theKindsKeptWithTheDropsOfADeviceThatHeldAreClearedOnce() {
-        val old: SharedPreferences = getContext().getSharedPreferences("frame_drop_rates", Context.MODE_PRIVATE)
+        val old: SharedPreferences = contextValue.getSharedPreferences("frame_drop_rates", Context.MODE_PRIVATE)
         old.edit().putString(AV1_1080P50, "1YKvmLD3QW4:${now[0]},g1T4NT2f_dA:${now[0]}").commit()
 
-        assertFalse(FrameDropCodecs.hasDropped(getContext(), AV1_1080P50))
+        assertFalse(FrameDropCodecs.hasDropped(contextValue, AV1_1080P50))
         assertTrue(old.all.isEmpty())
 
-        FrameDropCodecs.add(getContext(), AV1_1080P50, "1YKvmLD3QW4")
+        FrameDropCodecs.add(contextValue, AV1_1080P50, "1YKvmLD3QW4")
         // Another run of the app
         FrameDropCodecs.resetForTesting()
 
-        assertTrue(FrameDropCodecs.hasDropped(getContext(), AV1_1080P50))
+        assertTrue(FrameDropCodecs.hasDropped(contextValue, AV1_1080P50))
     }
 
     @Test
     fun eachVideoCountsOnce() {
-        assertEquals(1, FrameDropCodecs.add(getContext(), AV1_1080P50, "1YKvmLD3QW4"))
-        assertEquals(1, FrameDropCodecs.add(getContext(), AV1_1080P50, "1YKvmLD3QW4"))
-        assertEquals(2, FrameDropCodecs.add(getContext(), AV1_1080P50, "g1T4NT2f_dA"))
-        assertTrue(FrameDropCodecs.hasDropped(getContext(), AV1_1080P50))
-        assertFalse(FrameDropCodecs.hasDropped(getContext(), FrameDropCodecs.kindOf("vp9", 1080, 50f, 1f)))
+        assertEquals(1, FrameDropCodecs.add(contextValue, AV1_1080P50, "1YKvmLD3QW4"))
+        assertEquals(1, FrameDropCodecs.add(contextValue, AV1_1080P50, "1YKvmLD3QW4"))
+        assertEquals(2, FrameDropCodecs.add(contextValue, AV1_1080P50, "g1T4NT2f_dA"))
+        assertTrue(FrameDropCodecs.hasDropped(contextValue, AV1_1080P50))
+        assertFalse(FrameDropCodecs.hasDropped(contextValue, FrameDropCodecs.kindOf("vp9", 1080, 50f, 1f)))
     }
 
     /**
@@ -106,17 +106,17 @@ class FrameDropCodecsTest {
      */
     @Test
     fun dropsAtARateCountAtHigherRates() {
-        FrameDropCodecs.add(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30f, 2.05f), "NBePim5sHNQ")
+        FrameDropCodecs.add(contextValue, FrameDropCodecs.kindOf("vp9", 720, 30f, 2.05f), "NBePim5sHNQ")
 
-        assertEquals(1, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30f, 2.15f)))
-        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30f, 1f)))
-        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("avc", 720, 30f, 2.15f)))
+        assertEquals(1, FrameDropCodecs.count(contextValue, FrameDropCodecs.kindOf("vp9", 720, 30f, 2.15f)))
+        assertEquals(0, FrameDropCodecs.count(contextValue, FrameDropCodecs.kindOf("vp9", 720, 30f, 1f)))
+        assertEquals(0, FrameDropCodecs.count(contextValue, FrameDropCodecs.kindOf("avc", 720, 30f, 2.15f)))
         // A bigger size of the codec at a rate no lower drops too (see dropsAtARateCountAtBiggerSizesOfTheCodec)
-        assertEquals(1, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 1080, 30f, 2.15f)))
-        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 480, 30f, 2.15f)))
+        assertEquals(1, FrameDropCodecs.count(contextValue, FrameDropCodecs.kindOf("vp9", 1080, 30f, 2.15f)))
+        assertEquals(0, FrameDropCodecs.count(contextValue, FrameDropCodecs.kindOf("vp9", 480, 30f, 2.15f)))
         // The same video at both counts once
-        assertEquals(1, FrameDropCodecs.add(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30f, 2.15f), "NBePim5sHNQ"))
-        assertEquals(2, FrameDropCodecs.add(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30f, 2.15f), "djYK6lMheNs"))
+        assertEquals(1, FrameDropCodecs.add(contextValue, FrameDropCodecs.kindOf("vp9", 720, 30f, 2.15f), "NBePim5sHNQ"))
+        assertEquals(2, FrameDropCodecs.add(contextValue, FrameDropCodecs.kindOf("vp9", 720, 30f, 2.15f), "djYK6lMheNs"))
     }
 
     /**
@@ -125,15 +125,15 @@ class FrameDropCodecsTest {
      */
     @Test
     fun dropsAtARateCountAtBiggerSizesOfTheCodec() {
-        FrameDropCodecs.add(getContext(), FrameDropCodecs.kindOf("av1", 720, 60f, 2f), "A0pu-h9qjDc")
+        FrameDropCodecs.add(contextValue, FrameDropCodecs.kindOf("av1", 720, 60f, 2f), "A0pu-h9qjDc")
 
-        assertEquals(1, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("av1", 1440, 60f, 2f)))
-        assertEquals(1, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("av1", 2160, 60f, 2.5f)))
-        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("av1", 480, 60f, 2f)))
-        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("av1", 1440, 60f, 1f)))
-        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 1440, 60f, 2f)))
-        assertTrue(FrameDropCodecs.hasVideo(getContext(), FrameDropCodecs.kindOf("av1", 1440, 60f, 2f), "A0pu-h9qjDc"))
-        assertFalse(FrameDropCodecs.hasVideo(getContext(), FrameDropCodecs.kindOf("av1", 1440, 60f, 2f), "TIJtak4XU94"))
+        assertEquals(1, FrameDropCodecs.count(contextValue, FrameDropCodecs.kindOf("av1", 1440, 60f, 2f)))
+        assertEquals(1, FrameDropCodecs.count(contextValue, FrameDropCodecs.kindOf("av1", 2160, 60f, 2.5f)))
+        assertEquals(0, FrameDropCodecs.count(contextValue, FrameDropCodecs.kindOf("av1", 480, 60f, 2f)))
+        assertEquals(0, FrameDropCodecs.count(contextValue, FrameDropCodecs.kindOf("av1", 1440, 60f, 1f)))
+        assertEquals(0, FrameDropCodecs.count(contextValue, FrameDropCodecs.kindOf("vp9", 1440, 60f, 2f)))
+        assertTrue(FrameDropCodecs.hasVideo(contextValue, FrameDropCodecs.kindOf("av1", 1440, 60f, 2f), "A0pu-h9qjDc"))
+        assertFalse(FrameDropCodecs.hasVideo(contextValue, FrameDropCodecs.kindOf("av1", 1440, 60f, 2f), "TIJtak4XU94"))
     }
 
     /**
@@ -143,12 +143,12 @@ class FrameDropCodecsTest {
     fun aKindKeepsItsLatestVideos() {
         for (i in 0 until FrameDropCodecs.MAX_VIDEOS + 3) {
             now[0] += 1_000
-            FrameDropCodecs.add(getContext(), AV1_1080P50, "video$i")
+            FrameDropCodecs.add(contextValue, AV1_1080P50, "video$i")
         }
 
         assertEquals(
             FrameDropCodecs.MAX_VIDEOS,
-            FrameDropCodecs.add(getContext(), AV1_1080P50, "video" + (FrameDropCodecs.MAX_VIDEOS + 2))
+            FrameDropCodecs.add(contextValue, AV1_1080P50, "video" + (FrameDropCodecs.MAX_VIDEOS + 2))
         )
     }
 
@@ -157,11 +157,11 @@ class FrameDropCodecsTest {
      */
     @Test
     fun dropsLongAgoAreForgotten() {
-        FrameDropCodecs.add(getContext(), AV1_1080P50, "1YKvmLD3QW4")
+        FrameDropCodecs.add(contextValue, AV1_1080P50, "1YKvmLD3QW4")
         now[0] += FrameDropCodecs.KEEP_MS + 1
 
-        assertFalse(FrameDropCodecs.hasDropped(getContext(), AV1_1080P50))
-        assertEquals(1, FrameDropCodecs.add(getContext(), AV1_1080P50, "g1T4NT2f_dA"))
+        assertFalse(FrameDropCodecs.hasDropped(contextValue, AV1_1080P50))
+        assertEquals(1, FrameDropCodecs.add(contextValue, AV1_1080P50, "g1T4NT2f_dA"))
     }
 
     /**
@@ -171,18 +171,18 @@ class FrameDropCodecsTest {
     fun theStalestKindGoesPastTheLimit() {
         for (i in 0 until FrameDropCodecs.MAX_KINDS) {
             now[0] += 1_000
-            FrameDropCodecs.add(getContext(), FrameDropCodecs.kindOf("av1", 1080 + i, 50f, 1f), "video")
+            FrameDropCodecs.add(contextValue, FrameDropCodecs.kindOf("av1", 1080 + i, 50f, 1f), "video")
         }
 
         now[0] += 1_000
-        FrameDropCodecs.add(getContext(), "$AV1_1080P50 new", "video")
+        FrameDropCodecs.add(contextValue, "$AV1_1080P50 new", "video")
 
-        assertFalse(FrameDropCodecs.hasDropped(getContext(), FrameDropCodecs.kindOf("av1", 1080, 50f, 1f)))
-        assertTrue(FrameDropCodecs.hasDropped(getContext(), FrameDropCodecs.kindOf("av1", 1081, 50f, 1f)))
-        assertTrue(FrameDropCodecs.hasDropped(getContext(), "$AV1_1080P50 new"))
+        assertFalse(FrameDropCodecs.hasDropped(contextValue, FrameDropCodecs.kindOf("av1", 1080, 50f, 1f)))
+        assertTrue(FrameDropCodecs.hasDropped(contextValue, FrameDropCodecs.kindOf("av1", 1081, 50f, 1f)))
+        assertTrue(FrameDropCodecs.hasDropped(contextValue, "$AV1_1080P50 new"))
     }
 
-    private fun getContext(): Context = RuntimeEnvironment.getApplication()
+    private val contextValue: Context get() = RuntimeEnvironment.getApplication()
 
     private companion object {
         val AV1_1080P50 = FrameDropCodecs.kindOf("av1", 1080, 50f, 1f)

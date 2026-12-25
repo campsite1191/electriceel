@@ -22,6 +22,7 @@ class KeywordWordsPresenter @Inject constructor(
     private var title: String? = null
     private var words: List<String> = emptyList()
     private var onClose: Runnable? = null
+    var openHandler: (() -> Boolean)? = null
 
     /**
      * @param onClose runs after Back, e.g. to open the menu that led here again
@@ -36,7 +37,9 @@ class KeywordWordsPresenter @Inject constructor(
             updateView()
         }
 
-        getViewManager().startView(KeywordWordsView::class.java)
+        if (openHandler?.invoke() != true) {
+            viewManager.startView(KeywordWordsView::class.java)
+        }
     }
 
     override fun onViewInitialized() {

@@ -5,7 +5,7 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 
 internal object NotificationsApiHelper {
-    fun getNotificationsQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) {
+    val notificationsQuery: InnertubeRequest get() = innertubeRequest(AppClient.TV) {
         notificationsMenuRequestType = "NOTIFICATIONS_MENU_REQUEST_TYPE_INBOX"
     }
 

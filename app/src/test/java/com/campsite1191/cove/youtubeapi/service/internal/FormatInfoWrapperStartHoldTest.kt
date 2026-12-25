@@ -36,14 +36,14 @@ class FormatInfoWrapperStartHoldTest {
 
     @Test
     fun aRefreshDueWhileAStartRunsWaitsForItsEnd() {
-        YouTubeServiceManager.instance().setStartInProgress(true)
+        YouTubeServiceManager.instance.updateStartInProgress(true)
 
         refreshPoTokenUnlessStarting()
 
         assertTrue(isPostponed())
         assertTrue("ran while the start ran", refreshing().get())
 
-        YouTubeServiceManager.instance().setStartInProgress(false)
+        YouTubeServiceManager.instance.updateStartInProgress(false)
 
         assertFalse(isPostponed())
         // Not at once: the start's end is its first frames
@@ -63,7 +63,7 @@ class FormatInfoWrapperStartHoldTest {
     @Test
     fun aStartRunningForOverAMinuteIsTakenAsEnded() {
         val holdMaxMs = getStaticLong("START_HOLD_MAX_MS")
-        YouTubeServiceManager.instance().setStartInProgress(true)
+        YouTubeServiceManager.instance.updateStartInProgress(true)
         refreshPoTokenUnlessStarting()
         assertTrue(isPostponed())
 
@@ -81,10 +81,10 @@ class FormatInfoWrapperStartHoldTest {
      */
     @Test
     fun theNextStartBegunMeanwhileHoldsItToo() {
-        YouTubeServiceManager.instance().setStartInProgress(true)
+        YouTubeServiceManager.instance.updateStartInProgress(true)
         refreshPoTokenUnlessStarting()
-        YouTubeServiceManager.instance().setStartInProgress(false)
-        YouTubeServiceManager.instance().setStartInProgress(true)
+        YouTubeServiceManager.instance.updateStartInProgress(false)
+        YouTubeServiceManager.instance.updateStartInProgress(true)
 
         advanceBy(getStaticLong("REFRESH_DELAY_MS"))
         awaitPostponed()
@@ -128,13 +128,13 @@ class FormatInfoWrapperStartHoldTest {
             .invoke(FormatInfoWrapper)
     }
 
-    private fun isPostponed(): Boolean = field("mIsPoTokenRefreshPostponed").getBoolean(null)
+    private fun isPostponed(): Boolean = field("isPoTokenRefreshPostponed").getBoolean(null)
 
-    private fun refreshing(): AtomicBoolean = field("mPoTokenRefresh").get(null) as AtomicBoolean
+    private fun refreshing(): AtomicBoolean = field("poTokenRefresh").get(null) as AtomicBoolean
 
     private fun resetStartHold() {
-        field("mStartBeganMs").setLong(null, -1)
-        field("mIsPoTokenRefreshPostponed").setBoolean(null, false)
+        field("startBeganMsValue").setLong(null, -1)
+        field("isPoTokenRefreshPostponed").setBoolean(null, false)
     }
 
     private fun getStaticLong(name: String): Long = field(name).getLong(null)

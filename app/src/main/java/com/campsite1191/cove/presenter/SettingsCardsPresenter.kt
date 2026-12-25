@@ -21,17 +21,17 @@ class SettingsCardsPresenter @Inject constructor(
     @ApplicationContext context: Context
 ) : BasePresenter<SettingsCardsView>(context) {
     // The sections open on the screen, the last one is shown. Back goes to the one before.
-    private val mStack: MutableList<Cards> = ArrayList()
+    private val stack: MutableList<Cards> = ArrayList()
 
     // The card that opened each section but the last, to focus it again on Back. A card is its index in the cards of its section:
     // the screen shows them sorted alphabetically.
-    private val mSelectedCards: MutableList<Int> = ArrayList()
+    private val selectedCards: MutableList<Int> = ArrayList()
 
     // The cards shown, in their order on the screen
-    private val mShownCards: MutableList<Int> = ArrayList()
+    private val shownCardsValue: MutableList<Int> = ArrayList()
 
     // The card focused when the screen was saved, to focus it again when it's recreated (see onViewSaved)
-    private var mSavedCard = -1
+    private var savedCardValue = -1
 
     /**
      * Opens this screen elsewhere, e.g. the NavHost: the path shown. Returns true when it did, false
@@ -53,16 +53,16 @@ class SettingsCardsPresenter @Inject constructor(
     fun show(cards: Cards) {
         val view = view
         if (view != null) {
-            mSelectedCards.add(getShownCard(view.selectedPosition))
-            mStack.add(cards)
+            selectedCards.add(getShownCard(view.selectedPosition))
+            stack.add(cards)
             updateView(-1)
             return
         }
 
-        mStack.clear()
-        mSelectedCards.clear()
-        mSavedCard = -1
-        mStack.add(cards)
+        stack.clear()
+        selectedCards.clear()
+        savedCardValue = -1
+        stack.add(cards)
 
         showScreen()
     }
@@ -79,17 +79,17 @@ class SettingsCardsPresenter @Inject constructor(
             return
         }
 
-        mStack.clear()
-        mStack.addAll(sections)
-        mSelectedCards.clear()
-        mSelectedCards.addAll(openers)
+        stack.clear()
+        stack.addAll(sections)
+        selectedCards.clear()
+        selectedCards.addAll(openers)
 
         if (view != null) {
             updateView(focusedCard)
             return
         }
 
-        mSavedCard = focusedCard
+        savedCardValue = focusedCard
 
         showScreen()
     }
@@ -104,32 +104,32 @@ class SettingsCardsPresenter @Inject constructor(
             return
         }
 
-        getViewManager().startView(SettingsCardsView::class.java)
+        viewManager.startView(SettingsCardsView::class.java)
     }
 
     /**
      * @return went back to the section before, the screen stays
      */
     fun goBack(): Boolean {
-        if (mStack.size <= 1) {
+        if (stack.size <= 1) {
             return false
         }
 
-        mStack.removeAt(mStack.size - 1)
-        updateView(mSelectedCards.removeAt(mSelectedCards.size - 1))
+        stack.removeAt(stack.size - 1)
+        updateView(selectedCards.removeAt(selectedCards.size - 1))
 
         return true
     }
 
     override fun onViewInitialized() {
         // Restored after the app was killed (e.g. an ANR): the sections were only in memory, the screen would stay black
-        if (mStack.isEmpty()) {
+        if (stack.isEmpty()) {
             view?.finish()
             return
         }
 
-        val savedCard = mSavedCard
-        mSavedCard = -1
+        val savedCard = savedCardValue
+        savedCardValue = -1
         updateView(savedCard)
     }
 
@@ -137,24 +137,24 @@ class SettingsCardsPresenter @Inject constructor(
      * The screen is saved, e.g. before it's recreated (see MotherActivity)
      */
     fun onViewSaved(selectedPosition: Int) {
-        mSavedCard = getShownCard(selectedPosition)
+        savedCardValue = getShownCard(selectedPosition)
     }
 
     /**
      * @return the index of the card in the cards of its section, -1 when there's none at the position
      */
-    private fun getShownCard(position: Int): Int = if (position >= 0 && position < mShownCards.size) mShownCards[position] else -1
+    private fun getShownCard(position: Int): Int = if (position >= 0 && position < shownCardsValue.size) shownCardsValue[position] else -1
 
     /**
      * @param selectedCard the index of the card to focus in the cards of the section, -1 for the first one shown
      */
     private fun updateView(selectedCard: Int) {
-        if (view == null || mStack.isEmpty()) {
+        if (view == null || stack.isEmpty()) {
             return
         }
 
         val context = checkNotNull(context) { "No context" }
-        val cards = mStack[mStack.size - 1]
+        val cards = stack[stack.size - 1]
         val allItems = cards.getItems(context)
         val shownCards: MutableList<Int> = ArrayList()
 
@@ -173,19 +173,19 @@ class SettingsCardsPresenter @Inject constructor(
             items.add(allItems[card])
         }
 
-        mShownCards.clear()
-        mShownCards.addAll(shownCards)
+        shownCardsValue.clear()
+        shownCardsValue.addAll(shownCards)
         val selectedPosition = maxOf(0, shownCards.indexOf(selectedCard))
 
         // E.g. "Player - Options". The panels of its cards are titled "Options - <Card>".
         val cardsTitle = cards.getTitle(context)
-        val title = if (mStack.size > 1) {
-            String.format("%s - %s", mStack[mStack.size - 2].getTitle(context), cardsTitle)
+        val title = if (stack.size > 1) {
+            String.format("%s - %s", stack[stack.size - 2].getTitle(context), cardsTitle)
         } else {
             cardsTitle
         }
 
-        view!!.update(title, cardsTitle, items, selectedPosition)
+        requireNotNull(view).update(title, cardsTitle, items, selectedPosition)
     }
 
     /**
@@ -193,13 +193,13 @@ class SettingsCardsPresenter @Inject constructor(
      * when none is.
      */
     val path: String?
-        get() = if (mStack.isEmpty()) null else getPath(checkNotNull(context) { "No context" }, mStack)
+        get() = if (stack.isEmpty()) null else getPath(checkNotNull(context) { "No context" }, stack)
 
     /**
      * The sections shown and a card of the last one, e.g. "Settings - Player - General - Misc options": where the card's panel
      * is (see AppDialogPresenter.setTitlePath)
      */
-    fun getPath(card: CharSequence?): String = getPath(checkNotNull(context) { "No context" }, mStack, card)
+    fun getPath(card: CharSequence?): String = getPath(checkNotNull(context) { "No context" }, stack, card)
 
     companion object {
         /**

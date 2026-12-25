@@ -15,7 +15,7 @@ open class MessageHelpers {
         private const val CLEANUP_TIMEOUT_MS = 5_000
         private var lastToast: Toast? = null
         private val cleanupAction = Runnable(::cancelToasts)
-        private val mainHandler = Handler(Looper.getMainLooper())
+        private val mainHandler = Handler.createAsync(Looper.getMainLooper())
         private var textSize = 0f
 
         fun showMessage(ctx: Context?, TAG: String?, ex: Throwable?) {
@@ -54,7 +54,7 @@ open class MessageHelpers {
             if (Looper.myLooper() == Looper.getMainLooper()) {
                 toast()
             } else {
-                Handler(Looper.getMainLooper()).post { toast() }
+                Handler.createAsync(Looper.getMainLooper()).post { toast() }
             }
         }
 

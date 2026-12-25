@@ -10,17 +10,17 @@ import com.campsite1191.cove.media.youtubeapi.app.AppService
 import retrofit2.Call
 
 class AuthService private constructor() {
-    private val mAuthApi: AuthApi = RetrofitHelper.create(AuthApi::class.java)
-    private val mAppService: AppService = AppService.instance()
+    private val authApi: AuthApi = RetrofitHelper.create(AuthApi::class.java)
+    private val appService: AppService = AppService.instance
 
     /**
      * Returns user code that user should apply on the page<br></br>
      * <a href=https://youtube.com/activate>https://youtube.com/activate</a>
      * @return response with user code and device code
      */
-    fun getUserCode(): UserCode? {
-        val wrapper: Call<UserCode> = mAuthApi.getUserCode(
-            AuthApiHelper.getUserCodeQuery(mAppService.getClientId())
+    val userCodeValue: UserCode? get() {
+        val wrapper: Call<UserCode> = authApi.getUserCode(
+            AuthApiHelper.getUserCodeQuery(appService.clientId)
         )
         return RetrofitHelper.get(wrapper)
     }
@@ -32,11 +32,11 @@ class AuthService private constructor() {
      * @return refresh token that should be stored inside the app registry for future use
      */
     fun getAccessToken(deviceCode: String?): AccessToken? {
-        val wrapper: Call<AccessToken> = mAuthApi.getAccessToken(
+        val wrapper: Call<AccessToken> = authApi.getAccessToken(
             AuthApiHelper.getRefreshTokenQuery(
                 deviceCode,
-                mAppService.getClientId(),
-                mAppService.getClientSecret()
+                appService.clientId,
+                appService.clientSecret
             )
         )
         return RetrofitHelper.get(wrapper)
@@ -48,11 +48,11 @@ class AuthService private constructor() {
      * @return temporal access token
      */
     fun updateAccessToken(refreshToken: String?): AccessToken? {
-        val wrapper: Call<AccessToken> = mAuthApi.updateAccessToken(
+        val wrapper: Call<AccessToken> = authApi.updateAccessToken(
             AuthApiHelper.getAccessTokenQuery(
                 refreshToken,
-                mAppService.getClientId(),
-                mAppService.getClientSecret()
+                appService.clientId,
+                appService.clientSecret
             )
         )
         return RetrofitHelper.getWithErrors(wrapper)
@@ -67,23 +67,23 @@ class AuthService private constructor() {
 
             tokenResult = getAccessToken(deviceCode)
 
-            if (tokenResult?.getRefreshToken() != null) {
+            if (tokenResult?.refreshTokenValue != null) {
                 break
             }
         }
 
         val result = tokenResult
 
-        if (result?.getRefreshToken() != null) {
+        if (result?.refreshTokenValue != null) {
             return result
         }
 
         val msg = String.format(
             "Error. Refresh token is empty!\nDebug data: device code: %s, client id: %s, client secret: %s\nError msg: %s",
             deviceCode,
-            mAppService.getClientId(),
-            mAppService.getClientSecret(),
-            result?.getError() ?: ""
+            appService.clientId,
+            appService.clientSecret,
+            result?.errorProp ?: ""
         )
 
         Log.e(TAG, msg)
@@ -93,26 +93,28 @@ class AuthService private constructor() {
     /**
      * NOTE: Requires the auth header to be set before the call
      */
-    fun getAccounts(): List<AccountInt>? {
-        val wrapper: Call<AccountsList> = mAuthApi.getAccountsList(AuthApiHelper.getAccountsListQuery())
+    val accountsProp: List<AccountInt>? get() {
+        val wrapper: Call<AccountsList> = authApi.getAccountsList(AuthApiHelper.accountsListQuery)
 
         val accountsList: AccountsList? = RetrofitHelper.get(wrapper)
 
-        return accountsList?.getAccounts()
+        return accountsList?.accountsProp
     }
 
     companion object {
         private val TAG = AuthService::class.java.simpleName
-        private var sInstance: AuthService? = null
+        private var singleton: AuthService? = null
         private const val REFRESH_TOKEN_ATTEMPTS = 200
         private const val REFRESH_TOKEN_ATTEMPT_INTERVAL_MS = 3_000L
 
-        fun instance(): AuthService {
-            if (sInstance == null) {
-                sInstance = AuthService()
-            }
+        val instance: AuthService
+            get() {
 
-            return sInstance!!
-        }
+                if (singleton == null) {
+                    singleton = AuthService()
+                }
+
+                return requireNotNull(singleton)
+                    }
     }
 }

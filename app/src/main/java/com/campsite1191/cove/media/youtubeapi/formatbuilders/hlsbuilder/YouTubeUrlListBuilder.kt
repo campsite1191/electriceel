@@ -7,24 +7,24 @@ import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.MediaFormatUt
 import java.util.TreeSet
 
 class YouTubeUrlListBuilder(formatInfo: MediaItemFormatInfo) : UrlListBuilder {
-    private val mVideos: MutableSet<MediaFormat>
-    private val mInfo: MediaItemFormatInfo = formatInfo
+    private val videos: MutableSet<MediaFormat>
+    private val info: MediaItemFormatInfo = formatInfo
 
     init {
         val comp = MediaFormatComparator(MediaFormatComparator.ORDER_ASCENDANT)
-        mVideos = TreeSet(comp)
+        videos = TreeSet(comp)
     }
 
     override fun append(mediaItem: MediaFormat) {
         if (!MediaFormatUtils.isDash(mediaItem)) {
-            mVideos.add(mediaItem)
+            videos.add(mediaItem)
         }
     }
 
-    override fun isEmpty(): Boolean = mVideos.isEmpty()
+    override fun isEmpty(): Boolean = videos.isEmpty()
 
     override fun buildUriList(): List<String>? {
-        if (!mInfo.containsUrlFormats()) {
+        if (!info.containsUrlFormats()) {
             return null
         }
 
@@ -32,8 +32,8 @@ class YouTubeUrlListBuilder(formatInfo: MediaItemFormatInfo) : UrlListBuilder {
 
         // Put hq items on top.
         // Note, hq items sometimes cannot be played.
-        for (item in mVideos) {
-            list.add(0, item.url!!)
+        for (item in videos) {
+            list.add(0, requireNotNull(item.url))
         }
 
         return list
@@ -44,7 +44,7 @@ class YouTubeUrlListBuilder(formatInfo: MediaItemFormatInfo) : UrlListBuilder {
             val builder: UrlListBuilder = YouTubeUrlListBuilder(formatInfo)
 
             if (formatInfo.containsUrlFormats()) {
-                for (format in formatInfo.urlFormats!!) {
+                for (format in requireNotNull(formatInfo.urlFormats)) {
                     builder.append(format)
                 }
             }

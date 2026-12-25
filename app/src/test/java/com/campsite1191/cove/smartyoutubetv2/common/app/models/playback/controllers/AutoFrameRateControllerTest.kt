@@ -2,7 +2,6 @@ package com.campsite1191.cove.playback.models.controllers
 
 import android.app.Activity
 import android.content.Intent
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.di.AutoFrameRateHelperEntryPoint
@@ -58,33 +57,33 @@ class AutoFrameRateControllerTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        savedPauseMs = getPlayerData().afrPauseMs
-        savedAfrEnabled = getPlayerData().isAfrEnabled
-        savedKeepMode = getPlayerData().isAfrKeepModeEnabled
-        savedDoubleRate = getPlayerData().isDoubleRefreshRateEnabled
-        savedVideoOff = getPlayerData().isVideoOff
-        savedFpsCorrection = getPlayerData().isAfrFpsCorrectionEnabled
-        getPlayerData().afrPauseMs = 0
+        savedPauseMs = playerData.afrPauseMs
+        savedAfrEnabled = playerData.isAfrEnabled
+        savedKeepMode = playerData.isAfrKeepModeEnabled
+        savedDoubleRate = playerData.isDoubleRefreshRateEnabled
+        savedVideoOff = playerData.isVideoOff
+        savedFpsCorrection = playerData.isAfrFpsCorrectionEnabled
+        playerData.afrPauseMs = 0
     }
 
     @After
     fun tearDown() {
-        getPlayerData().afrPauseMs = savedPauseMs
-        getPlayerData().isAfrEnabled = savedAfrEnabled
-        getPlayerData().applyAfrKeepModeEnabled(savedKeepMode)
-        getPlayerData().applyAfrKeepModeMinRate(0)
-        getPlayerData().setAfrSkipFrameRate(48_000, false)
-        getPlayerData().setAfrSkipFrameRate(60_000, false)
-        getPlayerData().setAfrSkipRefreshRate(60_000, false)
-        getPlayerData().setAfrSkipRefreshRate(30_000, false)
-        getPlayerData().isDoubleRefreshRateEnabled = savedDoubleRate
-        getPlayerData().isVideoOff = savedVideoOff
-        getPlayerData().isAfrFpsCorrectionEnabled = savedFpsCorrection
-        ModeSyncManager.instance().clearKeptMode()
+        playerData.afrPauseMs = savedPauseMs
+        playerData.isAfrEnabled = savedAfrEnabled
+        playerData.applyAfrKeepModeEnabled(savedKeepMode)
+        playerData.applyAfrKeepModeMinRate(0)
+        playerData.setAfrSkipFrameRate(48_000, false)
+        playerData.setAfrSkipFrameRate(60_000, false)
+        playerData.setAfrSkipRefreshRate(60_000, false)
+        playerData.setAfrSkipRefreshRate(30_000, false)
+        playerData.isDoubleRefreshRateEnabled = savedDoubleRate
+        playerData.isVideoOff = savedVideoOff
+        playerData.isAfrFpsCorrectionEnabled = savedFpsCorrection
+        ModeSyncManager.instance.clearKeptMode()
         setOriginalMode(null)
         AutoFrameRateHelper.resetForTesting() // a display read (see aSkippedRefreshRateIsToldAsTheRefreshRate) isn't left to the next tests
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        FrameRateMeter.setOnMeasured(null) // set by onInit
+        FrameRateMeter.updateOnMeasured(null) // set by onInit
     }
 
     @Test
@@ -107,7 +106,7 @@ class AutoFrameRateControllerTest {
     fun aVideoReloadedDuringTheHoldPlays() {
         val controller = TestController(true)
         controller.onModeStart(MODE_50HZ, false)
-        controller.getStateController().setPlayEnabled(false) // the player's pause event, from the hold
+        controller.getStateController().updatePlayEnabled(false) // the player's pause event, from the hold
 
         controller.onEngineReleased()
 
@@ -119,10 +118,10 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun aVideoReloadedDuringThePausePlays() {
-        getPlayerData().afrPauseMs = 3_000
+        playerData.afrPauseMs = 3_000
         val controller = TestController(true)
         controller.onModeStart(MODE_50HZ, false)
-        controller.getStateController().setPlayEnabled(false)
+        controller.getStateController().updatePlayEnabled(false)
 
         controller.onEngineReleased()
         controller.getStateController().restorePlayState() // the reload's, while blocked
@@ -138,7 +137,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun aPausedVideoReloadedDuringThePauseShowsTheControls() {
-        getPlayerData().afrPauseMs = 3_000
+        playerData.afrPauseMs = 3_000
         val controller = TestController(false)
         controller.onModeStart(MODE_50HZ, false)
 
@@ -190,7 +189,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun aPauseAtLoadForASwitchThatNeverStartsEnds() {
-        getPlayerData().afrPauseMs = 3_000
+        playerData.afrPauseMs = 3_000
         val controller = TestController(true)
         controller.modeSwitchComing = true
         controller.skipApply = true
@@ -381,7 +380,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun thePauseChosenByTheUserStopsTheVideoAsItLoads() {
-        getPlayerData().afrPauseMs = 1_500
+        playerData.afrPauseMs = 1_500
         val controller = TestController(true)
         controller.modeSwitchComing = true
 
@@ -402,7 +401,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun theVideoStoppedForASwitchNotMadePlaysOn() {
-        getPlayerData().afrPauseMs = 1_500
+        playerData.afrPauseMs = 1_500
         val controller = TestController(true)
         controller.modeSwitchComing = true
 
@@ -417,7 +416,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun theAutomaticPauseWaitsForTheReportThenTheMargin() {
-        getPlayerData().afrPauseMs = PlayerData.AFR_PAUSE_AUTO
+        playerData.afrPauseMs = PlayerData.AFR_PAUSE_AUTO
         val controller = TestController(true)
 
         controller.onModeStart(MODE_50HZ, false)
@@ -436,15 +435,15 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun automaticIsListedUnderNever() {
-        val playerData = getPlayerData()
+        val playerData = playerData
         playerData.afrPauseMs = PlayerData.AFR_PAUSE_AUTO
 
         val list = AutoFrameRateController.createAutoFrameRatePauseCategory(RuntimeEnvironment.getApplication(), playerData)
 
-        assertEquals("Never", list.options!![0].getTitle().toString())
-        assertEquals("Automatic", list.options!![1].getTitle().toString())
+        assertEquals("Never", list.options!![0].titleProp.toString())
+        assertEquals("Automatic", list.options!![1].titleProp.toString())
         assertTrue(list.options!![1].isSelected())
-        assertEquals("0.25 sec", list.options!![2].getTitle().toString())
+        assertEquals("0.25 sec", list.options!![2].titleProp.toString())
     }
 
     /**
@@ -452,7 +451,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun theAutomaticPauseHoldsTheVideoAsItLoads() {
-        getPlayerData().afrPauseMs = PlayerData.AFR_PAUSE_AUTO
+        playerData.afrPauseMs = PlayerData.AFR_PAUSE_AUTO
         val controller = TestController(true)
         controller.modeSwitchComing = true
 
@@ -466,7 +465,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun anotherSwitchDuringTheAutomaticMarginIsWaitedFor() {
-        getPlayerData().afrPauseMs = PlayerData.AFR_PAUSE_AUTO
+        playerData.afrPauseMs = PlayerData.AFR_PAUSE_AUTO
         val controller = TestController(true)
 
         controller.onModeStart(MODE_50HZ, false)
@@ -487,7 +486,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun thePauseChosenByTheUserDoesntStopAVideoWithoutASwitch() {
-        getPlayerData().afrPauseMs = 1_500
+        playerData.afrPauseMs = 1_500
         val controller = TestController(true)
 
         controller.onVideoLoaded(null)
@@ -515,7 +514,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun aHiddenPlayerIsntHeldAtTheSwitch() {
-        getPlayerData().afrPauseMs = 1_000
+        playerData.afrPauseMs = 1_000
         val controller = TestController(true)
         controller.playerShown = false
 
@@ -547,7 +546,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun aDisplayOfOneModeIsPausedFor() {
-        getPlayerData().afrPauseMs = 1_000
+        playerData.afrPauseMs = 1_000
         val controller = TestController(true)
 
         controller.onModeError(null)
@@ -562,7 +561,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun aSwitchNotMadeIsntPausedFor() {
-        getPlayerData().afrPauseMs = 1_000
+        playerData.afrPauseMs = 1_000
         val controller = TestController(true)
         controller.onModeStart(MODE_50HZ, false)
         ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
@@ -596,7 +595,7 @@ class AutoFrameRateControllerTest {
 
     @Test
     fun aPauseChosenByTheUserIsKept() {
-        getPlayerData().afrPauseMs = 1_000
+        playerData.afrPauseMs = 1_000
         val controller = TestController(true)
 
         controller.onModeStart(MODE_50HZ, false)
@@ -624,7 +623,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun aSeamlessSwitchPausesThePlayback() {
-        getPlayerData().afrPauseMs = 1_000
+        playerData.afrPauseMs = 1_000
         val controller = TestController(true)
 
         controller.onModeStart(MODE_50HZ, true)
@@ -638,7 +637,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun thePauseChosenByTheUserEnds() {
-        getPlayerData().afrPauseMs = 1_000
+        playerData.afrPauseMs = 1_000
         val controller = TestController(true)
 
         controller.onModeStart(MODE_50HZ, false)
@@ -652,7 +651,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun aCancelWithoutAPauseDoesntPlayTheVideo() {
-        getPlayerData().afrPauseMs = 1_000
+        playerData.afrPauseMs = 1_000
         val controller = TestController(true)
 
         controller.onModeCancel("it matches")
@@ -665,7 +664,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun aPauseOfThePreviousVideoDoesntBlockTheNext() {
-        getPlayerData().afrPauseMs = 1_500
+        playerData.afrPauseMs = 1_500
         val controller = TestController(true)
         controller.modeSwitchComing = true
         controller.onVideoLoaded(null)
@@ -681,7 +680,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun aBlockLeftOverIsLetGoAndTheVideoPlays() {
-        getPlayerData().afrPauseMs = 1_500
+        playerData.afrPauseMs = 1_500
         val controller = TestController(true)
         controller.modeSwitchComing = true
         controller.onVideoLoaded(null)
@@ -703,7 +702,7 @@ class AutoFrameRateControllerTest {
     fun theHoldAndThePauseEachKeepTheirBlock() {
         val controller = TestController(true)
         controller.onModeStart(MODE_50HZ, false)
-        getPlayerData().afrPauseMs = 1_000
+        playerData.afrPauseMs = 1_000
         controller.onModeStart(MODE_50HZ, false)
 
         controller.onModeEnd(true)
@@ -728,7 +727,7 @@ class AutoFrameRateControllerTest {
         controller.onModeStart(MODE_50HZ, false)
         controller.onModeEnd(true)
 
-        assertSame(MODE_50HZ, ModeSyncManager.instance().getKeptMode())
+        assertSame(MODE_50HZ, ModeSyncManager.instance.keptModeValue)
     }
 
     @Test
@@ -739,7 +738,7 @@ class AutoFrameRateControllerTest {
         controller.onModeStart(MODE_50HZ, false)
         controller.onModeEnd(true)
 
-        assertFalse(ModeSyncManager.instance().isKeepingMode())
+        assertFalse(ModeSyncManager.instance.isKeepingMode())
     }
 
     /**
@@ -755,7 +754,7 @@ class AutoFrameRateControllerTest {
         controller.onModeStart(Mode(7, 3840, 2160, 60f), false)
         controller.onModeEnd(true)
 
-        assertFalse(ModeSyncManager.instance().isKeepingMode())
+        assertFalse(ModeSyncManager.instance.isKeepingMode())
     }
 
     /**
@@ -767,11 +766,11 @@ class AutoFrameRateControllerTest {
         val controller = TestController(true)
         controller.onModeStart(MODE_50HZ, false)
         controller.onModeEnd(true)
-        getPlayerData().isAfrEnabled = false
+        playerData.isAfrEnabled = false
 
         controller.applyAfr()
 
-        assertFalse(ModeSyncManager.instance().isKeepingMode())
+        assertFalse(ModeSyncManager.instance.isKeepingMode())
     }
 
     /**
@@ -786,7 +785,7 @@ class AutoFrameRateControllerTest {
 
         controller.onInit()
 
-        assertSame(MODE_60HZ, AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).getOriginalMode())
+        assertSame(MODE_60HZ, AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).originalModeValue)
     }
 
     /**
@@ -802,7 +801,7 @@ class AutoFrameRateControllerTest {
         controller.onModeStart(Mode(8, 3840, 2160, 24f), false)
         controller.onModeError(null)
 
-        assertTrue(ModeSyncManager.instance().getKeptMode() != MODE_50HZ)
+        assertTrue(ModeSyncManager.instance.keptModeValue != MODE_50HZ)
     }
 
     /**
@@ -817,7 +816,7 @@ class AutoFrameRateControllerTest {
         controller.onNewVideo(null)
         controller.onModeEnd(true)
 
-        assertFalse(ModeSyncManager.instance().isKeepingMode())
+        assertFalse(ModeSyncManager.instance.isKeepingMode())
     }
 
     /**
@@ -834,7 +833,7 @@ class AutoFrameRateControllerTest {
 
         controller.applyAfr()
 
-        assertSame(MODE_50HZ, ModeSyncManager.instance().getKeptMode())
+        assertSame(MODE_50HZ, ModeSyncManager.instance.keptModeValue)
         assertEquals(emptyList<Boolean>(), playWhenReady)
     }
 
@@ -850,7 +849,7 @@ class AutoFrameRateControllerTest {
 
         controller.onModeCancel("it matches")
 
-        assertSame(MODE_50HZ, ModeSyncManager.instance().getKeptMode())
+        assertSame(MODE_50HZ, ModeSyncManager.instance.keptModeValue)
     }
 
     /**
@@ -865,7 +864,7 @@ class AutoFrameRateControllerTest {
 
         controller.onModeCancel("in original mode")
 
-        assertSame(MODE_50HZ, ModeSyncManager.instance().getKeptMode())
+        assertSame(MODE_50HZ, ModeSyncManager.instance.keptModeValue)
     }
 
     @Test
@@ -873,7 +872,7 @@ class AutoFrameRateControllerTest {
         val anyTitle = RuntimeEnvironment.getApplication().getString(R.string.auto_frame_rate_keep_mode_any)
         val list = AutoFrameRateController.createAutoFrameRateKeepModeCategory(
             RuntimeEnvironment.getApplication(),
-            getPlayerData()
+            playerData
         )
 
         assertTrue(hasOption(list, anyTitle))
@@ -887,18 +886,18 @@ class AutoFrameRateControllerTest {
     @Test
     fun aModeBelowTheLowestRateKeptIsntKept() {
         keepModeSetUp(true)
-        getPlayerData().applyAfrKeepModeMinRate(50)
+        playerData.applyAfrKeepModeMinRate(50)
         val controller = TestController(true)
 
         controller.onModeStart(Mode(8, 3840, 2160, 24f), false)
         controller.onModeEnd(true)
 
-        assertFalse(ModeSyncManager.instance().isKeepingMode())
+        assertFalse(ModeSyncManager.instance.isKeepingMode())
 
         controller.onModeStart(MODE_50HZ, false)
         controller.onModeEnd(true)
 
-        assertSame(MODE_50HZ, ModeSyncManager.instance().getKeptMode())
+        assertSame(MODE_50HZ, ModeSyncManager.instance.keptModeValue)
     }
 
     @Test
@@ -960,10 +959,10 @@ class AutoFrameRateControllerTest {
     @Config(sdk = [31])
     fun aSkippedRefreshRateGivesWayToAnotherRateOfTheDisplay() {
         keepModeSetUp(false)
-        getPlayerData().isDoubleRefreshRateEnabled = false
-        getPlayerData().setAfrSkipRefreshRate(30_000, true)
+        playerData.isDoubleRefreshRateEnabled = false
+        playerData.setAfrSkipRefreshRate(30_000, true)
         val helper = setDisplayRates(60f, 30f)
-        helper.setDoubleRefreshRateEnabled(false)
+        helper.updateDoubleRefreshRateEnabled(false)
         val controller = TestController(true)
         videoFormat = ExoFormatItem.fromVideoSpec("1920,1080,30,avc1", false)
         video = Video()
@@ -980,10 +979,10 @@ class AutoFrameRateControllerTest {
     @Config(sdk = [31])
     fun aSkippedDoubleRateGivesWayToTheSingleRate() {
         keepModeSetUp(false)
-        getPlayerData().isDoubleRefreshRateEnabled = true
-        getPlayerData().setAfrSkipRefreshRate(60_000, true)
+        playerData.isDoubleRefreshRateEnabled = true
+        playerData.setAfrSkipRefreshRate(60_000, true)
         val helper = setDisplayRates(60f, 30f)
-        helper.setDoubleRefreshRateEnabled(true)
+        helper.updateDoubleRefreshRateEnabled(true)
         val controller = TestController(true)
         videoFormat = ExoFormatItem.fromVideoSpec("1920,1080,30,avc1", false)
         video = Video()
@@ -1041,7 +1040,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun aFrameRateTimedLateDuringTheMarginIsSwitchedToOnceLetGo() {
-        getPlayerData().afrPauseMs = PlayerData.AFR_PAUSE_AUTO
+        playerData.afrPauseMs = PlayerData.AFR_PAUSE_AUTO
         val controller = lateFrameRateSetUp()
         controller.onModeStart(MODE_50HZ, false)
         controller.onModeEnd(true)
@@ -1061,7 +1060,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun aFrameRateTimedLateDuringThePauseIsSwitchedToOnceItEnds() {
-        getPlayerData().afrPauseMs = 1_000
+        playerData.afrPauseMs = 1_000
         val controller = lateFrameRateSetUp()
         controller.onModeStart(MODE_50HZ, false)
         controller.onModeEnd(true)
@@ -1094,7 +1093,7 @@ class AutoFrameRateControllerTest {
         controller.modeSwitchComing = true
         controller.skipApply = true // the AFR applied (counted only), no switch: the hold times out
         val format = ExoFormatItem.fromVideoSpec("1920,1080,60,avc1", false)!!
-        format.setMeasuredFrameRate(0f)
+        format.updateMeasuredFrameRate(0f)
         videoFormat = format
         video = Video()
         playWhenReady.clear()
@@ -1117,7 +1116,7 @@ class AutoFrameRateControllerTest {
     fun aFrameRateTimedDuringASwitchToAnotherModeIsSwitchedToInstead() {
         val controller = switchInProgressSetUp()
 
-        (videoFormat as ExoFormatItem).setMeasuredFrameRate(60f)
+        (videoFormat as ExoFormatItem).updateMeasuredFrameRate(60f)
         controller.onFrameRateMeasured()
 
         assertEquals(2, controller.afrApplied)
@@ -1128,7 +1127,7 @@ class AutoFrameRateControllerTest {
     fun aFrameRateTimedDuringASwitchToItsModeChangesNothing() {
         val controller = switchInProgressSetUp()
 
-        (videoFormat as ExoFormatItem).setMeasuredFrameRate(59.94f)
+        (videoFormat as ExoFormatItem).updateMeasuredFrameRate(59.94f)
         controller.onFrameRateMeasured()
 
         assertEquals(1, controller.afrApplied)
@@ -1143,7 +1142,7 @@ class AutoFrameRateControllerTest {
         val controller = TestController(true)
         controller.appAfrActive = true
         val format = ExoFormatItem.fromVideoSpec("1920,1080,${Math.round(frameRate)},avc1", false)!!
-        format.setMeasuredFrameRate(0f)
+        format.updateMeasuredFrameRate(0f)
         videoFormat = format
         video = Video()
         controller.onVideoLoaded(video)
@@ -1172,7 +1171,7 @@ class AutoFrameRateControllerTest {
     private fun switchInProgressSetUp(): TestController {
         keepModeSetUp(false)
         val helper = setDisplayRates(60f, 60_000f / 1_001f)
-        helper.setFpsCorrectionEnabled(true)
+        helper.updateFpsCorrectionEnabled(true)
         val controller = TestController(true)
         controller.appAfrActive = true
         controller.skipApply = true
@@ -1196,15 +1195,15 @@ class AutoFrameRateControllerTest {
         keepModeSetUp(true)
         val category = AutoFrameRateController.createAutoFrameRateSkipRefreshRatesCategory(
             RuntimeEnvironment.getApplication(),
-            getPlayerData()
+            playerData
         )
         val rateMilli = Math.round(UhdHelper(RuntimeEnvironment.getApplication()).supportedModes[0].refreshRate * 1000)
-        ModeSyncManager.instance().keepMode(Mode(9, 3840, 2160, rateMilli / 1000f))
+        ModeSyncManager.instance.keepMode(Mode(9, 3840, 2160, rateMilli / 1000f))
 
         category.options!![0].onSelect(true)
 
-        assertFalse(ModeSyncManager.instance().isKeepingMode())
-        getPlayerData().setAfrSkipRefreshRate(rateMilli, false)
+        assertFalse(ModeSyncManager.instance.isKeepingMode())
+        playerData.setAfrSkipRefreshRate(rateMilli, false)
     }
 
     /**
@@ -1213,11 +1212,11 @@ class AutoFrameRateControllerTest {
     @Test
     fun theKeepOptionIsDisabledWithTheAfrOff() {
         keepModeSetUp(true)
-        getPlayerData().isAfrEnabled = false
+        playerData.isAfrEnabled = false
 
         val list = AutoFrameRateController.createAutoFrameRateKeepModeCategory(
             RuntimeEnvironment.getApplication(),
-            getPlayerData()
+            playerData
         )
 
         assertTrue(list.options!![0].isSelected())
@@ -1297,7 +1296,7 @@ class AutoFrameRateControllerTest {
         controller.modeSwitchComing = true
         controller.skipApply = true
         controller.onVideoLoaded(null)
-        controller.getStateController().setPlayEnabled(false) // the player's pause event, from the hold
+        controller.getStateController().updatePlayEnabled(false) // the player's pause event, from the hold
         controller.getStateController().restorePlayState() // the load again: waits for the hold
         playWhenReady.clear()
         controller.modeSwitchComing = false
@@ -1340,7 +1339,7 @@ class AutoFrameRateControllerTest {
 
     @Test
     fun aPausePressedDuringThePauseIsKept() {
-        getPlayerData().afrPauseMs = 3_000
+        playerData.afrPauseMs = 3_000
         val controller = TestController(true)
         controller.onModeStart(MODE_50HZ, false)
 
@@ -1382,7 +1381,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun aCardPreviewStoppedDoesntStopTheAfrDaemon() {
-        getPlayerData().isAfrEnabled = true
+        playerData.isAfrEnabled = true
         val controller = TestController(true)
         controller.isEmbed = true
 
@@ -1397,7 +1396,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun theAfrDaemonIsntStoppedForAVideoLoadedSoon() {
-        getPlayerData().isAfrEnabled = true
+        playerData.isAfrEnabled = true
         val controller = TestController(true)
         controller.skipApply = true
 
@@ -1413,7 +1412,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun thePlayerLeftStopsTheAfrDaemon() {
-        getPlayerData().isAfrEnabled = true
+        playerData.isAfrEnabled = true
         val controller = TestController(true)
 
         controller.onEngineReleased()
@@ -1439,7 +1438,7 @@ class AutoFrameRateControllerTest {
 
     @Test
     fun thePauseIsLetGoInPip() {
-        getPlayerData().afrPauseMs = 3_000
+        playerData.afrPauseMs = 3_000
         val controller = TestController(true)
         controller.onModeStart(MODE_50HZ, false)
 
@@ -1521,9 +1520,9 @@ class AutoFrameRateControllerTest {
         val controller = trackSetUp()
         val track = ExoFormatItem.fromVideoSpec("3840,2160,25,vp9", false)
         videoFormat = track
-        getPlayerData().isVideoOff = true
+        playerData.isVideoOff = true
         controller.onModeStart(MODE_60HZ, false) // Audio only: not held
-        getPlayerData().isVideoOff = false
+        playerData.isVideoOff = false
 
         controller.onTrackChanged(track)
         ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS)
@@ -1540,7 +1539,7 @@ class AutoFrameRateControllerTest {
      * The video loaded, the AFR applied, the display in 60 Hz, a 50 Hz mode for the next track
      */
     private fun trackSetUp(): TestController {
-        getPlayerData().isAfrEnabled = true
+        playerData.isAfrEnabled = true
         val controller = TestController(true)
         controller.skipApply = true
         controller.onVideoLoaded(null)
@@ -1559,7 +1558,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun audioOnlyIsntHeldForASwitch() {
-        getPlayerData().isVideoOff = true
+        playerData.isVideoOff = true
         val controller = TestController(true)
 
         controller.onModeStart(MODE_50HZ, false)
@@ -1572,7 +1571,7 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun aFormatUnknownAtTheApplyLetsTheHoldGo() {
-        getPlayerData().isAfrEnabled = true
+        playerData.isAfrEnabled = true
         val controller = TestController(true)
         controller.testActivity = Robolectric.buildActivity(Activity::class.java).setup().get()
         controller.modeSwitchComing = true
@@ -1593,11 +1592,11 @@ class AutoFrameRateControllerTest {
         controller.onModeStart(MODE_50HZ, false)
         ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS)
 
-        assertEquals(0, controller.getUnconfirmedSwitches())
+        assertEquals(0, controller.unconfirmedSwitches)
 
         controller.onModeEnd(false)
 
-        assertEquals(1, controller.getUnconfirmedSwitches())
+        assertEquals(1, controller.unconfirmedSwitches)
     }
 
     /**
@@ -1612,7 +1611,7 @@ class AutoFrameRateControllerTest {
         controller.onModeError(MODE_50HZ) // as DisplaySyncHelper#onModeChanged tells it
         controller.onModeEnd(false)
 
-        assertEquals(0, controller.getUnconfirmedSwitches())
+        assertEquals(0, controller.unconfirmedSwitches)
     }
 
     /**
@@ -1629,7 +1628,7 @@ class AutoFrameRateControllerTest {
 
         controller.onModeEnd(false)
 
-        assertEquals(1, controller.getUnconfirmedSwitches())
+        assertEquals(1, controller.unconfirmedSwitches)
     }
 
     /**
@@ -1638,14 +1637,14 @@ class AutoFrameRateControllerTest {
     @Test
     fun theSwitchesNotReportedAreForgottenOnAnotherDisplay() {
         val controller = TestController(true)
-        controller.modesSignatureValue = "3840x2160@60"
+        controller.modesSignatureOverride = "3840x2160@60"
         switchUnreported(controller)
 
-        assertEquals(AutoFrameRateController.UNCONFIRMED_SWITCHES, controller.getUnconfirmedSwitches())
+        assertEquals(AutoFrameRateController.UNCONFIRMED_SWITCHES, controller.unconfirmedSwitches)
 
-        controller.modesSignatureValue = "1920x1080@60"
+        controller.modesSignatureOverride = "1920x1080@60"
 
-        assertEquals(0, controller.getUnconfirmedSwitches())
+        assertEquals(0, controller.unconfirmedSwitches)
     }
 
     /**
@@ -1668,7 +1667,7 @@ class AutoFrameRateControllerTest {
 
     @Test
     fun thePauseWaitsForAmazonsOverlayToo() {
-        getPlayerData().afrPauseMs = 3_000
+        playerData.afrPauseMs = 3_000
         val controller = TestController(true)
         controller.switchStartDelay = 2_000
         controller.onModeStart(MODE_50HZ, false)
@@ -1689,8 +1688,8 @@ class AutoFrameRateControllerTest {
     fun aSettingChangedInThePanelIsAppliedWithTheAfr() {
         val controller = TestController(true)
         val helper = AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication())
-        helper.setFpsCorrectionEnabled(savedFpsCorrection)
-        getPlayerData().isAfrFpsCorrectionEnabled = !savedFpsCorrection
+        helper.updateFpsCorrectionEnabled(savedFpsCorrection)
+        playerData.isAfrFpsCorrectionEnabled = !savedFpsCorrection
 
         controller.applyAfr()
 
@@ -1702,11 +1701,11 @@ class AutoFrameRateControllerTest {
      */
     @Test
     fun theAfrTurnedOffWhileAwayIsAppliedOnResume() {
-        getPlayerData().isAfrEnabled = true
+        playerData.isAfrEnabled = true
         val controller = TestController(true)
         controller.onVideoLoaded(null)
         ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS)
-        getPlayerData().isAfrEnabled = false
+        playerData.isAfrEnabled = false
         controller.afrApplied = 0
 
         controller.onViewResumed()
@@ -1716,7 +1715,7 @@ class AutoFrameRateControllerTest {
 
     @Test
     fun withTheAfrOffAllAlongNothingIsAppliedOnResume() {
-        getPlayerData().isAfrEnabled = false
+        playerData.isAfrEnabled = false
         val controller = TestController(true)
         controller.onVideoLoaded(null)
         ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS)
@@ -1733,25 +1732,25 @@ class AutoFrameRateControllerTest {
     @Test
     fun theDisplayIsntReadAtTheStartWithTheAfrOff() {
         setDisplayRates(60f, 50f)
-        getPlayerData().isAfrEnabled = false
+        playerData.isAfrEnabled = false
         val controller = TestController(true)
         controller.testActivity = Robolectric.buildActivity(Activity::class.java).setup().get()
 
         controller.onInit()
 
-        assertNull(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).getOriginalMode())
+        assertNull(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).originalModeValue)
     }
 
     @Test
     fun theDisplayIsReadAtTheStartWithTheAfrOn() {
         setDisplayRates(60f, 50f)
-        getPlayerData().isAfrEnabled = true
+        playerData.isAfrEnabled = true
         val controller = TestController(true)
         controller.testActivity = Robolectric.buildActivity(Activity::class.java).setup().get()
 
         controller.onInit()
 
-        assertNotNull(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).getOriginalMode())
+        assertNotNull(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).originalModeValue)
     }
 
     /**
@@ -1760,14 +1759,14 @@ class AutoFrameRateControllerTest {
     @Test
     fun theOriginalModeIsSavedWithTheAfrTurnedOnLater() {
         setDisplayRates(60f, 50f)
-        getPlayerData().isAfrEnabled = true
+        playerData.isAfrEnabled = true
         val controller = TestController(true)
         controller.testActivity = Robolectric.buildActivity(Activity::class.java).setup().get()
         video = Video()
 
         controller.applyAfr()
 
-        assertNotNull(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).getOriginalMode())
+        assertNotNull(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).originalModeValue)
     }
 
     /**
@@ -1781,7 +1780,7 @@ class AutoFrameRateControllerTest {
         controller.skipApply = true
         controller.onVideoLoaded(null)
         controller.getStateController().restorePlayState() // the load again: waits for the hold
-        getPlayerData().afrPauseMs = 3_000
+        playerData.afrPauseMs = 3_000
         playWhenReady.clear()
 
         controller.onVideoLoaded(null)
@@ -1802,7 +1801,7 @@ class AutoFrameRateControllerTest {
         controller.onModeStart(MODE_60HZ, false)
         controller.onModeEnd(false)
 
-        assertEquals(0, controller.getUnconfirmedSwitches())
+        assertEquals(0, controller.unconfirmedSwitches)
     }
 
     /**
@@ -1813,13 +1812,13 @@ class AutoFrameRateControllerTest {
     fun afrIsSupportedAfterOnInitWithAfrOff() {
         AutoFrameRateHelper.resetForTesting()
         setDisplayRates(60f, 50f)
-        getPlayerData().isAfrEnabled = false
+        playerData.isAfrEnabled = false
         val controller = TestController(true)
         controller.testActivity = Robolectric.buildActivity(Activity::class.java).setup().get()
 
         controller.onInit()
 
-        assertNull(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).getOriginalMode())
+        assertNull(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).originalModeValue)
         assertTrue(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).isSupportedAsRead())
     }
 
@@ -1858,8 +1857,8 @@ class AutoFrameRateControllerTest {
     }
 
     private fun keepModeSetUp(keepMode: Boolean) {
-        getPlayerData().isAfrEnabled = true
-        getPlayerData().applyAfrKeepModeEnabled(keepMode)
+        playerData.isAfrEnabled = true
+        playerData.applyAfrKeepModeEnabled(keepMode)
         setOriginalMode(MODE_60HZ)
     }
 
@@ -1868,28 +1867,28 @@ class AutoFrameRateControllerTest {
         private val MODE_60HZ = Mode(1, 3840, 2160, 60f)
 
         private fun isPlayBlocked(controller: AutoFrameRateController): Boolean {
-            val stateField = AutoFrameRateController::class.java.getDeclaredField("mStateController")
+            val stateField = AutoFrameRateController::class.java.getDeclaredField("stateControllerValue")
             stateField.isAccessible = true
-            val blockField = VideoStateController::class.java.getDeclaredField("mPlayBlocks")
+            val blockField = VideoStateController::class.java.getDeclaredField("playBlocks")
             blockField.isAccessible = true
             return (blockField.get(stateField.get(controller)) as Set<*>).isNotEmpty()
         }
 
-        private fun getPlayerData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val playerData: PlayerData get() = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
         /**
          * The display the app's AFR switches, with modes of these refresh rates at its size, in the first one
          */
         private fun setDisplayRates(vararg refreshRates: Float): AutoFrameRateHelper {
             val helper = AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication())
-            val current = helper.getCurrentMode()!!
+            val current = helper.currentModeValue!!
             val modes = Array(refreshRates.size) { i ->
                 displayMode(current.modeId + i, current.physicalWidth, current.physicalHeight, refreshRates[i])
             }
 
             org.robolectric.shadows.ShadowDisplayManager.setSupportedModes(android.view.Display.DEFAULT_DISPLAY, *modes)
             // The display's mode found: not passing for nothing
-            assertEquals(refreshRates[0], helper.getCurrentMode()!!.refreshRate, 0.01f)
+            assertEquals(refreshRates[0], helper.currentModeValue!!.refreshRate, 0.01f)
 
             return helper
         }
@@ -1911,7 +1910,7 @@ class AutoFrameRateControllerTest {
 
         private fun hasOption(category: OptionCategory, title: String): Boolean {
             for (item in category.options!!) {
-                if (title == item.getTitle().toString()) {
+                if (title == item.titleProp.toString()) {
                     return true
                 }
             }
@@ -1951,23 +1950,23 @@ class AutoFrameRateControllerTest {
         var targetMode: Mode? = null
         var playedEvenly = false
         var switchStartDelay = 0L
-        var modesSignatureValue: String? = null
+        var modesSignatureOverride: String? = null
         var testActivity: Activity? = null
 
         init {
-            setAltContext(RuntimeEnvironment.getApplication())
+            updateAltContext(RuntimeEnvironment.getApplication())
 
             // The player's, for the play state and the controls it restores (see VideoStateController#restorePlayState)
             val stateController = object : VideoStateController() {
-                override fun getPlayer(): PlaybackView = player
+                override val playerProp: PlaybackView get() = player
             }
-            stateController.setPlayEnabled(playEnabled)
-            val field = AutoFrameRateController::class.java.getDeclaredField("mStateController")
+            stateController.updatePlayEnabled(playEnabled)
+            val field = AutoFrameRateController::class.java.getDeclaredField("stateControllerValue")
             field.isAccessible = true
             field.set(this, stateController)
         }
 
-        override fun getPlayer(): PlaybackView = player
+        override val playerProp: PlaybackView get() = player
 
         override fun isModeSwitchComing(targetMode: Mode?): Boolean = modeSwitchComing
 
@@ -1984,7 +1983,7 @@ class AutoFrameRateControllerTest {
             super.cancelPendingSwitch()
         }
 
-        override fun getCurrentMode(): Mode? = mode
+        override val currentModeValue: Mode? get() = mode
 
         override fun updateHintAndBackend(): Mode? {
             val mode = super.updateHintAndBackend()
@@ -1998,11 +1997,11 @@ class AutoFrameRateControllerTest {
 
         override fun isPlayedEvenly(format: FormatItem?): Boolean = playedEvenly
 
-        override fun getSwitchStartDelayMs(): Long = switchStartDelay
+        override val switchStartDelayMs: Long get() = switchStartDelay
 
-        override fun getModesSignature(): String? = modesSignatureValue
+        override val modesSignatureValue: String? get() = modesSignatureOverride
 
-        override fun getActivity(): Activity? = testActivity ?: super.getActivity()
+        override val activity: Activity? get() = testActivity ?: super.activity
 
         override fun applyAfr() {
             afrApplied++
@@ -2013,7 +2012,7 @@ class AutoFrameRateControllerTest {
         }
 
         fun getStateController(): VideoStateController {
-            val field = AutoFrameRateController::class.java.getDeclaredField("mStateController")
+            val field = AutoFrameRateController::class.java.getDeclaredField("stateControllerValue")
             field.isAccessible = true
             return field.get(this) as VideoStateController
         }
@@ -2025,15 +2024,15 @@ class AutoFrameRateControllerTest {
     private fun recordingPlayer(): PlaybackView {
         val handler = java.lang.reflect.InvocationHandler { _, method, args ->
             when (method.name) {
-                "setPlayWhenReady" -> playWhenReady.add(args!![0] as Boolean)
+                "updatePlayWhenReady" -> playWhenReady.add(args!![0] as Boolean)
 
                 "showOverlay" -> showOverlay.add(args!![0] as Boolean)
 
-                "getVideoFormat" -> videoFormat
+                "getVideoFormatValue" -> videoFormat
 
-                "getVideo" -> video
+                "getVideoProp" -> video
 
-                "getDurationMs" -> if (video != null) 600_000L else 0L
+                "getDurationMsValue" -> if (video != null) 600_000L else 0L
 
                 else -> when (method.returnType) {
                     Boolean::class.javaPrimitiveType -> false

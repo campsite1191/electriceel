@@ -22,22 +22,22 @@ import org.robolectric.annotation.Config
 class AppPrefsSharedProfilesTest {
     @Before
     fun setUp() {
-        getPrefs().onAccountChanged(null) // the anonymous account
-        getPrefs().resetSharedSettingsProfileForTesting()
+        prefsValue.onAccountChanged(null) // the anonymous account
+        prefsValue.resetSharedSettingsProfileForTesting()
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
-        getPrefs().resetSharedSettingsProfileForTesting()
+        prefsValue.onAccountChanged(null)
+        prefsValue.resetSharedSettingsProfileForTesting()
         clearSaved()
     }
 
     @Test
     fun sharedProfileCopiedToTheAccountsOwn() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
         prefs.onAccountChanged(FIRST)
         prefs.setProfileData(GeneralData.GENERAL_DATA, "general")
         prefs.storeSidebarData("sidebar")
@@ -56,7 +56,7 @@ class AppPrefsSharedProfilesTest {
      */
     @Test
     fun copiedOnce() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
         prefs.onAccountChanged(FIRST)
         prefs.storeSidebarData("before")
 
@@ -78,7 +78,7 @@ class AppPrefsSharedProfilesTest {
      */
     @Test
     fun accountThatNeverSharedStartsFromTheDefaults() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
         prefs.onAccountChanged(FIRST)
         prefs.storeSidebarData("first's")
 
@@ -93,7 +93,7 @@ class AppPrefsSharedProfilesTest {
      */
     @Test
     fun sameNameAccountsHaveTheirOwn() {
-        val prefs = getPrefs()
+        val prefs = prefsValue
         prefs.onAccountChanged(FIRST)
         prefs.storeSidebarData("first's")
         prefs.onAccountChanged(THIRD)
@@ -128,7 +128,7 @@ class AppPrefsSharedProfilesTest {
         ) // see AppPrefs
 
         private fun clearSaved() {
-            val prefs = getPrefs()
+            val prefs = prefsValue
             prefs.putString("copied_profile_names", null) // see AppPrefs
 
             for (profileName in listOf(FIRST_PROFILE, SECOND_PROFILE, THIRD_PROFILE)) {
@@ -138,6 +138,6 @@ class AppPrefsSharedProfilesTest {
             }
         }
 
-        private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
     }
 }

@@ -36,7 +36,7 @@ class RestrictedVideosTest {
     @After
     fun tearDown() {
         generalData.isChildModeEnabled = false
-        VideoInfoService.instance().setRestrictedVideosAllowed(true)
+        VideoInfoService.instance.updateRestrictedVideosAllowed(true)
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
@@ -46,7 +46,7 @@ class RestrictedVideosTest {
 
         MediaServiceManager.getFormatInfoObserve("video")
 
-        assertFalse(VideoInfoService.instance().isRestrictedVideosAllowed())
+        assertFalse(VideoInfoService.instance.isRestrictedVideosAllowed())
     }
 
     /**
@@ -60,6 +60,6 @@ class RestrictedVideosTest {
         generalData.isChildModeEnabled = false
         MediaServiceManager.getFormatInfoObserve("video")
 
-        assertTrue(VideoInfoService.instance().isRestrictedVideosAllowed())
+        assertTrue(VideoInfoService.instance.isRestrictedVideosAllowed())
     }
 }

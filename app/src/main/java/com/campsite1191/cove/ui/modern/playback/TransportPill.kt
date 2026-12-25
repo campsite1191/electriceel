@@ -2,11 +2,8 @@ package com.campsite1191.cove.ui.modern.playback
 
 import android.graphics.drawable.Drawable
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.painter.Painter
+import coil3.compose.rememberAsyncImagePainter
 import com.campsite1191.cove.playback.ui.actions.PlaybackAction
 
 /**
@@ -24,19 +21,5 @@ class TransportPill(
         get() = action.id
 }
 
-/** Draws a platform [Drawable] in Compose: the action icons are platform drawables. */
-internal class DrawablePainter(private val drawable: Drawable) : Painter() {
-    override val intrinsicSize: Size
-        get() = Size(
-            drawable.intrinsicWidth.coerceAtLeast(1).toFloat(),
-            drawable.intrinsicHeight.coerceAtLeast(1).toFloat()
-        )
-
-    override fun DrawScope.onDraw() {
-        drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())
-        drawable.draw(drawContext.canvas.nativeCanvas)
-    }
-}
-
 @Composable
-internal fun rememberDrawablePainter(drawable: Drawable?): Painter? = remember(drawable) { drawable?.let { DrawablePainter(it) } }
+internal fun rememberDrawablePainter(drawable: Drawable?): Painter? = drawable?.let { rememberAsyncImagePainter(it) }

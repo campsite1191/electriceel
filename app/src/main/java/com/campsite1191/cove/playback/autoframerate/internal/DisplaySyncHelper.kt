@@ -1,5 +1,4 @@
 package com.campsite1191.cove.playback.autoframerate.internal
-
 import android.content.Context
 import android.os.Build
 import android.os.SystemClock
@@ -7,12 +6,12 @@ import android.text.TextUtils
 import android.util.Log
 import android.view.Window
 import androidx.annotation.VisibleForTesting
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.di.AppPrefsEntryPoint
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
 import java.util.TreeSet
 import kotlin.math.abs
 import kotlin.math.max
+
 
 // Source: https://developer.amazon.com/docs/fire-tv/4k-apis-for-hdmi-mode-switch.html#amazonextension
 
@@ -105,7 +104,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
     }
 
     @VisibleForTesting
-    protected open fun getTimeMs(): Long = SystemClock.uptimeMillis()
+    protected open val timeMs: Long get() = SystemClock.uptimeMillis()
 
     private fun filterSameResolutionModes(oldModes: Array<Mode>, currentMode: Mode?): List<Mode> {
         if (currentMode == null) {
@@ -152,7 +151,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         }
 
         if (newModes.isEmpty()) {
-            Log.i(TAG, "MODE CANDIDATES NOT FOUND!! Old modes: ${allModes.toList()}")
+            Log.i(TAG, "MODE CANDIDATES NOT FOUND! Old modes: ${allModes.toList()}")
         } else {
             Log.i(TAG, "FOUND MODE CANDIDATES! New modes: $newModes")
         }
@@ -183,7 +182,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
      */
     @VisibleForTesting
     fun findCloserMode(modes: List<Mode>, videoFramerate: Float, isSeamless: ((Mode) -> Boolean)?): Mode? {
-        val relatedRates = getRateMapping()
+        val relatedRates = rateMapping
 
         val myRate = toRateKey(relatedRates, videoFramerate)
         val rates = relatedRates[myRate] ?: return null
@@ -234,9 +233,9 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
      * The key of getRateMapping for the frame rate: the one of the same rate, e.g. 2397 for 23.976 or 23.97 (the frame rate correction),
      * otherwise its hundredths, 23.xx being 23.976
      */
-    private fun getRateMapping(): HashMap<Int, IntArray> = if (isDoubleRefreshRateEnabled) getDoubleRateMapping() else getSingleRateMapping()
+    private val rateMapping: HashMap<Int, IntArray> get() = if (isDoubleRefreshRateEnabled) doubleRateMapping else singleRateMapping
 
-    private fun getSingleRateMapping(): HashMap<Int, IntArray> {
+    private val singleRateMapping: HashMap<Int, IntArray> get() {
         val relatedRates = HashMap<Int, IntArray>()
         relatedRates[1500] = intArrayOf(3000, 6000, 2997, 5994)
         relatedRates[2397] = intArrayOf(2397, 2400, 3000, 6000)
@@ -259,7 +258,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
      * ExoPlayer reports wrong for 60 and 30 fps formats.<br></br>
      * Do workarounds: 60 => 59.94, 30 => 59.94
      */
-    private fun getDoubleRateMapping(): HashMap<Int, IntArray> {
+    private val doubleRateMapping: HashMap<Int, IntArray> get() {
         val relatedRates = HashMap<Int, IntArray>()
         relatedRates[1500] = intArrayOf(6000, 3000, 5994, 2997)
         relatedRates[2397] = intArrayOf(4794, 4800, 2397, 2400)
@@ -283,7 +282,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         }
 
         if (modeLength == -1) {
-            val supportedModes: Array<Mode>? = getUhdHelper()?.supportedModes
+            val supportedModes: Array<Mode>? = uhdHelperValue?.supportedModes
 
             modeLength = supportedModes?.size ?: 0
             val signature = supportedModes?.let { toSignature(it) }
@@ -310,8 +309,8 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
             return
         }
 
-        val uhdHelper = getUhdHelper()
-        val currentMode = uhdHelper?.getCurrentMode()
+        val uhdHelper = uhdHelperValue
+        val currentMode = uhdHelper?.currentModeValue
 
         if (currentMode == null) {
             Log.e(TAG, "Mode change failure. Internal error occurred.")
@@ -384,7 +383,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
      */
     fun syncDisplayMode(window: Window?, videoWidth: Int, videoFramerate: Float, force: Boolean): Boolean {
         if (supportsDisplayModeChange() && videoWidth >= 10) {
-            val uhdHelper = getUhdHelper()
+            val uhdHelper = uhdHelperValue
 
             if (uhdHelper == null || window == null) {
                 notifyModeCancel("no window")
@@ -396,7 +395,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
             Log.d(TAG, "Modes supported by device:")
             Log.d(TAG, modes.toList().toString())
 
-            val currentMode = uhdHelper.getCurrentMode()
+            val currentMode = uhdHelper.currentModeValue
             val closerMode = findMode(modes, currentMode, videoWidth, videoFramerate)
 
             if (closerMode == null) {
@@ -537,13 +536,13 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
      * @param withoutSkippedRates false for the mode it would ask for if the user skipped no refresh rate (see setSkippedRefreshRates)
      */
     fun getTargetMode(videoWidth: Int, videoFramerate: Float, withoutSkippedRates: Boolean): Mode? {
-        val uhdHelper = getUhdHelper() ?: return null
+        val uhdHelper = uhdHelperValue ?: return null
 
         if (!supportsDisplayModeChange() || videoWidth < 10) {
             return null
         }
 
-        val currentMode = uhdHelper.getCurrentMode()
+        val currentMode = uhdHelper.currentModeValue
 
         return findMode(uhdHelper.supportedModes, currentMode, videoWidth, videoFramerate, true, withoutSkippedRates)
     }
@@ -551,7 +550,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
     /**
      * The mode the display is in, null if not known
      */
-    fun getCurrentMode(): Mode? = getUhdHelper()?.getCurrentMode()
+    val currentModeValue: Mode? get() = uhdHelperValue?.currentModeValue
 
     private fun findMode(modes: Array<Mode>, currentMode: Mode?, videoWidth: Int, videoFramerate: Float): Mode? = findMode(modes, currentMode, videoWidth, videoFramerate, true, true)
 
@@ -570,7 +569,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         val resultModes = getCandidateModes(modes, currentMode, videoWidth, withoutFailed, withoutSkippedRates)
         val skipFps = isSkip24(videoFramerate, currentMode)
 
-        val uhdHelper = getUhdHelper()
+        val uhdHelper = uhdHelperValue
         // The first rate for the video that's seamless (e.g. 30 Hz for 30 fps, as before). With the double refresh rate on, the mode
         // the display is in counts as one: a rate that isn't seamless gives way to the mode the display is in, or a seamless one, if
         // they show the frames as evenly and as many times (see findCloserMode): 47.952 Hz not to 23.976 Hz.
@@ -703,12 +702,12 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
     /**
      * The display's modes as last read (see toSignature), null if none read
      */
-    fun getModesSignature(): String? = readModesSignature
+    val modesSignatureValue: String? get() = readModesSignature
 
     /**
      * How long the switch asked for waits before it starts, in ms (see UhdHelper#getSwitchStartDelayMs)
      */
-    fun getSwitchStartDelayMs(): Long = getUhdHelper()?.getSwitchStartDelayMs() ?: 0
+    val switchStartDelayMs: Long get() = uhdHelperValue?.switchStartDelayMs ?: 0
 
     /**
      * The refresh rate a 24 fps video plays at with "Skip 24 fps" on: the original mode's. FIX: not the mode the display is in: after a
@@ -726,7 +725,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         isSkip24RateEnabled && videoFramerate >= 23.96 && videoFramerate <= 24.98 && currentMode != null
 
     fun resetMode(window: Window?) {
-        getUhdHelper()?.setPreferredDisplayModeId(window ?: return, 0, true)
+        uhdHelperValue?.setPreferredDisplayModeId(window ?: return, 0, true)
     }
 
     /**
@@ -734,7 +733,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
      * Convenient when user doesn't use a afr at all.
      * @return helper
      */
-    protected open fun getUhdHelper(): UhdHelper? {
+    protected open val uhdHelperValue: UhdHelper? get() {
         val appContext = appContext
         if (uhdHelper == null && appContext != null) {
             uhdHelper = UhdHelper(appContext).also { it.registerModeChangeListener(this) }
@@ -744,7 +743,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
     }
 
     fun saveOriginalState() {
-        val mode = getCurrentMode()
+        val mode = currentModeValue
 
         // FIX: the player opened again while the display is still going back from the last video's mode (1-2 s): that mode isn't the
         // original, the one before stays. FIX: not for good: once the display had its time to go back (see RESTORE_GUARD_MS) it's in
@@ -753,7 +752,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         // restore asked before, long ago, doesn't end it sooner.
         if (originalMode != null && lastSwitchedMode != null && UhdHelper.isSameMode(mode, lastSwitchedMode) &&
             !UhdHelper.isSameMode(mode, originalMode) &&
-            goingBackMs > 0 && getTimeMs() - goingBackMs < RESTORE_GUARD_MS
+            goingBackMs > 0 && timeMs - goingBackMs < RESTORE_GUARD_MS
         ) {
             Log.d(TAG, "Not saving mode: the display is still in the last one switched to, $mode")
             return
@@ -769,14 +768,14 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
      * (see ModeSyncManager#clearKeptMode). See saveOriginalState.
      */
     fun onDisplayGoingBack() {
-        goingBackMs = getTimeMs()
+        goingBackMs = timeMs
     }
 
     /**
      * Whether restoreOriginalState would switch the display: it's in another mode than the original
      */
     fun isRestoreNeeded(): Boolean {
-        val uhdHelper = getUhdHelper()
+        val uhdHelper = uhdHelperValue
 
         val originalMode = originalMode
         if (originalMode == null || uhdHelper == null) {
@@ -784,7 +783,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         }
 
         val listedMode = findListedMode(uhdHelper.supportedModes, originalMode)
-        val mode = uhdHelper.getCurrentMode()
+        val mode = uhdHelper.currentModeValue
 
         return listedMode != null && mode != null && listedMode != mode && !UhdHelper.isSameMode(listedMode, mode)
     }
@@ -792,7 +791,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
     fun restoreOriginalState(window: Window?): Boolean = restoreOriginalState(window, false)
 
     private fun saveState(state: Int) {
-        val mode = getCurrentMode()
+        val mode = currentModeValue
 
         Log.d(TAG, "Saving mode: $mode")
 
@@ -800,7 +799,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
             when (state) {
                 STATE_ORIGINAL -> {
                     originalMode = mode
-                    UhdHelper.setDefaultModeSize(mode)
+                    UhdHelper.updateDefaultModeSize(mode)
 
                     AppPrefsEntryPoint.from(appContext).applyBootResolution(UhdHelper.toResolution(mode))
                 }
@@ -821,7 +820,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
             return false
         }
 
-        val uhdHelper = getUhdHelper()
+        val uhdHelper = uhdHelperValue
 
         if (uhdHelper == null || window == null) {
             return false
@@ -843,7 +842,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
             originalMode = listedMode
         }
 
-        val mode = uhdHelper.getCurrentMode()
+        val mode = uhdHelper.currentModeValue
 
         if (!force && (modeTmp == mode || UhdHelper.isSameMode(modeTmp, mode))) {
             Log.d(TAG, "Do not need to restore mode. Current mode is the same as new.")
@@ -861,7 +860,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         Log.d(TAG, "Restoring mode: $modeTmp")
 
         if (state == STATE_ORIGINAL) {
-            goingBackMs = getTimeMs()
+            goingBackMs = timeMs
         }
 
         val seamless = uhdHelper.isSeamlessSwitch(modeTmp)
@@ -882,7 +881,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         modeLength = -1
     }
 
-    fun setListener(listener: AutoFrameRateListener?) {
+    fun updateListener(listener: AutoFrameRateListener?) {
         this.listener = listener
     }
 
@@ -914,17 +913,17 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         }
     }
 
-    fun setResolutionSwitchEnabled(enabled: Boolean) {
+    fun updateResolutionSwitchEnabled(enabled: Boolean) {
         isResolutionSwitchEnabled = enabled
     }
 
     fun isResolutionSwitchEnabled(): Boolean = isResolutionSwitchEnabled
 
-    fun setDoubleRefreshRateEnabled(enabled: Boolean) {
+    fun updateDoubleRefreshRateEnabled(enabled: Boolean) {
         isDoubleRefreshRateEnabled = enabled
     }
 
-    fun setSkip24RateEnabled(enabled: Boolean) {
+    fun updateSkip24RateEnabled(enabled: Boolean) {
         isSkip24RateEnabled = enabled
     }
 
@@ -932,7 +931,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
      * The refresh rates the user skips (see PlayerData#getAfrSkipRefreshRates), in thousandths of Hz: a video's mode isn't of one, the
      * next rate the display has for it is taken, as if the display didn't have them. The original mode is restored all the same.
      */
-    fun setSkippedRefreshRates(ratesMilli: List<Int>?) {
+    fun updateSkippedRefreshRates(ratesMilli: List<Int>?) {
         skippedRates.clear()
 
         if (ratesMilli != null) {
@@ -945,7 +944,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
      * ended the hold of whatever video was starting then, and a switch asked for while another was in progress wasn't seen as one.
      * It's made again only for another app context, which it's made with.
      */
-    fun setContext(context: Context?) {
+    fun updateContext(context: Context?) {
         if (context == null) {
             return
         }

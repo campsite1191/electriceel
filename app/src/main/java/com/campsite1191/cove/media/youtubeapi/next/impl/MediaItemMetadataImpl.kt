@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.next.impl
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.*
@@ -13,28 +12,28 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.NotificationState
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.media.youtubeapi.actions.ActionsServiceWrapper
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getShelfItems
+import com.campsite1191.cove.media.youtubeapi.browse.gen.shelfItems
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.*
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getBrowseId
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelHandle
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelId
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getCurrentStateId
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getCurrentStateIndex
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getDescriptionText
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getItems
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getLengthText
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getMembersLabel
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getOptimalResThumbnailUrl
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getParams
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPercentWatched
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPublishedTime
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPublishedTimeText
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getStartTimeMs
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getText
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getThumbnails
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getTitle
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getUserName
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getViewCountText
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.browseId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.channelHandle
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.channelIdProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.currentStateId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.currentStateIndex
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.descriptionText
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.items
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.lengthTextProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.membersLabelValue
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.optimalResThumbnailUrl
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.paramsProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.percentWatched
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.publishedTime
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.publishedTimeTextProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.startTimeMsValue
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.textValue
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.thumbnailsProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.titleProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.userName
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.viewCountTextProp
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLive
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isSubscribed
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isUpcoming
@@ -44,51 +43,51 @@ import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.NextM
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.ShuffleMediaItem
 import com.campsite1191.cove.media.youtubeapi.next.gen.*
 import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResult
-import com.campsite1191.cove.media.youtubeapi.next.gen.getAlbumName
-import com.campsite1191.cove.media.youtubeapi.next.gen.getBrowseId
-import com.campsite1191.cove.media.youtubeapi.next.gen.getButtonStateItem
-import com.campsite1191.cove.media.youtubeapi.next.gen.getChannelHandle
-import com.campsite1191.cove.media.youtubeapi.next.gen.getChannelId
-import com.campsite1191.cove.media.youtubeapi.next.gen.getChannelOwner
-import com.campsite1191.cove.media.youtubeapi.next.gen.getChapters
-import com.campsite1191.cove.media.youtubeapi.next.gen.getChipItems
-import com.campsite1191.cove.media.youtubeapi.next.gen.getCollaboratorChannelId
-import com.campsite1191.cove.media.youtubeapi.next.gen.getCollaboratorPanel
-import com.campsite1191.cove.media.youtubeapi.next.gen.getCollaboratorPanels
-import com.campsite1191.cove.media.youtubeapi.next.gen.getCommentCount
-import com.campsite1191.cove.media.youtubeapi.next.gen.getCommentPanel
-import com.campsite1191.cove.media.youtubeapi.next.gen.getDateText
-import com.campsite1191.cove.media.youtubeapi.next.gen.getDescriptionPanel
-import com.campsite1191.cove.media.youtubeapi.next.gen.getDescriptionText
-import com.campsite1191.cove.media.youtubeapi.next.gen.getItemWrappers
-import com.campsite1191.cove.media.youtubeapi.next.gen.getItems
-import com.campsite1191.cove.media.youtubeapi.next.gen.getLikeCount
-import com.campsite1191.cove.media.youtubeapi.next.gen.getLikeCountInt
-import com.campsite1191.cove.media.youtubeapi.next.gen.getLikeStatus
-import com.campsite1191.cove.media.youtubeapi.next.gen.getLiveChatToken
-import com.campsite1191.cove.media.youtubeapi.next.gen.getLongViewCountText
-import com.campsite1191.cove.media.youtubeapi.next.gen.getMembersLabel
-import com.campsite1191.cove.media.youtubeapi.next.gen.getNextVideoItem
-import com.campsite1191.cove.media.youtubeapi.next.gen.getNotificationPreference
-import com.campsite1191.cove.media.youtubeapi.next.gen.getParams
-import com.campsite1191.cove.media.youtubeapi.next.gen.getPercentWatched
-import com.campsite1191.cove.media.youtubeapi.next.gen.getPlaylistInfo
-import com.campsite1191.cove.media.youtubeapi.next.gen.getPublishDate
-import com.campsite1191.cove.media.youtubeapi.next.gen.getPublishedTime
-import com.campsite1191.cove.media.youtubeapi.next.gen.getReplayItemWrapper
-import com.campsite1191.cove.media.youtubeapi.next.gen.getShuffleVideoItem
-import com.campsite1191.cove.media.youtubeapi.next.gen.getStartTimeMs
-import com.campsite1191.cove.media.youtubeapi.next.gen.getSubscriberCount
-import com.campsite1191.cove.media.youtubeapi.next.gen.getSubscribersCount
-import com.campsite1191.cove.media.youtubeapi.next.gen.getSuggestedSections
-import com.campsite1191.cove.media.youtubeapi.next.gen.getThumbnailUrl
-import com.campsite1191.cove.media.youtubeapi.next.gen.getThumbnails
-import com.campsite1191.cove.media.youtubeapi.next.gen.getTitle
-import com.campsite1191.cove.media.youtubeapi.next.gen.getTopCommentsToken
-import com.campsite1191.cove.media.youtubeapi.next.gen.getVideoDetails
-import com.campsite1191.cove.media.youtubeapi.next.gen.getVideoMetadata
-import com.campsite1191.cove.media.youtubeapi.next.gen.getVideoOwner
-import com.campsite1191.cove.media.youtubeapi.next.gen.getViewCountText
+import com.campsite1191.cove.media.youtubeapi.next.gen.albumName
+import com.campsite1191.cove.media.youtubeapi.next.gen.browseId
+import com.campsite1191.cove.media.youtubeapi.next.gen.buttonStateItem
+import com.campsite1191.cove.media.youtubeapi.next.gen.channelHandle
+import com.campsite1191.cove.media.youtubeapi.next.gen.channelIdProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.channelOwner
+import com.campsite1191.cove.media.youtubeapi.next.gen.chapters
+import com.campsite1191.cove.media.youtubeapi.next.gen.chipItems
+import com.campsite1191.cove.media.youtubeapi.next.gen.collaboratorChannelId
+import com.campsite1191.cove.media.youtubeapi.next.gen.collaboratorPanel
+import com.campsite1191.cove.media.youtubeapi.next.gen.collaboratorPanels
+import com.campsite1191.cove.media.youtubeapi.next.gen.commentCount
+import com.campsite1191.cove.media.youtubeapi.next.gen.commentPanel
+import com.campsite1191.cove.media.youtubeapi.next.gen.dateText
+import com.campsite1191.cove.media.youtubeapi.next.gen.descriptionPanel
+import com.campsite1191.cove.media.youtubeapi.next.gen.descriptionText
+import com.campsite1191.cove.media.youtubeapi.next.gen.itemWrappers
+import com.campsite1191.cove.media.youtubeapi.next.gen.items
+import com.campsite1191.cove.media.youtubeapi.next.gen.likeCount
+import com.campsite1191.cove.media.youtubeapi.next.gen.likeCountInt
+import com.campsite1191.cove.media.youtubeapi.next.gen.likeStatus
+import com.campsite1191.cove.media.youtubeapi.next.gen.liveChatToken
+import com.campsite1191.cove.media.youtubeapi.next.gen.longViewCountText
+import com.campsite1191.cove.media.youtubeapi.next.gen.membersLabelValue
+import com.campsite1191.cove.media.youtubeapi.next.gen.nextVideoItem
+import com.campsite1191.cove.media.youtubeapi.next.gen.notificationPreference
+import com.campsite1191.cove.media.youtubeapi.next.gen.paramsProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.percentWatched
+import com.campsite1191.cove.media.youtubeapi.next.gen.playlistInfo
+import com.campsite1191.cove.media.youtubeapi.next.gen.publishDate
+import com.campsite1191.cove.media.youtubeapi.next.gen.publishedTimeProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.replayItemWrapper
+import com.campsite1191.cove.media.youtubeapi.next.gen.shuffleVideoItem
+import com.campsite1191.cove.media.youtubeapi.next.gen.startTimeMsValue
+import com.campsite1191.cove.media.youtubeapi.next.gen.subscriberCount
+import com.campsite1191.cove.media.youtubeapi.next.gen.subscribersCount
+import com.campsite1191.cove.media.youtubeapi.next.gen.suggestedSections
+import com.campsite1191.cove.media.youtubeapi.next.gen.thumbnailUrl
+import com.campsite1191.cove.media.youtubeapi.next.gen.thumbnailsProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.titleProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.topCommentsToken
+import com.campsite1191.cove.media.youtubeapi.next.gen.videoDetailsProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.videoMetadata
+import com.campsite1191.cove.media.youtubeapi.next.gen.videoOwner
+import com.campsite1191.cove.media.youtubeapi.next.gen.viewCountTextProp
 import com.campsite1191.cove.media.youtubeapi.next.gen.hasVerifiedBadge
 import com.campsite1191.cove.media.youtubeapi.next.gen.isDislikeToggled
 import com.campsite1191.cove.media.youtubeapi.next.gen.isLikeToggled
@@ -102,103 +101,103 @@ internal data class MediaItemMetadataImpl(
     private val suggestionsResult: WatchNextResult? = null
 ) : MediaItemMetadata {
     private val channelIdItem by lazy {
-        videoDetails?.getChannelId() ?: videoOwner?.getChannelId() ?: channelOwner?.getChannelId()
+        videoDetails?.channelIdProp ?: videoOwner?.channelIdProp ?: channelOwner?.channelIdProp
     }
     private val percentWatchedItem by lazy {
-        videoMetadata?.getPercentWatched() ?: 0
+        videoMetadata?.percentWatched ?: 0
     }
     private val suggestedSections by lazy {
-        (suggestionsResult ?: watchNextResult).getSuggestedSections()
+        (suggestionsResult ?: watchNextResult).suggestedSections
     }
     private val videoMetadata by lazy {
-        watchNextResult.getVideoMetadata()
+        watchNextResult.videoMetadata
     }
     private val commentsPanel by lazy {
-        watchNextResult.getCommentPanel()
+        watchNextResult.commentPanel
     }
     private val descriptionPanel by lazy {
-        watchNextResult.getDescriptionPanel()
+        watchNextResult.descriptionPanel
     }
     private val collaboratorPanel by lazy {
-        watchNextResult.getCollaboratorPanel()
+        watchNextResult.collaboratorPanel
     }
 
     /**
      * One per channel of a collaboration, in the order of the byline. The video of one channel has no such panel.
      */
     val collaboratorList: List<CollaboratorImpl> by lazy {
-        watchNextResult.getCollaboratorPanels()
-            ?.mapNotNull { panel -> panel?.getCollaboratorChannelId()?.let { CollaboratorImpl(panel, it) } }
+        watchNextResult.collaboratorPanels
+            ?.mapNotNull { panel -> panel?.collaboratorChannelId?.let { CollaboratorImpl(panel, it) } }
             ?.takeIf { it.size > 1 }
             ?: emptyList()
     }
     private val liveChatKeyItem by lazy {
-        watchNextResult.getLiveChatToken()
+        watchNextResult.liveChatToken
     }
     private val commentsKeyItem: String? by lazy {
-        commentsPanel?.getTopCommentsToken()
+        commentsPanel?.topCommentsToken
     }
     private val commentCountItem: String? by lazy {
-        commentsPanel?.getCommentCount()
+        commentsPanel?.commentCount
     }
     private val videoOwner by lazy {
-        videoMetadata?.getVideoOwner()
+        videoMetadata?.videoOwner
     }
     val channelHandle: String? by lazy {
-        videoOwner?.navigationEndpoint?.getChannelHandle()
+        videoOwner?.navigationEndpoint?.channelHandle
     }
 
     /**
      * The owner's handle or, for a collaboration, whose owner links to no channel, each collaborator's
      */
     val channelHandles: Map<String, String?> by lazy {
-        channelHandle?.let { mapOf(it to videoOwner?.navigationEndpoint?.getBrowseId()) }
-            ?: watchNextResult.getCollaboratorPanels()?.mapNotNull { panel -> panel?.getChannelHandle()?.let { it to panel.getCollaboratorChannelId() } }?.toMap()
+        channelHandle?.let { mapOf(it to videoOwner?.navigationEndpoint?.browseId) }
+            ?: watchNextResult.collaboratorPanels?.mapNotNull { panel -> panel?.channelHandle?.let { it to panel.collaboratorChannelId } }?.toMap()
             ?: emptyMap()
     }
     private val channelOwner by lazy {
-        buttonStateItem?.getChannelOwner()
+        buttonStateItem?.channelOwner
     }
     private val notificationPreference by lazy {
-        videoOwner?.getNotificationPreference()
+        videoOwner?.notificationPreference
     }
 
     /**
      * The bell of the channel on the account, among All, Personalized and None. Null when unknown, e.g. not subscribed.
      */
     val notificationStateIndex by lazy {
-        notificationPreference?.getCurrentStateIndex()
+        notificationPreference?.currentStateIndex
     }
     private val videoDetails by lazy {
-        watchNextResult.getVideoDetails()
+        watchNextResult.videoDetailsProp
     }
     private val nextMediaItem by lazy {
-        watchNextResult.getNextVideoItem()?.let { NextMediaItem(it) }
+        watchNextResult.nextVideoItem?.let { NextMediaItem(it) }
     }
     private val shuffleMediaItem by lazy {
-        watchNextResult.getShuffleVideoItem()?.let { ShuffleMediaItem(it) }
+        watchNextResult.shuffleVideoItem?.let { ShuffleMediaItem(it) }
     }
     var isSubscribedOverrideItem: Boolean? = null
     private val isSubscribedItem by lazy {
         buttonStateItem?.isSubscribeToggled() ?: videoOwner?.isSubscribed() ?: channelOwner?.isSubscribed() ?: false
     }
     private val paramsItem by lazy {
-        videoOwner?.getParams() ?: channelOwner?.getParams()
+        videoOwner?.paramsProp ?: channelOwner?.paramsProp
     }
     private val replayItemWrapper by lazy {
-        watchNextResult.getReplayItemWrapper()
+        watchNextResult.replayItemWrapper
     }
     private val buttonStateItem by lazy {
-        watchNextResult.getButtonStateItem()
+        watchNextResult.buttonStateItem
     }
     private val videoTitle by lazy {
-        videoDetails?.getTitle() ?: videoMetadata?.getTitle()
+        videoDetails?.titleProp ?: videoMetadata?.titleProp
     }
     private val isUpcomingItem by lazy {
         videoMetadata?.isUpcoming() ?: false
     }
     private val likeStatusItem by lazy {
-        when (videoMetadata?.getLikeStatus() ?: buttonStateItem?.getLikeStatus()) {
+        when (videoMetadata?.likeStatus ?: buttonStateItem?.likeStatus) {
             LIKE_STATUS_LIKE -> MediaItemMetadata.LIKE_STATUS_LIKE
 
             LIKE_STATUS_DISLIKE -> MediaItemMetadata.LIKE_STATUS_DISLIKE
@@ -215,10 +214,10 @@ internal data class MediaItemMetadataImpl(
         }
     }
     private val videoDescription by lazy {
-        descriptionPanel?.getDescriptionText()
-            ?: videoMetadata?.description?.getText()
+        descriptionPanel?.descriptionText
+            ?: videoMetadata?.description?.textValue
             ?: // Scroll to the end till we find description tile
-            suggestionList?.lastOrNull()?.shelf?.getItemWrappers()?.firstOrNull()?.getDescriptionText()
+            suggestionList?.lastOrNull()?.shelf?.itemWrappers?.firstOrNull()?.descriptionText
     }
     private val videoSecondTitle by lazy {
         YouTubeHelper.createInfo(
@@ -233,52 +232,52 @@ internal data class MediaItemMetadataImpl(
      * A collaboration's channels, as the byline shows them (e.g. "X and Y"). The author is the uploader alone.
      */
     private val collaborationByline by lazy {
-        if (collaboratorList.isNotEmpty()) videoOwner?.title?.getText()?.takeIf { it.isNotBlank() } else null
+        if (collaboratorList.isNotEmpty()) videoOwner?.title?.textValue?.takeIf { it.isNotBlank() } else null
     }
-    private val videoAuthor by lazy { videoDetails?.getUserName() }
-    private val subscriberCountItem by lazy { videoOwner?.getSubscriberCount() ?: collaboratorPanel?.getSubscribersCount() }
+    private val videoAuthor by lazy { videoDetails?.userName }
+    private val subscriberCountItem by lazy { videoOwner?.subscriberCount ?: collaboratorPanel?.subscribersCount }
     private val videoAuthorImageUrl by lazy {
-        (videoOwner?.getThumbnails() ?: channelOwner?.getThumbnails() ?: collaboratorPanel?.getThumbnails())?.getOptimalResThumbnailUrl()
+        (videoOwner?.thumbnailsProp ?: channelOwner?.thumbnailsProp ?: collaboratorPanel?.thumbnailsProp)?.optimalResThumbnailUrl
     }
     private val suggestionList by lazy {
         // NOTE: the result also contains unnamed sections (new suggestions type)
         val list = suggestedSections
-            ?.filter { it.getItemWrappers() != null }
+            ?.filter { it.itemWrappers != null }
             ?.mapIndexed { idx, it ->
                 SuggestionsGroup(it).apply {
                     // Replace "Up Next" with real playlist name
                     if (idx == 0 && playlistInfo?.title != null) {
-                        setTitle(playlistInfo?.title)
+                        updateTitle(playlistInfo?.title)
                     }
                     // Unnamed sections have space in names " ". Remove spaces to improve further parsing
-                    setTitle(title?.trim())
+                    updateTitle(title?.trim())
                 }
             }
         if (list?.isNotEmpty() == true) {
             list
         } else {
             // In rare cases first chip item contains all shelfs
-            suggestedSections?.firstOrNull()?.getChipItems()?.firstOrNull()?.run {
+            suggestedSections?.firstOrNull()?.chipItems?.firstOrNull()?.run {
                 val chipTitle = title // shelfs inside a chip aren't have a titles
-                getShelfItems()?.map { it?.let { SuggestionsGroup(it).apply { setTitle(title ?: chipTitle) } } }
+                shelfItems?.map { it?.let { SuggestionsGroup(it).apply { updateTitle(title ?: chipTitle) } } }
             }
         }
     }
 
-    private val albumName by lazy { videoMetadata?.getAlbumName() }
+    private val albumName by lazy { videoMetadata?.albumName }
 
     private val viewCountText by lazy {
-        videoMetadata?.getViewCountText() ?: videoMetadata?.getLongViewCountText()
+        videoMetadata?.viewCountTextProp ?: videoMetadata?.longViewCountText
     }
 
     private val publishedTime by lazy {
         // absolute date (e.g 1 september 2019)
-        videoMetadata?.getPublishedTime() ?: descriptionPanel?.getPublishDate()
+        videoMetadata?.publishedTimeProp ?: descriptionPanel?.publishDate
     }
 
     private val publishedDateText by lazy {
         // relative date (e.g. 1 hour ago)
-        videoMetadata?.getDateText() ?: videoDetails?.getPublishedTimeText()
+        videoMetadata?.dateText ?: videoDetails?.publishedTimeText
     }
 
     private val videoIdItem by lazy {
@@ -290,7 +289,7 @@ internal data class MediaItemMetadataImpl(
     }
 
     private val playlistInfoItem by lazy {
-        watchNextResult.getPlaylistInfo()?.let {
+        watchNextResult.playlistInfo?.let {
             object : PlaylistInfo {
                 override val title: String? get() = it.title
                 override val playlistId: String? get() = it.playlistId
@@ -302,18 +301,18 @@ internal data class MediaItemMetadataImpl(
     }
 
     private val chapterList by lazy {
-        watchNextResult.getChapters()?.map {
+        watchNextResult.chapters?.map {
             object : ChapterItem {
-                override val title: String? get() = it?.getTitle()
-                override val startTimeMs: Long get() = it?.getStartTimeMs() ?: -1
-                override val cardImageUrl: String? get() = it?.getThumbnailUrl()
+                override val title: String? get() = it?.titleProp
+                override val startTimeMs: Long get() = it?.startTimeMsValue ?: -1
+                override val cardImageUrl: String? get() = it?.thumbnailUrl
             }
         }
     }
 
     private val notificationStateList by lazy {
-        val currentId = notificationPreference?.getCurrentStateId()
-        val result = notificationPreference?.getItems()?.mapNotNull {
+        val currentId = notificationPreference?.currentStateId
+        val result = notificationPreference?.items?.mapNotNull {
             it?.let { NotificationStateImpl(it, currentId, channelId, params, isSubscribed) }
         }
 
@@ -323,7 +322,7 @@ internal data class MediaItemMetadataImpl(
     }
 
     private val likeCountItem by lazy {
-        videoMetadata?.getLikeCountInt()?.let { ServiceHelper.prettyCount(it) } ?: descriptionPanel?.getLikeCount()
+        videoMetadata?.likeCountInt?.let { ServiceHelper.prettyCount(it) } ?: descriptionPanel?.likeCount
     }
 
     override val dislikeCount: String? get() {
@@ -331,9 +330,9 @@ internal data class MediaItemMetadataImpl(
         return null
     }
 
-    private val durationMsItem by lazy { ServiceHelper.timeTextToMillis(videoDetails?.getLengthText()) }
+    private val durationMsItem by lazy { ServiceHelper.timeTextToMillis(videoDetails?.lengthTextProp) }
 
-    private val badgeTextItem by lazy { videoDetails?.getLengthText() }
+    private val badgeTextItem by lazy { videoDetails?.lengthTextProp }
 
     override val title: String? get() {
         return videoTitle
@@ -404,7 +403,7 @@ internal data class MediaItemMetadataImpl(
     }
 
     override val membersLabel: String? get() {
-        return videoMetadata?.getMembersLabel()
+        return videoMetadata?.membersLabelValue
     }
 
     override val isUpcoming: Boolean get() {

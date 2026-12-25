@@ -108,7 +108,7 @@ open class PlaybackHostFragment : Fragment() {
         }
     }
 
-    private val handler = Handler(
+    private val handler = Handler.createAsync(
         Looper.getMainLooper(),
         object : Handler.Callback {
             override fun handleMessage(msg: Message): Boolean {
@@ -125,10 +125,10 @@ open class PlaybackHostFragment : Fragment() {
 
         override fun onSeekStarted() {
             seekUiClient?.onSeekStarted()
-            setSeekMode(true)
+            updateSeekMode(true)
         }
 
-        override fun getPlaybackSeekDataProvider(): PlaybackSeekDataProvider? = seekUiClient?.getPlaybackSeekDataProvider()
+        override val playbackSeekDataProvider: PlaybackSeekDataProvider? get() = seekUiClient?.playbackSeekDataProvider
 
         override fun onSeekPositionChanged(pos: Long) {
             seekUiClient?.onSeekPositionChanged(pos)
@@ -137,7 +137,7 @@ open class PlaybackHostFragment : Fragment() {
 
         override fun onSeekFinished(cancelled: Boolean) {
             seekUiClient?.onSeekFinished(cancelled)
-            setSeekMode(false)
+            updateSeekMode(false)
         }
     }
 
@@ -189,7 +189,7 @@ open class PlaybackHostFragment : Fragment() {
 
         backgroundAlpha = 255
         updateBackground()
-        progressBarManager.setRootView(root as? ViewGroup)
+        progressBarManager.updateRootView(root as? ViewGroup)
         bindRowIfPossible()
         return root
     }
@@ -242,7 +242,7 @@ open class PlaybackHostFragment : Fragment() {
 
     // Row binding
 
-    fun setPlaybackRow(row: PlaybackControlsRow?) {
+    fun updatePlaybackRow(row: PlaybackControlsRow?) {
         this.row = row
         if (row == null) {
             unbindRow()
@@ -258,7 +258,7 @@ open class PlaybackHostFragment : Fragment() {
         }
     }
 
-    fun setPlaybackRowPresenter(presenter: PlaybackRowPresenter?) {
+    fun updatePlaybackRowPresenter(presenter: PlaybackRowPresenter?) {
         if (this.presenter === presenter) {
             return
         }
@@ -291,7 +291,7 @@ open class PlaybackHostFragment : Fragment() {
         boundPresenter = presenter
         rowViewHolder = holder
         if (holder is PlaybackSeekUi) {
-            holder.setPlaybackSeekUiClient(chainedSeekClient)
+            holder.updatePlaybackSeekUiClient(chainedSeekClient)
         }
         holder.onItemClicked = { action: Action ->
             actionClickedListener?.onActionClicked(action)
@@ -312,7 +312,7 @@ open class PlaybackHostFragment : Fragment() {
         boundPresenter = null
         holder.view.removeOnAttachStateChangeListener(attachListener)
         if (holder is PlaybackSeekUi) {
-            holder.setPlaybackSeekUiClient(null)
+            holder.updatePlaybackSeekUiClient(null)
         }
         if (presenter != null) {
             presenter.onUnbindRowViewHolder(holder)
@@ -322,23 +322,23 @@ open class PlaybackHostFragment : Fragment() {
 
     // Host API
 
-    fun setOnActionClickedListener(listener: OnActionClickedListener?) {
+    fun updateOnActionClickedListener(listener: OnActionClickedListener?) {
         actionClickedListener = listener
     }
 
-    fun setOnKeyInterceptListener(handler: View.OnKeyListener?) {
+    fun updateOnKeyInterceptListener(handler: View.OnKeyListener?) {
         inputEventHandler = handler
     }
 
-    fun setHostCallback(hostCallback: PlaybackGlueHost.HostCallback?) {
+    fun updateHostCallback(hostCallback: PlaybackGlueHost.HostCallback?) {
         this.hostCallback = hostCallback
     }
 
-    fun setPlaybackSeekUiClient(client: PlaybackSeekUi.Client?) {
+    fun updatePlaybackSeekUiClient(client: PlaybackSeekUi.Client?) {
         seekUiClient = client
     }
 
-    fun setBackgroundType(type: Int) {
+    fun updateBackgroundType(type: Int) {
         when (type) {
             BG_LIGHT, BG_DARK, BG_NONE -> {
                 if (type != backgroundType) {
@@ -351,7 +351,7 @@ open class PlaybackHostFragment : Fragment() {
         }
     }
 
-    fun getBackgroundType(): Int = backgroundType
+    val backgroundTypeValue: Int get() = backgroundType
 
     private fun updateBackground() {
         val view = backgroundView ?: return
@@ -362,14 +362,14 @@ open class PlaybackHostFragment : Fragment() {
         }
         view.background = color.toDrawable()
         backgroundResId = 0
-        setBgAlpha(backgroundAlpha)
+        updateBgAlpha(backgroundAlpha)
     }
 
     /**
      * Replaces the overlay background with a drawable resource, e.g. the player's controls
      * and suggestions scrims.
      */
-    protected open fun setOverlayBackgroundResource(resId: Int) {
+    protected open fun updateOverlayBackgroundResource(resId: Int) {
         if (resId <= 0 || backgroundResId == resId) {
             return
         }
@@ -378,12 +378,12 @@ open class PlaybackHostFragment : Fragment() {
         backgroundResId = resId
     }
 
-    private fun setBgAlpha(alpha: Int) {
+    private fun updateBgAlpha(alpha: Int) {
         backgroundAlpha = alpha
         backgroundView?.background?.alpha = alpha
     }
 
-    fun setControlsOverlayAutoHideEnabled(enabled: Boolean) {
+    fun updateControlsOverlayAutoHideEnabled(enabled: Boolean) {
         if (enabled == fadingEnabled) {
             return
         }
@@ -480,11 +480,11 @@ open class PlaybackHostFragment : Fragment() {
     private fun loadAnimators() {
         val context = requireContext()
         bgFadeInAnimator = loadAnimator(context, R.animator.player_bg_fade_in).also {
-            it.addUpdateListener { animation -> setBgAlpha(animation.animatedValue as Int) }
+            it.addUpdateListener { animation -> updateBgAlpha(animation.animatedValue as Int) }
             it.addListener(fadeListener)
         }
         bgFadeOutAnimator = loadAnimator(context, R.animator.player_bg_fade_out).also {
-            it.addUpdateListener { animation -> setBgAlpha(animation.animatedValue as Int) }
+            it.addUpdateListener { animation -> updateBgAlpha(animation.animatedValue as Int) }
             it.addListener(fadeListener)
         }
 
@@ -607,7 +607,7 @@ open class PlaybackHostFragment : Fragment() {
 
     // Glue callbacks and seek mode
 
-    protected open fun setSeekMode(inSeek: Boolean) {
+    protected open fun updateSeekMode(inSeek: Boolean) {
         if (this.inSeek == inSeek) {
             return
         }
@@ -639,7 +639,7 @@ open class PlaybackHostFragment : Fragment() {
     protected open fun onError(errorCode: Int, errorMessage: CharSequence?) {
     }
 
-    fun getProgressBarManager(): ProgressBarManager = progressBarManager
+    val progressBarManagerValue: ProgressBarManager get() = progressBarManager
 
     /**
      * The opacity animation of the controls: a logarithmic ease, as the Leanback playback

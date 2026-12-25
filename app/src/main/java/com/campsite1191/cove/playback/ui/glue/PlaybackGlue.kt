@@ -38,7 +38,7 @@ abstract class PlaybackGlue(val context: Context) {
         playerCallbacks.remove(callback)
     }
 
-    protected fun getPlayerCallbacks(): List<PlayerCallback>? = if (playerCallbacks.isEmpty()) null else ArrayList(playerCallbacks)
+    protected val playerCallbacksValue: List<PlayerCallback>? get() = if (playerCallbacks.isEmpty()) null else ArrayList(playerCallbacks)
 
     open fun isPrepared(): Boolean = true
 
@@ -71,7 +71,7 @@ abstract class PlaybackGlue(val context: Context) {
     open fun previous() {
     }
 
-    fun setHost(host: PlaybackGlueHost?) {
+    fun updateHost(host: PlaybackGlueHost?) {
         if (playbackGlueHost === host) {
             return
         }
@@ -94,7 +94,7 @@ abstract class PlaybackGlue(val context: Context) {
 
     open fun onAttachedToHost(host: PlaybackGlueHost) {
         playbackGlueHost = host
-        host.setHostCallback(object : PlaybackGlueHost.HostCallback() {
+        host.updateHostCallback(object : PlaybackGlueHost.HostCallback() {
             override fun onHostStart() = this@PlaybackGlue.onHostStart()
 
             override fun onHostStop() = this@PlaybackGlue.onHostStop()
@@ -103,12 +103,12 @@ abstract class PlaybackGlue(val context: Context) {
 
             override fun onHostPause() = this@PlaybackGlue.onHostPause()
 
-            override fun onHostDestroy() = setHost(null)
+            override fun onHostDestroy() = updateHost(null)
         })
     }
 
     open fun onDetachedFromHost() {
-        playbackGlueHost?.setHostCallback(null)
+        playbackGlueHost?.updateHostCallback(null)
         playbackGlueHost = null
     }
 }

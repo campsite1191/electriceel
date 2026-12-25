@@ -14,7 +14,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import com.campsite1191.cove.R
 
-object ActionHelpers {
+internal object ActionHelpers {
     fun getIconHighlightColor(context: Context): Int {
         val outValue = TypedValue()
         if (context.theme.resolveAttribute(
@@ -35,7 +35,7 @@ object ActionHelpers {
     }
 
     fun createBitmap(bitmap: Bitmap, color: Int): Bitmap {
-        val dst = bitmap.copy(bitmap.config!!, true)
+        val dst = bitmap.copy(requireNotNull(bitmap.config), true)
         val canvas = Canvas(dst)
         val paint = Paint()
         paint.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC_ATOP)

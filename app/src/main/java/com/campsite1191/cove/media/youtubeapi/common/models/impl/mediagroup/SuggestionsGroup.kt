@@ -6,10 +6,10 @@ import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.Wrapp
 import com.campsite1191.cove.media.youtubeapi.next.gen.*
 import com.campsite1191.cove.media.youtubeapi.next.gen.ShelfRenderer
 import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResultContinuation
-import com.campsite1191.cove.media.youtubeapi.next.gen.getContinuationToken
-import com.campsite1191.cove.media.youtubeapi.next.gen.getItemWrappers
-import com.campsite1191.cove.media.youtubeapi.next.gen.getItems
-import com.campsite1191.cove.media.youtubeapi.next.gen.getTitle
+import com.campsite1191.cove.media.youtubeapi.next.gen.continuationToken
+import com.campsite1191.cove.media.youtubeapi.next.gen.itemWrappers
+import com.campsite1191.cove.media.youtubeapi.next.gen.items
+import com.campsite1191.cove.media.youtubeapi.next.gen.titleProp
 import com.campsite1191.cove.media.youtubeapi.next.gen.isChannelRow
 import com.campsite1191.cove.media.youtubeapi.next.gen.isEmpty
 import com.campsite1191.cove.media.youtubeapi.next.gen.isSearchTopicRow
@@ -30,12 +30,12 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer) : MediaGroup {
             field = value ?: ""
         }
 
-    private val titleItem by lazy { shelf.getTitle() }
+    private val titleItem by lazy { shelf.titleProp }
     private val mediaItemList by lazy {
-        (shelves?.flatMap { it.getItemWrappers() ?: emptyList() } ?: shelf.getItemWrappers())
-            ?.mapIndexed { index, it -> it?.let { WrapperMediaItem(it).apply { setPlaylistIndex(index) } } }
+        (shelves?.flatMap { it.itemWrappers ?: emptyList() } ?: shelf.itemWrappers)
+            ?.mapIndexed { index, it -> it?.let { WrapperMediaItem(it).apply { updatePlaylistIndex(index) } } }
     }
-    private val nextPageKeyVal by lazy { shelf.getContinuationToken() }
+    private val nextPageKeyVal by lazy { shelf.continuationToken }
 
     override val type: Int get() {
         return MediaGroup.TYPE_SUGGESTIONS
@@ -45,7 +45,7 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer) : MediaGroup {
         return _mediaItemList
     }
 
-    fun setMediaItems(list: List<MediaItem?>?) {
+    fun updateMediaItems(list: List<MediaItem?>?) {
         _mediaItemList = list
     }
 
@@ -53,7 +53,7 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer) : MediaGroup {
         return _titleItem
     }
 
-    fun setTitle(title: String?) {
+    fun updateTitle(title: String?) {
         _titleItem = title
     }
 
@@ -73,7 +73,7 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer) : MediaGroup {
         return _nextPageKeyVal
     }
 
-    fun setNextPageKey(key: String?) {
+    fun updateNextPageKey(key: String?) {
         _nextPageKeyVal = key
     }
 
@@ -113,7 +113,7 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer) : MediaGroup {
 
             val mediaItems = ArrayList<MediaItem>()
 
-            val items = continuation.getItems()
+            val items = continuation.items
 
             if (items != null) {
                 for (i in items.indices) {
@@ -124,20 +124,20 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer) : MediaGroup {
 
                         // In case can't find a position of item inside browse playlist query. So using position inside group instead.
                         if (mediaItem.playlistIndex == -1 && mediaItem.playlistId != null) {
-                            mediaItem.setPlaylistIndex(i)
+                            mediaItem.updatePlaylistIndex(i)
                         }
 
-                        mediaItem.setParams(baseGroup.params)
+                        mediaItem.updateParams(baseGroup.params)
                         mediaItems.add(mediaItem)
                     }
                 }
             }
 
             // Fix duplicated items after previous group reuse
-            newGroup.setMediaItems(mediaItems.ifEmpty { null })
-            val nextKey = continuation.getContinuationToken()
-            newGroup.setNextPageKey(nextKey)
-            newGroup.setTitle(baseGroup.title)
+            newGroup.updateMediaItems(mediaItems.ifEmpty { null })
+            val nextKey = continuation.continuationToken
+            newGroup.updateNextPageKey(nextKey)
+            newGroup.updateTitle(baseGroup.title)
 
             return newGroup
         }

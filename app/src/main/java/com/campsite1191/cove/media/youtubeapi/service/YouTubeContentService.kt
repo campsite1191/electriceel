@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.service
 
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.ContentService
@@ -45,27 +44,29 @@ internal class YouTubeContentService private constructor() : ContentService {
          */
         const val MAX_SECTION_LIST_PAGES = 30
 
-        private var sInstance: YouTubeContentService? = null
+        private var singleton: YouTubeContentService? = null
 
-        fun instance(): ContentService {
-            if (sInstance == null) {
-                sInstance = YouTubeContentService()
-            }
+        val instance: ContentService
+            get() {
 
-            return sInstance!!
-        }
+                if (singleton == null) {
+                    singleton = YouTubeContentService()
+                }
 
-        private fun getSignInService(): YouTubeSignInService = YouTubeSignInService.instance()
+                return requireNotNull(singleton)
+                    }
 
-        private fun getActionsService(): ActionsService = ActionsServiceWrapper.instance()
+        private val signInService: YouTubeSignInService get() = YouTubeSignInService.instance
 
-        private fun getSearchService(): SearchService = SearchServiceWrapper
+        private val actionsService: ActionsService get() = ActionsServiceWrapper.instance
 
-        private fun getBrowseService(): BrowseService = BrowseServiceWrapper
+        private val searchService: SearchService get() = SearchServiceWrapper
 
-        private fun getWatchNextService(): WatchNextService = WatchNextServiceWrapper
+        private val browseService: BrowseService get() = BrowseServiceWrapper
 
-        private fun getMediaServiceData(): MediaServiceData? = MediaServiceData.instance()
+        private val watchNextService: WatchNextService get() = WatchNextServiceWrapper
+
+        private val mediaServiceData: MediaServiceData? get() = MediaServiceData.instance
 
         @Suppress("UNCHECKED_CAST")
         private fun List<MediaGroup?>?.asGroups(): List<MediaGroup>? = this as List<MediaGroup>?
@@ -78,13 +79,13 @@ internal class YouTubeContentService private constructor() : ContentService {
     override fun getSearch(searchText: String?): List<MediaGroup>? {
         checkSigned()
 
-        return getSearchService().getSearch(searchText)
+        return searchService.getSearch(searchText)
     }
 
     override fun getSearch(searchText: String?, options: Int): List<MediaGroup>? {
         checkSigned()
 
-        return getSearchService().getSearch(searchText, options)
+        return searchService.getSearch(searchText, options)
     }
 
     override fun getSearchObserve(searchText: String?): Flow<List<MediaGroup>> = Coroutines.fromCallable { getSearch(searchText) }
@@ -94,24 +95,24 @@ internal class YouTubeContentService private constructor() : ContentService {
     override fun getSearchTags(searchText: String?): List<String>? {
         checkSigned()
 
-        return getSearchService().getSearchTags(searchText)
+        return searchService.getSearchTags(searchText)
     }
 
     override fun getSearchTagsObserve(searchText: String?): Flow<List<String>> = Coroutines.fromCallable { getSearchTags(searchText) }
 
-    override fun getChannelNamesObserve(query: String?): Flow<List<String>> = Coroutines.fromCallable { getSearchService().getChannelNames(query) }
+    override fun getChannelNamesObserve(query: String?): Flow<List<String>> = Coroutines.fromCallable { searchService.getChannelNames(query) }
 
-    override fun getChannelsByNameObserve(name: String?): Flow<List<MediaItem>> = Coroutines.fromCallable { getSearchService().getChannels(name) }
+    override fun getChannelsByNameObserve(name: String?): Flow<List<MediaItem>> = Coroutines.fromCallable { searchService.getChannels(name) }
 
-    override fun getSubscriptions(): MediaGroup? {
+    override val subscriptionsValue: MediaGroup? get() {
         Log.d(TAG, "Getting subscriptions...")
 
         checkSigned()
 
-        return getBrowseService().getSubscriptions()
+        return browseService.subscriptionsValue
     }
 
-    override fun getSubscriptionsObserve(): Flow<MediaGroup> = Coroutines.fromCallable { getSubscriptions() }
+    override val subscriptionsObserve: Flow<MediaGroup> get() = Coroutines.fromCallable { subscriptionsValue }
 
     override fun getChannelFeed(vararg channelIds: String): MediaGroup? {
         checkSigned()
@@ -121,120 +122,120 @@ internal class YouTubeContentService private constructor() : ContentService {
 
     override fun getChannelFeedObserve(vararg channelIds: String): Flow<MediaGroup> = Coroutines.fromCallable { getChannelFeed(*channelIds) }
 
-    override fun getSubscribedChannels(): MediaGroup? {
+    override val subscribedChannels: MediaGroup? get() {
         checkSigned()
 
-        return getBrowseService().getSubscribedChannels()
+        return browseService.subscribedChannels
     }
 
-    override fun getSubscribedChannelsByNewContent(): MediaGroup? {
+    override val subscribedChannelsByNewContent: MediaGroup? get() {
         checkSigned()
 
-        return getBrowseService().getSubscribedChannelsByNewContent()
+        return browseService.subscribedChannelsByNewContent
     }
 
-    override fun getSubscribedChannelsByName(): MediaGroup? {
+    override val subscribedChannelsByName: MediaGroup? get() {
         checkSigned()
 
-        return getBrowseService().getSubscribedChannelsByName()
+        return browseService.subscribedChannelsByName
     }
 
-    override fun getSubscribedChannelsByLastViewed(): MediaGroup? {
+    override val subscribedChannelsByLastViewed: MediaGroup? get() {
         checkSigned()
 
-        return getBrowseService().getSubscribedChannels()
+        return browseService.subscribedChannels
     }
 
-    override fun getSubscribedChannelsObserve(): Flow<MediaGroup> = Coroutines.fromCallable { getSubscribedChannels() }
+    override val subscribedChannelsObserve: Flow<MediaGroup> get() = Coroutines.fromCallable { subscribedChannels }
 
-    override fun getSubscribedChannelsByNewContentObserve(): Flow<MediaGroup> = Coroutines.fromCallable { getSubscribedChannelsByNewContent() }
+    override val subscribedChannelsByNewContentObserve: Flow<MediaGroup> get() = Coroutines.fromCallable { subscribedChannelsByNewContent }
 
-    override fun getSubscribedChannelsByNameObserve(): Flow<MediaGroup> = Coroutines.fromCallable { getSubscribedChannelsByName() }
+    override val subscribedChannelsByNameObserve: Flow<MediaGroup> get() = Coroutines.fromCallable { subscribedChannelsByName }
 
-    override fun getSubscribedChannelsByLastViewedObserve(): Flow<MediaGroup> = Coroutines.fromCallable { getSubscribedChannelsByLastViewed() }
+    override val subscribedChannelsByLastViewedObserve: Flow<MediaGroup> get() = Coroutines.fromCallable { subscribedChannelsByLastViewed }
 
-    override fun getRecommended(): MediaGroup? {
+    override val recommended: MediaGroup? get() {
         Log.d(TAG, "Getting recommended...")
 
         checkSigned()
 
-        val home = getBrowseService().getHome()
+        val home = browseService.homeValue
 
         val groups = home?.first
 
         return if (groups != null && groups.isNotEmpty()) groups[0] else null
     }
 
-    override fun getRecommendedObserve(): Flow<MediaGroup> = Coroutines.fromCallable { getRecommended() }
+    override val recommendedObserve: Flow<MediaGroup> get() = Coroutines.fromCallable { recommended }
 
-    override fun getHistory(): MediaGroup? {
+    override val history: MediaGroup? get() {
         Log.d(TAG, "Getting history...")
 
         checkSigned()
 
-        return getBrowseService().getHistory()
+        return browseService.history
     }
 
-    override fun getHistoryObserve(): Flow<MediaGroup> = Coroutines.fromCallable { getHistory() }
+    override val historyObserve: Flow<MediaGroup> get() = Coroutines.fromCallable { history }
 
-    override fun getHistoryRows(): List<MediaGroup>? {
+    override val historyRows: List<MediaGroup>? get() {
         Log.d(TAG, "Getting history rows...")
 
         checkSigned()
 
-        return getBrowseService().getHistoryRows()
+        return browseService.historyRows
     }
 
-    override fun getHistoryRowsObserve(): Flow<List<MediaGroup>> {
+    override val historyRowsObserve: Flow<List<MediaGroup>> get() {
         // One emission: the shorts row is there with the videos, not popped in under them
-        return Coroutines.create { emitter -> emitGroups(emitter, getHistoryRows()) }
+        return Coroutines.create { emitter -> emitGroups(emitter, historyRows) }
     }
 
-    override fun getHistoryVideos(): MediaGroup? {
+    override val historyVideos: MediaGroup? get() {
         Log.d(TAG, "Getting history videos...")
 
         checkSigned()
 
-        return getBrowseService().getHistoryVideos()
+        return browseService.historyVideos
     }
 
-    override fun getHistoryVideosObserve(): Flow<MediaGroup> = Coroutines.fromCallable { getHistoryVideos() }
+    override val historyVideosObserve: Flow<MediaGroup> get() = Coroutines.fromCallable { historyVideos }
 
-    override fun getHistoryShortsObserve(): Flow<MediaGroup> = Coroutines.fromCallable {
+    override val historyShortsObserve: Flow<MediaGroup> get() = Coroutines.fromCallable {
         checkSigned()
 
-        getBrowseService().getHistoryShorts()
+        browseService.historyShorts
     }
 
-    override fun getWatchLater(): MediaGroup? {
+    override val watchLaterValue: MediaGroup? get() {
         checkSigned()
 
-        return getBrowseService().getWatchLater()
+        return browseService.watchLaterValue
     }
 
-    override fun getWatchLaterObserve(): Flow<MediaGroup> = Coroutines.fromCallable { getWatchLater() }
+    override val watchLaterObserve: Flow<MediaGroup> get() = Coroutines.fromCallable { watchLaterValue }
 
-    override fun getWatchLaterVideosObserve(): Flow<MediaGroup> = Coroutines.fromCallable {
+    override val watchLaterVideosObserve: Flow<MediaGroup> get() = Coroutines.fromCallable {
         checkSigned()
 
-        getBrowseService().getWatchLaterVideos()
+        browseService.watchLaterVideos
     }
 
-    override fun getWatchLaterShortsObserve(): Flow<MediaGroup> = Coroutines.fromCallable {
+    override val watchLaterShortsObserve: Flow<MediaGroup> get() = Coroutines.fromCallable {
         checkSigned()
 
-        getBrowseService().getWatchLaterShorts()
+        browseService.watchLaterShorts
     }
 
-    override fun getGroup(reloadPageKey: String?): MediaGroup? = getBrowseService().getGroup(reloadPageKey!!, MediaGroup.TYPE_UNDEFINED, null)
+    override fun getGroup(reloadPageKey: String?): MediaGroup? = browseService.getGroup(requireNotNull(reloadPageKey), MediaGroup.TYPE_UNDEFINED, null)
 
     override fun getGroup(mediaItem: MediaItem?): MediaGroup? {
-        val item = mediaItem!!
+        val item = requireNotNull(mediaItem)
         val reloadPageKey = item.reloadPageKey
         return if (reloadPageKey != null) {
-            getBrowseService().getGroup(reloadPageKey, item.type, item.title)
+            browseService.getGroup(reloadPageKey, item.type, item.title)
         } else {
-            getBrowseService().getChannelAsGrid(item.channelId)
+            browseService.getChannelAsGrid(item.channelId)
         }
     }
 
@@ -242,11 +243,11 @@ internal class YouTubeContentService private constructor() : ContentService {
 
     override fun getGroupObserve(reloadPageKey: String?): Flow<MediaGroup> = Coroutines.fromCallable { getGroup(reloadPageKey) }
 
-    override fun getHome(): List<MediaGroup>? {
+    override val homeValue: List<MediaGroup>? get() {
         checkSigned()
 
         val result: MutableList<MediaGroup> = ArrayList()
-        val home = getBrowseService().getHome()
+        val home = browseService.homeValue
         val groups = home?.first
 
         if (groups == null) {
@@ -257,7 +258,7 @@ internal class YouTubeContentService private constructor() : ContentService {
         for (group in groups) {
             // Load chips
             if (group != null && group.isEmpty()) {
-                val sections = getBrowseService().continueEmptyGroup(group)
+                val sections = browseService.continueEmptyGroup(group)
 
                 if (sections != null) {
                     result.addAll(sections.filterNotNull())
@@ -270,94 +271,94 @@ internal class YouTubeContentService private constructor() : ContentService {
         return result
     }
 
-    override fun getHomeObserve(): Flow<List<MediaGroup>> = Coroutines.create { emitter ->
+    override val homeObserve: Flow<List<MediaGroup>> get() = Coroutines.create { emitter ->
         checkSigned()
 
-        emitGroups(emitter, getBrowseService().getHome())
+        emitGroups(emitter, browseService.homeValue)
     }
 
-    override fun getShortsObserve(): Flow<MediaGroup> = Coroutines.create { emitter ->
+    override val shortsObserve: Flow<MediaGroup> get() = Coroutines.create { emitter ->
         checkSigned()
 
-        val shorts = getBrowseService().getShorts()
+        val shorts = browseService.shortsValue
 
         if (shorts != null && shorts.nextPageKey != null) {
             emitGroup(emitter, shorts)
         } else {
             emitGroupPartial(emitter, shorts)
-            emitGroup(emitter, getBrowseService().getShorts2())
+            emitGroup(emitter, browseService.shorts2)
         }
     }
 
-    override fun getKidsHomeObserve(): Flow<List<MediaGroup>> = Coroutines.create { emitter ->
+    override val kidsHomeObserve: Flow<List<MediaGroup>> get() = Coroutines.create { emitter ->
         checkSigned()
 
-        emitGroups(emitter, getBrowseService().getKidsHome())
+        emitGroups(emitter, browseService.kidsHome)
     }
 
-    override fun getSportsObserve(): Flow<List<MediaGroup>> = Coroutines.create { emitter ->
+    override val sportsObserve: Flow<List<MediaGroup>> get() = Coroutines.create { emitter ->
         checkSigned()
 
-        emitGroups(emitter, getBrowseService().getSports())
+        emitGroups(emitter, browseService.sports)
     }
 
-    override fun getLiveObserve(): Flow<List<MediaGroup>> = Coroutines.create { emitter ->
+    override val liveObserve: Flow<List<MediaGroup>> get() = Coroutines.create { emitter ->
         checkSigned()
 
-        emitGroups(emitter, getBrowseService().getLive())
+        emitGroups(emitter, browseService.liveValue)
     }
 
-    override fun getMyVideos(): List<MediaGroup>? {
+    override val myVideos: List<MediaGroup>? get() {
         checkSigned()
 
-        val videos = getBrowseService().getMyVideos()
+        val videos = browseService.myVideos
 
-        return listOf(videos, getBrowseService().getMyShorts(videos)).asGroups()
+        return listOf(videos, browseService.getMyShorts(videos)).asGroups()
     }
 
-    override fun getMyVideosObserve(): Flow<List<MediaGroup>> {
+    override val myVideosObserve: Flow<List<MediaGroup>> get() {
         // One emission: the shorts row is there with the videos, not popped in under them
-        return Coroutines.create { emitter -> emitGroups(emitter, getMyVideos()) }
+        return Coroutines.create { emitter -> emitGroups(emitter, myVideos) }
     }
 
-    override fun getMyVideosGridObserve(): Flow<MediaGroup> = Coroutines.fromCallable {
+    override val myVideosGridObserve: Flow<MediaGroup> get() = Coroutines.fromCallable {
         checkSigned()
 
-        getBrowseService().getMyVideos()
+        browseService.myVideos
     }
 
-    override fun getMyShortsObserve(): Flow<MediaGroup> = Coroutines.fromCallable {
+    override val myShortsObserve: Flow<MediaGroup> get() = Coroutines.fromCallable {
         checkSigned()
 
         // The shorts are on the channel of the account's videos (see BrowseService.getMyShorts)
-        getBrowseService().getMyShorts(getBrowseService().getMyVideos())
+        browseService.getMyShorts(browseService.myVideos)
     }
 
-    override fun getMusicObserve(): Flow<List<MediaGroup>> = Coroutines.create { emitter ->
+    override val musicObserve: Flow<List<MediaGroup>> get() = Coroutines.create { emitter ->
         checkSigned()
 
-        val firstRow = getBrowseService().getLikedMusic()
+        val firstRow = browseService.likedMusic
         emitGroupsPartial(emitter, listOf(firstRow))
 
-        emitGroups(emitter, getBrowseService().getMusic())
+        emitGroups(emitter, browseService.music)
     }
 
-    override fun getNewsObserve(): Flow<List<MediaGroup>> = Coroutines.create { emitter ->
+    override val newsObserve: Flow<List<MediaGroup>> get() = Coroutines.create { emitter ->
         checkSigned()
 
-        emitGroups(emitter, getBrowseService().getNews())
+        emitGroups(emitter, browseService.news)
     }
 
-    override fun getGamingObserve(): Flow<List<MediaGroup>> = Coroutines.create { emitter ->
+    override val gamingObserve: Flow<List<MediaGroup>> get() = Coroutines.create { emitter ->
         checkSigned()
 
-        emitGroups(emitter, getBrowseService().getGaming())
+        emitGroups(emitter, browseService.gaming)
     }
 
     override fun getChannelObserve(channelId: String?): Flow<List<MediaGroup>> = getChannelObserve(channelId, null, null)
 
     override fun getChannelObserve(item: MediaItem?): Flow<List<MediaGroup>> {
-        val mediaItem = item!!
+        val mediaItem = requireNotNull(item)
         return getChannelObserve(mediaItem.channelId, mediaItem.title, mediaItem.params)
     }
 
@@ -368,17 +369,17 @@ internal class YouTubeContentService private constructor() : ContentService {
 
         // Special type of channel that could be found inside Music section (see Liked row More button)
         if (YouTubeHelper.isGridChannel(canonicalId)) {
-            val gridChannel = getBrowseService().getGridChannel(canonicalId!!, params)
+            val gridChannel = browseService.getGridChannel(requireNotNull(canonicalId), params)
 
             if (gridChannel is BaseMediaGroup && !gridChannel.isEmpty()) {
-                gridChannel.setTitle(title)
+                gridChannel.updateTitle(title)
                 emitGroups(emitter, listOf(gridChannel))
             } else {
-                val channel = getBrowseService().getChannel(canonicalId, params)
+                val channel = browseService.getChannel(canonicalId, params)
                 emitGroups(emitter, channel)
             }
         } else {
-            val channel = getBrowseService().getChannel(canonicalId, params)
+            val channel = browseService.getChannel(canonicalId, params)
             emitGroups(emitter, channel)
         }
     }
@@ -386,7 +387,7 @@ internal class YouTubeContentService private constructor() : ContentService {
     private fun getChannelSortingOptions(channelId: String?): List<MediaGroup>? {
         checkSigned()
 
-        return getBrowseService().getChannelSortingOptions(channelId!!).asGroups()
+        return browseService.getChannelSortingOptions(requireNotNull(channelId)).asGroups()
     }
 
     override fun getChannelSortingOptionsObserve(channelId: String?): Flow<List<MediaGroup>> = Coroutines.fromCallable { getChannelSortingOptions(channelId) }
@@ -400,7 +401,7 @@ internal class YouTubeContentService private constructor() : ContentService {
     override fun getChannelSearch(channelId: String?, query: String?): MediaGroup? {
         checkSigned()
 
-        return getBrowseService().getChannelSearch(channelId, query)
+        return browseService.getChannelSearch(channelId, query)
     }
 
     override fun getChannelSearchObserve(channelId: String?, query: String?): Flow<MediaGroup> = Coroutines.fromCallable { getChannelSearch(channelId, query) }
@@ -408,15 +409,15 @@ internal class YouTubeContentService private constructor() : ContentService {
     override fun getPlaylistVideosObserve(playlistId: String?): Flow<MediaGroup> = Coroutines.fromCallable { getPlaylistVideos(playlistId) }
 
     override fun markShortsObserve(group: MediaGroup?): Flow<MediaGroup> = Coroutines.fromCallable {
-        val mediaGroup = group!!
-        ShortsProbe.markShorts(mediaGroup.mediaItems, MediaServiceData.instance().isLegacyUIEnabled)
+        val mediaGroup = requireNotNull(group)
+        ShortsProbe.markShorts(mediaGroup.mediaItems, MediaServiceData.instance.isLegacyUIEnabled)
         mediaGroup
     }
 
     private fun getPlaylistVideos(playlistId: String?): MediaGroup? {
         checkSigned()
 
-        val videos = getBrowseService().getPlaylistVideos(playlistId!!)
+        val videos = browseService.getPlaylistVideos(requireNotNull(playlistId))
 
         // Says why, with the host (see RetrofitHelper.takeNoAnswerReason): a page that failed isn't an empty playlist
         if (videos == null) {
@@ -437,7 +438,7 @@ internal class YouTubeContentService private constructor() : ContentService {
     }
 
     private suspend fun emitGroups(emitter: FlowCollector<List<MediaGroup>>, groupsAndKey: Pair<List<MediaGroup?>?, String?>?) {
-        if ((groupsAndKey == null || groupsAndKey.first == null || groupsAndKey.first!!.isEmpty()) && failNoAnswer()) {
+        if ((groupsAndKey == null || groupsAndKey.first == null || requireNotNull(groupsAndKey.first).isEmpty()) && failNoAnswer()) {
             return
         }
 
@@ -462,7 +463,7 @@ internal class YouTubeContentService private constructor() : ContentService {
     }
 
     private suspend fun emitGroupsPartial(emitter: FlowCollector<List<MediaGroup>>, groupsAndKey: Pair<List<MediaGroup?>?, String?>?) {
-        emitGroupsPartial(emitter, groupsAndKey) { nextKey, groupType -> getBrowseService().continueSectionList(nextKey, groupType) }
+        emitGroupsPartial(emitter, groupsAndKey) { nextKey, groupType -> browseService.continueSectionList(nextKey, groupType) }
     }
 
     /**
@@ -546,10 +547,10 @@ internal class YouTubeContentService private constructor() : ContentService {
                     collector = ArrayList()
                 }
 
-                val sections = getBrowseService().continueEmptyGroup(group)
+                val sections = browseService.continueEmptyGroup(group)
 
                 if (sections != null) {
-                    emitter.emit(sections.asGroups()!!)
+                    emitter.emit(requireNotNull(sections.asGroups()))
                 }
             } else {
                 collector.add(group)
@@ -598,7 +599,7 @@ internal class YouTubeContentService private constructor() : ContentService {
             return null
         }
 
-        if (Helpers.equals(mediaGroup!!.mediaItems, result.mediaItems) &&
+        if (Helpers.equals(requireNotNull(mediaGroup).mediaItems, result.mediaItems) &&
             Helpers.equals(mediaGroup.nextPageKey, result.nextPageKey)
         ) {
             // Result group is duplicate of the original. Seems that we've reached the end before. Skipping...
@@ -618,11 +619,11 @@ internal class YouTubeContentService private constructor() : ContentService {
         Log.d(TAG, "Continue group " + mediaGroup.title + "...")
 
         if (mediaGroup is SuggestionsGroup) {
-            return getWatchNextService().continueGroup(mediaGroup)
+            return watchNextService.continueGroup(mediaGroup)
         }
 
         if (mediaGroup is SearchSectionMediaGroup || mediaGroup is SearchContinuationMediaGroup) {
-            return getSearchService().continueSearch(mediaGroup.nextPageKey)
+            return searchService.continueSearch(mediaGroup.nextPageKey)
         }
 
         if (mediaGroup is BaseMediaGroup) {
@@ -630,7 +631,7 @@ internal class YouTubeContentService private constructor() : ContentService {
 
             // Fix channels with multiple empty groups (e.g. https://www.youtube.com/@RuhiCenetMedya/videos)
             for (i in 0 until 3) {
-                group = getBrowseService().continueGroup(group ?: mediaGroup)
+                group = browseService.continueGroup(group ?: mediaGroup)
 
                 if (group == null || !group.isEmpty()) {
                     break
@@ -640,33 +641,33 @@ internal class YouTubeContentService private constructor() : ContentService {
             return group
         }
 
-        return getBrowseService().continueGroup(mediaGroup)
+        return browseService.continueGroup(mediaGroup)
     }
 
     override fun continueGroupObserve(mediaGroup: MediaGroup?): Flow<MediaGroup> = Coroutines.fromCallable { continueGroup(mediaGroup) }
 
     private fun checkSigned() {
-        getSignInService().checkAuth()
+        signInService.checkAuth()
     }
 
-    override fun getPlaylistRowsObserve(): Flow<List<MediaGroup>> = getPlaylistRowsObserve(true)
+    override val playlistRowsObserve: Flow<List<MediaGroup>> get() = getPlaylistRowsObserve(true)
 
-    override fun getPlaylistRowsByLastEditedObserve(): Flow<List<MediaGroup>> = getPlaylistRowsObserve(false)
+    override val playlistRowsByLastEditedObserve: Flow<List<MediaGroup>> get() = getPlaylistRowsObserve(false)
 
     @Suppress("UNCHECKED_CAST")
     private fun getPlaylistRowsObserve(byTitle: Boolean): Flow<List<MediaGroup>> = Coroutines.create { emitter ->
         checkSigned()
 
-        val playlists = if (byTitle) getPlaylists() else getPlaylistsByLastEdited()
+        val playlists = if (byTitle) playlistsProp else playlistsByLastEdited
 
         if (playlists != null && playlists.mediaItems != null) {
-            for (playlist in playlists.mediaItems!!) {
-                val item = playlist!!
-                val content = getBrowseService().getChannel(item.channelId, item.params)
+            for (playlist in requireNotNull(playlists.mediaItems)) {
+                val item = requireNotNull(playlist)
+                val content = browseService.getChannel(item.channelId, item.params)
                 if (content != null && content.first != null) {
-                    val mediaGroup = content.first!![0]
+                    val mediaGroup = requireNotNull(content.first)[0]
                     if (mediaGroup is BaseMediaGroup) {
-                        mediaGroup.setTitle(item.title)
+                        mediaGroup.updateTitle(item.title)
                     }
                     emitter.emit(content.first as List<MediaGroup>)
                 }
@@ -676,68 +677,68 @@ internal class YouTubeContentService private constructor() : ContentService {
         }
     }
 
-    override fun getPlaylistsObserve(): Flow<MediaGroup> = Coroutines.fromCallable { getPlaylists() }
+    override val playlistsObserve: Flow<MediaGroup> get() = Coroutines.fromCallable { playlistsProp }
 
-    override fun getPlaylistsByLastEditedObserve(): Flow<MediaGroup> = Coroutines.fromCallable { getPlaylistsByLastEdited() }
+    override val playlistsByLastEditedObserve: Flow<MediaGroup> get() = Coroutines.fromCallable { playlistsByLastEdited }
 
-    private fun getPlaylists(): MediaGroup? {
+    private val playlistsProp: MediaGroup? get() {
         checkSigned()
 
-        return getBrowseService().getMyPlaylists()
+        return browseService.myPlaylists
     }
 
-    private fun getPlaylistsByLastEdited(): MediaGroup? {
+    private val playlistsByLastEdited: MediaGroup? get() {
         checkSigned()
 
-        return getBrowseService().getMyPlaylistsByLastEdited()
+        return browseService.myPlaylistsByLastEdited
     }
 
-    override fun getWatchLaterVideoIdsObserve(): Flow<List<String>> = Coroutines.fromCallable {
+    override val watchLaterVideoIdsObserve: Flow<List<String>> get() = Coroutines.fromCallable {
         checkSigned()
 
-        getBrowseService().getWatchLaterVideoIds()
+        browseService.watchLaterVideoIds
     }
 
-    override fun getSubscribedChannelsWithIds(): MediaGroup? {
+    override val subscribedChannelsWithIds: MediaGroup? get() {
         checkSigned()
 
-        return getBrowseService().getSubscribedChannelsWithIds()
+        return browseService.subscribedChannelsWithIds
     }
 
-    override fun getSubscribedChannelsWithIdsObserve(): Flow<MediaGroup> = Coroutines.fromCallable { getSubscribedChannelsWithIds() }
+    override val subscribedChannelsWithIdsObserve: Flow<MediaGroup> get() = Coroutines.fromCallable { subscribedChannelsWithIds }
 
-    override fun getSubscribedChannelIdsObserve(): Flow<List<String>> = Coroutines.fromCallable {
+    override val subscribedChannelIdsObserve: Flow<List<String>> get() = Coroutines.fromCallable {
         checkSigned()
 
-        getBrowseService().getSubscribedChannelIds()
+        browseService.subscribedChannelIds
     }
 
-    override fun getMembershipChannelIdsObserve(): Flow<List<String>> = Coroutines.fromCallable {
+    override val membershipChannelIdsObserve: Flow<List<String>> get() = Coroutines.fromCallable {
         checkSigned()
 
         // Signed out, the guide is the one of no account: null, an error
-        if (getSignInService().isSigned()) getBrowseService().getMembershipChannelIds() else null
+        if (signInService.isSigned()) browseService.membershipChannelIds else null
     }
 
     override fun enableHistory(enable: Boolean) {
         if (enable) {
-            getActionsService().resumeWatchHistory()
+            actionsService.resumeWatchHistory()
         } else {
-            getActionsService().pauseWatchHistory()
+            actionsService.pauseWatchHistory()
         }
     }
 
     override fun clearHistory() {
-        getActionsService().clearWatchHistory()
+        actionsService.clearWatchHistory()
         HistoryShortsCache.clear()
     }
 
     override fun clearSearchHistory() {
-        getActionsService().clearSearchHistory()
-        getSearchService().clearSearchHistory()
+        actionsService.clearSearchHistory()
+        searchService.clearSearchHistory()
     }
 
     override fun removeSearchTag(tag: String?) {
-        getSearchService().removeTag(tag)
+        searchService.removeTag(tag)
     }
 }

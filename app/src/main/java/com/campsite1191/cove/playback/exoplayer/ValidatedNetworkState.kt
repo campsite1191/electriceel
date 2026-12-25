@@ -9,13 +9,13 @@ import com.campsite1191.cove.media.sabr.ValidatedNetwork
  * Tells the player's requests whether the device has a network that reaches the internet (see ValidatedNetwork): the active one,
  * validated by Android's check. Asked when a request fails, so no callback is kept.
  */
-object ValidatedNetworkState {
+internal object ValidatedNetworkState {
     fun install(context: Context) {
         val manager =
             context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager?
 
         if (manager != null) {
-            ValidatedNetwork.setSupplier({ isValidated(manager) })
+            ValidatedNetwork.updateSupplier({ isValidated(manager) })
         }
     }
 

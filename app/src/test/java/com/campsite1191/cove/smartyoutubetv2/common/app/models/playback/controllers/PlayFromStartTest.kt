@@ -109,12 +109,12 @@ class PlayFromStartTest {
         private var currentVideo: Video? = null
 
         init {
-            setAltContext(RuntimeEnvironment.getApplication())
+            updateAltContext(RuntimeEnvironment.getApplication())
         }
 
-        override fun getPlayer(): PlaybackView = player.view
+        override val playerProp: PlaybackView get() = player.view
 
-        override fun getVideo(): Video? = currentVideo
+        override val videoProp: Video? get() = currentVideo
 
         /**
          * The player's calls when a video is opened: the new video, then the loaded stream
@@ -139,14 +139,14 @@ class PlayFromStartTest {
             arrayOf(PlaybackView::class.java)
         ) { _, method, args ->
             when (method.name) {
-                "setPositionMs", "setResumePositionMs" -> { // a resume (see ExoPlayerController#setResumePositionMs)
+                "updatePositionMs", "updateResumePositionMs" -> { // a resume (see ExoPlayerController#setResumePositionMs)
                     positionMs = args[0] as Long
                     null
                 }
 
-                "getPositionMs" -> positionMs
+                "getPositionMsValue" -> positionMs
 
-                "getDurationMs" -> DURATION_MS
+                "getDurationMsValue" -> DURATION_MS
 
                 else -> when (method.returnType) {
                     Boolean::class.javaPrimitiveType -> false

@@ -22,7 +22,7 @@ import javax.inject.Singleton
 @Singleton
 class VideoActionPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val playbackPresenter: PlaybackPresenter
+    override val playbackPresenter: PlaybackPresenter
 ) : BasePresenter<Void>(context) {
     fun apply(item: Video?) {
         val video = item ?: return
@@ -36,12 +36,12 @@ class VideoActionPresenter @Inject constructor(
             if (video.belongsToMusic()) {
                 startFistPlaylistItem(video)
             } else {
-                ChannelUploadsEntryPoint.from(context!!).openChannel(video)
+                ChannelUploadsEntryPoint.from(requireNotNull(context)).openChannel(video)
             }
         } else if (video.isChapter) {
-            playbackPresenter.setPosition(video.startTimeMs)
+            playbackPresenter.updatePosition(video.startTimeMs)
         } else if (video.searchQuery != null) {
-            SearchEntryPoint.from(context!!).onSearch(video.searchQuery)
+            SearchEntryPoint.from(requireNotNull(context)).onSearch(video.searchQuery)
         } else {
             MessageHelpers.showMessage(context, "Video item doesn't contain needed data!")
         }
@@ -49,11 +49,11 @@ class VideoActionPresenter @Inject constructor(
 
     private fun startFistPlaylistItem(item: Video) {
         LoadingManager.showLoading(context, true)
-        ChannelUploadsEntryPoint.from(context!!).obtainGroup(
+        ChannelUploadsEntryPoint.from(requireNotNull(context)).obtainGroup(
             item,
             { mediaGroup ->
                 LoadingManager.showLoading(context, false)
-                val group = mediaGroup!!
+                val group = requireNotNull(mediaGroup)
                 if (!group.isEmpty()) {
                     playbackPresenter.openVideo(Video.from(group.mediaItems?.get(0)))
                 }

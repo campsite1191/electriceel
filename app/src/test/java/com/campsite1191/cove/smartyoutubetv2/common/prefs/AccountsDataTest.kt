@@ -30,38 +30,38 @@ class AccountsDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().setData(ACCOUNTS_DATA, "")
+        prefsValue.setData(ACCOUNTS_DATA, "")
     }
 
     @After
     fun tearDown() {
-        getPrefs().setData(ACCOUNTS_DATA, "")
-        getPrefs().onAccountChanged(null) // reads the cleared values again
+        prefsValue.setData(ACCOUNTS_DATA, "")
+        prefsValue.onAccountChanged(null) // reads the cleared values again
         // AppPrefs outlives the test: the listener of this application must not keep reading in the next one
-        getPrefs().removeListenersOfType(AccountsData::class.java)
+        prefsValue.removeListenersOfType(AccountsData::class.java)
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test
     fun noneShownByDefault() {
-        assertFalse(getData().isNoneAccountHidden())
+        assertFalse(dataProp.isNoneAccountHidden())
     }
 
     @Test
     fun hiddenNoneKeptAfterRestart() {
-        getData().applyNoneAccountHidden(true)
+        dataProp.applyNoneAccountHidden(true)
         restart()
 
-        assertTrue(getData().isNoneAccountHidden())
+        assertTrue(dataProp.isNoneAccountHidden())
     }
 
     @Test
     fun shownNoneKeptAfterRestart() {
-        getData().applyNoneAccountHidden(true)
-        getData().applyNoneAccountHidden(false)
+        dataProp.applyNoneAccountHidden(true)
+        dataProp.applyNoneAccountHidden(false)
         restart()
 
-        assertFalse(getData().isNoneAccountHidden())
+        assertFalse(dataProp.isNoneAccountHidden())
     }
 
     /**
@@ -69,13 +69,13 @@ class AccountsDataTest {
      */
     @Test
     fun selectionOnBootKeptApart() {
-        getData().selectAccountOnBoot(true)
-        getData().applyNoneAccountHidden(true)
-        getData().selectAccountOnBoot(false)
+        dataProp.selectAccountOnBoot(true)
+        dataProp.applyNoneAccountHidden(true)
+        dataProp.selectAccountOnBoot(false)
         restart()
 
-        assertTrue(getData().isNoneAccountHidden())
-        assertFalse(getData().isSelectAccountOnBootEnabled())
+        assertTrue(dataProp.isNoneAccountHidden())
+        assertFalse(dataProp.isSelectAccountOnBootEnabled())
     }
 
     /**
@@ -83,21 +83,21 @@ class AccountsDataTest {
      */
     @Test
     fun noneShownWithOldData() {
-        getPrefs().setData(ACCOUNTS_DATA, Helpers.mergeData(true, null, null, Helpers.mergeArray()))
+        prefsValue.setData(ACCOUNTS_DATA, Helpers.mergeData(true, null, null, Helpers.mergeArray()))
         restart()
 
-        assertFalse(getData().isNoneAccountHidden())
-        assertTrue(getData().isSelectAccountOnBootEnabled())
+        assertFalse(dataProp.isNoneAccountHidden())
+        assertTrue(dataProp.isSelectAccountOnBootEnabled())
     }
 
     /**
      * A restart reads the saved data again, as when the app starts.
      */
     private fun restart() {
-        getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
+        prefsValue.onAccountChanged(null) // reads the saved values again: what the next start does
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): AccountsData = AccountsDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: AccountsData get() = AccountsDataEntryPoint.from(RuntimeEnvironment.getApplication())
 }

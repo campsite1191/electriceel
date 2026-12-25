@@ -84,7 +84,7 @@ class InfoCardView(context: Context, attrs: AttributeSet?) : FrameLayout(context
     /**
      * The view the video is drawn in: the teaser goes at its top end
      */
-    fun setFrameView(frameView: View?) {
+    fun updateFrameView(frameView: View?) {
         this.frameView?.removeOnLayoutChangeListener(relayout)
 
         this.frameView = frameView
@@ -97,7 +97,7 @@ class InfoCardView(context: Context, attrs: AttributeSet?) : FrameLayout(context
     /**
      * The corner clock (global clock and ending time) at the top end of the screen: the teaser goes below it when it shows
      */
-    fun setCornerView(cornerView: ViewGroup?) {
+    fun updateCornerView(cornerView: ViewGroup?) {
         this.cornerView?.removeOnLayoutChangeListener(relayout)
 
         this.cornerView = cornerView
@@ -107,7 +107,7 @@ class InfoCardView(context: Context, attrs: AttributeSet?) : FrameLayout(context
         requestLayout()
     }
 
-    fun setListener(listener: Listener?) {
+    fun updateListener(listener: Listener?) {
         cardListener = listener
     }
 
@@ -115,7 +115,7 @@ class InfoCardView(context: Context, attrs: AttributeSet?) : FrameLayout(context
      * The card whose teaser shows now, null for none. One that has the focus stays till it's left (see [.exit]): then this one
      * shows.
      */
-    fun setItem(item: InfoCardItem?) {
+    fun updateItem(item: InfoCardItem?) {
         requestedItem = item
 
         if (!isActive()) {
@@ -233,7 +233,7 @@ class InfoCardView(context: Context, attrs: AttributeSet?) : FrameLayout(context
         updateFrame()
 
         val cardRight = videoFrame.right - cardMargin
-        val cardTop = maxOf(videoFrame.top + cardMargin, getCornerBottom())
+        val cardTop = maxOf(videoFrame.top + cardMargin, cornerBottom)
 
         card.layout(cardRight - card.measuredWidth, cardTop, cardRight, cardTop + card.measuredHeight)
     }
@@ -255,7 +255,7 @@ class InfoCardView(context: Context, attrs: AttributeSet?) : FrameLayout(context
     /**
      * The bottom of the corner clock in this view's coordinates, 0 when nothing of it shows
      */
-    private fun getCornerBottom(): Int {
+    private val cornerBottom: Int get() {
         val cornerView = cornerView
         if (cornerView == null || cornerView.visibility != VISIBLE || cornerView.parent != parent) {
             return 0

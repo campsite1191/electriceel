@@ -1,5 +1,6 @@
 package com.campsite1191.cove.playback.exoplayer
 
+import com.campsite1191.cove.util.coroutines.cachedThreadPool
 import android.annotation.SuppressLint
 import android.net.Uri
 import android.os.SystemClock
@@ -20,15 +21,15 @@ import java.io.InterruptedIOException
 import java.util.concurrent.Executors
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * Read ahead of a first try's body, for its first bytes to have come: the init responses are 2-3 KB
  */
 private const val PEEK_BYTES = 4_096
 
-private val SABR_INIT_EXECUTOR = Executors.newCachedThreadPool { runnable ->
-    Thread(runnable, "SabrInitOpen").apply { isDaemon = true }
-}
+private val SABR_INIT_EXECUTOR = cachedThreadPool("SabrInitOpen", isDaemon = true)
 
 /**
  * A SABR init request whose first try hasn't answered in a while is sent again at once on another connection, and the first one is left
@@ -88,7 +89,7 @@ class SabrInitRetryDataSource private constructor(
         primary.addTransferListener(transferListener)
     }
 
-    override fun setNextHost(nextHost: SabrNextHost?) {
+    override fun updateNextHost(nextHost: SabrNextHost?) {
         this.nextHost = nextHost
     }
 
@@ -216,7 +217,7 @@ class SabrInitRetryDataSource private constructor(
 
     override fun getUri(): Uri? = opened?.getUri()
 
-    override fun getResponseHeaders(): Map<String, List<String>> = opened?.getResponseHeaders() ?: primary.getResponseHeaders()
+    override fun getResponseHeaders(): Map<String, List<String>> = opened?.responseHeaders ?: primary.responseHeaders
 
     override fun close() {
         val opened = opened
@@ -321,6 +322,7 @@ class SabrInitRetryDataSource private constructor(
         private val loadable: Loader.Loadable?,
         private val loadThread: Thread?
     ) {
+        private val stateLock = ReentrantLock()
         var length = 0L
         var error: IOException? = null
 
@@ -352,7 +354,7 @@ class SabrInitRetryDataSource private constructor(
          * CancelableCalls)
          */
         fun run(dataSpec: DataSpec, finished: LinkedBlockingQueue<Attempt>) {
-            synchronized(this) {
+            (stateLock).withLock {
                 // Cancelled before it ran: nobody waits for it
                 if (abandoned) {
                     ended = true
@@ -397,7 +399,7 @@ class SabrInitRetryDataSource private constructor(
 
             val isAbandoned: Boolean
 
-            synchronized(this) {
+            (stateLock).withLock {
                 ended = true
                 thread = null
                 isAbandoned = abandoned
@@ -466,7 +468,7 @@ class SabrInitRetryDataSource private constructor(
                 peeks: Boolean
             ): Attempt {
                 val attempt =
-                    Attempt(source, peeks, cut, CurrentLoad.getCurrentLoadable(), CurrentLoad.getCurrentLoadThread())
+                    Attempt(source, peeks, cut, CurrentLoad.currentLoadable, CurrentLoad.currentLoadThread)
                 SABR_INIT_EXECUTOR.execute { attempt.run(dataSpec, finished) }
 
                 return attempt

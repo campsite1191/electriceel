@@ -4,24 +4,28 @@ import android.annotation.SuppressLint
 import android.text.SpannableStringBuilder
 import android.text.TextUtils
 import androidx.core.text.BidiFormatter
-import androidx.core.view.isNotEmpty
+import androidx.media3.common.util.Util
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppConstants
 import com.campsite1191.cove.util.helpers.Helpers
 import java.io.UnsupportedEncodingException
 import java.net.URLDecoder
 import java.text.DecimalFormat
-import java.util.Locale
+import java.util.Formatter
 import java.util.concurrent.TimeUnit
-import kotlin.random.Random
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import org.apache.commons.text.RandomStringGenerator
 
-object ServiceHelper {
+internal object ServiceHelper {
     private const val BULLET_SYMBOL = "\u2022"
     private const val ITEMS_DIVIDER = " $BULLET_SYMBOL "
     private const val TIME_TEXT_DELIM = ":"
 
     // Regex to extract hours, minutes, and seconds
-    private val sIsoDurationPattern = Regex("PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?")
+    private val isoDurationPattern = Regex("PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?")
 
     fun videoIdToFullUrl(videoId: String?): String? {
         if (videoId == null) {
@@ -61,16 +65,7 @@ object ServiceHelper {
         return TimeUnit.HOURS.toMillis(hours.toLong()) + TimeUnit.MINUTES.toMillis(minutes.toLong()) + TimeUnit.SECONDS.toMillis(seconds.toLong())
     }
 
-    fun millisToTimeText(millis: Long): String {
-        val hours = TimeUnit.MILLISECONDS.toHours(millis)
-        val minutes = TimeUnit.MILLISECONDS.toMinutes(millis) - TimeUnit.HOURS.toMinutes(hours)
-        val seconds = TimeUnit.MILLISECONDS.toSeconds(millis) - TimeUnit.MINUTES.toSeconds(minutes) - TimeUnit.HOURS.toSeconds(hours)
-        return if (hours != 0L) {
-            String.format(Locale.US, "%d%s%02d%s%02d", hours, TIME_TEXT_DELIM, minutes, TIME_TEXT_DELIM, seconds)
-        } else {
-            String.format(Locale.US, "%d%s%02d", minutes, TIME_TEXT_DELIM, seconds)
-        }
-    }
+    fun millisToTimeText(millis: Long): String = Util.getStringForTime(StringBuilder(), Formatter(), millis)
 
     /**
      * Additional video info such as user, published etc.
@@ -182,30 +177,8 @@ object ServiceHelper {
 
     fun toJsonArrayString(vararg list: String): String? = toJsonArrayString(list.toList())
 
-    fun toJsonArrayString(list: Collection<String>?): String? {
-        if (list == null) {
-            return null
-        }
-
-        val result = StringBuilder()
-
-        result.append("[")
-
-        var i = 0
-
-        for (item in list) {
-            result.append(String.format("\"%s\"", item))
-
-            if (i != list.size - 1) {
-                result.append(",")
-            }
-
-            i++
-        }
-
-        result.append("]")
-
-        return result.toString()
+    fun toJsonArrayString(list: Collection<String>?): String? = list?.let {
+        Json.encodeToString(ListSerializer(String.serializer()), it.toList())
     }
 
     fun getToken(authorization: String?): String? {
@@ -267,7 +240,7 @@ object ServiceHelper {
             return null
         }
 
-        val match = sIsoDurationPattern.matchEntire(duration)
+        val match = isoDurationPattern.matchEntire(duration)
 
         if (match != null) {
             // Extract hours, minutes, and seconds (default to 0 if null)
@@ -291,18 +264,11 @@ object ServiceHelper {
         return null
     }
 
-    fun generateRandomId(length: Int): String {
-        val charPool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-        val randomId = StringBuilder(length)
-        val random = Random.Default
+    private val randomIdGenerator = RandomStringGenerator.builder()
+        .selectFrom(*('A'..'Z').toList().toCharArray(), *('a'..'z').toList().toCharArray(), *('0'..'9').toList().toCharArray())
+        .build()
 
-        for (i in 0 until length) {
-            val index = random.nextInt(charPool.length)
-            randomId.append(charPool[index])
-        }
-
-        return randomId.toString()
-    }
+    fun generateRandomId(length: Int): String = randomIdGenerator.generate(length)
 
     /**
      * Extract the channel handle from a text like <b>"Channel Name • @handle"</b> or an url like <b>"/@handle"</b>.<br/>

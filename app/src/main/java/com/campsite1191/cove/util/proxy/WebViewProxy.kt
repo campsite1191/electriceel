@@ -1,23 +1,20 @@
 package com.campsite1191.cove.util.proxy
 
-import android.os.Handler
+import android.content.Context
 import android.os.Looper
 import android.util.Log
+import androidx.core.content.ContextCompat
 import androidx.webkit.ProxyConfig
 import androidx.webkit.ProxyController
 import androidx.webkit.WebViewFeature
 import com.campsite1191.cove.config.prefs.ProxyType
-import java.util.concurrent.Executor
 
 /**
  * The proxy of the app's WebViews (sign-in's browser, the poToken generators): the one in the settings, or none. androidx.webkit's
  * ProxyController is process wide, so it's set once here for every WebView.
  */
-object WebViewProxy {
+internal object WebViewProxy {
     private const val TAG = "WebViewProxy"
-
-    // The callbacks of ProxyController run on the UI thread
-    private val mainExecutor = Executor { command -> Handler(Looper.getMainLooper()).post(command) }
 
     // Whether this process set an override: a new process has none, so nothing is cleared when the proxy is off from the start
     private var isOverrideSet = false
@@ -25,16 +22,17 @@ object WebViewProxy {
     /**
      * Sets the proxy in the settings, or clears it when it's off or has no server: the WebViews then follow the system's, as before.
      */
-    fun apply() {
+    fun apply(context: Context) {
+        val appContext = context.applicationContext
         if (Looper.myLooper() != Looper.getMainLooper()) {
-            Handler(Looper.getMainLooper()).post { applyOnMain() }
+            ContextCompat.getMainExecutor(appContext).execute { applyOnMain(appContext) }
             return
         }
 
-        applyOnMain()
+        applyOnMain(appContext)
     }
 
-    private fun applyOnMain() {
+    private fun applyOnMain(context: Context) {
         val config = ProxySettings.config
 
         // Nothing to set, and none was: the WebView isn't touched
@@ -49,6 +47,8 @@ object WebViewProxy {
 
         try {
             val controller = ProxyController.getInstance()
+            // The callbacks of ProxyController run on the UI thread
+            val mainExecutor = ContextCompat.getMainExecutor(context)
 
             if (!config.isUsable) {
                 controller.clearProxyOverride(mainExecutor) {}

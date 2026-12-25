@@ -1,7 +1,6 @@
 package com.campsite1191.cove.util.coroutines
 
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.util.coroutines.Coroutines.concatMapEager
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.util.helpers.Helpers
@@ -10,9 +9,7 @@ import java.io.IOException
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
-import java.util.concurrent.Executors
 import java.util.concurrent.LinkedBlockingQueue
-import java.util.concurrent.SynchronousQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
@@ -36,6 +33,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.isActive
@@ -48,7 +46,7 @@ import kotlinx.coroutines.withContext
  *
  * <a href="https://medium.com/android-news/rxjava-schedulers-what-when-and-how-to-use-it-6cfc27293add">Info about schedulers</a>
  */
-object Coroutines {
+internal object Coroutines {
     /**
      * Why a request on this thread gave nothing to read and from which host, as the requests' layer knows it (see
      * RetrofitHelper#takeFailureReason): an HTTP error or a refused connection. Null when the requests answered (an empty result is
@@ -132,16 +130,14 @@ object Coroutines {
      * As Executors.newCachedThreadPool: no queue, a thread for each task that finds none idle.
      */
     private val now: CoroutineDispatcher by lazy {
-        val executor = ThreadPoolExecutor(0, Int.MAX_VALUE, 60L, TimeUnit.SECONDS, SynchronousQueue<Runnable>())
-        nowExecutor = executor
-        executor.asCoroutineDispatcher()
+        cachedThreadPool().also { nowExecutor = it }.asCoroutineDispatcher()
     }
 
     /**
      * Of the long running tasks: a thread each, as the old newThread scheduler gave them (see createLong).
      */
     private val longTasks: CoroutineDispatcher by lazy {
-        Executors.newCachedThreadPool().asCoroutineDispatcher()
+        cachedThreadPool("longTasks", isDaemon = true).asCoroutineDispatcher()
     }
 
     /**
@@ -270,33 +266,23 @@ object Coroutines {
     private fun isActionRunning(action: Job?): Boolean = action != null && action.isActive
 
     fun <T> execute(flow: Flow<T>, onResult: OnResult<T>?, onError: OnError?, onFinish: Runnable?): Job {
-        val resultCallback: OnResult<T> = onResult ?: OnResult { }
-        val errorCallback: OnError = onError ?: OnError { error ->
-            Log.e(TAG, String.format("Execute error: %s", error.message))
-        }
-
+        val resultCallback = onResult ?: OnResult { }
+        val errorCallback = onError ?: OnError { error -> Log.e(TAG, "Execute error: ${error.message}") }
         var failure: Throwable? = null
         val job = appScope.launch {
-            try {
-                flow.collect { result -> resultCallback.onResult(result) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Throwable) {
-                failure = e
-            }
+            flow.onEach(resultCallback::onResult)
+                .catch { error ->
+                    if (error is CancellationException) throw error
+                    failure = error
+                }
+                .collect { }
         }
 
         // After it ends, as the old Disposable was disposed before onComplete: the code that checks whether the action runs
         // there (see isAnyActionRunning) reads false.
         job.invokeOnCompletion { cause ->
             if (cause == null) {
-                val error = failure
-
-                if (error == null) {
-                    onFinish?.run()
-                } else {
-                    errorCallback.onError(error)
-                }
+                failure?.let(errorCallback::onError) ?: onFinish?.run()
             }
         }
 
@@ -318,22 +304,11 @@ object Coroutines {
      */
     fun <T> Flow<T>.subscribe(): Job = execute(this)
 
-    fun <T> Flow<T>.subscribe(onNext: (T) -> Unit): Job {
-        val onResultCallback = OnResult<T> { result -> onNext(result) }
-        return execute(this, onResultCallback, null)
-    }
+    fun <T> Flow<T>.subscribe(onNext: (T) -> Unit): Job = execute(this, OnResult(onNext), null, null)
 
-    fun <T> Flow<T>.subscribe(onNext: (T) -> Unit, onError: (Throwable) -> Unit): Job {
-        val onResultCallback = OnResult<T> { result -> onNext(result) }
-        val onErrorCallback = OnError { error -> onError(error) }
-        return execute(this, onResultCallback, onErrorCallback)
-    }
+    fun <T> Flow<T>.subscribe(onNext: (T) -> Unit, onError: (Throwable) -> Unit): Job = execute(this, OnResult(onNext), OnError(onError), null)
 
-    fun <T> Flow<T>.subscribe(onNext: (T) -> Unit, onError: (Throwable) -> Unit, onComplete: () -> Unit): Job {
-        val onResultCallback = OnResult<T> { result -> onNext(result) }
-        val onErrorCallback = OnError { error -> onError(error) }
-        return execute(this, onResultCallback, onErrorCallback, Runnable(onComplete))
-    }
+    fun <T> Flow<T>.subscribe(onNext: (T) -> Unit, onError: (Throwable) -> Unit, onComplete: () -> Unit): Job = execute(this, OnResult(onNext), OnError(onError), Runnable(onComplete))
 
     fun runAsync(callback: Runnable): Job = appScope.launch(io) {
         try {

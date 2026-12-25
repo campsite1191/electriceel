@@ -28,8 +28,8 @@ class LoginSkipTest {
     @Before
     fun setUp() {
         service().resetClient()
-        first = service().getNextClient()
-        second = AppClient.valueOf(MediaServiceData.instance().getClientOrder()[1])
+        first = service().nextClient
+        second = AppClient.valueOf(MediaServiceData.instance.clientOrder[1])
         assertNotEquals(first, second)
     }
 
@@ -43,7 +43,7 @@ class LoginSkipTest {
         service().noteAnswers("video1", second, first, true)
         service().noteAnswers("video2", second, first, true)
 
-        assertEquals(second, service().getNextClient())
+        assertEquals(second, service().nextClient)
         assertEquals(second, service().getNextClient("video3"))
     }
 
@@ -54,7 +54,7 @@ class LoginSkipTest {
     fun oneVideoRefusedMovesNothing() {
         service().noteAnswers("video1", second, first, true)
 
-        assertEquals(first, service().getNextClient())
+        assertEquals(first, service().nextClient)
     }
 
     /**
@@ -66,7 +66,7 @@ class LoginSkipTest {
         service().noteAnswers("video1", second, first, true)
         service().noteAnswers("video1", second, first, true)
 
-        assertEquals(second, service().getNextClient())
+        assertEquals(second, service().nextClient)
     }
 
     /**
@@ -77,7 +77,7 @@ class LoginSkipTest {
         service().noteAnswers("video1", second, first, false)
         service().noteAnswers("video2", second, first, false)
 
-        assertEquals(first, service().getNextClient())
+        assertEquals(first, service().nextClient)
     }
 
     @Test
@@ -87,7 +87,7 @@ class LoginSkipTest {
 
         ShadowSystemClock.advanceBy(Duration.ofMillis(VideoInfoService.LOGIN_SKIP_MS))
 
-        assertEquals(first, service().getNextClient())
+        assertEquals(first, service().nextClient)
     }
 
     /**
@@ -101,7 +101,7 @@ class LoginSkipTest {
 
         service().noteAnswers("video3", second, first, true)
 
-        assertEquals(second, service().getNextClient())
+        assertEquals(second, service().nextClient)
     }
 
     @Test
@@ -113,7 +113,7 @@ class LoginSkipTest {
         service().noteAnswers("video3", first, first, false)
         service().noteAnswers("video4", second, first, true)
 
-        assertEquals(first, service().getNextClient())
+        assertEquals(first, service().nextClient)
     }
 
     /**
@@ -121,14 +121,14 @@ class LoginSkipTest {
      */
     @Test
     fun aSwitchOfTheClientComesFirst() {
-        val third = AppClient.valueOf(MediaServiceData.instance().getClientOrder()[2])
+        val third = AppClient.valueOf(MediaServiceData.instance.clientOrder[2])
         service().noteAnswers("video1", third, first, true)
         service().noteAnswers("video2", third, first, true)
 
         // From the first client, the one the order has after it
         service().switchNextFormat(true)
 
-        assertEquals(second, service().getNextClient())
+        assertEquals(second, service().nextClient)
     }
 
     /**
@@ -141,7 +141,7 @@ class LoginSkipTest {
 
         service().resetClient()
 
-        assertEquals(first, service().getNextClient())
+        assertEquals(first, service().nextClient)
     }
 
     /**
@@ -153,7 +153,7 @@ class LoginSkipTest {
         service().noteAnswers("video1", second, first, VideoInfoService.isRefusal(answer("ERROR")))
         service().noteAnswers("video2", second, first, VideoInfoService.isRefusal(answer("ERROR")))
 
-        assertEquals(second, service().getNextClient())
+        assertEquals(second, service().nextClient)
     }
 
     /**
@@ -170,12 +170,12 @@ class LoginSkipTest {
 
     private fun answer(status: String?): VideoInfo {
         val info = VideoInfo()
-        val field = VideoInfo::class.java.getDeclaredField("mPlayabilityStatus")
+        val field = VideoInfo::class.java.getDeclaredField("playabilityStatusValue")
         field.isAccessible = true
         field.set(info, status)
 
         return info
     }
 
-    private fun service(): VideoInfoService = VideoInfoService.instance()
+    private fun service(): VideoInfoService = VideoInfoService.instance
 }

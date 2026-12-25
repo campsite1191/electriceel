@@ -130,10 +130,10 @@ class PlaylistSearchTest {
 
         val found = playlist.find(PlaylistSearch.getQueryWords("minecraft"))
 
-        assertEquals(listOf("v1", "v2", "v3"), ids(playlist.getGroup().videos))
-        assertSame(playlist.getGroup(), found[0].group)
-        assertSame(playlist.getGroup(), found[1].group)
-        assertEquals(MediaGroup.TYPE_CHANNEL_UPLOADS, playlist.getGroup().type)
+        assertEquals(listOf("v1", "v2", "v3"), ids(playlist.groupValue.videos))
+        assertSame(playlist.groupValue, found[0].group)
+        assertSame(playlist.groupValue, found[1].group)
+        assertEquals(MediaGroup.TYPE_CHANNEL_UPLOADS, playlist.groupValue.type)
     }
 
     @Test
@@ -147,7 +147,7 @@ class PlaylistSearchTest {
         playlist.remove("v1")
 
         assertEquals(listOf("v3"), find(playlist, "minecraft"))
-        assertEquals(listOf("v2", "v3"), ids(playlist.getGroup().videos))
+        assertEquals(listOf("v2", "v3"), ids(playlist.groupValue.videos))
         assertEquals(2, playlist.size())
     }
 
@@ -187,7 +187,7 @@ class PlaylistSearchTest {
 
     private fun playlist(vararg items: MediaItem): PlaylistSearch.Videos {
         val group = YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL_UPLOADS)
-        group.setMediaItems(items.toMutableList())
+        group.updateMediaItems(items.toMutableList())
 
         return PlaylistSearch.Videos(group, "Test playlist")
     }

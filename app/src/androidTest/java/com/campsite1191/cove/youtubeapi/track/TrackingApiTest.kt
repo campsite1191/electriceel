@@ -28,12 +28,12 @@ class TrackingApiTest {
 
         GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().context)
         mTrackingApi = RetrofitHelper.create(TrackingApi::class.java)
-        mAppService = AppService.instance()
-        mVideoInfoService = VideoInfoService.instance()
+        mAppService = AppService.instance
+        mVideoInfoService = VideoInfoService.instance
         if (sAuthorization == null) {
-            sAuthorization = TestHelpers.getAuthorization()
+            sAuthorization = TestHelpers.authorizationValue
         }
-        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
+        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
     }
 
     // @Test
@@ -50,7 +50,7 @@ class TrackingApiTest {
 
     @Test
     fun testUpdateWatchTime() {
-        val playbackNonce = mAppService.getClientPlaybackNonce()
+        val playbackNonce = mAppService.clientPlaybackNonce
         val videoIdSimple = TestHelpers.VIDEO_ID_3
 
         var response: Response<WatchTimeEmptyResult>
@@ -65,7 +65,7 @@ class TrackingApiTest {
 
         Thread.sleep(10_000) // history is usually updated with a delay
 
-        val history = YouTubeServiceManager.instance().getContentService().getHistory()!!
+        val history = YouTubeServiceManager.instance.contentService.history!!
         val item = history.mediaItems!!.first { it?.videoId != null }!!
         assertEquals("History updated", videoIdSimple, item.videoId)
 
@@ -78,7 +78,7 @@ class TrackingApiTest {
         // val playbackNonce = mAppService.getClientPlaybackNonce()
         val videoInfo = mVideoInfoService.getVideoInfo(videoId, null)!!
 
-        val wrapper = mTrackingApi.createWatchRecordShort(videoId, playbackNonce, videoInfo.getEventId(), videoInfo.getVisitorMonitoringData(), videoInfo.getOfParam())
+        val wrapper = mTrackingApi.createWatchRecordShort(videoId, playbackNonce, videoInfo.eventId, videoInfo.visitorMonitoringData, videoInfo.ofParam)
 
         return wrapper.execute()
     }
@@ -101,12 +101,12 @@ class TrackingApiTest {
 
         val wrapper = mTrackingApi.createWatchRecord(
             videoId,
-            videoInfo.getVideoDetails()!!.getLengthSeconds()!!.toFloat(),
+            videoInfo.videoDetailsProp!!.lengthSecondsProp!!.toFloat(),
             positionSec,
             playbackNonce,
-            videoInfo.getEventId(),
-            videoInfo.getVisitorMonitoringData(),
-            videoInfo.getOfParam()
+            videoInfo.eventId,
+            videoInfo.visitorMonitoringData,
+            videoInfo.ofParam
         )
 
         return wrapper.execute()
@@ -117,8 +117,8 @@ class TrackingApiTest {
         val videoInfo = mVideoInfoService.getAuthVideoInfo(videoId, null)!!
 
         val wrapper = mTrackingApi.updateWatchTime(
-            videoId, videoInfo.getVideoDetails()!!.getLengthSeconds()!!.toFloat(), positionSec,
-            positionSec, positionSec, playbackNonce, videoInfo.getEventId(), videoInfo.getVisitorMonitoringData(), videoInfo.getOfParam()
+            videoId, videoInfo.videoDetailsProp!!.lengthSecondsProp!!.toFloat(), positionSec,
+            positionSec, positionSec, playbackNonce, videoInfo.eventId, videoInfo.visitorMonitoringData, videoInfo.ofParam
         )
 
         return wrapper.execute()
@@ -128,7 +128,7 @@ class TrackingApiTest {
         // val playbackNonce = mAppService.getClientPlaybackNonce()
         val videoInfo = mVideoInfoService.getVideoInfo(videoId, null)!!
 
-        val wrapper = mTrackingApi.updateWatchTimeShort(videoId, positionSec, positionSec, playbackNonce, videoInfo.getEventId(), videoInfo.getVisitorMonitoringData(), videoInfo.getOfParam())
+        val wrapper = mTrackingApi.updateWatchTimeShort(videoId, positionSec, positionSec, playbackNonce, videoInfo.eventId, videoInfo.visitorMonitoringData, videoInfo.ofParam)
 
         return wrapper.execute()
     }

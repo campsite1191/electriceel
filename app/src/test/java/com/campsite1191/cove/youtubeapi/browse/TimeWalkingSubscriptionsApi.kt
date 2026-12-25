@@ -2,10 +2,10 @@ package com.campsite1191.cove.media.youtubeapi.browse
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultTV
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.browse.gen.continuationToken
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResultContinuation
-import com.campsite1191.cove.media.youtubeapi.next.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.next.gen.continuationToken
 import com.campsite1191.cove.media.youtubeapi.next.mock.MockUtils
 import com.campsite1191.cove.util.TestHelpers
 import java.util.concurrent.ConcurrentHashMap
@@ -30,8 +30,8 @@ internal class TimeWalkingSubscriptionsApi(
 ) : BrowseApi by MockUtils.mockWithJson(InstantSubscriptionsApiMock::class.java) {
     private val mFirstPageJson = TestHelpers.readResource("browse/tv/2025.08.22_subscriptions.json")
     private val mNextPageJson = TestHelpers.readResource("browse/tv/2025.08.22_subscriptions_continuation.json")
-    private val mFirstPageKey = APP_JSON.decodeFromString<BrowseResultTV>(mFirstPageJson).getContinuationToken()!!
-    private val mNextPageKey = APP_JSON.decodeFromString<WatchNextResultContinuation>(mNextPageJson).getContinuationToken()!!
+    private val mFirstPageKey = APP_JSON.decodeFromString<BrowseResultTV>(mFirstPageJson).continuationToken!!
+    private val nextPageKeyValue = APP_JSON.decodeFromString<WatchNextResultContinuation>(mNextPageJson).continuationToken!!
     val continuations = AtomicInteger()
 
     /**
@@ -54,7 +54,7 @@ internal class TimeWalkingSubscriptionsApi(
 
         val pageTime = if (ignoresMovedTimes && time !in mGivenTimes) firstTime else time
         mGivenTimes.add(pageTime - stepS)
-        val json = mNextPageJson.replace(mNextPageKey, SubscriptionsCursor.withTime(mNextPageKey, pageTime - stepS)!!)
+        val json = mNextPageJson.replace(nextPageKeyValue, SubscriptionsCursor.withTime(nextPageKeyValue, pageTime - stepS)!!)
 
         return FixedCall(APP_JSON.decodeFromString<WatchNextResultContinuation>(json))
     }

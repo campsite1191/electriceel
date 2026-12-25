@@ -55,18 +55,18 @@ class SectionSearchTest {
         val first = page("next", item("v1", "Minecraft survival", "Builder", false))
         val last = page(null, item("v2", "Minecraft cooking", "Chef Anna", false))
 
-        assertNull(history.getLastPage())
+        assertNull(history.lastPageValue)
         assertFalse(history.isComplete())
 
         history.addPage(first)
 
-        assertSame(first, history.getLastPage())
+        assertSame(first, history.lastPageValue)
         assertFalse(history.isComplete())
 
         val from = history.size()
         history.addPage(last)
 
-        assertSame(last, history.getLastPage())
+        assertSame(last, history.lastPageValue)
         assertTrue(history.isComplete())
         // The page just read alone, then all of it
         assertEquals(listOf("v2"), find(history, "minecraft", from))
@@ -171,8 +171,8 @@ class SectionSearchTest {
 
     private fun page(nextPageKey: String?, vararg items: MediaItem): MediaGroup {
         val group = YouTubeMediaGroup(MediaGroup.TYPE_HISTORY)
-        group.setMediaItems(listOf<MediaItem?>(*items))
-        group.setNextPageKey(nextPageKey)
+        group.updateMediaItems(listOf<MediaItem?>(*items))
+        group.updateNextPageKey(nextPageKey)
 
         return group
     }

@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.browse
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResultContinuation
-import com.campsite1191.cove.media.youtubeapi.next.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.next.gen.continuationToken
 import com.campsite1191.cove.util.TestHelpers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -17,19 +17,19 @@ import org.robolectric.RobolectricTestRunner
 class SubscriptionsCursorTest {
     @Test
     fun theTimeOfTheLastOneReadIsRead() {
-        assertEquals(PAGE_END_TIME, SubscriptionsCursor.getTime(getKey()))
+        assertEquals(PAGE_END_TIME, SubscriptionsCursor.getTime(key))
     }
 
     @Test
     fun theTimeIsMoved() {
-        val moved = SubscriptionsCursor.withTime(getKey(), PAGE_END_TIME - 7 * DAY_S)!!
+        val moved = SubscriptionsCursor.withTime(key, PAGE_END_TIME - 7 * DAY_S)!!
 
         assertEquals(PAGE_END_TIME - 7 * DAY_S, SubscriptionsCursor.getTime(moved))
     }
 
     @Test
     fun aMovedOneCanBeMovedAgain() {
-        val moved = SubscriptionsCursor.withTime(SubscriptionsCursor.withTime(getKey(), 1_000)!!, 2_000)!!
+        val moved = SubscriptionsCursor.withTime(SubscriptionsCursor.withTime(key, 1_000)!!, 2_000)!!
 
         assertEquals(2_000L, SubscriptionsCursor.getTime(moved))
     }
@@ -42,7 +42,7 @@ class SubscriptionsCursorTest {
         assertNull(SubscriptionsCursor.getTime("not base64!"))
     }
 
-    private fun getKey(): String = APP_JSON.decodeFromString<WatchNextResultContinuation>(TestHelpers.readResource("browse/tv/2025.08.22_subscriptions_continuation.json")).getContinuationToken()!!
+    private val key: String get() = APP_JSON.decodeFromString<WatchNextResultContinuation>(TestHelpers.readResource("browse/tv/2025.08.22_subscriptions_continuation.json")).continuationToken!!
 
     private companion object {
         /**

@@ -2,12 +2,12 @@ package com.campsite1191.cove.media.youtubeapi.panel
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getFeedbackToken
-import com.campsite1191.cove.media.youtubeapi.next.gen.getMenuItems
+import com.campsite1191.cove.media.youtubeapi.browse.gen.feedbackTokenProp
+import com.campsite1191.cove.media.youtubeapi.next.gen.menuItems
 
 internal object PanelService {
-    private val mPanelApi = RetrofitHelper.create(PanelApi::class.java)
-    private var mCachedToken: CachedToken? = null
+    private val panelApi = RetrofitHelper.create(PanelApi::class.java)
+    private var cachedToken: CachedToken? = null
 
     private data class CachedToken(
         val panelId: String,
@@ -31,17 +31,17 @@ internal object PanelService {
     }
 
     private fun getFeedbackTokens(panelId: String, params: String): List<String>? {
-        if (mCachedToken?.panelId == panelId && mCachedToken?.params == params) {
-            return mCachedToken?.tokens
+        if (cachedToken?.panelId == panelId && cachedToken?.params == params) {
+            return cachedToken?.tokens
         }
 
-        val panelResultWrapper = mPanelApi.getPanel(PanelApiHelper.getPanelQuery(panelId, params))
+        val panelResultWrapper = panelApi.getPanel(PanelApiHelper.getPanelQuery(panelId, params))
 
         val panelResult = RetrofitHelper.get(panelResultWrapper)
 
-        val tokens = panelResult?.content?.getMenuItems()?.mapNotNull { it?.getFeedbackToken() }
+        val tokens = panelResult?.content?.menuItems?.mapNotNull { it?.feedbackTokenProp }
 
-        mCachedToken = CachedToken(panelId, params, tokens)
+        cachedToken = CachedToken(panelId, params, tokens)
 
         return tokens
     }

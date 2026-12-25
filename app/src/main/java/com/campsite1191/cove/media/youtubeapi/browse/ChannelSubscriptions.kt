@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.browse
 
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.channelIdProp
 
 /**
  * The videos of some channels among the Subscriptions (see BrowseService.getSubscriptions)
@@ -18,4 +18,4 @@ internal data class ChannelSubscriptions(
     val isComplete: Boolean
 )
 
-internal fun List<ItemWrapper?>?.ofChannels(channelIds: Set<String>): List<ItemWrapper?> = orEmpty().filter { it?.getChannelId() in channelIds }
+internal fun List<ItemWrapper?>?.ofChannels(channelIds: Set<String>): List<ItemWrapper?> = orEmpty().filter { it?.channelIdProp in channelIds }

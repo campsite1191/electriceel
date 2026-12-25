@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.net.Uri
 import android.os.SystemClock
 import androidx.core.net.toUri
-import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.util.Assertions
@@ -178,14 +177,14 @@ open class DefaultSabrChunkSource(
         sabrHeaders["Content-Type"] = "application/x-protobuf"
         sabrHeaders["Accept"] = "application/vnd.yt-ump"
 
-        val representations = getRepresentations()
+        val representations = representationsValue
         var stream: SabrStream? = null
         val holders = ArrayList<RepresentationHolder>(trackSelection.length())
         for (i in 0 until trackSelection.length()) {
             val representation = representations[trackSelection.getIndexInTrackGroup(i)]
             if (stream == null && RepresentationHolder.needsExtractor(representation)) {
                 stream = manifest.getSabrStream(trackType)
-                stream.setFormatSelector(formatSelector)
+                stream.updateFormatSelector(formatSelector)
             }
             holders.add(
                 RepresentationHolder(
@@ -202,7 +201,7 @@ open class DefaultSabrChunkSource(
 
         // A request of the stream that had no answer is sent again on the stream's next host (see moveToNextHost)
         if (stream != null && dataSource is SabrNextHost.Receiver) {
-            (dataSource as SabrNextHost.Receiver).setNextHost(object : SabrNextHost {
+            (dataSource as SabrNextHost.Receiver).updateNextHost(object : SabrNextHost {
                 override fun moveToNextHost(unansweredUrl: String): String? = this@DefaultSabrChunkSource.moveToNextHost(unansweredUrl)
             })
         }
@@ -210,10 +209,10 @@ open class DefaultSabrChunkSource(
         // Requests that crawl on host after host ask for a new session, swapped in while the player plays what it buffered (see
         // SabrManifest#requestSessionRenewal). Not a live stream's: its server may hold a request at its head, which isn't a crawl.
         if (stream != null && !manifest.isLive() && dataSource is SabrSessionRenewal.Receiver) {
-            (dataSource as SabrSessionRenewal.Receiver).setSessionRenewal(object : SabrSessionRenewal {
-                override fun getSessionId(): Int = this@DefaultSabrChunkSource.manifest.getSessionId()
+            (dataSource as SabrSessionRenewal.Receiver).updateSessionRenewal(object : SabrSessionRenewal {
+                override val sessionIdValue: Int get() = this@DefaultSabrChunkSource.manifest.sessionIdValue
 
-                override fun getRequestSessionId(): Int = chunkSessionId
+                override val requestSessionId: Int get() = chunkSessionId
 
                 override fun renewSession(requestSessionId: Int): Boolean = this@DefaultSabrChunkSource.manifest.requestSessionRenewal(requestSessionId)
             })
@@ -235,7 +234,7 @@ open class DefaultSabrChunkSource(
             manifest = newManifest
             periodIndex = newPeriodIndex
             val periodDurationUs = manifest.getPeriodDurationUs(periodIndex)
-            val representations = getRepresentations()
+            val representations = representationsValue
             for (i in representationHolders.indices) {
                 val representation = representations[trackSelection.getIndexInTrackGroup(i)]
                 representationHolders[i] =
@@ -308,7 +307,7 @@ open class DefaultSabrChunkSource(
         if (stream != null && manifest.isSessionRefreshPending()) {
             out.chunk = SessionWaitChunk(
                 dataSource,
-                trackSelection.getSelectedFormat(),
+                trackSelection.selectedFormat,
                 trackSelection.getSelectionReason(),
                 trackSelection.getSelectionData(),
                 manifest
@@ -343,7 +342,7 @@ open class DefaultSabrChunkSource(
             var pendingInitializationUri: RangedUri? = null
             var pendingIndexUri: RangedUri? = null
             if (extractorWrapper.getSampleFormats() == null) {
-                pendingInitializationUri = selectedRepresentation.getInitializationUri()
+                pendingInitializationUri = selectedRepresentation.initializationUriValue
             }
             // No segment index in SABR
             // if (representationHolder.segmentIndex == null) {
@@ -355,7 +354,7 @@ open class DefaultSabrChunkSource(
                 out.chunk = newInitializationChunk(
                     representationHolder,
                     dataSource,
-                    trackSelection.getSelectedFormat(),
+                    trackSelection.selectedFormat,
                     trackSelection.getSelectionReason(),
                     trackSelection.getSelectionData(),
                     pendingInitializationUri,
@@ -442,7 +441,7 @@ open class DefaultSabrChunkSource(
             if (seekTimeUs != C.TIME_UNSET) {
                 pendingSeekTimeUs = seekTimeUs
             } else if (pendingSeekTimeUs != C.TIME_UNSET) {
-                val formatId = formatSelector.getSelectedFormatId()
+                val formatId = formatSelector.selectedFormatId
                 if (stream.hasSegmentStartTime(formatId?.itag ?: -1)) {
                     pendingSeekTimeUs = C.TIME_UNSET // the seek landed
                 } else {
@@ -459,7 +458,7 @@ open class DefaultSabrChunkSource(
                 representationHolder,
                 dataSource,
                 trackType,
-                trackSelection.getSelectedFormat(),
+                trackSelection.selectedFormat,
                 trackSelection.getSelectionReason(),
                 trackSelection.getSelectionData(),
                 C.INDEX_UNSET.toLong(), // TODO: does sabr has segment num?
@@ -482,7 +481,7 @@ open class DefaultSabrChunkSource(
             val sabrStream = this.sabrStream
 
             if (sabrStream != null) {
-                SabrInitParts.put(chunk.dataSpec.uri.toString(), sabrStream.getInitResponseParts())
+                SabrInitParts.put(chunk.dataSpec.uri.toString(), sabrStream.initResponsePartsValue)
             }
         }
         recordSegmentStart(chunk)
@@ -562,7 +561,7 @@ open class DefaultSabrChunkSource(
 
         // Which media server said it: what the user is told names it (see SabrStreamError#getHost)
         if (cause is SabrStreamError && chunk.dataSpec.uri != null) {
-            cause.setHost(chunk.dataSpec.uri.host)
+            cause.updateHost(chunk.dataSpec.uri.host)
         }
 
         // FIX: the server asks for the player response again, e.g. as the session expires about 6 h into a video. The chunk is
@@ -579,11 +578,11 @@ open class DefaultSabrChunkSource(
 
         if (cause is SabrProtocolError) {
             // What was refused, and whether with a session just fetched again: the error is parsed from the response alone
-            cause.setRequest(manifest.getLastRequest(trackType), manifest.getSessionAgeMs())
+            cause.setRequest(manifest.getLastRequest(trackType), manifest.sessionAgeMsValue)
         }
 
         // Refused with HTTP 401 or 403: the same, kept for the app by the error (see SabrRefusedRequest)
-        SabrRefusedRequest.onLoadError(e, manifest.getLastRequest(trackType), manifest.getSessionAgeMs())
+        SabrRefusedRequest.onLoadError(e, manifest.getLastRequest(trackType), manifest.sessionAgeMsValue)
 
         // A reload request is not a transport failure. Handing it back as "handled" would
         // retry the very same request at full speed. Let it fall through to the
@@ -642,9 +641,9 @@ open class DefaultSabrChunkSource(
         }
 
         // The wait is the last one asked for: one asked before this request was made isn't its answer's
-        val backoffMs = sabrStream.getBackoffTimeMs()
+        val backoffMs = sabrStream.backoffTimeMsValue
 
-        if (sabrStream.getNextRequestPolicyCount() == initRequestPolicyCount || backoffMs <= 0) {
+        if (sabrStream.nextRequestPolicyCountValue == initRequestPolicyCount || backoffMs <= 0) {
             return
         }
 
@@ -673,7 +672,7 @@ open class DefaultSabrChunkSource(
             return // a new segment came
         }
 
-        val backoffMs = sabrStream.getBackoffTimeMs()
+        val backoffMs = sabrStream.backoffTimeMsValue
         val waitMs = if (backoffMs > 0) {
             Math.min(backoffMs.toLong(), MAX_LIVE_WAIT_MS)
         } else {
@@ -726,7 +725,7 @@ open class DefaultSabrChunkSource(
 
         @Volatile private var liveHeadWaitListener: LiveHeadWaitListener? = null
 
-        fun setLiveHeadWaitListener(listener: LiveHeadWaitListener?) {
+        fun updateLiveHeadWaitListener(listener: LiveHeadWaitListener?) {
             liveHeadWaitListener = listener
         }
         private fun isEndpointConnectionFailure(chunk: Chunk, error: Exception): Boolean {
@@ -784,7 +783,7 @@ open class DefaultSabrChunkSource(
         }
 
         private fun createFormatSelector(trackType: Int, trackSelection: ExoTrackSelection): FormatSelector {
-            val selectedFormat = trackSelection.getSelectedFormat()
+            val selectedFormat = trackSelection.selectedFormat
 
             return when (trackType) {
                 C.TRACK_TYPE_AUDIO -> FormatSelector("selected_audio", false, selectedFormat)
@@ -824,7 +823,7 @@ open class DefaultSabrChunkSource(
             // after another, at about a second or more each (CQHM6BGP hMzTblhfTvc: ready at 4068 ms, after a second audio segment
             // that took 1771 ms).
             val seekManifest = manifest
-            val bitrate = trackSelection.getSelectedFormat().bitrate
+            val bitrate = trackSelection.selectedFormat.bitrate
             return SabrLivePrefetcher.FirstSegmentDataSource(
                 dataSource,
                 object : SabrLivePrefetcher.FirstSegmentDataSource.Check {
@@ -845,7 +844,7 @@ open class DefaultSabrChunkSource(
         val targetDurationMs = manifest.liveSegmentTargetDurationSec * 1_000L
         val segmentsPerResponse = liveSegmentsPerResponse
         val maxPrefetchBytes = SabrLivePrefetcher.getMaxResponseBytes(
-            trackSelection.getSelectedFormat().bitrate,
+            trackSelection.selectedFormat.bitrate,
             targetDurationMs,
             segmentsPerResponse
         )
@@ -898,7 +897,7 @@ open class DefaultSabrChunkSource(
         segmentsPerResponse: Int,
         maxPrefetchBytes: Int
     ) {
-        val head = Assertions.checkNotNull(sabrStream).getLiveHeadSequenceNumber()
+        val head = Assertions.checkNotNull(sabrStream).liveHeadSequenceNumber
         val targetDurationMs = manifest.liveSegmentTargetDurationSec * 1_000L
         val lastSequenceNumber = last.sequence_number ?: return
         val lastStartMs = last.start_ms ?: 0L
@@ -976,7 +975,7 @@ open class DefaultSabrChunkSource(
         return if (host != null && !host.equals(GoogleVideoHosts.getHost(unansweredUrl), ignoreCase = true)) url else null
     }
 
-    private fun getRepresentations(): ArrayList<Representation> {
+    private val representationsValue: ArrayList<Representation> get() {
         val manifestAdaptationSets = manifest.getPeriod(periodIndex).adaptationSets
         val representations = ArrayList<Representation>()
         for (adaptationSetIndex in adaptationSetIndices) {
@@ -1036,22 +1035,22 @@ open class DefaultSabrChunkSource(
         // MOD: add protobuf data
         // DataSpec dataSpec = new DataSpec(requestUri.resolveUri(baseUrl), requestUri.start,
         //        requestUri.length, representationHolder.representation.getCacheKey());
-        chunkSessionId = manifest.getSessionId() // before the request is made: one swapped in meanwhile is the next one's
+        chunkSessionId = manifest.sessionIdValue // before the request is made: one swapped in meanwhile is the next one's
         val dataSpec = DataSpec.Builder()
             .setUri(manifest.getRequestUrl(trackType).toUri())
             .setHttpMethod(DataSpec.HTTP_METHOD_POST)
             .setHttpBody(manifest.createVideoPlaybackAbrRequest(trackType, true).encode())
-            .setKey(representationHolder.representation.getCacheKey())
+            .setKey(representationHolder.representation.cacheKeyValue)
             // An init request (e.g. for the app's data source that sends one again when its first try doesn't answer)
             .setFlags(SabrChunkSource.FLAG_INITIALIZATION)
             .setHttpRequestHeaders(sabrHeaders)
             .build()
-        Log.d(TAG, "Load init chunk: track=" + trackType + ", rn=" + manifest.getSabrRequestNumber())
+        Log.d(TAG, "Load init chunk: track=" + trackType + ", rn=" + manifest.sabrRequestNumberValue)
 
         val sabrStream = this.sabrStream
         if (sabrStream != null) {
-            sabrStream.setInitRequest(true) // read up to the init segment only (see SabrExtractorInput)
-            initRequestPolicyCount = sabrStream.getNextRequestPolicyCount()
+            sabrStream.updateInitRequest(true) // read up to the init segment only (see SabrExtractorInput)
+            initRequestPolicyCount = sabrStream.nextRequestPolicyCountValue
         }
 
         // The server asked to wait before it's asked again (see maybeWaitForInit). The chunk is loaded now, its request waits.
@@ -1067,7 +1066,7 @@ open class DefaultSabrChunkSource(
             trackFormat,
             trackSelectionReason,
             trackSelectionData,
-            representationHolder.extractorWrapper!!
+            requireNotNull(representationHolder.extractorWrapper)
         )
     }
 
@@ -1090,7 +1089,7 @@ open class DefaultSabrChunkSource(
             val dataSpec = DataSpec.Builder()
                 .setUri(representation.baseUrl.toUri())
                 .setHttpMethod(DataSpec.HTTP_METHOD_GET)
-                .setKey(representation.getCacheKey())
+                .setKey(representation.cacheKeyValue)
                 .setHttpRequestHeaders(
                     if (visitorCookie != null) {
                         mapOf("Cookie" to visitorCookie)
@@ -1106,11 +1105,11 @@ open class DefaultSabrChunkSource(
         }
 
         val sabrStream = Assertions.checkNotNull(this.sabrStream)
-        sabrStream.setInitRequest(false)
+        sabrStream.updateInitRequest(false)
         // A canceled load's (its call aborted by the seek, "Socket closed", see CancelableCalls in the app): not the new chunk's, whose
         // completion would take it as its own, and leave the media network for a chunk that came empty
         sabrStream.pollResponseError()
-        val formatId = formatSelector.getSelectedFormatId()
+        val formatId = formatSelector.selectedFormatId
         val iTag = formatId?.itag ?: -1
 
         // FIX: seek backwards does infinite loading after 60 second but the buffer is full
@@ -1172,7 +1171,7 @@ open class DefaultSabrChunkSource(
         // String baseUrl = representation.baseUrl;
         // baseUrl = Utils.updateQuery(baseUrl, "rn", sabrStream.getIncSabrRequestNumber());
 
-        val sessionId = manifest.getSessionId() // before the request is made: one swapped in meanwhile is the next one's
+        val sessionId = manifest.sessionIdValue // before the request is made: one swapped in meanwhile is the next one's
         if (sessionId != chunkSessionId && livePrefetcher != null) {
             livePrefetcher?.clear() // asked for with the session before
         }
@@ -1199,7 +1198,7 @@ open class DefaultSabrChunkSource(
                     if (seekTimeUs != C.TIME_UNSET) seekTimeUs + presentationTimeOffsetUs else C.TIME_UNSET
                 ).encode()
             )
-            .setKey(representation.getCacheKey())
+            .setKey(representation.cacheKeyValue)
             // The first after a seek, which the playback waits for: sent again when it isn't answered soon, as an init request is
             // (see the app's SabrInitRetryDataSource). Q3MW53RV #1: both loads after a seek stayed unopened for 6.8 s and 9.6 s,
             // and the stall was called 21 s in. Not a live stream's: its server may hold a request at its head till the segment
@@ -1216,8 +1215,8 @@ open class DefaultSabrChunkSource(
         val sampleOffsetUs = -presentationTimeOffsetUs
         Log.d(
             TAG,
-            "Load media chunk: track=" + trackType + ", rn=" + manifest.getSabrRequestNumber() +
-                ", startTimeMs=" + startTimeMs + ", backoffTimeMs=" + sabrStream.getBackoffTimeMs()
+            "Load media chunk: track=" + trackType + ", rn=" + manifest.sabrRequestNumberValue +
+                ", startTimeMs=" + startTimeMs + ", backoffTimeMs=" + sabrStream.backoffTimeMsValue
         )
         return object : ContainerMediaChunk(
             chunkDataSource,

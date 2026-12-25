@@ -42,7 +42,7 @@ class OldVideosDataTest {
 
     @Test
     fun offByDefaultWithOneYearPeriod() {
-        val data = getData()
+        val data = dataProp
 
         assertFalse(data.isEnabled())
         assertFalse(data.isQuickToggleEnabled())
@@ -52,7 +52,7 @@ class OldVideosDataTest {
 
     @Test
     fun homeAndSubscriptionsByDefault() {
-        val data = getData()
+        val data = dataProp
 
         assertTrue(data.isSectionEnabled(MediaGroup.TYPE_HOME))
         assertTrue(data.isSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS))
@@ -62,7 +62,7 @@ class OldVideosDataTest {
 
     @Test
     fun sectionsAreSetOneByOne() {
-        val data = getData()
+        val data = dataProp
 
         data.setSectionEnabled(MediaGroup.TYPE_HOME, false)
         data.setSectionEnabled(MediaGroup.TYPE_KIDS_HOME, true)
@@ -74,7 +74,7 @@ class OldVideosDataTest {
 
     @Test
     fun hidingNeedsTheFilterAndTheSection() {
-        val data = getData()
+        val data = dataProp
 
         data.applyEnabled(true)
 
@@ -84,7 +84,7 @@ class OldVideosDataTest {
 
     @Test
     fun periodIsKeptWhileOff() {
-        val data = getData()
+        val data = dataProp
 
         data.applyPeriodMonths(3)
         data.applyEnabled(true)
@@ -95,7 +95,7 @@ class OldVideosDataTest {
 
     @Test
     fun pinnedItemsAreNeverFiltered() {
-        val data = getData()
+        val data = dataProp
         val pinnedItemId = "Pinned playlist".hashCode()
 
         data.applyEnabled(true)
@@ -110,14 +110,14 @@ class OldVideosDataTest {
      */
     @Test
     fun defaultsSurviveSavingLaterValues() {
-        val data = getData()
+        val data = dataProp
 
         data.applyQuickToggleEnabled(true)
         data.persistNow()
         ShadowLooper.shadowMainLooper().idle()
         prefs.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertTrue(restored.isQuickToggleEnabled())
         assertFalse(restored.isEnabled())
@@ -128,7 +128,7 @@ class OldVideosDataTest {
 
     @Test
     fun valuesSurviveRestart() {
-        val data = getData()
+        val data = dataProp
 
         data.applyEnabled(true)
         data.applyPeriodMonths(6)
@@ -138,7 +138,7 @@ class OldVideosDataTest {
         ShadowLooper.shadowMainLooper().idle()
         prefs.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertTrue(restored.isEnabled())
         assertEquals(6, restored.periodMonths)
@@ -150,7 +150,7 @@ class OldVideosDataTest {
     @Test
     fun eachAccountHasItsOwnValues() {
         val appPrefs = prefs
-        val data = getData()
+        val data = dataProp
 
         appPrefs.onAccountChanged(FIRST_ACCOUNT)
         data.applyPeriodMonths(3)
@@ -180,7 +180,7 @@ class OldVideosDataTest {
     @Test
     fun copiedFromAnotherAccount() {
         val appPrefs = prefs
-        val data = getData()
+        val data = dataProp
 
         appPrefs.onAccountChanged(FIRST_ACCOUNT)
         data.applyPeriodMonths(3)
@@ -196,7 +196,7 @@ class OldVideosDataTest {
 
     @Test
     fun accountChangeIsAnnounced() {
-        val data = getData()
+        val data = dataProp
         val changes = intArrayOf(0)
         val listener = OnDataChange { changes[0]++ }
         data.registerOnChange(listener)
@@ -214,5 +214,5 @@ class OldVideosDataTest {
     private val prefs: AppPrefs
         get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): OldVideosData = OldVideosDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: OldVideosData get() = OldVideosDataEntryPoint.from(RuntimeEnvironment.getApplication())
 }

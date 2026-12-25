@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.browse
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
@@ -22,7 +21,7 @@ class BrowseServiceTest {
         // https://github.com/robolectric/robolectric/issues/5115
         System.setProperty("javax.net.ssl.trustStoreType", "JKS")
         ShadowLog.stream = System.out // catch Log class output
-        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
+        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
         RetrofitOkHttpHelper.disableCompression = true
         mBrowseService = BrowseService()
     }
@@ -30,7 +29,7 @@ class BrowseServiceTest {
     @Ignore("Shorts may be removed by the user")
     @Test
     fun testThatShortsNotEmpty() {
-        val sections = mBrowseService.getHome()
+        val sections = mBrowseService.homeValue
 
         val shorts = sections?.first?.get(1)
 
@@ -39,7 +38,7 @@ class BrowseServiceTest {
 
     @Test
     fun testThatHomeContainsFeedbackTokens() {
-        val sections = mBrowseService.getHome()
+        val sections = mBrowseService.homeValue
 
         val home = sections?.first?.get(0)
 
@@ -53,7 +52,7 @@ class BrowseServiceTest {
 
     @Test
     fun testThatSubscribedChannelsNotEmpty() {
-        val channels = mBrowseService.getSubscribedChannels()
+        val channels = mBrowseService.subscribedChannels
 
         assertTrue("Channel list not empty", channels?.mediaItems?.size ?: 0 > 30)
 
@@ -86,7 +85,7 @@ class BrowseServiceTest {
     @Test
     fun testThatWatchLaterIdsAreLoaded() {
         // The test account's Watch later might be empty
-        val ids = mBrowseService.getWatchLaterVideoIds()
+        val ids = mBrowseService.watchLaterVideoIds
 
         assertTrue("Loaded", ids != null)
         assertTrue("Only video ids", ids?.all { it.length == 11 } == true)

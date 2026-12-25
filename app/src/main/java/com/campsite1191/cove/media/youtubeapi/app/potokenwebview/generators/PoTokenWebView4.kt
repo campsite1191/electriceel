@@ -31,6 +31,9 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.util.okhttp.OkHttpManager
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
+import kotlin.properties.Delegates
 
 /**
  * V2 version of https://github.com/Brainicism/bgutil-ytdlp-pot-provider generator with my changes that fix request hanging.
@@ -43,6 +46,7 @@ internal class PoTokenWebView4 private constructor(
 ) : PoTokenGenerator {
     private val webView = WebView(context)
     private val poTokenEmitters = mutableListOf<Pair<String, (String) -> Unit>>()
+    private val poTokenEmittersLock = ReentrantLock()
 
     @Volatile
     private var initError: Throwable? = null
@@ -159,7 +163,7 @@ internal class PoTokenWebView4 private constructor(
         // page's ytcfg/EVENT_ID and /att/get tokens are rejected.
         // BotGuard reads yt.config_.EVENT_ID
         // NOTE: with ytcfg pot becomes smaller: 120 chars instead of regular 124
-        val (parsedChallengeData, ytcfg) = getChallengeFromHomepage() ?: getLegacyChallengeData() ?: return
+        val (parsedChallengeData, ytcfg) = challengeFromHomepage ?: legacyChallengeData ?: return
 
         runOnMainThread {
             webView.evaluateJavascript(
@@ -191,7 +195,7 @@ internal class PoTokenWebView4 private constructor(
      * sees EVENT_ID. Returns undefined on any failure (caller falls back).
      * ```
      */
-    private fun getChallengeFromHomepage(): Pair<String, String?>? {
+    private val challengeFromHomepage: Pair<String, String?>? get() {
         val pageHtml = makeBotguardServiceRequest(
             // The desktop page, with the WEB client's challenge, for the WebView's mobile user agent: the plain URL sends that to
             // m.youtube.com, whose challenge (MWEB's) BotGuard gave no minter for (webPoSignalOutput empty, 4 of 4 on a Shield)
@@ -210,7 +214,7 @@ internal class PoTokenWebView4 private constructor(
 
         if (ytcfgMatcher != null) {
             // NOTE: with ytcfg pot becomes smaller: 120 chars instead of regular 124
-            ytcfg = ytcfgMatcher.groups[1]!!.value
+            ytcfg = requireNotNull(ytcfgMatcher.groups[1]).value
 
             // Usage example in node.js:
             // const ytObj = { config_: JSON.parse(ytcfgMatch[1] as string) };
@@ -228,7 +232,7 @@ internal class PoTokenWebView4 private constructor(
             return null // In Kotlin, use null instead of undefined
         }
 
-        val attData = parseLooseJSON(attMatcher.groups[1]!!.value)
+        val attData = parseLooseJSON(requireNotNull(attMatcher.groups[1]).value)
 
         val rawChallengeData = attData["R"]
 
@@ -248,7 +252,7 @@ internal class PoTokenWebView4 private constructor(
     /**
      * Using challenge from /att/get (legacy fallback)
      */
-    private fun getLegacyChallengeData(): Pair<String, String?>? {
+    private val legacyChallengeData: Pair<String, String?>? get() {
         val client = AppClient.WEB
 
         val responseBody = makeBotguardServiceRequest(
@@ -353,7 +357,7 @@ internal class PoTokenWebView4 private constructor(
         initError?.let { throw it }
 
         val latch = CountDownLatch(1)
-        lateinit var pot: String
+        var pot: String by Delegates.notNull()
 
         addPoTokenEmitter(identifier) {
             pot = it
@@ -422,7 +426,7 @@ internal class PoTokenWebView4 private constructor(
      * the right emitters.
      */
     private fun addPoTokenEmitter(identifier: String, emitter: (String) -> Unit) {
-        synchronized(poTokenEmitters) {
+        (poTokenEmittersLock).withLock {
             poTokenEmitters.add(Pair(identifier, emitter))
         }
     }
@@ -432,7 +436,7 @@ internal class PoTokenWebView4 private constructor(
      * [identifier]. The emitter is supposed to be used immediately after to either signal a success
      * or an error.
      */
-    private fun popPoTokenEmitter(identifier: String): ((String) -> Unit)? = synchronized(poTokenEmitters) {
+    private fun popPoTokenEmitter(identifier: String): ((String) -> Unit)? = (poTokenEmittersLock).withLock {
         poTokenEmitters.indexOfFirst { it.first == identifier }.takeIf { it >= 0 }?.let {
             poTokenEmitters.removeAt(it).second
         }
@@ -442,7 +446,7 @@ internal class PoTokenWebView4 private constructor(
      * Clears [poTokenEmitters] and returns its previous contents. The emitters are supposed to be
      * used immediately after to either signal a success or an error.
      */
-    private fun popAllPoTokenEmitters(): List<Pair<String, (String) -> Unit>> = synchronized(poTokenEmitters) {
+    private fun popAllPoTokenEmitters(): List<Pair<String, (String) -> Unit>> = (poTokenEmittersLock).withLock {
         val result = poTokenEmitters.toList()
         poTokenEmitters.clear()
         result
@@ -464,7 +468,7 @@ internal class PoTokenWebView4 private constructor(
         data: String?,
         headers: Map<String, String> = emptyMap()
     ): String? {
-        val response = OkHttpManager.instance().doRequest(
+        val response = OkHttpManager.instance.doRequest(
             url,
             mapOf(
                 // replace the downloader user agent
@@ -569,7 +573,7 @@ internal class PoTokenWebView4 private constructor(
 
             val latch = CountDownLatch(1)
 
-            lateinit var potWv: PoTokenWebView4
+            var potWv: PoTokenWebView4 by Delegates.notNull()
             var initError: Throwable? = null
 
             runOnMainThread {

@@ -1,5 +1,4 @@
 package com.campsite1191.cove.ui.demo
-
 import android.os.Bundle
 import android.widget.ImageView
 import androidx.activity.ComponentActivity

@@ -13,7 +13,7 @@ import androidx.core.content.edit
  * #1: the last two five hours apart), lowered to 720p each time it was caught; a Skyworth 720p TV twice (WECNAS0Y #1, N72E5HEY #3).
  * Kept KEEP_MS (e.g. a firmware update may mend the decoder), and for the display it was told on: another one has its own.
  */
-object DisplaySizeDrops {
+internal object DisplaySizeDrops {
     private const val PREFS = "display_size_drops"
     private const val KEY_CODEC = "codec"
     private const val KEY_SIZE = "size"

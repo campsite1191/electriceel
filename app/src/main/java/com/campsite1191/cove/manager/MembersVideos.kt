@@ -15,19 +15,19 @@ class MembersVideos private constructor() {
     companion object {
         private const val MAX_VIDEOS = 500
 
-        private val sVideoIds: MutableSet<String> = Collections.newSetFromMap(object : LinkedHashMap<String, Boolean>() {
+        private val videoIds: MutableSet<String> = Collections.newSetFromMap(object : LinkedHashMap<String, Boolean>() {
             override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>?): Boolean = size > MAX_VIDEOS
         })
 
         @Synchronized
         fun add(videoId: String?) {
             if (videoId != null) {
-                sVideoIds.add(videoId)
+                videoIds.add(videoId)
             }
         }
 
         @Synchronized
-        fun contains(videoId: String?): Boolean = videoId != null && sVideoIds.contains(videoId)
+        fun contains(videoId: String?): Boolean = videoId != null && videoIds.contains(videoId)
 
         /**
          * Only the channel's members watch it: its card or its metadata said so, or it's been found out
@@ -42,7 +42,7 @@ class MembersVideos private constructor() {
         @VisibleForTesting
         @Synchronized
         fun resetForTesting() {
-            sVideoIds.clear()
+            videoIds.clear()
         }
     }
 }

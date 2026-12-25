@@ -25,7 +25,7 @@ class NotificationStorageTest {
 
     @After
     fun tearDown() {
-        val notifications = ChannelGroupServiceImpl.getNotificationChannelGroup()
+        val notifications = ChannelGroupServiceImpl.notificationChannelGroup
         notifications.items.mapNotNull { it.channelId }.forEach { notifications.remove(it) }
     }
 
@@ -33,7 +33,7 @@ class NotificationStorageTest {
     fun allAddsTheChannel() {
         NotificationStorage.syncChannel(CHANNEL, ALL)
 
-        assertTrue(NotificationStorage.getChannels()!!.contains(CHANNEL))
+        assertTrue(NotificationStorage.channelsValue!!.contains(CHANNEL))
     }
 
     @Test
@@ -42,7 +42,7 @@ class NotificationStorageTest {
             NotificationStorage.syncChannel(CHANNEL, ALL)
             NotificationStorage.syncChannel(CHANNEL, state)
 
-            assertFalse("state $state", NotificationStorage.getChannels()!!.contains(CHANNEL))
+            assertFalse("state $state", NotificationStorage.channelsValue!!.contains(CHANNEL))
         }
     }
 
@@ -51,26 +51,26 @@ class NotificationStorageTest {
         NotificationStorage.addChannel(CHANNEL)
         NotificationStorage.syncChannel(CHANNEL, PERSONALIZED)
 
-        assertFalse(NotificationStorage.getChannels()!!.contains(CHANNEL))
+        assertFalse(NotificationStorage.channelsValue!!.contains(CHANNEL))
     }
 
     @Test
     fun channelKeptForItsLikesStays() {
-        ChannelGroupServiceImpl.getNotificationChannelGroup().add(ItemImpl(channelId = CHANNEL, likeCount = 6))
+        ChannelGroupServiceImpl.notificationChannelGroup.add(ItemImpl(channelId = CHANNEL, likeCount = 6))
 
         NotificationStorage.syncChannel(CHANNEL, PERSONALIZED)
 
-        assertTrue(NotificationStorage.getChannels()!!.contains(CHANNEL))
+        assertTrue(NotificationStorage.channelsValue!!.contains(CHANNEL))
     }
 
     @Test
     fun allShowsAChannelWithTooFewLikes() {
-        ChannelGroupServiceImpl.getNotificationChannelGroup().add(ItemImpl(channelId = CHANNEL, likeCount = 2))
-        assertFalse(NotificationStorage.getChannels()!!.contains(CHANNEL))
+        ChannelGroupServiceImpl.notificationChannelGroup.add(ItemImpl(channelId = CHANNEL, likeCount = 2))
+        assertFalse(NotificationStorage.channelsValue!!.contains(CHANNEL))
 
         NotificationStorage.syncChannel(CHANNEL, ALL)
 
-        assertTrue(NotificationStorage.getChannels()!!.contains(CHANNEL))
+        assertTrue(NotificationStorage.channelsValue!!.contains(CHANNEL))
     }
 
     private companion object {

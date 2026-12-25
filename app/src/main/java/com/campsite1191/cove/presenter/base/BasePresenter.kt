@@ -120,8 +120,8 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
     override fun onViewResumed() {
         if (canViewBeSynced()) {
             // NOTE: don't place cleanup in the onViewResumed!!! This could cause errors when view is resumed.
-            if (syncItem(Playlist.instance().changedItems)) {
-                Playlist.instance().onNewSession()
+            if (syncItem(Playlist.instance.changedItems)) {
+                Playlist.instance.onNewSession()
             }
         }
 
@@ -135,10 +135,10 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
     }
 
     override fun onFinish() {
-        if (getSearchData().tempBackgroundModeClass == javaClass &&
-            getPlaybackPresenter().isRunningInBackground()
+        if (searchData.tempBackgroundModeClass == javaClass &&
+            playbackPresenter.isRunningInBackground()
         ) {
-            getViewManager().startView(PlaybackView::class.java)
+            viewManager.startView(PlaybackView::class.java)
         }
     }
 
@@ -223,37 +223,37 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
 
     private fun enableSync() {
         if (this is PlaybackPresenter) {
-            Playlist.instance().onNewSession()
+            Playlist.instance.onNewSession()
         }
     }
 
-    protected fun getMainUIData(): MainUIData = MainUIDataEntryPoint.from(context)
+    protected open val mainUIData: MainUIData get() = MainUIDataEntryPoint.from(context)
 
-    protected fun getGeneralData(): GeneralData = GeneralDataEntryPoint.from(context)
+    protected open val generalData: GeneralData get() = GeneralDataEntryPoint.from(context)
 
-    protected open fun getSearchData(): SearchData = SearchDataEntryPoint.from(context)
+    protected open val searchData: SearchData get() = SearchDataEntryPoint.from(context)
 
-    protected fun getSidebarService(): SidebarService = SidebarServiceEntryPoint.from(requireContext())
+    protected open val sidebarService: SidebarService get() = SidebarServiceEntryPoint.from(requireContext())
 
-    protected fun getCommentsService(): CommentsService = YouTubeServiceManager.instance().getCommentsService()
+    protected open val commentsService: CommentsService get() = YouTubeServiceManager.instance.commentsService
 
-    protected fun getContentService(): ContentService = YouTubeServiceManager.instance().getContentService()
+    protected open val contentService: ContentService get() = YouTubeServiceManager.instance.contentService
 
-    protected fun getSignInService(): SignInService = YouTubeServiceManager.instance().getSignInService()
+    protected open val signInService: SignInService get() = YouTubeServiceManager.instance.signInService
 
-    protected fun getNotificationsService(): NotificationsService = YouTubeServiceManager.instance().getNotificationsService()
+    protected open val notificationsService: NotificationsService get() = YouTubeServiceManager.instance.notificationsService
 
-    protected fun getMediaItemService(): MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
+    protected open val mediaItemService: MediaItemService get() = YouTubeServiceManager.instance.mediaItemService
 
-    protected fun getServiceManager(): MediaServiceManager = MediaServiceEntryPoint.from(context)
+    protected open val serviceManager: MediaServiceManager get() = MediaServiceEntryPoint.from(context)
 
-    protected fun getViewManager(): ViewManager = ViewManagerEntryPoint.from(requireContext())
+    protected open val viewManager: ViewManager get() = ViewManagerEntryPoint.from(requireContext())
 
-    protected fun getTickleManager(): TickleManager = TickleManager.instance()
+    protected open val tickleManager: TickleManager get() = TickleManager.instance
 
-    protected fun getPlaybackPresenter(): PlaybackPresenter = PlaybackEntryPoint.from(requireContext())
+    protected open val playbackPresenter: PlaybackPresenter get() = PlaybackEntryPoint.from(requireContext())
 
-    protected fun getPlayerTweaksData(): PlayerTweaksData = PlayerTweaksDataEntryPoint.from(requireContext())
+    protected open val playerTweaksData: PlayerTweaksData get() = PlayerTweaksDataEntryPoint.from(requireContext())
 
     /**
      * The presenters' context is an application one when no activity is alive: the instances that need an activity still

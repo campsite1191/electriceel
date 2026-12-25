@@ -88,11 +88,11 @@ internal object ContinuationProto {
                 WIRE_VARINT -> writeVarint(field.value)
 
                 WIRE_BYTES -> {
-                    writeVarint(field.bytes!!.size.toLong())
+                    writeVarint(requireNotNull(field.bytes).size.toLong())
                     out.write(field.bytes)
                 }
 
-                else -> out.write(field.bytes!!)
+                else -> out.write(requireNotNull(field.bytes))
             }
         }
 

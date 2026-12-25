@@ -61,12 +61,12 @@ class SettingEntry internal constructor(
      * The row of the panel that opens the menu it's in
      */
     fun matchesMenu(category: OptionCategory, item: OptionItem): Boolean = menuItemTitle != null && item.isMenu() && sameText(category.title, menuCategoryTitle) &&
-        sameText(item.getTitle(), menuItemTitle)
+        sameText(item.titleProp, menuItemTitle)
 
     /**
      * Its row in the panel shown: the list it's in and its title. Any row of a list of choices.
      */
-    fun matches(category: OptionCategory, item: OptionItem): Boolean = isRow && sameText(category.title, categoryTitle) && (itemTitle == null || sameText(item.getTitle(), itemTitle))
+    fun matches(category: OptionCategory, item: OptionItem): Boolean = isRow && sameText(category.title, categoryTitle) && (itemTitle == null || sameText(item.titleProp, itemTitle))
 
     override fun toString(): String = TextUtils.join(" › ", path) + " › " + title
 

@@ -15,11 +15,13 @@ import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.util.Collections
 import java.util.WeakHashMap
 import kotlinx.coroutines.flow.Flow
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 class YouTubeAccountManager private constructor(signInService: YouTubeSignInService) {
     companion object {
         private val TAG = YouTubeAccountManager::class.java.simpleName
-        private var sInstance: YouTubeAccountManager? = null
+        private var instance: YouTubeAccountManager? = null
 
         /**
          * Between the name and the number of the profile of an account whose name another account has (see assignProfileNames)
@@ -27,11 +29,11 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
         private const val PROFILE_NUMBER_DELIM = "#"
 
         fun instance(signInService: YouTubeSignInService): YouTubeAccountManager {
-            if (sInstance == null) {
-                sInstance = YouTubeAccountManager(signInService)
+            if (instance == null) {
+                instance = YouTubeAccountManager(signInService)
             }
 
-            return sInstance!!
+            return requireNotNull(instance)
         }
 
         /**
@@ -51,7 +53,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
                     continue
                 }
 
-                val nameProfileName = youTubeAccount.getNameProfileName()
+                val nameProfileName = youTubeAccount.nameProfileName
                 var profileName = nameProfileName
 
                 var number = 2
@@ -60,7 +62,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
                     number++
                 }
 
-                youTubeAccount.setProfileName(profileName, if (isRestored && profileName != nameProfileName) nameProfileName else null)
+                youTubeAccount.updateProfileName(profileName, if (isRestored && profileName != nameProfileName) nameProfileName else null)
                 isAssigned = true
             }
 
@@ -85,57 +87,58 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
         fun readAgain(storedAccounts: List<Account>, account: YouTubeAccount, refreshToken: String?): YouTubeAccount? {
             // Before the match: by the token, the account renamed since is still the stored one
             if (refreshToken != null) {
-                account.setRefreshToken(refreshToken)
+                account.updateRefreshToken(refreshToken)
             }
 
             return if (storedAccounts.contains(account)) account else null
         }
 
-        private fun getAuthService(): AuthService = AuthService.instance()
+        private val authService: AuthService get() = AuthService.instance
     }
 
-    private val mRestoreLock: Any = Any()
+    private val restoreLock: ReentrantLock = ReentrantLock()
 
     @Volatile
-    private var mRestored: Boolean = false
+    private var restored: Boolean = false
 
     @Volatile
-    private var mStorageSynced: Boolean = false
+    private var storageSynced: Boolean = false
 
-    private val mSignInService: YouTubeSignInService = signInService
+    private val signInService: YouTubeSignInService = signInService
 
-    private val mListeners: MutableSet<OnAccountChange> = Collections.newSetFromMap(WeakHashMap())
+    private val listeners: MutableSet<OnAccountChange> = Collections.newSetFromMap(WeakHashMap())
+    private val listenersLock = ReentrantLock()
 
     /**
      * In the same order on every device and every start (see AccountList)
      */
-    private val mAccounts: MutableList<Account> = AccountList()
+    private val accountsValue: MutableList<Account> = AccountList()
 
     fun signInObserve(): Flow<String> {
         return Coroutines.createLong { emitter ->
-            val userCodeResult = getAuthService().getUserCode()
+            val userCodeResult = authService.userCodeValue
 
             if (userCodeResult == null) {
                 Coroutines.onError("User code result is empty")
                 return@createLong
             }
 
-            emitter.emit(userCodeResult.getUserCode()!!)
+            emitter.emit(requireNotNull(userCodeResult.userCodeValue))
 
             try {
-                val token = getAuthService().getAccessTokenWait(userCodeResult.getDeviceCode())
+                val token = authService.getAccessTokenWait(userCodeResult.deviceCodeValue)
 
-                persistRefreshToken(token.getRefreshToken())
+                persistRefreshToken(token.refreshTokenValue)
             } catch (e: InterruptedException) {
                 // NOP
             }
         }
     }
 
-    fun getAccounts(): List<Account>? {
+    val accountsProp: List<Account>? get() {
         restoreAccountsOnce()
 
-        return mAccounts
+        return accountsValue
     }
 
     /**
@@ -152,18 +155,18 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
         addAccount(tempAccount)
 
         // Use initial account to create auth header and fetch the accounts below
-        mSignInService.invalidateCache()
-        mSignInService.checkAuth()
+        signInService.invalidateCache()
+        signInService.checkAuth()
 
         // Remove initial account (with only refresh key)
-        mAccounts.remove(tempAccount) // multi thread fix
+        accountsValue.remove(tempAccount) // multi thread fix
 
-        val accountsInt = getAuthService().getAccounts() // runs under auth header from above
+        val accountsInt = authService.accountsProp // runs under auth header from above
 
         if (accountsInt != null) {
             for (accountInt in accountsInt) {
                 val account = YouTubeAccount.from(accountInt)
-                account.setRefreshToken(refreshToken)
+                account.updateRefreshToken(refreshToken)
                 addAccount(account)
             }
         }
@@ -171,7 +174,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
         fixSelectedAccount()
 
         // Apply merged tokens
-        mSignInService.checkAuth()
+        signInService.checkAuth()
 
         persistAccounts()
         onAccountChanged()
@@ -179,21 +182,21 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
 
     private fun addAccount(newAccount: Account) {
         if (newAccount.isSelected) {
-            for (account in mAccounts) {
-                (account as YouTubeAccount).setSelected(false)
+            for (account in accountsValue) {
+                (account as YouTubeAccount).updateSelected(false)
             }
         }
 
-        mAccounts.add(newAccount)
+        accountsValue.add(newAccount)
     }
 
     fun selectAccount(newAccount: Account?) {
-        if (Helpers.equals(newAccount, getSelectedAccount())) {
+        if (Helpers.equals(newAccount, selectedAccountValue)) {
             return
         }
 
-        for (account in mAccounts) {
-            (account as YouTubeAccount).setSelected(newAccount != null && newAccount == account)
+        for (account in accountsValue) {
+            (account as YouTubeAccount).updateSelected(newAccount != null && newAccount == account)
         }
 
         persistAccounts()
@@ -202,18 +205,18 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
     }
 
     fun removeAccount(account: Account?) {
-        if (account != null && mAccounts.contains(account)) {
-            mAccounts.remove(account)
+        if (account != null && accountsValue.contains(account)) {
+            accountsValue.remove(account)
             persistAccounts()
 
             onAccountChanged()
         }
     }
 
-    fun getSelectedAccount(): Account? {
+    val selectedAccountValue: Account? get() {
         restoreAccountsOnce()
 
-        for (account in mAccounts) {
+        for (account in accountsValue) {
             if (account.isSelected) {
                 return account
             }
@@ -223,8 +226,8 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
     }
 
     private fun persistAccounts() {
-        assignProfileNames(mAccounts, false)
-        setAccountManagerData(Helpers.mergeArray(*mAccounts.toTypedArray()))
+        assignProfileNames(accountsValue, false)
+        updateAccountManagerData(Helpers.mergeArray(*accountsValue.toTypedArray()))
     }
 
     /**
@@ -232,43 +235,43 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
      * can be needed before it does (e.g. the home screen channels, updated with nothing else of the app running)
      */
     private fun restoreAccountsOnce() {
-        if (mRestored) {
+        if (restored) {
             return
         }
 
-        synchronized(mRestoreLock) {
+        (restoreLock).withLock {
             // Not stored yet
-            if (mRestored || !GlobalPreferencesEntryPoint.isInitialized()) {
+            if (restored || !GlobalPreferencesEntryPoint.isInitialized()) {
                 return
             }
 
             restoreAccounts()
-            mRestored = true
+            restored = true
         }
     }
 
     private fun restoreAccounts() {
-        val data = getAccountManagerData()
+        val data = accountManagerData
 
         if (data != null) {
             val split = Helpers.splitArray(data)
-            mAccounts.clear()
+            accountsValue.clear()
 
             if (split != null) {
                 for (spec in split) {
-                    YouTubeAccount.from(spec)?.let { mAccounts.add(it) }
+                    YouTubeAccount.from(spec)?.let { accountsValue.add(it) }
                 }
             }
         }
 
-        if (assignProfileNames(mAccounts, true)) {
-            setAccountManagerData(Helpers.mergeArray(*mAccounts.toTypedArray()))
+        if (assignProfileNames(accountsValue, true)) {
+            updateAccountManagerData(Helpers.mergeArray(*accountsValue.toTypedArray()))
         }
 
         // notifyListeners();
     }
 
-    private fun setAccountManagerData(data: String?) {
+    private fun updateAccountManagerData(data: String?) {
         // We don't have context, so can't create instance here.
         // Let's hope someone already created one for us.
         val context = GlobalPreferencesEntryPoint.context()
@@ -280,7 +283,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
         GlobalPreferencesEntryPoint.from(context).mediaServiceAccountData = data
     }
 
-    private fun getAccountManagerData(): String? {
+    private val accountManagerData: String? get() {
         // We don't have context, so can't create instance here.
         // Let's hope someone already created one for us.
         val context = GlobalPreferencesEntryPoint.context()
@@ -298,7 +301,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
 
     fun addOnAccountChange(listener: OnAccountChange?) {
         if (listener != null) {
-            synchronized(mListeners) { mListeners.add(listener) }
+            (listenersLock).withLock { listeners.add(listener) }
         }
     }
 
@@ -307,41 +310,41 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
      * Mark first one as selected.
      */
     private fun fixSelectedAccount() {
-        if (mAccounts.isEmpty()) {
+        if (accountsValue.isEmpty()) {
             return
         }
 
-        if (getSelectedAccount() == null) {
-            selectAccount(mAccounts[0])
+        if (selectedAccountValue == null) {
+            selectAccount(accountsValue[0])
         }
     }
 
     private fun onAccountChanged() {
-        mSignInService.invalidateCache()
-        AppService.instance().invalidateCache() // regenerate visitor data
+        signInService.invalidateCache()
+        AppService.instance.invalidateCache() // regenerate visitor data
         FormatInfoWrapper.resetFormatForAccount()
 
         notifyListeners()
     }
 
-    fun isStorageSynced(): Boolean = mStorageSynced
+    fun isStorageSynced(): Boolean = storageSynced
 
     /**
      * The ones to sync the avatars, names and emails with, once (see syncStorage). Fetched apart: this makes a request.
      * @return null when synced already, none is stored or they can't be fetched
      */
-    fun getAccountsToSync(): List<AccountInt>? {
-        if (mStorageSynced) {
+    val accountsToSync: List<AccountInt>? get() {
+        if (storageSynced) {
             return null
         }
 
-        val storedAccounts = getAccounts()
+        val storedAccounts = accountsProp
 
         if (storedAccounts == null || storedAccounts.isEmpty()) {
             return null
         }
 
-        return getAuthService().getAccounts()
+        return authService.accountsProp
     }
 
     /**
@@ -349,38 +352,38 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
      * @param newAccounts the ones fetched with the selected account's authorization (see getAccountsToSync)
      */
     fun syncStorage(newAccounts: List<AccountInt>?) {
-        if (mStorageSynced) {
+        if (storageSynced) {
             return
         }
 
         if (newAccounts != null) {
-            val selectedAccount = getSelectedAccount()
+            val selectedAccount = selectedAccountValue
             // They're the accounts of the selected one's sign-in (see persistRefreshToken). Matched by it, not by the name,
             // which changes, e.g. when a channel is created: else the renamed account is added apart and the selected one stays stale.
-            val refreshToken = if (selectedAccount != null) (selectedAccount as YouTubeAccount).getRefreshToken() else null
+            val refreshToken = if (selectedAccount != null) (selectedAccount as YouTubeAccount).refreshTokenValue else null
 
             for (newAccount in newAccounts) {
-                val account = readAgain(mAccounts, YouTubeAccount.from(newAccount), refreshToken)
+                val account = readAgain(accountsValue, YouTubeAccount.from(newAccount), refreshToken)
 
                 if (account == null) {
                     continue
                 }
 
-                account.setSelected(account == selectedAccount)
+                account.updateSelected(account == selectedAccount)
                 addAccount(account)
             }
             persistAccounts()
         }
 
-        mStorageSynced = true
+        storageSynced = true
     }
 
     private fun notifyListeners() {
-        val account = getSelectedAccount()
+        val account = selectedAccountValue
 
         // Fix sign in bug
-        val listeners = synchronized(mListeners) {
-            mListeners.sortedBy { if (it is MediaServicePrefs) 0 else 1 }
+        val listeners = (listenersLock).withLock {
+            listeners.sortedBy { if (it is MediaServicePrefs) 0 else 1 }
         }
 
         listeners.forEach { listener ->

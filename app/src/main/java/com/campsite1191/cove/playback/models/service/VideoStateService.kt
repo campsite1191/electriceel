@@ -1,8 +1,8 @@
 package com.campsite1191.cove.playback.models.service
 
+import com.campsite1191.cove.util.coroutines.singleThreadExecutor
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.model.Video
@@ -18,45 +18,47 @@ import java.util.concurrent.TimeoutException
 import java.util.stream.IntStream
 import javax.inject.Inject
 import javax.inject.Singleton
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 @Singleton
-class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : ProfileChangeListener {
-    private val mMaxSize: Int
+class VideoStateService @Inject constructor(private val prefsValue: AppPrefs) : ProfileChangeListener {
+    private val maxSize: Int
 
     // Don't store state inside Video object.
     // As one video might correspond to multiple Video objects.
     // private final Map<String, State> mStates = Helpers.createLRUMap(MAX_PERSISTENT_STATE_SIZE);
-    private val mStates: MutableList<State>
-    private var mIsHistoryBroken = false
+    private val statesValue: MutableList<State>
+    private var isHistoryBrokenValue = false
 
     // The history is written off the main thread, one write at a time, in order
-    private val mPersistExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+    private val persistExecutor: ExecutorService = singleThreadExecutor("VideoState")
 
     // Reading the history waits for a write of it to finish
-    private val mFileLock = Any()
-    private val mPersistStateInt = Runnable { persistStateInt() }
-    private val mPersistNowInt = Runnable { persistNowInt() }
-    private var mSessionStartTimeMs: Long = 0
+    private val fileLock = ReentrantLock()
+    private val persistStateIntValue: Runnable = { persistStateInt() }
+    private val persistNowIntValue: Runnable = { persistNowInt() }
+    private var sessionStartTimeMsValue: Long = 0
 
     init {
-        mPrefs.addListener(this)
-        mMaxSize = if (Utils.isEnoughRam()) HIGH_RAM_STATE_MAX_SIZE else LOW_RAM_STATE_MAX_SIZE
-        mStates = Helpers.createSafeLRUList(mMaxSize)
+        prefsValue.addListener(this)
+        maxSize = if (Utils.isEnoughRam()) HIGH_RAM_STATE_MAX_SIZE else LOW_RAM_STATE_MAX_SIZE
+        statesValue = Helpers.createSafeLRUList(maxSize)
         restoreState()
     }
 
-    fun getStates(): List<State> = mStates
+    val statesProp: List<State> get() = statesValue
 
-    fun getLastState(): State? {
+    val lastState: State? get() {
         if (isEmpty()) {
             return null
         }
 
-        return mStates[mStates.size - 1]
+        return statesValue[statesValue.size - 1]
     }
 
     fun getByVideoId(videoId: String?): State? {
-        for (state in mStates) {
+        for (state in statesValue) {
             if (Helpers.equals(videoId, state.video?.videoId)) {
                 return state
             }
@@ -66,54 +68,54 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
     }
 
     fun removeByVideoId(videoId: String?) {
-        mStates.removeAll { state -> Helpers.equals(state.video?.videoId, videoId) }
+        statesValue.removeAll { state -> Helpers.equals(state.video?.videoId, videoId) }
         persistState()
     }
 
-    fun isEmpty(): Boolean = mStates.isEmpty()
+    fun isEmpty(): Boolean = statesValue.isEmpty()
 
     fun save(state: State) {
-        mStates.add(state)
+        statesValue.add(state)
         persistState()
     }
 
     fun clear() {
-        mStates.clear()
+        statesValue.clear()
         persistState()
     }
 
-    fun setHistoryBroken(isBroken: Boolean) {
-        mIsHistoryBroken = isBroken
+    fun updateHistoryBroken(isBroken: Boolean) {
+        isHistoryBrokenValue = isBroken
     }
 
-    fun isHistoryBroken(): Boolean = mIsHistoryBroken
+    fun isHistoryBroken(): Boolean = isHistoryBrokenValue
 
-    fun getSessionStartTimeMs(): Long = mSessionStartTimeMs
+    val sessionStartTimeMs: Long get() = sessionStartTimeMsValue
 
     private fun restoreState() {
-        mStates.clear()
-        mIsHistoryBroken = false
+        statesValue.clear()
+        isHistoryBrokenValue = false
 
-        val data = synchronized(mFileLock) { mPrefs.stateUpdaterBytes }
+        val data = (fileLock).withLock { prefsValue.stateUpdaterBytes }
 
         // Like Helpers.splitData: nothing
         if (data != null && !isBlank(data, 0, data.size)) {
-            setStateData(data)
+            updateStateData(data)
         }
 
-        mSessionStartTimeMs = System.currentTimeMillis()
+        sessionStartTimeMsValue = System.currentTimeMillis()
     }
 
     /**
      * Takes the states as they are now, on the main thread, and writes them off it
      */
     private fun persistStateInt(): Future<*> {
-        val states = ArrayList(mStates)
-        val key = mPrefs.stateUpdaterKey
-        val isHistoryBroken = mIsHistoryBroken
+        val states = ArrayList(statesValue)
+        val key = prefsValue.stateUpdaterKey
+        val isHistoryBroken = isHistoryBrokenValue
 
-        return mPersistExecutor.submit(
-            Runnable {
+        return persistExecutor.submit(
+            {
                 try {
                     val data = if (isHistoryBroken) {
                         Helpers.mergeData(getStateData(states), isHistoryBroken)
@@ -121,8 +123,8 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
                         getStateData(states) // Eliminate additional string creation with the merge
                     }
 
-                    synchronized(mFileLock) {
-                        mPrefs.setData(key, data)
+                    (fileLock).withLock {
+                        prefsValue.setData(key, data)
                     }
                 } catch (e: OutOfMemoryError) {
                     // NOP
@@ -135,8 +137,8 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
      * Writes the states before the app finishes or restarts, and holds the main thread until the write is done
      */
     fun persistNow() {
-        Utils.removeCallbacks(mPersistStateInt)
-        Utils.post(mPersistNowInt)
+        Utils.removeCallbacks(persistStateIntValue)
+        Utils.post(persistNowIntValue)
     }
 
     private fun persistNowInt() {
@@ -153,7 +155,7 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
 
     private fun persistState() {
         // Changes made in one pass of the main thread are written once
-        Utils.post(mPersistStateInt)
+        Utils.post(persistStateIntValue)
     }
 
     override fun onProfileChanged() {
@@ -165,7 +167,7 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
      * decoding and splitting thousands of states took most of the restore. The delimiters are ASCII, so they split the UTF-8 bytes
      * where they split the text.
      */
-    private fun setStateData(data: ByteArray) {
+    private fun updateStateData(data: ByteArray) {
         val chunkCount = Runtime.getRuntime().availableProcessors() * 4
         val chunkSize = data.size / chunkCount + 1
         val delims = Array(chunkCount) { IntArray(0) }
@@ -186,7 +188,7 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
                 end = dataDelim
                 val flagStart = dataDelim + DATA_DELIM_BYTES.size
                 val flagEnd = indexOf(data, DATA_DELIM_BYTES, flagStart, data.size)
-                mIsHistoryBroken = String(
+                isHistoryBrokenValue = String(
                     data,
                     flagStart,
                     (if (flagEnd != -1) flagEnd else data.size) - flagStart,
@@ -248,7 +250,7 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
         }
 
         // Adding them one by one compares each with all the states before it, millions of times for thousands of states
-        mStates.addAll(getLatestDistinct(states))
+        statesValue.addAll(getLatestDistinct(states))
     }
 
     /**
@@ -260,7 +262,7 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
         val result = ArrayList<State>()
 
         var i = states.size - 1
-        while (i >= 0 && result.size <= mMaxSize) {
+        while (i >= 0 && result.size <= maxSize) {
             val state = states[i]
 
             if (added.add(state)) {

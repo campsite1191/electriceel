@@ -14,7 +14,7 @@ import kotlin.random.Random
  * 0J159Z0Z: the same freeze 14 minutes apart, an app restart between them, each run paying a frozen start to learn it). Set again
  * after that, one more frozen run suspends it again (see #reset).
  */
-object TunnelingFallback {
+internal object TunnelingFallback {
     private const val PREFS = "tunneling_fallback"
     private const val KEY_RUNS = "runs"
     private const val KEY_LAST_RUN = "last_run"

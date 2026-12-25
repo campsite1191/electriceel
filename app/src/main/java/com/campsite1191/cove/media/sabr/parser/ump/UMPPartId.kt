@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.sabr.parser.ump
 
-object UMPPartId {
+internal object UMPPartId {
     const val UNKNOWN = -1
     const val ONESIE_HEADER = 10
     const val ONESIE_DATA = 11

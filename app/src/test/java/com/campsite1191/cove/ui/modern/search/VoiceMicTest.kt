@@ -56,7 +56,7 @@ class VoiceMicTest {
         }
         val animatedVoiceMic = VoiceMic(animatedMic)
 
-        animatedVoiceMic.setListening(true)
+        animatedVoiceMic.updateListening(true)
         idle(VoiceMic.THROB_MS)
 
         assertTrue(animatedMic.isActivated)
@@ -67,9 +67,9 @@ class VoiceMicTest {
 
     @Test
     fun stopsAtExactlyItsSize() {
-        voiceMic.setListening(true)
+        voiceMic.updateListening(true)
         idle(VoiceMic.THROB_MS / 3)
-        voiceMic.setListening(false)
+        voiceMic.updateListening(false)
 
         assertFalse(mic.isActivated)
         assertEquals(1f, mic.scaleX, 0f)

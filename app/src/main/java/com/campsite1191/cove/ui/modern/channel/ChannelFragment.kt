@@ -1,5 +1,4 @@
 package com.campsite1191.cove.ui.modern.channel
-
 import android.os.Bundle
 import android.text.Layout
 import android.text.TextUtils
@@ -42,6 +41,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlin.math.ceil
 import kotlin.math.max
+import kotlin.properties.Delegates
+
 
 /**
  * Channel page: the channel's art in the background (none when it has none), the mic and the search box of the main screen
@@ -52,29 +53,47 @@ import kotlin.math.max
 class ChannelFragment :
     Fragment(),
     ChannelView {
-    @Inject lateinit var mainUIData: MainUIData
-    private lateinit var actions: LinearLayout
+    @JvmField @Inject var mainUIDataBacking: MainUIData? = null
+    private val mainUIData: MainUIData get() = requireNotNull(mainUIDataBacking)
+    private var actionsBacking: LinearLayout? = null
+    private var actions: LinearLayout
+        get() = requireNotNull(actionsBacking)
+        set(value) { actionsBacking = value }
 
-    @Inject lateinit var presenter: ChannelPresenter
+    @JvmField @Inject var presenterBacking: ChannelPresenter? = null
+    private val presenter: ChannelPresenter get() = requireNotNull(presenterBacking)
 
-    @Inject lateinit var videoMenuPresenter: VideoMenuPresenter
-    private lateinit var crashRestorer: CrashRestorer
-    private lateinit var page: View
-    private lateinit var header: View
-    private lateinit var art: ImageView
-    private lateinit var scrim: View
-    private lateinit var avatar: ImageView
-    private lateinit var name: TextView
-    private lateinit var info: TextView
-    private lateinit var rows: RowsView
+    @JvmField @Inject var videoMenuPresenterBacking: VideoMenuPresenter? = null
+    private val videoMenuPresenter: VideoMenuPresenter get() = requireNotNull(videoMenuPresenterBacking)
+    private var crashRestorer: CrashRestorer by Delegates.notNull()
+    private var pageBacking: View? = null
+    private var page: View
+        get() = requireNotNull(pageBacking)
+        set(value) { pageBacking = value }
+    private var header: View by Delegates.notNull()
+    private var art: ImageView by Delegates.notNull()
+    private var scrim: View by Delegates.notNull()
+    private var avatar: ImageView by Delegates.notNull()
+    private var name: TextView by Delegates.notNull()
+    private var info: TextView by Delegates.notNull()
+    private var rowsBacking: RowsView? = null
+    private var rows: RowsView
+        get() = requireNotNull(rowsBacking)
+        set(value) { rowsBacking = value }
     private var progress: View? = null
-    private lateinit var searchGroup: View
-    private lateinit var mic: View
-    private lateinit var voiceMic: VoiceMic
-    private lateinit var searchBox: TextView
-    private lateinit var voice: VoiceSearch
-    private lateinit var subscribe: View
-    private lateinit var subscribeText: TextView
+    private var searchGroup: View by Delegates.notNull()
+    private var mic: View by Delegates.notNull()
+    private var voiceMic: VoiceMic by Delegates.notNull()
+    private var searchBox: TextView by Delegates.notNull()
+    private var voiceBacking: VoiceSearch? = null
+    private var voice: VoiceSearch
+        get() = requireNotNull(voiceBacking)
+        set(value) { voiceBacking = value }
+    private var subscribe: View by Delegates.notNull()
+    private var subscribeTextBacking: TextView? = null
+    private var subscribeText: TextView
+        get() = requireNotNull(subscribeTextBacking)
+        set(value) { subscribeTextBacking = value }
     private var firstVideo: Video? = null
     private var artUrl: String? = null
     private var avatarUrl: String? = null
@@ -121,8 +140,8 @@ class ChannelFragment :
         Spinner.apply(progress as ProgressBar)
 
         rows = RowsView(requireContext(), presenter)
-        rows.setContentLeft(resources.getDimensionPixelSize(R.dimen.channel_left))
-        rows.setEnlargeFocusedShelf(false)
+        rows.updateContentLeft(resources.getDimensionPixelSize(R.dimen.channel_left))
+        rows.updateEnlargeFocusedShelf(false)
         (root.findViewById<FrameLayout>(R.id.modern_channel_rows)).addView(rows)
 
         val actions = root.findViewById<LinearLayout>(R.id.modern_channel_actions)
@@ -141,7 +160,7 @@ class ChannelFragment :
         subscribe.setOnFocusChangeListener { _, _ -> updateSubscribeButton() }
         // The channel's menu, which a press opened before (e.g. subscription groups, blocking the channel)
         subscribe.setOnLongClickListener {
-            presenter.getChannel()?.let { videoMenuPresenter.also { menu -> menu.context = context }.showMenu(it) }
+            presenter.channelProp?.let { videoMenuPresenter.also { menu -> menu.context = context }.showMenu(it) }
             true
         }
 
@@ -160,7 +179,7 @@ class ChannelFragment :
             requireContext(),
             object : VoiceSearch.Callback {
                 override fun onListening(listening: Boolean) {
-                    voiceMic.setListening(listening)
+                    voiceMic.updateListening(listening)
                     searchBox.setText(if (listening) com.campsite1191.cove.R.string.search_speak_now else com.campsite1191.cove.R.string.settings_search)
                 }
 
@@ -192,7 +211,7 @@ class ChannelFragment :
         super.onViewCreated(view, savedInstanceState)
         view.viewTreeObserver.addOnGlobalFocusChangeListener(focusListener)
         presenter.onViewInitialized()
-        crashRestorer.restoreHeader { idx, _ -> setPosition(idx) }
+        crashRestorer.restoreHeader { idx, _ -> updatePosition(idx) }
         crashRestorer.restorePlayback()
         updateHeader()
         updateSubscribeButton()
@@ -200,12 +219,12 @@ class ChannelFragment :
 
     override fun onPause() {
         super.onPause()
-        if (this::voice.isInitialized) voice.stop()
+        if ((voiceBacking != null)) voice.stop()
     }
 
     override fun onSaveInstanceState(@NonNull outState: Bundle) {
         super.onSaveInstanceState(outState)
-        crashRestorer.persistHeaderIndex(outState, rows.getPosition())
+        crashRestorer.persistHeaderIndex(outState, rows.positionValue)
     }
 
     override fun onResume() {
@@ -246,10 +265,10 @@ class ChannelFragment :
 
         // The art comes on the rows of the channel's page, not on their next pages or the rows of its search and sorting
         if (artUrl == null && videoGroup.mediaGroup != null) {
-            artUrl = videoGroup.mediaGroup!!.channelBannerUrl
+            artUrl = requireNotNull(videoGroup.mediaGroup).channelBannerUrl
 
             if (artUrl != null) {
-                loadArt(artUrl!!)
+                loadArt(requireNotNull(artUrl))
             }
         }
 
@@ -258,8 +277,8 @@ class ChannelFragment :
         updateSubscribeButton()
     }
 
-    override fun setPosition(index: Int) {
-        rows.setPosition(index)
+    override fun updatePosition(index: Int) {
+        rows.updatePosition(index)
     }
 
     override fun showProgressBar(show: Boolean) {
@@ -313,7 +332,7 @@ class ChannelFragment :
      * Hidden while it loads: transparent, so it keeps its place and its focus. The spinner meanwhile.
      */
     private fun showPage(show: Boolean) {
-        if (!this::page.isInitialized) {
+        if (!(pageBacking != null)) {
             return
         }
 
@@ -418,7 +437,7 @@ class ChannelFragment :
     }
 
     private fun updateSubscribeButton() {
-        if (!this::subscribeText.isInitialized) {
+        if (!(subscribeTextBacking != null)) {
             return
         }
 
@@ -472,10 +491,10 @@ class ChannelFragment :
     }
 
     private fun updateHeader() {
-        val channel = presenter.getChannel()
+        val channel = presenter.channelProp
 
         if (channel == null) {
-            val id = presenter.getChannelId()
+            val id = presenter.channelIdProp
             name.text = if (Helpers.startsWith(id, "@")) id else null
             // No subscriber count, as below for a channel without one: the actions on the same pixels whichever way it was opened
             info.text = null
@@ -495,7 +514,7 @@ class ChannelFragment :
      * @return true if consumed
      */
     fun onUpKey(): Boolean {
-        if (!this::rows.isInitialized || !this::actions.isInitialized || !rows.getView().hasFocus() || rows.getPosition() > 0) {
+        if (!(rowsBacking != null) || !(actionsBacking != null) || !rows.view.hasFocus() || rows.positionValue > 0) {
             return false
         }
 
@@ -513,7 +532,7 @@ class ChannelFragment :
      * Shelves scroll the page up and the header fades out, like the reference.
      */
     private fun onFocusMoved(focused: View?) {
-        if (!this::page.isInitialized || focused == null) {
+        if (!(pageBacking != null) || focused == null) {
             return
         }
 

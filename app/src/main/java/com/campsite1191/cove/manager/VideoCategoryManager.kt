@@ -2,7 +2,6 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.CategoryFilterData
 import com.campsite1191.cove.di.CategoryFilterDataEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
@@ -25,6 +24,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.flow.zip
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * Marks or hides music, gaming, sports, news and tech videos in Home, each as its filter is set (see CategoryFilterData).
@@ -40,22 +41,23 @@ import kotlinx.coroutines.flow.zip
  */
 @Singleton
 class VideoCategoryManager @Inject constructor(@ApplicationContext context: Context) {
-    private val mContext: Context = context
-    private val mItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
-    private val mCategoriesFile: File = File(FileHelpers.getFilesDir(context), CATEGORIES_FILE)
+    private val context: Context = context
+    private val itemService: MediaItemService = YouTubeServiceManager.instance.mediaItemService
+    private val categoriesFile: File = File(FileHelpers.getFilesDir(context), CATEGORIES_FILE)
 
     // Access order, so the least recently seen video is dropped first
-    private val mCategoryById: MutableMap<String, VideoCategory> =
+    private val categoryByIdLock = ReentrantLock()
+    private val categoryById: MutableMap<String, VideoCategory> =
         object : LinkedHashMap<String, VideoCategory>(16, 0.75f, true) {
             override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, VideoCategory>?): Boolean = size > MAX_CATEGORIES
         }
 
     // Videos known without topics whose topic lookup was tried this session (e.g. the key is out of quota), not to repeat it on every load
-    private val mTopicLookupTried: MutableSet<String> = HashSet()
-    private val mSaveCategories: Runnable = Runnable { Coroutines.runAsync(Runnable { saveCategories() }) }
+    private val topicLookupTried: MutableSet<String> = HashSet()
+    private val saveCategories: Runnable = { Coroutines.runAsync({ saveCategories() }) }
 
     init {
-        Coroutines.runAsync(Runnable { restoreCategories() })
+        Coroutines.runAsync({ restoreCategories() })
     }
 
     /**
@@ -74,7 +76,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
             return false
         }
 
-        for (filter in getFilters()) {
+        for (filter in filtersValue) {
             if (filter.isEnabled(MediaGroup.TYPE_HOME)) {
                 return true
             }
@@ -111,7 +113,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
     }
 
     fun getMarks(category: String?, topics: List<String>?): Int {
-        val filters = getFilters()
+        val filters = filtersValue
         var marks = 0
 
         for (i in filters.indices) {
@@ -127,7 +129,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
      * The category or one of the topics is hidden from Home
      */
     fun isHidden(category: String?, topics: List<String>?): Boolean {
-        val filters = getFilters()
+        val filters = filtersValue
 
         for (i in filters.indices) {
             if (filters[i].isHidingEnabled(MediaGroup.TYPE_HOME) && isCategory(i, category, topics)) {
@@ -158,14 +160,14 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
 
         for (i in TOPICS.indices) {
             if (TOPICS[i] == topic) {
-                return getFilters()[i].isHidingEnabled(MediaGroup.TYPE_HOME)
+                return filtersValue[i].isHidingEnabled(MediaGroup.TYPE_HOME)
             }
         }
 
         return false
     }
 
-    private fun getFilters(): Array<CategoryFilterData> = CategoryFilterDataEntryPoint.from(mContext)
+    private val filtersValue: Array<CategoryFilterData> get() = CategoryFilterDataEntryPoint.from(context)
 
     /**
      * @return the category found earlier for the video or null
@@ -181,8 +183,8 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
             return null
         }
 
-        synchronized(mCategoryById) {
-            return mCategoryById[videoId]
+        (categoryByIdLock).withLock {
+            return categoryById[videoId]
         }
     }
 
@@ -243,8 +245,8 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
             return flowOf(true)
         }
 
-        return (if (videoIds.isEmpty()) flowOf(true) else resolve(mItemService.getVideoCategoriesObserve(videoIds)))
-            .zip(if (topicVideoIds.isEmpty()) flowOf(true) else resolve(mItemService.getVideoTopicsObserve(topicVideoIds))) { _, _ -> true }
+        return (if (videoIds.isEmpty()) flowOf(true) else resolve(itemService.getVideoCategoriesObserve(videoIds)))
+            .zip(if (topicVideoIds.isEmpty()) flowOf(true) else resolve(itemService.getVideoTopicsObserve(topicVideoIds))) { _, _ -> true }
     }
 
     private fun resolve(lookup: Flow<Map<String, VideoCategory>>): Flow<Boolean> = lookup
@@ -267,7 +269,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
             return
         }
 
-        synchronized(mCategoryById) {
+        (categoryByIdLock).withLock {
             for (mediaGroup in mediaGroups) {
                 if (mediaGroup == null) {
                     continue
@@ -287,7 +289,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
                         continue
                     }
 
-                    if (!mCategoryById.containsKey(videoId)) {
+                    if (!categoryById.containsKey(videoId)) {
                         result.add(videoId)
                     } else if (needsTopics(videoId, mediaGroup.type)) {
                         topicResult.add(videoId)
@@ -302,13 +304,13 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
      * @param topicResult the videos found by the player, without topics, whose category isn't music
      */
     private fun getUnknownMusicVideoIds(videoIds: List<String?>, result: MutableList<String>, topicResult: MutableList<String>) {
-        synchronized(mCategoryById) {
+        (categoryByIdLock).withLock {
             for (videoId in videoIds) {
                 if (videoId == null || result.contains(videoId) || topicResult.contains(videoId)) {
                     continue
                 }
 
-                val category = mCategoryById[videoId]
+                val category = categoryById[videoId]
 
                 if (category == null) {
                     result.add(videoId)
@@ -323,7 +325,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
      * Found by the player (no topics), not told by the category alone (hidden from Home, gaming in Gaming), not tried this session
      */
     private fun needsTopics(videoId: String, groupType: Int): Boolean {
-        val category = mCategoryById[videoId]
+        val category = categoryById[videoId]
 
         if (category == null || category.topics != null) {
             return false
@@ -340,11 +342,11 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
      * The topic lookup of the video wasn't tried this session
      */
     private fun tryTopicLookup(videoId: String): Boolean {
-        if (mTopicLookupTried.size > MAX_CATEGORIES) {
-            mTopicLookupTried.clear()
+        if (topicLookupTried.size > MAX_CATEGORIES) {
+            topicLookupTried.clear()
         }
 
-        return mTopicLookupTried.add(videoId)
+        return topicLookupTried.add(videoId)
     }
 
     /**
@@ -420,17 +422,17 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
             return
         }
 
-        synchronized(mCategoryById) {
-            mCategoryById.putAll(categories)
+        (categoryByIdLock).withLock {
+            categoryById.putAll(categories)
         }
 
-        Utils.postDelayed(mSaveCategories, SAVE_DELAY_MS)
+        Utils.postDelayed(saveCategories, SAVE_DELAY_MS)
     }
 
     private fun restoreCategories() {
-        val content = FileHelpers.getFileContents(mCategoriesFile) ?: return
+        val content = FileHelpers.getFileContents(categoriesFile) ?: return
 
-        synchronized(mCategoryById) {
+        (categoryByIdLock).withLock {
             for (line in content.split("\n")) {
                 // Video id, category, topics (only when they were looked up)
                 val fields = line.split("\t")
@@ -442,8 +444,8 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
                 val topics = if (fields.size == 3) parseTopics(fields[2]) else null
 
                 // Entries found this session are newer
-                if ((fields[1].isNotEmpty() || topics != null) && !mCategoryById.containsKey(fields[0])) {
-                    mCategoryById[fields[0]] = CachedCategory(fields[1], topics)
+                if ((fields[1].isNotEmpty() || topics != null) && !categoryById.containsKey(fields[0])) {
+                    categoryById[fields[0]] = CachedCategory(fields[1], topics)
                 }
             }
         }
@@ -452,8 +454,8 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
     private fun saveCategories() {
         val content = StringBuilder()
 
-        synchronized(mCategoryById) {
-            for ((videoId, videoCategory) in mCategoryById.entries) {
+        (categoryByIdLock).withLock {
+            for ((videoId, videoCategory) in categoryById.entries) {
                 val category = videoCategory.category
                 val topics = videoCategory.topics
 
@@ -472,10 +474,10 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
             }
         }
 
-        val parent = mCategoriesFile.parentFile
+        val parent = categoriesFile.parentFile
 
         if (parent != null && (parent.exists() || parent.mkdirs())) {
-            FileHelpers.stringToFile(content.toString(), mCategoriesFile)
+            FileHelpers.stringToFile(content.toString(), categoriesFile)
         }
     }
 
@@ -487,8 +489,8 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
     }
 
     fun setCategoryForTesting(videoId: String, category: String, topics: List<String>?) {
-        synchronized(mCategoryById) {
-            mCategoryById[videoId] = CachedCategory(category, topics)
+        (categoryByIdLock).withLock {
+            categoryById[videoId] = CachedCategory(category, topics)
         }
     }
 
@@ -514,15 +516,15 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
         return result
     }
 
-    fun getCategoriesFileForTesting(): File = mCategoriesFile
+    val categoriesFileForTesting: File get() = categoriesFile
 
     fun saveCategoriesForTesting() {
         saveCategories()
     }
 
     fun restoreCategoriesForTesting() {
-        synchronized(mCategoryById) {
-            mCategoryById.clear()
+        (categoryByIdLock).withLock {
+            categoryById.clear()
         }
 
         restoreCategories()
@@ -566,7 +568,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
          * The user has entered their own Data API key: the Home categories are hidden only then.
          * The hide options keep their state without one.
          */
-        fun isAvailable(): Boolean = MediaServiceData.instance().dataApiKey != null
+        fun isAvailable(): Boolean = MediaServiceData.instance.dataApiKey != null
 
         /**
          * Neither the Gaming category nor a game genre topic. Every gaming video has one or the other
@@ -594,7 +596,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
          */
         private fun isCategory(index: Int, category: String?, topics: List<String>?): Boolean = CATEGORIES[index] == category || (topics != null && topics.contains(VIDEO_TOPICS[index]))
 
-        private fun isContentHidden(content: Int): Boolean = MediaServiceData.instance().isContentHidden(content)
+        private fun isContentHidden(content: Int): Boolean = MediaServiceData.instance.isContentHidden(content)
 
         private fun parseTopics(topics: String): List<String> {
             val result = ArrayList<String>()

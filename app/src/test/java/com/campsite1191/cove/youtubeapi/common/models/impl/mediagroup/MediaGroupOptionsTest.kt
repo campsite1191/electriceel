@@ -22,16 +22,16 @@ class MediaGroupOptionsTest {
 
     @After
     fun tearDown() {
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_SHORTS_ALL, false)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_SHORTS_ALL, false)
     }
 
     @Test
     fun testThatEachSectionHidesOnlyItsOwnShorts() {
-        val data = MediaServiceData.instance()
+        val data = MediaServiceData.instance
 
         for ((hiddenType, content) in sections) {
-            data.setContentHidden(MediaServiceData.CONTENT_SHORTS_ALL, false)
-            data.setContentHidden(content, true)
+            data.updateContentHidden(MediaServiceData.CONTENT_SHORTS_ALL, false)
+            data.updateContentHidden(content, true)
 
             for (type in sections.keys) {
                 assertEquals("Section $type, shorts hidden from $hiddenType", type == hiddenType, MediaGroupOptions.create(type).removeShorts)
@@ -41,7 +41,7 @@ class MediaGroupOptionsTest {
 
     @Test
     fun testThatHidingEverywhereHidesFromEverySection() {
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_SHORTS_ALL, true)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_SHORTS_ALL, true)
 
         for (type in sections.keys) {
             assertTrue("Section $type", MediaGroupOptions.create(type).removeShorts)

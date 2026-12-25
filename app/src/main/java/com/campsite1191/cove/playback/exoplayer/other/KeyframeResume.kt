@@ -6,7 +6,7 @@ package com.campsite1191.cove.playback.exoplayer.other
  * 54-116 ms on a Shield (CX17FXZW), 200-434 ms on an onn 4K Pro (6EZTNXBF). There, with every keyframe 500 ms or more before the
  * position gone back to, a 1080p60 resume whose 58 frames took 320 ms to decode played 282 ms later for it.
  */
-object KeyframeResume {
+internal object KeyframeResume {
     /**
      * The decoder would take at least this much longer to get to the position, for the resume to go back to the keyframe
      */

@@ -14,7 +14,7 @@ import com.campsite1191.cove.util.ViewUtil
 class RadioListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment() {
     private var isTransparent = false
 
-    override fun onCreateAdapter(): RecyclerView.Adapter<LeanbackListPreferenceDialogFragment.ViewHolder> = AdapterRadio(mEntries, mEntryValues, mInitialSelection)
+    override fun onCreateAdapter(): RecyclerView.Adapter<LeanbackListPreferenceDialogFragment.ViewHolder> = AdapterRadio(entriesValue, entryValuesValue, initialSelection)
 
     /**
      * MOD: Set focus on selected radio item
@@ -44,10 +44,10 @@ class RadioListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment()
     }
 
     private fun findSelectedPosition(): Int {
-        val entryValues = mEntryValues ?: return 0
+        val entryValues = entryValuesValue ?: return 0
 
         for (i in entryValues.indices) {
-            if (entryValues[i] == mInitialSelection) {
+            if (entryValues[i] == initialSelection) {
                 return i
             }
         }
@@ -80,13 +80,13 @@ class RadioListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment()
             if (index == RecyclerView.NO_POSITION || isDisabled(index) || isNote(index)) {
                 return
             }
-            val entry = mEntryValues[index]
+            val entry = entryValuesValue[index]
             val preference = preference as? ListPreference
             if (index >= 0 && preference != null) {
-                val value = mEntryValues[index].toString()
+                val value = entryValuesValue[index].toString()
                 if (preference.callChangeListener(value)) {
                     preference.value = value
-                    mSelectedValue = entry
+                    selectedValueValue = entry
                 }
             }
 

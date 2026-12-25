@@ -1,5 +1,6 @@
 package com.campsite1191.cove.util.cronet
 
+import com.campsite1191.cove.util.coroutines.singleThreadExecutor
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.VisibleForTesting
@@ -10,6 +11,8 @@ import org.chromium.net.CronetEngine
 import org.chromium.net.CronetException
 import org.chromium.net.UrlRequest
 import org.chromium.net.UrlResponseInfo
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * A server's name is looked up, and a connection to it made, on Cronet's engine ahead of the requests that go to it: a request for
@@ -22,7 +25,7 @@ import org.chromium.net.UrlResponseInfo
  * Only on an engine made already (see CronetManager#peekEngine): one isn't made for this, the player that doesn't use Cronet has
  * none.
  */
-object CronetHostWarmUp {
+internal object CronetHostWarmUp {
     private val TAG = CronetHostWarmUp::class.java.simpleName
 
     /**
@@ -42,6 +45,7 @@ object CronetHostWarmUp {
      * By name, when it was last warmed up (elapsed realtime). Guarded by itself.
      */
     private val warmedUp: MutableMap<String?, Long> = HashMap()
+    private val warmedUpLock = ReentrantLock()
 
     /**
      * The callbacks' thread, made at the first one. Guarded by warmedUp.
@@ -60,14 +64,12 @@ object CronetHostWarmUp {
             return
         }
 
-        val warmUpExecutor = synchronized(warmedUp) {
+        val warmUpExecutor = (warmedUpLock).withLock {
             if (!isDue(host, SystemClock.elapsedRealtime())) {
                 return
             }
 
-            executor ?: Executors.newSingleThreadExecutor { runnable ->
-                Thread(runnable, "CronetHostWarmUp").apply { isDaemon = true }
-            }.also { executor = it }
+            executor ?: singleThreadExecutor("CronetHostWarmUp", isDaemon = true).also { executor = it }
         }
 
         try {
@@ -103,7 +105,7 @@ object CronetHostWarmUp {
 
     @VisibleForTesting
     fun resetForTesting() {
-        synchronized(warmedUp) {
+        (warmedUpLock).withLock {
             warmedUp.clear()
         }
     }

@@ -1,6 +1,8 @@
 package com.campsite1191.cove.util.okhttp
 
 import okhttp3.Call
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * The calls one task makes on its thread (see RequestScopeInterceptor), so cancelling the task cancels them.<br></br>
@@ -8,6 +10,7 @@ import okhttp3.Call
  * Cancelling the call closes its socket.
  */
 class RequestScope {
+    private val stateLock = ReentrantLock()
     private val pendingCalls = ArrayList<Call>()
     private var cancelled = false
 
@@ -28,7 +31,7 @@ class RequestScope {
             currentScope.remove()
         }
 
-        synchronized(this) {
+        (stateLock).withLock {
             pendingCalls.clear()
         }
     }
@@ -37,7 +40,7 @@ class RequestScope {
      * A call made after the cancel is cancelled at once
      */
     fun add(call: Call) {
-        synchronized(this) {
+        (stateLock).withLock {
             if (!cancelled) {
                 pendingCalls.add(call)
                 return
@@ -54,7 +57,7 @@ class RequestScope {
     fun isCancelled(): Boolean = cancelled
 
     fun cancel() {
-        val calls: List<Call> = synchronized(this) {
+        val calls: List<Call> = (stateLock).withLock {
             cancelled = true
             val copy = ArrayList(pendingCalls)
             pendingCalls.clear()

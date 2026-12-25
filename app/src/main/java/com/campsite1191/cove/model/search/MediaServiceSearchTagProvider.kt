@@ -10,7 +10,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import kotlinx.coroutines.Job
 
 class MediaServiceSearchTagProvider(private val ignoreEmptyQuery: Boolean) : SearchTagsProvider {
-    private val contentService: ContentService = YouTubeServiceManager.instance().getContentService()
+    private val contentService: ContentService = YouTubeServiceManager.instance.contentService
     private var tagsAction: Job? = null
 
     override fun search(query: String?, callback: SearchTagsProvider.ResultsCallback?) {

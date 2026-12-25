@@ -42,7 +42,7 @@ internal class DelayedOpenDataSource(
 
     override fun getUri(): Uri? = upstream.getUri()
 
-    override fun getResponseHeaders(): MutableMap<String, MutableList<String>> = upstream.getResponseHeaders()
+    override fun getResponseHeaders(): MutableMap<String, MutableList<String>> = upstream.responseHeaders
 
     @Throws(IOException::class)
     override fun close() {

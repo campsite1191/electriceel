@@ -29,14 +29,14 @@ class VideoUrlHolder(
     private var realSignature: String? = null
     private var urlQuery: HttpUrl? = null
 
-    fun getUrl(): String? {
+    val urlProp: String? get() {
         parseCipher()
 
         // Bypass query creation if url isn't transformed
         return urlQuery?.toString() ?: url
     }
 
-    fun setUrl(url: String?) {
+    fun updateUrl(url: String?) {
         this.url = url
     }
 
@@ -55,18 +55,18 @@ class VideoUrlHolder(
     /**
      * Contains segments list and durations (required for stream switch!!!)
      */
-    fun getOtfInitUrl(): String? = getUrl()?.let { "$it&sq=0" }
+    val otfInitUrl: String? get() = urlProp?.let { "$it&sq=0" }
 
-    fun getOtfTemplateUrl(): String? = getUrl()?.let { "$it&sq=\$Number$" }
+    val otfTemplateUrl: String? get() = urlProp?.let { "$it&sq=\$Number$" }
 
-    fun getSParam(): String? {
+    val signatureParam: String? get() {
         parseCipher()
         return extractedSParam
     }
 
-    fun getSignature(): String? = realSignature
+    val signature: String? get() = realSignature
 
-    fun setSignature(signature: String?) {
+    fun updateSignature(signature: String?) {
         if (signature != null) {
             setParam(PARAM_SIGNATURE_SPECIAL, signature)
 
@@ -74,26 +74,26 @@ class VideoUrlHolder(
         }
     }
 
-    fun getNParam(): String? = getParam(PARAM_N)
+    val nParam: String? get() = getParam(PARAM_N)
 
-    fun setNParam(throttleCipher: String?) {
+    fun updateNParam(throttleCipher: String?) {
         setParam(PARAM_N, throttleCipher)
     }
 
-    fun setClientVersion(clientVersion: String?) {
+    fun updateClientVersion(clientVersion: String?) {
         setParam(PARAM_CVER, clientVersion)
     }
 
-    fun setCpn(cpn: String?) {
+    fun updateCpn(cpn: String?) {
         setParam(PARAM_CPN, cpn)
     }
 
-    fun setPoToken(poToken: String?) {
+    fun updatePoToken(poToken: String?) {
         setParam(PARAM_POT, poToken)
     }
 
-    fun getLanguage(): String? {
-        val urlQuery = getUrlQuery() ?: return null
+    val language: String? get() {
+        val urlQuery = urlQueryValue ?: return null
         val xtags = urlQuery.queryParameter("xtags") ?: return null
 
         // Example: acont=dubbed:lang=ar
@@ -105,7 +105,7 @@ class VideoUrlHolder(
     }
 
     fun getParam(paramName: String?): String? {
-        val queryString = getUrlQuery()
+        val queryString = urlQueryValue
 
         if (queryString != null && paramName != null) {
             return queryString.queryParameter(paramName)
@@ -115,7 +115,7 @@ class VideoUrlHolder(
     }
 
     fun setParam(paramName: String?, paramValue: String?) {
-        val queryString = getUrlQuery()
+        val queryString = urlQueryValue
 
         if (queryString != null && paramName != null && paramValue != null) {
             urlQuery = queryString.newBuilder().setQueryParameter(paramName, paramValue).build()
@@ -134,7 +134,7 @@ class VideoUrlHolder(
         }
     }
 
-    private fun getUrlQuery(): HttpUrl? {
+    private val urlQueryValue: HttpUrl? get() {
         parseCipher()
 
         if (url == null) {
@@ -142,7 +142,7 @@ class VideoUrlHolder(
         }
 
         if (urlQuery == null) {
-            urlQuery = url!!.toHttpUrlOrNull()
+            urlQuery = requireNotNull(url).toHttpUrlOrNull()
         }
 
         return urlQuery

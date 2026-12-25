@@ -49,50 +49,50 @@ import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
 
 abstract class BasePlayerController : PlayerEventListener {
-    private var mMainController: PlaybackPresenter? = null
-    private var mContext: Context? = null
-    private val mFitVideoStart = Runnable {
-        val settingsPresenter = getAppDialogPresenter()
-        val player = getPlayer()
-        if (player == null || settingsPresenter.isOverlay() || getPlayerTweaksData().isDontResizeVideoToFitDialogEnabled) {
-            return@Runnable
+    private var mainControllerValue: PlaybackPresenter? = null
+    private var context: Context? = null
+    private val fitVideoStart: Runnable = fitVideoStart@{
+        val settingsPresenter = appDialogPresenter
+        val player = playerProp
+        if (player == null || settingsPresenter.isOverlay() || playerTweaksData.isDontResizeVideoToFitDialogEnabled) {
+            return@fitVideoStart
         }
         player.showControls(false)
-        player.setVideoGravity(
-            if (settingsPresenter.isComments() && getPlayerTweaksData().isCommentsPlacedLeft) {
+        player.updateVideoGravity(
+            if (settingsPresenter.isComments() && playerTweaksData.isCommentsPlacedLeft) {
                 Gravity.END or Gravity.CENTER_VERTICAL
             } else {
                 Gravity.START or Gravity.CENTER_VERTICAL
             }
         )
     }
-    private val mFitVideoFinish = Runnable {
-        val player = getPlayer()
-        if (player == null || getPlayerTweaksData().isDontResizeVideoToFitDialogEnabled) {
-            return@Runnable
+    private val fitVideoFinish: Runnable = fitVideoFinish@{
+        val player = playerProp
+        if (player == null || playerTweaksData.isDontResizeVideoToFitDialogEnabled) {
+            return@fitVideoFinish
         }
-        player.setVideoGravity(Gravity.CENTER)
+        player.updateVideoGravity(Gravity.CENTER)
     }
 
-    open fun setMainController(mainController: PlaybackPresenter?) {
-        mMainController = mainController
+    open fun updateMainController(mainController: PlaybackPresenter?) {
+        mainControllerValue = mainController
     }
 
-    protected open fun getMainController(): PlayerEventListener? = mMainController
+    protected open val mainController: PlayerEventListener? get() = mainControllerValue
 
-    protected open fun <T : PlayerEventListener> getController(clazz: Class<T>): T? = mMainController?.getController(clazz)
+    protected open fun <T : PlayerEventListener> getController(clazz: Class<T>): T? = mainControllerValue?.getController(clazz)
 
-    open fun getPlayer(): PlaybackView? = mMainController?.getPlayer()
+    open val playerProp: PlaybackView? get() = mainControllerValue?.playerProp
 
-    open fun getVideo(): Video? = mMainController?.getVideo()
+    open val videoProp: Video? get() = mainControllerValue?.videoProp
 
-    protected open fun setAltContext(context: Context?) {
-        mContext = context
+    protected open fun updateAltContext(context: Context?) {
+        this.context = context
     }
 
-    open fun getContext(): Context? = mMainController?.context ?: mContext
+    open val contextValue: Context? get() = mainControllerValue?.context ?: context
 
-    open fun getActivity(): Activity? = mMainController?.activity
+    open val activity: Activity? get() = mainControllerValue?.activity
 
     override fun onInit() {
         // NOP
@@ -256,70 +256,70 @@ abstract class BasePlayerController : PlayerEventListener {
      * @return whether it's refused
      */
     protected open fun refuseRewind(positionMs: Long): Boolean {
-        val player = getPlayer()
+        val player = playerProp
         if (player == null || !player.isRewindRefused(positionMs)) {
             return false
         }
 
-        MessageHelpers.showMessage(getContext(), R.string.msg_live_no_rewind)
+        MessageHelpers.showMessage(contextValue, R.string.msg_live_no_rewind)
 
         return true
     }
 
-    protected open fun getPlayerData(): PlayerData = PlayerDataEntryPoint.from(getContext())
+    protected open val playerData: PlayerData get() = PlayerDataEntryPoint.from(contextValue)
 
-    protected open fun getGeneralData(): GeneralData = GeneralDataEntryPoint.from(getContext())
+    protected open val generalData: GeneralData get() = GeneralDataEntryPoint.from(contextValue)
 
-    protected open fun getMediaServiceData(): MediaServiceData = MediaServiceData.instance()
+    protected open val mediaServiceData: MediaServiceData get() = MediaServiceData.instance
 
-    protected open fun getPlayerTweaksData(): PlayerTweaksData = PlayerTweaksDataEntryPoint.from(getContext())
+    protected open val playerTweaksData: PlayerTweaksData get() = PlayerTweaksDataEntryPoint.from(contextValue)
 
-    protected open fun getStateService(): VideoStateService = VideoStateServiceEntryPoint.from(getContext()!!)
+    protected open val stateService: VideoStateService get() = VideoStateServiceEntryPoint.from(requireNotNull(contextValue))
 
-    protected open fun getSponsorBlockData(): SponsorBlockData = SponsorBlockDataEntryPoint.from(getContext())
+    protected open val sponsorBlockData: SponsorBlockData get() = SponsorBlockDataEntryPoint.from(contextValue)
 
-    protected open fun getSearchData(): SearchData = SearchDataEntryPoint.from(getContext())
+    protected open val searchData: SearchData get() = SearchDataEntryPoint.from(contextValue)
 
-    protected open fun getMainUIData(): MainUIData = MainUIDataEntryPoint.from(getContext())
+    protected open val mainUIData: MainUIData get() = MainUIDataEntryPoint.from(contextValue)
 
-    protected open fun getServiceManager(): MediaServiceManager = MediaServiceEntryPoint.from(getContext())
+    protected open val serviceManager: MediaServiceManager get() = MediaServiceEntryPoint.from(contextValue)
 
-    protected open fun getMusicAutoplayManager(): MusicAutoplayManager = MusicAutoplayManagerEntryPoint.from(getContext())
+    protected open val musicAutoplayManager: MusicAutoplayManager get() = MusicAutoplayManagerEntryPoint.from(contextValue)
 
-    protected open fun getViewManager(): ViewManager = ViewManagerEntryPoint.from(getContext()!!)
+    protected open val viewManager: ViewManager get() = ViewManagerEntryPoint.from(requireNotNull(contextValue))
 
-    protected open fun getAppDialogPresenter(): AppDialogPresenter = AppDialogEntryPoint.from(getContext())
+    protected open val appDialogPresenter: AppDialogPresenter get() = AppDialogEntryPoint.from(contextValue)
 
-    protected open fun getCommentsService(): CommentsService = YouTubeServiceManager.instance().getCommentsService()
+    protected open val commentsService: CommentsService get() = YouTubeServiceManager.instance.commentsService
 
-    protected open fun getContentService(): ContentService = YouTubeServiceManager.instance().getContentService()
+    protected open val contentService: ContentService get() = YouTubeServiceManager.instance.contentService
 
-    protected open fun getSignInService(): SignInService = YouTubeServiceManager.instance().getSignInService()
+    protected open val signInService: SignInService get() = YouTubeServiceManager.instance.signInService
 
-    protected open fun getNotificationsService(): NotificationsService = YouTubeServiceManager.instance().getNotificationsService()
+    protected open val notificationsService: NotificationsService get() = YouTubeServiceManager.instance.notificationsService
 
-    protected open fun getMediaItemService(): MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
+    protected open val mediaItemService: MediaItemService get() = YouTubeServiceManager.instance.mediaItemService
 
-    protected open fun getSearchPresenter(): SearchPresenter = SearchEntryPoint.from(getContext()!!)
+    protected open val searchPresenter: SearchPresenter get() = SearchEntryPoint.from(requireNotNull(contextValue))
 
-    protected open fun getPlaybackPresenter(): PlaybackPresenter = PlaybackEntryPoint.from(getContext()!!)
+    protected open val playbackPresenter: PlaybackPresenter get() = PlaybackEntryPoint.from(requireNotNull(contextValue))
 
-    protected open fun isEmbedPlayer(): Boolean = getPlayer()?.isEmbed() ?: false
+    protected open fun isEmbedPlayer(): Boolean = playerProp?.isEmbed() ?: false
 
     /**
      * See PlayerManager#isEmbedMuted
      */
-    protected open fun isEmbedMuted(): Boolean = getPlayer()?.isEmbedMuted() ?: false
+    protected open fun isEmbedMuted(): Boolean = playerProp?.isEmbedMuted() ?: false
 
     protected open fun fitVideoIntoDialog() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        val settingsPresenter = getAppDialogPresenter()
+        val settingsPresenter = appDialogPresenter
 
-        settingsPresenter.setOnStart(mFitVideoStart)
+        settingsPresenter.updateOnStart(fitVideoStart)
 
-        settingsPresenter.setOnFinish(mFitVideoFinish)
+        settingsPresenter.updateOnFinish(fitVideoFinish)
     }
 }

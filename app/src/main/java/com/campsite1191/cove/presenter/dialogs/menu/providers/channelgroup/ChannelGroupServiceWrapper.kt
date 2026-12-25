@@ -70,7 +70,7 @@ class ChannelGroupServiceWrapper @Inject constructor(
         restoreState()
     }
 
-    fun getChannelGroups(): List<ItemGroup> = service.getChannelGroups()
+    val channelGroups: List<ItemGroup> get() = service.channelGroups
 
     /**
      * Also after its channels are changed: they're read again (see containsChannel)
@@ -105,7 +105,7 @@ class ChannelGroupServiceWrapper @Inject constructor(
         }
 
         try {
-            val groups = getChannelGroups()
+            val groups = channelGroups
 
             // Read again after a change here, or when they're other objects: the groups of another account, or restored
             val channels = groupChannels?.takeIf { it.isOf(groups) } ?: GroupChannels(groups).also { groupChannels = it }

@@ -15,7 +15,7 @@ class RenameGroupMenuProvider(
     private val service: ChannelGroupServiceWrapper
 ) : ContextMenuProvider(context, idx) {
 
-    override fun getTitleResId(): Int = R.string.rename_group
+    override val titleResId: Int get() = R.string.rename_group
 
     override fun onClicked(item: Video, callback: VideoMenuCallback?) {
         val currentContext = context ?: return
@@ -33,5 +33,5 @@ class RenameGroupMenuProvider(
 
     override fun isEnabled(item: Video?): Boolean = item != null && item.channelGroupId != null
 
-    override fun getMenuType(): Int = ContextMenuProvider.MENU_TYPE_SECTION
+    override val menuType: Int get() = ContextMenuProvider.MENU_TYPE_SECTION
 }

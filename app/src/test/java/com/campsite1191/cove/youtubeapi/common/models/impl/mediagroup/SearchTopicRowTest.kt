@@ -3,10 +3,10 @@ package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultTV
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getShelves
+import com.campsite1191.cove.media.youtubeapi.browse.gen.shelves
 import com.campsite1191.cove.media.youtubeapi.next.gen.ShelfRenderer
 import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResultContinuation
-import com.campsite1191.cove.media.youtubeapi.next.gen.getShelves
+import com.campsite1191.cove.media.youtubeapi.next.gen.shelves
 import com.campsite1191.cove.media.youtubeapi.next.gen.isSearchTopicRow
 import com.campsite1191.cove.util.TestHelpers
 import kotlinx.serialization.json.JsonArray
@@ -93,10 +93,10 @@ class SearchTopicRowTest {
         return JsonObject(this + ("shelfRenderer" to JsonObject(shelf + ("content" to JsonObject(content + ("horizontalListRenderer" to JsonObject(horizontal + ("items" to items))))))))
     }
 
-    private fun continuationRows(json: String) = APP_JSON.decodeFromString<WatchNextResultContinuation>(json).getShelves()!!
+    private fun continuationRows(json: String) = APP_JSON.decodeFromString<WatchNextResultContinuation>(json).shelves!!
         .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
-    private fun homeRows(path: String) = APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(path)).getShelves()!!
+    private fun homeRows(path: String) = APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(path)).shelves!!
         .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
     private companion object {

@@ -1,12 +1,10 @@
 package com.campsite1191.cove.playback.exoplayer
-
 import android.annotation.SuppressLint
 import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
-import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
@@ -26,6 +24,7 @@ import java.io.IOException
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.roundToLong
+
 
 /**
  * A media response of a video that crawls is ended where it got to, as one whose read times out is, and the player plays on from its
@@ -101,14 +100,14 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
         upstream.addTransferListener(transferListener)
     }
 
-    override fun setNextHost(nextHost: SabrNextHost?) {
+    override fun updateNextHost(nextHost: SabrNextHost?) {
         val upstream = upstream
         if (upstream is SabrNextHost.Receiver) {
-            upstream.setNextHost(nextHost)
+            upstream.updateNextHost(nextHost)
         }
     }
 
-    override fun setSessionRenewal(renewal: SabrSessionRenewal?) {
+    override fun updateSessionRenewal(renewal: SabrSessionRenewal?) {
         sessionRenewal = renewal
     }
 
@@ -122,7 +121,7 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
         dataSpec = spec
         isWatched = spec.isFlagSet(SabrChunkSource.FLAG_MEDIA_AT_LINE_SPEED)
         isCut = false
-        sessionId = renewal?.getRequestSessionId() ?: -1
+        sessionId = renewal?.requestSessionId ?: -1
         isRenewalAsked = false
         openedAt = clock.now()
         lastByteAt = -1
@@ -130,7 +129,7 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
         samples.clear()
 
         // The format it's of, as the load's chunk says: what it plays at
-        val loadable = CurrentLoad.getCurrentLoadable()
+        val loadable = CurrentLoad.currentLoadable
         val format = (loadable as? Chunk)?.trackFormat
         averageKbps = if (format != null && format.bitrate > 0) format.bitrate / 1000 else -1
         load = describeLoad(format)
@@ -157,7 +156,7 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
 
     override fun getUri(): Uri? = upstream.getUri()
 
-    override fun getResponseHeaders(): Map<String, List<String>> = upstream.getResponseHeaders()
+    override fun getResponseHeaders(): Map<String, List<String>> = upstream.responseHeaders
 
     override fun close() {
         // Told as one before the next: how fast the line went (a cut one is how it crawled)
@@ -196,7 +195,7 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
 
         // A new session came while it crawled (asked for by this track's crawl or the other's): its rest is asked with it. Not counted
         // toward the new one's cuts.
-        if (renewal != null && sessionId >= 0 && renewal.getSessionId() != sessionId) {
+        if (renewal != null && sessionId >= 0 && renewal.sessionIdValue != sessionId) {
             cut(now, SESSION_RENEWAL_MOVED)
             return
         }
@@ -256,7 +255,7 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
         val neededKbps = Math.round(averageKbps * (if (speed > 0) speed else 1f)).toLong()
         val kbps = getKbps(windowMs, from)
 
-        return kbps < neededKbps && kbps * CRAWL_RATIO < getProvenKbps()
+        return kbps < neededKbps && kbps * CRAWL_RATIO < provenKbpsValue
     }
 
     /**
@@ -269,7 +268,7 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
         val dataSpec = checkNotNull(dataSpec)
         val from = samples[0]
         val kbps = getKbps(now - from[0], from)
-        val provenKbps = getProvenKbps()
+        val provenKbps = provenKbpsValue
         val host = dataSpec.uri.host
         val load = load
         isCut = true
@@ -313,7 +312,7 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
         return if (windowMs > 0) (bytes - from[1]) * 8 / windowMs else -1
     }
 
-    private fun getProvenKbps(): Long = if (provenMs > 0) provenBytes * 8 / provenMs else -1
+    private val provenKbpsValue: Long get() = if (provenMs > 0) provenBytes * 8 / provenMs else -1
 
     companion object {
         private const val TAG = "CrawlCutDataSource"

@@ -59,13 +59,13 @@ class PlaybackMediaSessionServiceTest {
     @Test
     fun `a pending player starts the session when the service is created`() {
         val player = player()
-        PlaybackMediaSessionService.setPlayer(player)
+        PlaybackMediaSessionService.updatePlayer(player)
 
-        assertNull(PlaybackMediaSessionService.getSessionInstance())
+        assertNull(PlaybackMediaSessionService.sessionInstance)
 
         createService()
 
-        val session = PlaybackMediaSessionService.getSessionInstance()
+        val session = PlaybackMediaSessionService.sessionInstance
         assertNotNull(session)
         assertSame(player, session!!.player)
     }
@@ -75,9 +75,9 @@ class PlaybackMediaSessionServiceTest {
         createService()
         val player = player()
 
-        PlaybackMediaSessionService.setPlayer(player)
+        PlaybackMediaSessionService.updatePlayer(player)
 
-        val session = PlaybackMediaSessionService.getSessionInstance()
+        val session = PlaybackMediaSessionService.sessionInstance
         assertNotNull(session)
         assertSame(player, session!!.player)
     }
@@ -85,36 +85,36 @@ class PlaybackMediaSessionServiceTest {
     @Test
     fun `the service keeps the session across players`() {
         createService()
-        PlaybackMediaSessionService.setPlayer(player())
-        val session = PlaybackMediaSessionService.getSessionInstance()
+        PlaybackMediaSessionService.updatePlayer(player())
+        val session = PlaybackMediaSessionService.sessionInstance
         val second = player()
 
-        PlaybackMediaSessionService.setPlayer(second)
+        PlaybackMediaSessionService.updatePlayer(second)
 
-        assertSame(session, PlaybackMediaSessionService.getSessionInstance())
+        assertSame(session, PlaybackMediaSessionService.sessionInstance)
         assertSame(second, session!!.player)
     }
 
     @Test
     fun `destroying the service releases the session`() {
         createService()
-        PlaybackMediaSessionService.setPlayer(player())
+        PlaybackMediaSessionService.updatePlayer(player())
 
         serviceController!!.destroy()
         serviceController = null
 
-        assertNull(PlaybackMediaSessionService.getSessionInstance())
+        assertNull(PlaybackMediaSessionService.sessionInstance)
     }
 
     @Test
     fun `a pending callback gets the session's commands`() {
         val callback = RecordingCallback()
-        PlaybackMediaSessionService.setCallback(callback)
-        PlaybackMediaSessionService.setPlayer(player())
+        PlaybackMediaSessionService.updateCallback(callback)
+        PlaybackMediaSessionService.updatePlayer(player())
 
         createService()
 
-        val controller = connect(PlaybackMediaSessionService.getSessionInstance()!!)
+        val controller = connect(PlaybackMediaSessionService.sessionInstance!!)
         val result = await(controller.sendCustomCommand(PlaybackMediaSessionService.COMMAND_NEXT, Bundle.EMPTY))
 
         assertEquals(1, callback.connectCount)
@@ -126,10 +126,10 @@ class PlaybackMediaSessionServiceTest {
     fun `a callback set after the service is created gets the session's commands`() {
         createService()
         val callback = RecordingCallback()
-        PlaybackMediaSessionService.setCallback(callback)
-        PlaybackMediaSessionService.setPlayer(player())
+        PlaybackMediaSessionService.updateCallback(callback)
+        PlaybackMediaSessionService.updatePlayer(player())
 
-        val controller = connect(PlaybackMediaSessionService.getSessionInstance()!!)
+        val controller = connect(PlaybackMediaSessionService.sessionInstance!!)
         val result = await(controller.sendCustomCommand(PlaybackMediaSessionService.COMMAND_PREVIOUS, Bundle.EMPTY))
 
         assertEquals(1, callback.connectCount)
@@ -141,11 +141,11 @@ class PlaybackMediaSessionServiceTest {
     fun `clearing the callback after the service is created restores the defaults`() {
         createService()
         val callback = RecordingCallback()
-        PlaybackMediaSessionService.setCallback(callback)
+        PlaybackMediaSessionService.updateCallback(callback)
         PlaybackMediaSessionService.clearCallback(callback)
-        PlaybackMediaSessionService.setPlayer(player())
+        PlaybackMediaSessionService.updatePlayer(player())
 
-        val controller = connect(PlaybackMediaSessionService.getSessionInstance()!!)
+        val controller = connect(PlaybackMediaSessionService.sessionInstance!!)
         val result = await(controller.sendCustomCommand(PlaybackMediaSessionService.COMMAND_NEXT, Bundle.EMPTY))
 
         assertEquals(0, callback.connectCount)
@@ -156,13 +156,13 @@ class PlaybackMediaSessionServiceTest {
     @Test
     fun `clearing a pending callback restores the defaults`() {
         val callback = RecordingCallback()
-        PlaybackMediaSessionService.setCallback(callback)
+        PlaybackMediaSessionService.updateCallback(callback)
         PlaybackMediaSessionService.clearCallback(callback)
-        PlaybackMediaSessionService.setPlayer(player())
+        PlaybackMediaSessionService.updatePlayer(player())
 
         createService()
 
-        val controller = connect(PlaybackMediaSessionService.getSessionInstance()!!)
+        val controller = connect(PlaybackMediaSessionService.sessionInstance!!)
         val result = await(controller.sendCustomCommand(PlaybackMediaSessionService.COMMAND_NEXT, Bundle.EMPTY))
 
         assertEquals(0, callback.connectCount)
@@ -172,13 +172,13 @@ class PlaybackMediaSessionServiceTest {
     @Test
     fun `clearing another pending callback keeps the set one`() {
         val kept = RecordingCallback()
-        PlaybackMediaSessionService.setCallback(kept)
+        PlaybackMediaSessionService.updateCallback(kept)
         PlaybackMediaSessionService.clearCallback(RecordingCallback())
-        PlaybackMediaSessionService.setPlayer(player())
+        PlaybackMediaSessionService.updatePlayer(player())
 
         createService()
 
-        val controller = connect(PlaybackMediaSessionService.getSessionInstance()!!)
+        val controller = connect(PlaybackMediaSessionService.sessionInstance!!)
         await(controller.sendCustomCommand(PlaybackMediaSessionService.COMMAND_NEXT, Bundle.EMPTY))
 
         assertEquals(PlaybackMediaSessionService.COMMAND_NEXT, kept.lastCommand)
@@ -188,11 +188,11 @@ class PlaybackMediaSessionServiceTest {
     fun `clearing another callback keeps the set one`() {
         createService()
         val kept = RecordingCallback()
-        PlaybackMediaSessionService.setCallback(kept)
+        PlaybackMediaSessionService.updateCallback(kept)
         PlaybackMediaSessionService.clearCallback(RecordingCallback())
-        PlaybackMediaSessionService.setPlayer(player())
+        PlaybackMediaSessionService.updatePlayer(player())
 
-        val controller = connect(PlaybackMediaSessionService.getSessionInstance()!!)
+        val controller = connect(PlaybackMediaSessionService.sessionInstance!!)
         await(controller.sendCustomCommand(PlaybackMediaSessionService.COMMAND_NEXT, Bundle.EMPTY))
 
         assertEquals(PlaybackMediaSessionService.COMMAND_NEXT, kept.lastCommand)
@@ -201,9 +201,9 @@ class PlaybackMediaSessionServiceTest {
     @Test
     fun `the session offers the queue's buttons`() {
         createService()
-        PlaybackMediaSessionService.setPlayer(player())
+        PlaybackMediaSessionService.updatePlayer(player())
 
-        val controller = connect(PlaybackMediaSessionService.getSessionInstance()!!)
+        val controller = connect(PlaybackMediaSessionService.sessionInstance!!)
 
         assertEquals(
             listOf(PlaybackMediaSessionService.ACTION_PREVIOUS, PlaybackMediaSessionService.ACTION_NEXT),

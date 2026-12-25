@@ -17,35 +17,36 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import kotlinx.coroutines.Job
+import kotlin.properties.Delegates
 
 class ChatController : BasePlayerController() {
-    private lateinit var mChatService: LiveChatService
-    private var mChatAction: Job? = null
-    private var mLiveChatKey: String? = null
+    private var chatService: LiveChatService by Delegates.notNull()
+    private var chatAction: Job? = null
+    private var liveChatKeyValue: String? = null
 
     override fun onInit() {
-        mChatService = YouTubeServiceManager.instance().getLiveChatService()
+        chatService = YouTubeServiceManager.instance.liveChatService
     }
 
     /**
      * Another video: the chat key of the previous one is dropped, or the chat button opened its chat while this one's metadata loaded
      */
     override fun onNewVideo(item: Video?) {
-        if (item != null && item != getVideo()) {
-            mLiveChatKey = null
+        if (item != null && item != videoProp) {
+            liveChatKeyValue = null
         }
     }
 
     override fun onMetadata(metadata: MediaItemMetadata?) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
-        mLiveChatKey = metadata?.liveChatKey
+        liveChatKeyValue = metadata?.liveChatKey
 
-        if (mLiveChatKey != null) {
-            player.setButtonState(R.id.action_chat, if (getPlayerData().isLiveChatEnabled) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+        if (liveChatKeyValue != null) {
+            player.setButtonState(R.id.action_chat, if (playerData.isLiveChatEnabled) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
         }
 
-        if (getPlayerData().isLiveChatEnabled) {
+        if (playerData.isLiveChatEnabled) {
             openLiveChat()
         }
     }
@@ -53,13 +54,13 @@ class ChatController : BasePlayerController() {
     private fun openLiveChat() {
         disposeActions()
 
-        val liveChatKey = mLiveChatKey ?: return
-        val player = getPlayer() ?: return
+        val liveChatKey = liveChatKeyValue ?: return
+        val player = playerProp ?: return
 
         val chatReceiver: ChatReceiver = ChatReceiverImpl()
-        player.setChatReceiver(chatReceiver)
+        player.updateChatReceiver(chatReceiver)
 
-        mChatAction = mChatService.openLiveChatObserve(liveChatKey)
+        chatAction = chatService.openLiveChatObserve(liveChatKey)
             .subscribe(
                 { chatItem ->
                     Log.d(TAG, chatItem.message ?: "null")
@@ -77,7 +78,7 @@ class ChatController : BasePlayerController() {
 
     override fun onButtonClicked(buttonId: Int, buttonState: Int) {
         if (buttonId == R.id.action_chat) {
-            if (mLiveChatKey != null) {
+            if (liveChatKeyValue != null) {
                 enableLiveChat(buttonState != PlayerUI.BUTTON_ON)
             }
         }
@@ -85,7 +86,7 @@ class ChatController : BasePlayerController() {
 
     override fun onButtonLongClicked(buttonId: Int, buttonState: Int) {
         if (buttonId == R.id.action_chat) {
-            val context = getContext() ?: return
+            val context = contextValue ?: return
             val chatCategoryTitle = context.getString(R.string.open_chat)
 
             val settingsPresenter = AppDialogEntryPoint.from(context)
@@ -99,7 +100,7 @@ class ChatController : BasePlayerController() {
                         enableLiveChat(false)
                         settingsPresenter.closeDialog()
                     },
-                    !getPlayerData().isLiveChatEnabled
+                    !playerData.isLiveChatEnabled
                 )
             )
 
@@ -111,7 +112,7 @@ class ChatController : BasePlayerController() {
                         enableLiveChat(true)
                         settingsPresenter.closeDialog()
                     },
-                    getPlayerData().isLiveChatEnabled && isChatPlacedLeft()
+                    playerData.isLiveChatEnabled && isChatPlacedLeft()
                 )
             )
 
@@ -123,7 +124,7 @@ class ChatController : BasePlayerController() {
                         enableLiveChat(true)
                         settingsPresenter.closeDialog()
                     },
-                    getPlayerData().isLiveChatEnabled && !isChatPlacedLeft()
+                    playerData.isLiveChatEnabled && !isChatPlacedLeft()
                 )
             )
 
@@ -142,9 +143,9 @@ class ChatController : BasePlayerController() {
     }
 
     private fun disposeActions() {
-        if (Coroutines.isAnyActionRunning(mChatAction)) {
-            Coroutines.disposeActions(mChatAction)
-            getPlayer()?.setChatReceiver(null)
+        if (Coroutines.isAnyActionRunning(chatAction)) {
+            Coroutines.disposeActions(chatAction)
+            playerProp?.updateChatReceiver(null)
         }
     }
 
@@ -166,22 +167,22 @@ class ChatController : BasePlayerController() {
         } else {
             disposeActions()
         }
-        getPlayerData().isLiveChatEnabled = enabled
+        playerData.isLiveChatEnabled = enabled
 
-        if (mLiveChatKey != null) {
-            getPlayer()?.setButtonState(R.id.action_chat, if (enabled) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+        if (liveChatKeyValue != null) {
+            playerProp?.setButtonState(R.id.action_chat, if (enabled) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
         }
     }
 
     private fun placeChatLeft(left: Boolean) {
-        if (mLiveChatKey != null) {
-            getPlayerTweaksData().isChatPlacedLeft = left
+        if (liveChatKeyValue != null) {
+            playerTweaksData.isChatPlacedLeft = left
         } else {
-            getPlayerTweaksData().isCommentsPlacedLeft = left
+            playerTweaksData.isCommentsPlacedLeft = left
         }
     }
 
-    private fun isChatPlacedLeft(): Boolean = if (mLiveChatKey != null) getPlayerTweaksData().isChatPlacedLeft else getPlayerTweaksData().isCommentsPlacedLeft
+    private fun isChatPlacedLeft(): Boolean = if (liveChatKeyValue != null) playerTweaksData.isChatPlacedLeft else playerTweaksData.isCommentsPlacedLeft
 
     companion object {
         private val TAG = ChatController::class.java.simpleName

@@ -40,7 +40,7 @@ class PlaybackModeAction constructor(
         drawables[INDEX_LIST] = ActionHelpers.createDrawable(context, repeatListDrawable as BitmapDrawable?, selectionColor)
         drawables[INDEX_SHUFFLE] = ActionHelpers.createDrawable(context, repeatShuffleDrawable as BitmapDrawable?, selectionColor)
         drawables[INDEX_REVERSE_LIST] = ActionHelpers.createDrawable(context, reverseListDrawable as BitmapDrawable?, selectionColor)
-        setDrawables(drawables)
+        updateDrawables(drawables)
 
         val labels = arrayOfNulls<String>(drawables.size)
         // Note, labels denote the action taken when clicked
@@ -51,6 +51,6 @@ class PlaybackModeAction constructor(
         labels[INDEX_LIST] = context.getString(com.campsite1191.cove.R.string.repeat_mode_pause_alt)
         labels[INDEX_SHUFFLE] = context.getString(com.campsite1191.cove.R.string.repeat_mode_shuffle)
         labels[INDEX_REVERSE_LIST] = context.getString(com.campsite1191.cove.R.string.repeat_mode_reverse_list)
-        setLabels(labels)
+        updateLabels(labels)
     }
 }

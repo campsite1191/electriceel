@@ -29,6 +29,9 @@ import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.u8ToBase64
 import com.campsite1191.cove.util.okhttp.OkHttpManager
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
+import kotlin.properties.Delegates
 
 /**
  * Original generator taken from NewPipe project. It is outdated and probably not working at all.
@@ -39,6 +42,7 @@ internal class PoTokenWebView private constructor(
 ) : PoTokenGenerator {
     private val webView = WebView(context)
     private val poTokenEmitters = mutableListOf<Pair<String, (String) -> Unit>>()
+    private val poTokenEmittersLock = ReentrantLock()
 
     @Volatile
     private var initError: Throwable? = null
@@ -236,7 +240,7 @@ internal class PoTokenWebView private constructor(
         initError?.let { throw it }
 
         val latch = CountDownLatch(1)
-        lateinit var pot: String
+        var pot: String by Delegates.notNull()
 
         addPoTokenEmitter(identifier) {
             pot = it
@@ -305,7 +309,7 @@ internal class PoTokenWebView private constructor(
      * the right emitters.
      */
     private fun addPoTokenEmitter(identifier: String, emitter: (String) -> Unit) {
-        synchronized(poTokenEmitters) {
+        (poTokenEmittersLock).withLock {
             poTokenEmitters.add(Pair(identifier, emitter))
         }
     }
@@ -315,7 +319,7 @@ internal class PoTokenWebView private constructor(
      * [identifier]. The emitter is supposed to be used immediately after to either signal a success
      * or an error.
      */
-    private fun popPoTokenEmitter(identifier: String): ((String) -> Unit)? = synchronized(poTokenEmitters) {
+    private fun popPoTokenEmitter(identifier: String): ((String) -> Unit)? = (poTokenEmittersLock).withLock {
         poTokenEmitters.indexOfFirst { it.first == identifier }.takeIf { it >= 0 }?.let {
             poTokenEmitters.removeAt(it).second
         }
@@ -325,7 +329,7 @@ internal class PoTokenWebView private constructor(
      * Clears [poTokenEmitters] and returns its previous contents. The emitters are supposed to be
      * used immediately after to either signal a success or an error.
      */
-    private fun popAllPoTokenEmitters(): List<Pair<String, (String) -> Unit>> = synchronized(poTokenEmitters) {
+    private fun popAllPoTokenEmitters(): List<Pair<String, (String) -> Unit>> = (poTokenEmittersLock).withLock {
         val result = poTokenEmitters.toList()
         poTokenEmitters.clear()
         result
@@ -346,7 +350,7 @@ internal class PoTokenWebView private constructor(
         url: String,
         data: String
     ): String? {
-        val response = OkHttpManager.instance().doPostRequest(
+        val response = OkHttpManager.instance.doPostRequest(
             url,
             mapOf(
                 // replace the downloader user agent
@@ -449,7 +453,7 @@ internal class PoTokenWebView private constructor(
 
             val latch = CountDownLatch(1)
 
-            lateinit var potWv: PoTokenWebView
+            var potWv: PoTokenWebView by Delegates.notNull()
             var initError: Throwable? = null
 
             runOnMainThread {

@@ -14,14 +14,14 @@ import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.util.concurrent.CopyOnWriteArrayList
 
 class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
-    private val mOAuth2Service: OAuth2Service = OAuth2Service.instance()
-    private var mUserCodeResult: UserCode? = null
-    private var mOnChange: Runnable? = null
+    private val oauth2Service: OAuth2Service = OAuth2Service.instance
+    private var userCodeResult: UserCode? = null
+    private var onChangeListener: Runnable? = null
 
     /**
      * Fix ConcurrentModificationException when using [.getSelectedAccount]
      */
-    private val mAccounts: MutableList<Account> = object : CopyOnWriteArrayList<Account>() {
+    private val accounts: MutableList<Account> = object : CopyOnWriteArrayList<Account>() {
         override fun add(account: Account?): Boolean {
             if (account == null) {
                 return false
@@ -49,7 +49,7 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
     }
 
     init {
-        GlobalPreferencesEntryPoint.setOnInit {
+        GlobalPreferencesEntryPoint.updateOnInit {
             init()
             try {
                 updateAuthHeadersIfNeeded()
@@ -63,14 +63,14 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
     /**
      * The code is working limited amount of time. Need to be confirmed instantly.
      */
-    fun getSignInCode(): SignInCode? {
-        mUserCodeResult = mOAuth2Service.getUserCode()
+    val signInCode: SignInCode? get() {
+        userCodeResult = oauth2Service.userCodeValue
 
-        return if (mUserCodeResult != null) {
+        return if (userCodeResult != null) {
             object : SignInCode {
-                override fun getSignInCode(): String? = mUserCodeResult!!.getUserCode()
+                override val signInCode: String? get() = requireNotNull(userCodeResult).userCodeValue
 
-                override fun getSignInUrl(): String? = mUserCodeResult!!.getVerificationUrl()
+                override val signInUrl: String? get() = requireNotNull(userCodeResult).verificationUrlValue
             }
         } else {
             null
@@ -78,22 +78,22 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
     }
 
     fun waitUserCodeConfirmation() {
-        if (mUserCodeResult == null) {
+        if (userCodeResult == null) {
             return
         }
 
         try {
-            val token: AccessToken = mOAuth2Service.getAccessTokenWait(mUserCodeResult!!.getDeviceCode())
+            val token: AccessToken = oauth2Service.getAccessTokenWait(requireNotNull(userCodeResult).deviceCodeValue)
 
-            persistRefreshToken(token.getRefreshToken())
+            persistRefreshToken(token.refreshTokenValue)
         } catch (e: InterruptedException) {
             // NOP
         } finally {
-            mUserCodeResult = null
+            userCodeResult = null
         }
     }
 
-    fun getAccounts(): List<Account> = mAccounts
+    val accountsProp: List<Account> get() = accounts
 
     /**
      * Set selected account token
@@ -134,37 +134,37 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
 
     private fun addAccount(newAccount: Account) {
         if (newAccount.isSelected) {
-            for (account in mAccounts) {
-                (account as YouTubeAccount).setSelected(false)
+            for (account in accounts) {
+                (account as YouTubeAccount).updateSelected(false)
             }
         }
 
-        mAccounts.add(newAccount)
+        accounts.add(newAccount)
 
         persistAccounts()
     }
 
     fun selectAccount(newAccount: Account?) {
-        if (Helpers.equals(newAccount, getSelectedAccount())) {
+        if (Helpers.equals(newAccount, selectedAccountValue)) {
             return
         }
 
-        for (account in mAccounts) {
-            (account as YouTubeAccount).setSelected(newAccount != null && newAccount == account)
+        for (account in accounts) {
+            (account as YouTubeAccount).updateSelected(newAccount != null && newAccount == account)
         }
 
         persistAccounts()
     }
 
     fun removeAccount(account: Account?) {
-        if (account != null && mAccounts.contains(account)) {
-            mAccounts.remove(account)
+        if (account != null && accounts.contains(account)) {
+            accounts.remove(account)
             persistAccounts()
         }
     }
 
-    public override fun getSelectedAccount(): Account? {
-        for (account in mAccounts) {
+    public override val selectedAccountValue: Account? get() {
+        for (account in accounts) {
             if (account != null && account.isSelected) {
                 return account
             }
@@ -174,34 +174,34 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
     }
 
     private fun persistAccounts() {
-        setAccountManagerData(Helpers.mergeArray(*mAccounts.toTypedArray()))
+        updateAccountManagerData(Helpers.mergeArray(*accounts.toTypedArray()))
 
         invalidateCache()
 
-        mOnChange?.let {
+        onChangeListener?.let {
             // Fix sign in bug
             Coroutines.runUser(it)
         }
     }
 
     private fun restoreAccounts() {
-        val data = getAccountManagerData()
+        val data = accountManagerData
 
         if (data != null) {
             val split = Helpers.splitArray(data)
-            mAccounts.clear()
+            accounts.clear()
 
             if (split != null) {
                 for (spec in split) {
-                    YouTubeAccount.from(spec)?.let { mAccounts.add(it) }
+                    YouTubeAccount.from(spec)?.let { accounts.add(it) }
                 }
             }
         }
 
-        mOnChange?.run()
+        onChangeListener?.run()
     }
 
-    private fun setAccountManagerData(data: String?) {
+    private fun updateAccountManagerData(data: String?) {
         // We don't have context, so can't create instance here.
         // Let's hope someone already created one for us.
         val context = GlobalPreferencesEntryPoint.context()
@@ -213,7 +213,7 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
         GlobalPreferencesEntryPoint.from(context).oauth2AccountData = data
     }
 
-    private fun getAccountManagerData(): String? {
+    private val accountManagerData: String? get() {
         // We don't have context, so can't create instance here.
         // Let's hope someone already created one for us.
         val context = GlobalPreferencesEntryPoint.context()
@@ -229,8 +229,8 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
         restoreAccounts()
     }
 
-    fun setOnChange(onChange: Runnable?) {
-        mOnChange = onChange
+    fun updateOnChange(onChange: Runnable?) {
+        onChangeListener = onChange
     }
 
     /**
@@ -238,12 +238,12 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
      * Mark first one as selected.
      */
     private fun fixSelectedAccount() {
-        if (mAccounts.isEmpty()) {
+        if (accounts.isEmpty()) {
             return
         }
 
-        if (getSelectedAccount() == null) {
-            selectAccount(mAccounts[0])
+        if (selectedAccountValue == null) {
+            selectAccount(accounts[0])
         }
     }
 
@@ -258,7 +258,7 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
         var token: AccessToken? = null
 
         if (refreshToken != null) {
-            token = mOAuth2Service.updateAccessToken(refreshToken)
+            token = oauth2Service.updateAccessToken(refreshToken)
         }
 
         return token
@@ -266,14 +266,16 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
 
     companion object {
         private val TAG = OAuth2AccountManager::class.java.simpleName
-        private var sInstance: OAuth2AccountManager? = null
+        private var singleton: OAuth2AccountManager? = null
 
-        fun instance(): OAuth2AccountManager {
-            if (sInstance == null) {
-                sInstance = OAuth2AccountManager()
-            }
+        val instance: OAuth2AccountManager
+            get() {
 
-            return sInstance!!
-        }
+                if (singleton == null) {
+                    singleton = OAuth2AccountManager()
+                }
+
+                return requireNotNull(singleton)
+                    }
     }
 }

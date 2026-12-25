@@ -9,24 +9,24 @@ import java.lang.reflect.Field
 import java.lang.reflect.Type
 
 class RegExpTypeAdapter<T> {
-    private val mType: Class<*>
+    private val targetType: Class<*>
 
     constructor(type: Class<*>) {
-        mType = type
+        targetType = type
     }
 
     constructor(type: Type) {
-        mType = type as Class<*>
+        targetType = type as Class<*>
     }
 
-    private fun getGenericType(): Class<*> = mType
+    private val genericType: Class<*> get() = targetType
 
     @Suppress("UNCHECKED_CAST")
     fun read(input: InputStream): T {
         // Can't use Scanner(is) here. Because pattern should be matched multiple times.
         val regExpContent = Helpers.toString(input)
 
-        return readType(getGenericType(), regExpContent) as T
+        return readType(genericType, regExpContent) as T
     }
 
     private fun readType(type: Class<*>?, regExpContent: String?): Any? {

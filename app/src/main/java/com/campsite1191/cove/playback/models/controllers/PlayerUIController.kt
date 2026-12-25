@@ -60,90 +60,88 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 
 open class PlayerUIController : BasePlayerController() {
-    private val mHandler: Handler
-    private val mMediaItemService: MediaItemService
-    private var mSuggestionsController: SuggestionsController? = null
-    private var mSubtitlesLookupController: SubtitlesLookupController? = null
-    private var mSecondSubtitlesController: SecondSubtitlesController? = null
+    private val handler: Handler
+    final override val mediaItemService: MediaItemService
+    private var suggestionsController: SuggestionsController? = null
+    private var subtitlesLookupController: SubtitlesLookupController? = null
+    private var secondSubtitlesController: SecondSubtitlesController? = null
 
     /**
      * The subtitle list shown last (see showSubtitleList), and whether it's of the automatic ones: shown again when subtitles
      * come while it's shown (see onSubtitlesFound)
      */
-    private var mShownSubtitleList: OptionCategory? = null
-    private var mIsShownSubtitleListAuto = false
+    private var shownSubtitleList: OptionCategory? = null
+    private var isShownSubtitleListAuto = false
 
     /**
      * Of the subtitle list shown: its rows' titles, and the one it shows checked (see refreshSubtitleList)
      */
-    private var mShownSubtitleTitles: List<String>? = null
+    private var shownSubtitleTitles: List<String>? = null
 
     @Nullable
-    private var mShownSubtitleChecked: String? = null
+    private var shownSubtitleChecked: String? = null
 
     /**
      * Of mOriginalSubtitlesVideoId's formats, its subtitles in the language it was made in (see MediaSubtitle#isOriginal), null for
      * none: the "Original language" row says their language (see getOriginalSubtitlesTitle)
      */
     @Nullable
-    private var mOriginalSubtitles: MediaSubtitle? = null
+    private var originalSubtitles: MediaSubtitle? = null
 
     @Nullable
-    private var mOriginalSubtitlesVideoId: String? = null
-    private var mPlaylistInfos: List<PlaylistInfo>? = null
-    private var mPlaylistInfosAction: Job? = null
-    private var mEngineReady = false
-    private var mIsMetadataLoaded = false
-    private var mRatingCount = 0 // the like and dislike presses
-    private var mFailedRating = 0 // the latest of the presses that failed
-    private var mMetadata: MediaItemMetadata? = null // the player video's
-    private var mConfirmedLikeStatus = -1 // the last rating YouTube took since the metadata came, -1 none
-    private var mOverlayHideTimeMs = 0L
-    private val mSuggestionsResetHandler = Runnable {
-        getPlayer()?.resetSuggestedPosition()
-    }
-    private val mUiAutoHideHandler = Runnable {
-        val player = getPlayer() ?: return@Runnable
+    private var originalSubtitlesVideoId: String? = null
+    private var playlistInfosValue: List<PlaylistInfo>? = null
+    private var playlistInfosAction: Job? = null
+    private var engineReady = false
+    private var isMetadataLoaded = false
+    private var ratingCount = 0 // the like and dislike presses
+    private var failedRating = 0 // the latest of the presses that failed
+    private var metadataValue: MediaItemMetadata? = null // the player video's
+    private var confirmedLikeStatus = -1 // the last rating YouTube took since the metadata came, -1 none
+    private var overlayHideTimeMs = 0L
+    private val suggestionsResetHandler: Runnable = Runnable(::resetSuggestedPosition)
+    private val uiAutoHideHandler: Runnable = uiAutoHideHandler@{
+        val player = playerProp ?: return@uiAutoHideHandler
 
         // Playing the video and dialog overlay isn't shown
-        if (player.isPlaying() && !getAppDialogPresenter().isDialogShown()) {
+        if (player.isPlaying() && !appDialogPresenter.isDialogShown()) {
             if (player.isControlsShown()) { // don't hide when suggestions is shown
                 player.showOverlay(false)
-                mOverlayHideTimeMs = System.currentTimeMillis()
+                overlayHideTimeMs = System.currentTimeMillis()
             }
         } else {
             // in seeking state? doing recheck...
             enableUiAutoHideTimeout()
         }
     }
-    private val mSetSubtitleButtonState = Runnable { setSubtitleButtonState() }
-    private val mSetPlaylistAddButtonState = Runnable { setPlaylistAddButtonState() }
+    private val setSubtitleButtonStateValue: Runnable = { setSubtitleButtonState() }
+    private val setPlaylistAddButtonStateValue: Runnable = { setPlaylistAddButtonState() }
 
     init {
-        mHandler = Handler(Looper.getMainLooper())
+        handler = Handler.createAsync(Looper.getMainLooper())
 
-        val service = YouTubeServiceManager.instance()
-        mMediaItemService = service.getMediaItemService()
+        val service = YouTubeServiceManager.instance
+        mediaItemService = service.mediaItemService
     }
 
     override fun onInit() {
-        mSuggestionsController = getController(SuggestionsController::class.java)
-        mSubtitlesLookupController = getController(SubtitlesLookupController::class.java)
-        mSecondSubtitlesController = getController(SecondSubtitlesController::class.java)
+        suggestionsController = getController(SuggestionsController::class.java)
+        subtitlesLookupController = getController(SubtitlesLookupController::class.java)
+        secondSubtitlesController = getController(SecondSubtitlesController::class.java)
 
-        val player = getPlayer()
+        val player = playerProp
         if (player != null) {
             // Could be set once per activity creation (view layout stuff)
-            player.setResizeMode(getPlayerData().resizeMode)
-            player.setAspectRatio(getPlayerData().aspectRatio)
+            player.updateResizeMode(playerData.resizeMode)
+            player.updateAspectRatio(playerData.aspectRatio)
         }
     }
 
     override fun onNewVideo(item: Video?) {
         enableUiAutoHideTimeout()
 
-        if (item != null && item != getVideo()) {
-            mIsMetadataLoaded = false // metadata isn't loaded yet at this point
+        if (item != null && item != videoProp) {
+            isMetadataLoaded = false // metadata isn't loaded yet at this point
             resetButtonStates()
         }
     }
@@ -161,7 +159,7 @@ open class PlayerUIController : BasePlayerController() {
      * controls they turn back into get their own time again
      */
     override fun onSeekUiChanged() {
-        if (getPlayer() == null || !getPlayer()!!.isOverlayShown()) {
+        if (playerProp == null || !requireNotNull(playerProp).isOverlayShown()) {
             return
         }
 
@@ -172,7 +170,7 @@ open class PlayerUIController : BasePlayerController() {
         disableUiAutoHideTimeout()
         disableSuggestionsResetTimeout()
 
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return false
         }
 
@@ -191,21 +189,21 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun onSubtitleClicked(buttonState: Int) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         val enabled = buttonState == PlayerUI.BUTTON_ON
 
         // First run
-        if (FormatItem.SUBTITLE_NONE == getPlayerData().lastSubtitleFormat) {
+        if (FormatItem.SUBTITLE_NONE == playerData.lastSubtitleFormat) {
             onSubtitleLongClicked()
             return
         }
 
         // Only default in the list
-        val subtitleFormats = player.getSubtitleFormats()
+        val subtitleFormats = player.subtitleFormats
         if (subtitleFormats == null || subtitleFormats.size == 1) {
             // Not known yet whether there are others (see SubtitlesLookupController): the lists show it
-            if (mSubtitlesLookupController?.getBusyState()?.isBusy() == true) {
+            if (subtitlesLookupController?.busyState?.isBusy() == true) {
                 onSubtitleLongClicked()
             }
 
@@ -214,7 +212,7 @@ open class PlayerUIController : BasePlayerController() {
 
         var matchedFormat: FormatItem? = null
 
-        for (item in getPlayerData().lastSubtitleFormats) {
+        for (item in playerData.lastSubtitleFormats) {
             if (isOffered(subtitleFormats, item)) {
                 matchedFormat = item
                 break
@@ -225,8 +223,8 @@ open class PlayerUIController : BasePlayerController() {
         if (matchedFormat != null) {
             val format = if (enabled) FormatItem.SUBTITLE_NONE else matchedFormat
             onSubtitlesPicked(format)
-            player.setFormat(format)
-            getPlayerData().updateFormat(format)
+            player.applyFormat(format)
+            playerData.updateFormat(format)
             player.setButtonState(
                 com.campsite1191.cove.R.id.action_closed_captioning,
                 if (FormatItem.SUBTITLE_NONE != matchedFormat && !enabled) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF
@@ -259,55 +257,55 @@ open class PlayerUIController : BasePlayerController() {
      * error fixer's off for the video (see PlayerData#setSubtitlesOffFor)
      */
     private fun onSubtitlesPicked(format: FormatItem?) {
-        val video = getVideo()
+        val video = videoProp
         val isOn = format != null && FormatItem.SUBTITLE_NONE != format && !format.isDefault
         if (video != null) {
-            getPlayerData().clearSubtitlesOffFor(video.videoId)
+            playerData.clearSubtitlesOffFor(video.videoId)
         }
     }
 
     private fun onSubtitleLongClicked() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
         fitVideoIntoDialog()
 
-        val subtitlesOrigCategoryTitle = getContext()!!.getString(R.string.subtitle_category_title)
-        val subtitlesAutoCategoryTitle = subtitlesOrigCategoryTitle + " (" + getContext()!!.getString(R.string.autogenerated) + ")"
+        val subtitlesOrigCategoryTitle = requireNotNull(contextValue).getString(R.string.subtitle_category_title)
+        val subtitlesAutoCategoryTitle = subtitlesOrigCategoryTitle + " (" + requireNotNull(contextValue).getString(R.string.autogenerated) + ")"
 
-        val settingsPresenter = getAppDialogPresenter()
+        val settingsPresenter = appDialogPresenter
 
         settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesOrigCategoryTitle) { showSubtitleList(false) })
         settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesAutoCategoryTitle) { showSubtitleList(true) })
         settingsPresenter.appendSingleButton(
             UiOptionItem.from(
-                getContext()!!.getString(R.string.second_subtitles),
-                getSecondSubtitlesName(),
+                requireNotNull(contextValue).getString(R.string.second_subtitles),
+                secondSubtitlesName,
                 this::showSecondSubtitleList
             )
         )
 
-        settingsPresenter.appendSingleSwitch(AppDialogUtil.createSubtitleChannelOption(getContext()!!))
-        settingsPresenter.appendSingleSwitch(AppDialogUtil.createSentenceSubtitlesOption(getContext()!!))
+        settingsPresenter.appendSingleSwitch(AppDialogUtil.createSubtitleChannelOption(requireNotNull(contextValue)))
+        settingsPresenter.appendSingleSwitch(AppDialogUtil.createSentenceSubtitlesOption(requireNotNull(contextValue)))
         settingsPresenter.appendSingleSwitch(
             AppDialogUtil.createCaptionStylesOption(
-                getContext()!!,
+                requireNotNull(contextValue),
                 isSubtitleSelected() && StyledCaptions.isTrackStyled()
             )
         )
-        settingsPresenter.appendSingleSwitch(AppDialogUtil.createMuteCensoredWordsOption(getContext()!!))
+        settingsPresenter.appendSingleSwitch(AppDialogUtil.createMuteCensoredWordsOption(requireNotNull(contextValue)))
 
-        val stylesCategory = AppDialogUtil.createSubtitleStylesCategory(getContext()!!)
+        val stylesCategory = AppDialogUtil.createSubtitleStylesCategory(requireNotNull(contextValue))
         settingsPresenter.appendRadioCategory(stylesCategory.title, stylesCategory.options)
 
-        val sizeCategory = AppDialogUtil.createSubtitleSizeCategory(getContext()!!)
+        val sizeCategory = AppDialogUtil.createSubtitleSizeCategory(requireNotNull(contextValue))
         settingsPresenter.appendRadioCategory(sizeCategory.title, sizeCategory.options)
 
-        val positionCategory = AppDialogUtil.createSubtitlePositionCategory(getContext()!!)
+        val positionCategory = AppDialogUtil.createSubtitlePositionCategory(requireNotNull(contextValue))
         settingsPresenter.appendRadioCategory(positionCategory.title, positionCategory.options)
 
-        settingsPresenter.showDialog(subtitlesOrigCategoryTitle, mSetSubtitleButtonState)
+        settingsPresenter.showDialog(subtitlesOrigCategoryTitle, setSubtitleButtonStateValue)
     }
 
     /**
@@ -316,21 +314,21 @@ open class PlayerUIController : BasePlayerController() {
      * SubtitlesLookupController).
      */
     private fun showSubtitleList(isAuto: Boolean) {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        val origTitle = getContext()!!.getString(R.string.subtitle_category_title)
-        val title = if (isAuto) origTitle + " (" + getContext()!!.getString(R.string.autogenerated) + ")" else origTitle
+        val origTitle = requireNotNull(contextValue).getString(R.string.subtitle_category_title)
+        val title = if (isAuto) origTitle + " (" + requireNotNull(contextValue).getString(R.string.autogenerated) + ")" else origTitle
         val options = createSubtitleOptions(isAuto)
         val list = OptionCategory.radioList(title, options)
-        val settingsPresenter = getAppDialogPresenter()
+        val settingsPresenter = appDialogPresenter
         settingsPresenter.appendCategory(list)
         settingsPresenter.showDialog()
-        mShownSubtitleList = list
-        mIsShownSubtitleListAuto = isAuto
-        mShownSubtitleTitles = getTitles(options)
-        mShownSubtitleChecked = getCheckedTitle(options)
+        shownSubtitleList = list
+        isShownSubtitleListAuto = isAuto
+        shownSubtitleTitles = getTitles(options)
+        shownSubtitleChecked = getCheckedTitle(options)
     }
 
     /**
@@ -339,15 +337,15 @@ open class PlayerUIController : BasePlayerController() {
      * @param button the button that shows the list: it says the language picked
      */
     private fun showSecondSubtitleList(button: OptionItem) {
-        val data = SecondSubtitlesDataEntryPoint.from(getContext())
+        val data = SecondSubtitlesDataEntryPoint.from(contextValue)
         val picked = data.language
         val options = ArrayList<OptionItem>()
         options.add(
-            UiOptionItem.from(getContext()!!.getString(R.string.off), { pickSecondSubtitles(null, null, button) }, picked == null)
+            UiOptionItem.from(requireNotNull(contextValue).getString(R.string.off), { pickSecondSubtitles(null, null, button) }, picked == null)
         )
         var isListed = false
 
-        for (language in mSecondSubtitlesController?.getLanguages() ?: emptyList<SecondSubtitlesController.Language>()) {
+        for (language in secondSubtitlesController?.languagesValue ?: emptyList<SecondSubtitlesController.Language>()) {
             val isPicked = language.code == picked
             isListed = isListed or isPicked
             options.add(UiOptionItem.from(language.name, { pickSecondSubtitles(language.code, language.name, button) }, isPicked))
@@ -359,50 +357,50 @@ open class PlayerUIController : BasePlayerController() {
             options.add(1, UiOptionItem.from(name, { pickSecondSubtitles(picked, name, button) }, true))
         }
 
-        val settingsPresenter = getAppDialogPresenter()
-        settingsPresenter.appendCategory(OptionCategory.radioList(getContext()!!.getString(R.string.second_subtitles), options))
+        val settingsPresenter = appDialogPresenter
+        settingsPresenter.appendCategory(OptionCategory.radioList(requireNotNull(contextValue).getString(R.string.second_subtitles), options))
         settingsPresenter.showDialog()
     }
 
     private fun pickSecondSubtitles(@Nullable language: String?, @Nullable name: String?, button: OptionItem) {
-        SecondSubtitlesDataEntryPoint.from(getContext()).setLanguage(language, name)
-        button.setDescription(getSecondSubtitlesName())
+        SecondSubtitlesDataEntryPoint.from(contextValue).updateLanguage(language, name)
+        button.updateDescription(secondSubtitlesName)
     }
 
     /**
      * The language of the second subtitles, or "Off"
      */
-    private fun getSecondSubtitlesName(): String? {
-        val name = SecondSubtitlesDataEntryPoint.from(getContext()).name
-        val language = SecondSubtitlesDataEntryPoint.from(getContext()).language
+    private val secondSubtitlesName: String? get() {
+        val name = SecondSubtitlesDataEntryPoint.from(contextValue).name
+        val language = SecondSubtitlesDataEntryPoint.from(contextValue).language
 
-        return if (language == null) getContext()!!.getString(R.string.off) else name ?: language
+        return if (language == null) requireNotNull(contextValue).getString(R.string.off) else name ?: language
     }
 
     /**
      * The rows of a subtitle list, as the player has the tracks now
      */
     private fun createSubtitleOptions(isAuto: Boolean): MutableList<OptionItem>? {
-        val allFormats = getPlayer()!!.getSubtitleFormats()
+        val allFormats = requireNotNull(playerProp).subtitleFormats
         val formats = allFormats?.filter { value -> value.isDefault || SubtitleTrack.isAuto(value.language) == isAuto }?.toMutableList()
         reorderSubtitles(formats)
         val onPicked = OptionCallback { option ->
-            val format = UiOptionItem.toFormat(option)!!
+            val format = requireNotNull(UiOptionItem.toFormat(option))
             onSubtitlesPicked(format)
             enableSubtitleForChannel(!format.isDefault)
 
             // The player's view gone meanwhile (the list is an activity of its own, see PlaybackPresenter#getPlayer): the pick is
             // still saved, for the next video
-            getPlayer()?.setFormat(format)
+            playerProp?.applyFormat(format)
 
-            getPlayerData().updateFormat(format)
+            playerData.updateFormat(format)
             // Checked in the list shown already: the player taking it isn't a change to show again (see refreshSubtitleList)
-            mShownSubtitleChecked = option.getTitle().toString()
+            shownSubtitleChecked = option.titleProp.toString()
         }
-        val options = UiOptionItem.from(formats, onPicked, getContext()!!.getString(R.string.subtitles_disabled))
+        val options = UiOptionItem.from(formats, onPicked, requireNotNull(contextValue).getString(R.string.subtitles_disabled))
         retitleAutoDubs(options, onPicked)
         addOriginalOption(options, allFormats, isAuto, onPicked)
-        markTentative(options, mSubtitlesLookupController?.getBusyState() ?: BusyState())
+        markTentative(options, subtitlesLookupController?.busyState ?: BusyState())
 
         return options
     }
@@ -426,7 +424,7 @@ open class PlayerUIController : BasePlayerController() {
             }
 
             val language = AUTO_NAME_SUFFIX.replaceFirst(formatTitle, "")
-            val title = getContext()!!.getString(R.string.subtitle_auto_dub, if (language.isEmpty()) formatTitle else language)
+            val title = requireNotNull(contextValue).getString(R.string.subtitle_auto_dub, if (language.isEmpty()) formatTitle else language)
             options[i] = UiOptionItem.from(format, title, format.isSelected, onPicked)
         }
     }
@@ -451,7 +449,7 @@ open class PlayerUIController : BasePlayerController() {
         // Of the other kind when the video has none of this one (see MediaSubtitle#isOriginal): that list's row. Auto-generated ones are
         // named with the translate marker (see CaptionTrack#toName), as the lists are split.
         val isOfList = SubtitleTrack.isAuto(original.language) == isAuto
-        val title = if (isOfList) getOriginalSubtitlesTitle() else null
+        val title = if (isOfList) originalSubtitlesTitle else null
 
         if (options == null || title == null) {
             return
@@ -482,10 +480,10 @@ open class PlayerUIController : BasePlayerController() {
     /**
      * "Original language · Russian". Null while the video's formats with them aren't known (see onFormatInfo).
      */
-    @Nullable
-    private fun getOriginalSubtitlesTitle(): String? {
-        val video = getVideo()
-        val subtitles = if (video != null && Helpers.equals(video.videoId, mOriginalSubtitlesVideoId)) mOriginalSubtitles else null
+    @get:Nullable
+    private val originalSubtitlesTitle: String? get() {
+        val video = videoProp
+        val subtitles = if (video != null && Helpers.equals(video.videoId, originalSubtitlesVideoId)) originalSubtitles else null
         val languageCode = subtitles?.languageCode
 
         if (languageCode == null || languageCode.isEmpty()) {
@@ -494,7 +492,7 @@ open class PlayerUIController : BasePlayerController() {
 
         val language = toLanguageName(languageCode, Locale.getDefault())
 
-        return getContext()!!.getString(R.string.subtitle_original, language)
+        return requireNotNull(contextValue).getString(R.string.subtitle_original, language)
     }
 
     /**
@@ -517,14 +515,14 @@ open class PlayerUIController : BasePlayerController() {
      * the video's subtitles in the language it was made in, for the "Original language" row (see getOriginalSubtitlesTitle)
      */
     fun onFormatInfo(video: Video, formatInfo: MediaItemFormatInfo) {
-        mOriginalSubtitlesVideoId = video.videoId
-        mOriginalSubtitles = null
+        originalSubtitlesVideoId = video.videoId
+        originalSubtitles = null
         val subtitles = formatInfo.subtitles ?: return
 
         // Either: they're in one language (see VideoInfo#markOriginalTrack)
         for (subtitle in subtitles) {
             if (subtitle != null && (subtitle.isOriginal || subtitle.isOriginalAuto)) {
-                mOriginalSubtitles = subtitle
+                originalSubtitles = subtitle
                 return
             }
         }
@@ -556,20 +554,20 @@ open class PlayerUIController : BasePlayerController() {
      * puts its language first (see reorderSubtitles), and the list it was picked in isn't built again for that.
      */
     private fun refreshSubtitleList() {
-        val shown = mShownSubtitleList
+        val shown = shownSubtitleList
 
-        if (shown == null || getPlayer() == null || !getAppDialogPresenter().isListShown(shown)) {
+        if (shown == null || playerProp == null || !appDialogPresenter.isListShown(shown)) {
             return
         }
 
-        val fresh = createSubtitleOptions(mIsShownSubtitleListAuto)
+        val fresh = createSubtitleOptions(isShownSubtitleListAuto)
 
-        if (getTitles(fresh) == mShownSubtitleTitles && Helpers.equals(getCheckedTitle(fresh), mShownSubtitleChecked)) {
+        if (getTitles(fresh) == shownSubtitleTitles && Helpers.equals(getCheckedTitle(fresh), shownSubtitleChecked)) {
             return
         }
 
-        getAppDialogPresenter().goBack()
-        showSubtitleList(mIsShownSubtitleListAuto)
+        appDialogPresenter.goBack()
+        showSubtitleList(isShownSubtitleListAuto)
     }
 
     /**
@@ -581,7 +579,7 @@ open class PlayerUIController : BasePlayerController() {
 
         if (options != null) {
             for (option in options) {
-                titles.add(option.getTitle().toString())
+                titles.add(option.titleProp.toString())
             }
         }
 
@@ -599,7 +597,7 @@ open class PlayerUIController : BasePlayerController() {
         if (options != null) {
             for (option in options) {
                 if (option.isSelected()) {
-                    return option.getTitle().toString()
+                    return option.titleProp.toString()
                 }
             }
         }
@@ -610,19 +608,19 @@ open class PlayerUIController : BasePlayerController() {
     private fun onPlaylistAddClicked() {
         fitVideoIntoDialog()
 
-        if (mPlaylistInfos == null) {
-            AppDialogUtil.showAddToPlaylistDialog(getContext()!!, getVideo(), null)
+        if (playlistInfosValue == null) {
+            AppDialogUtil.showAddToPlaylistDialog(requireNotNull(contextValue), videoProp, null)
         } else {
-            AppDialogUtil.showAddToPlaylistDialog(getContext()!!, getVideo(), null, mPlaylistInfos, mSetPlaylistAddButtonState)
+            AppDialogUtil.showAddToPlaylistDialog(requireNotNull(contextValue), videoProp, null, playlistInfosValue, setPlaylistAddButtonStateValue)
         }
     }
 
     override fun onEngineInitialized() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        mEngineReady = true
+        engineReady = true
 
         if (isEmbedPlayer()) {
             return
@@ -630,7 +628,7 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     override fun onVideoLoaded(item: Video?) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         player.updateEndingTime()
         applySoundOffButtonState()
@@ -638,7 +636,7 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     override fun onSeekEnd() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         player.updateEndingTime()
     }
@@ -659,16 +657,16 @@ open class PlayerUIController : BasePlayerController() {
      * Paused or buffering, the ending time moves with the clock, while playing it stands still
      */
     private fun updateEndingTimeOnStateChange() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         player.updateEndingTime()
     }
 
     override fun onViewResumed() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         // Reset temp mode.
-        getSearchData().tempBackgroundModeClass = null
+        searchData.tempBackgroundModeClass = null
 
         player.showSubtitles(true)
 
@@ -683,18 +681,18 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun resetButtonStates() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         player.setButtonState(R.id.action_thumbs_up, PlayerUI.BUTTON_OFF)
         player.setButtonState(R.id.action_thumbs_down, PlayerUI.BUTTON_OFF)
-        player.setChannelIcons(null)
+        player.updateChannelIcons(null)
         player.setButtonState(R.id.action_playlist_add, PlayerUI.BUTTON_OFF)
         player.setButtonState(com.campsite1191.cove.R.id.action_closed_captioning, PlayerUI.BUTTON_OFF)
         player.setButtonState(R.id.action_video_speed, PlayerUI.BUTTON_OFF)
         player.setButtonState(R.id.action_chat, PlayerUI.BUTTON_OFF)
         player.setButtonState(R.id.action_subscribe, PlayerUI.BUTTON_OFF)
         // The clocks button is for that video only: the next one starts with the setting
-        applyClocksAutoHide(PlayerClockDataEntryPoint.from(getContext()).isAutoHideEnabled)
+        applyClocksAutoHide(PlayerClockDataEntryPoint.from(contextValue).isAutoHideEnabled)
     }
 
     /**
@@ -702,36 +700,36 @@ open class PlayerUIController : BasePlayerController() {
      * video. On (highlighted): they auto-hide.
      */
     private fun applyClocksAutoHide(autoHide: Boolean) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
-        player.setCornerClocksAutoHide(autoHide)
+        player.updateCornerClocksAutoHide(autoHide)
         player.setButtonState(R.id.action_clocks, if (autoHide) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }
 
     override fun onEngineReleased() {
         Log.d(TAG, "Engine released. Disabling all callbacks...")
-        mEngineReady = false
+        engineReady = false
 
         disposeTimeouts()
     }
 
     override fun onMetadata(metadata: MediaItemMetadata?) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
-        mIsMetadataLoaded = true
-        if (getPlayerData().seekPreviewMode != PlayerData.SEEK_PREVIEW_NONE) {
+        isMetadataLoaded = true
+        if (playerData.seekPreviewMode != PlayerData.SEEK_PREVIEW_NONE) {
             player.loadStoryboard()
         }
-        mMetadata = metadata
-        mConfirmedLikeStatus = -1
-        setLikeButtons(metadata?.likeStatus ?: 0)
-        if (getPlayerTweaksData().isRealChannelIconEnabled) {
-            player.setChannelIcons(getChannelIconUrls(metadata))
+        metadataValue = metadata
+        confirmedLikeStatus = -1
+        updateLikeButtons(metadata?.likeStatus ?: 0)
+        if (playerTweaksData.isRealChannelIconEnabled) {
+            player.updateChannelIcons(getChannelIconUrls(metadata))
         }
         setPlaylistAddButtonStateCached()
         setSubtitleButtonState()
         player.setButtonState(R.id.action_subscribe, if (metadata?.isSubscribed == true) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
-        player.setButtonState(R.id.action_afr, if (getPlayerData().isAfrEnabled) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+        player.setButtonState(R.id.action_afr, if (playerData.isAfrEnabled) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }
 
     override fun onSuggestionItemLongClicked(item: Video?) {
@@ -739,10 +737,10 @@ open class PlayerUIController : BasePlayerController() {
             return
         }
 
-        VideoMenuPresenterEntryPoint.from(getContext()).showMenu(item) { videoItem, action ->
+        VideoMenuPresenterEntryPoint.from(contextValue).showMenu(item) { videoItem, action ->
             val itemGroup = item.group // read once: a weak reference
 
-            val player = getPlayer()
+            val player = playerProp
             if (player == null || itemGroup == null) {
                 return@showMenu
             }
@@ -758,7 +756,7 @@ open class PlayerUIController : BasePlayerController() {
                 action == VideoMenuCallback.ACTION_REMOVE_FROM_QUEUE ||
                 action == VideoMenuCallback.ACTION_PLAY_NEXT
             ) {
-                val title = getContext()!!.getString(R.string.action_playback_queue)
+                val title = requireNotNull(contextValue).getString(R.string.action_playback_queue)
                 val id = title.hashCode()
                 val newItem = videoItem.copy()
                 val group = VideoGroup.from(newItem, 0)
@@ -773,63 +771,63 @@ open class PlayerUIController : BasePlayerController() {
                     player.removeSuggestions(group)
                 } else {
                     player.updateSuggestions(group)
-                    player.setNextTitle(mSuggestionsController?.getNext())
+                    player.updateNextTitle(suggestionsController?.nextValue)
                 }
             }
         }
     }
 
     private fun onDislikeClicked(buttonState: Int) {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
         val dislike = buttonState == PlayerUI.BUTTON_ON
 
         // The button changes only with a rating sent: else it showed one YouTube never got
-        if (!mIsMetadataLoaded) {
-            MessageHelpers.showMessage(getContext(), R.string.wait_data_loading)
+        if (!isMetadataLoaded) {
+            MessageHelpers.showMessage(contextValue, R.string.wait_data_loading)
             return
         }
 
-        if (!YouTubeSignInService.instance().isSigned()) {
-            MessageHelpers.showMessage(getContext(), R.string.msg_signed_users_only)
+        if (!YouTubeSignInService.instance.isSigned()) {
+            MessageHelpers.showMessage(contextValue, R.string.msg_signed_users_only)
             return
         }
 
-        getPlayer()!!.setButtonState(R.id.action_thumbs_down, if (!dislike) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+        requireNotNull(playerProp).setButtonState(R.id.action_thumbs_down, if (!dislike) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
 
         if (!dislike) {
-            rate({ item -> mMediaItemService.setDislikeObserve(item) }, MediaItemMetadata.LIKE_STATUS_DISLIKE)
+            rate({ item -> mediaItemService.updateDislikeObserve(item) }, MediaItemMetadata.LIKE_STATUS_DISLIKE)
         } else {
-            rate({ item -> mMediaItemService.removeDislikeObserve(item) }, MediaItemMetadata.LIKE_STATUS_INDIFFERENT)
+            rate({ item -> mediaItemService.removeDislikeObserve(item) }, MediaItemMetadata.LIKE_STATUS_INDIFFERENT)
         }
     }
 
     private fun onLikeClicked(buttonState: Int) {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
         val like = buttonState == PlayerUI.BUTTON_ON
 
         // The button changes only with a rating sent: else it showed one YouTube never got
-        if (!mIsMetadataLoaded) {
-            MessageHelpers.showMessage(getContext(), R.string.wait_data_loading)
+        if (!isMetadataLoaded) {
+            MessageHelpers.showMessage(contextValue, R.string.wait_data_loading)
             return
         }
 
-        if (!YouTubeSignInService.instance().isSigned()) {
-            MessageHelpers.showMessage(getContext(), R.string.msg_signed_users_only)
+        if (!YouTubeSignInService.instance.isSigned()) {
+            MessageHelpers.showMessage(contextValue, R.string.msg_signed_users_only)
             return
         }
 
-        getPlayer()!!.setButtonState(R.id.action_thumbs_up, if (!like) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+        requireNotNull(playerProp).setButtonState(R.id.action_thumbs_up, if (!like) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
 
         if (!like) {
-            rate({ item -> mMediaItemService.setLikeObserve(item) }, MediaItemMetadata.LIKE_STATUS_LIKE)
+            rate({ item -> mediaItemService.updateLikeObserve(item) }, MediaItemMetadata.LIKE_STATUS_LIKE)
         } else {
-            rate({ item -> mMediaItemService.removeLikeObserve(item) }, MediaItemMetadata.LIKE_STATUS_INDIFFERENT)
+            rate({ item -> mediaItemService.removeLikeObserve(item) }, MediaItemMetadata.LIKE_STATUS_INDIFFERENT)
         }
     }
 
@@ -838,36 +836,36 @@ open class PlayerUIController : BasePlayerController() {
      * each press still sent is answered. Not after another video came.
      */
     private fun rate(request: MediaItemObservable, likeStatus: Int) {
-        val video = getVideo() ?: run {
+        val video = videoProp ?: run {
             Log.e(TAG, "Seems that video isn't initialized yet. Cancelling...")
             return
         }
 
-        val rating = ++mRatingCount
+        val rating = ++ratingCount
         val videoId = video.videoId
 
         Coroutines.execute(request.call(video.mediaItem ?: video.toMediaItem()), null, { error ->
             Log.e(TAG, String.format("Can't rate the video: %s", error?.message))
 
             if (isPlayerVideo(videoId)) {
-                mFailedRating = Math.max(mFailedRating, rating)
+                failedRating = Math.max(failedRating, rating)
 
-                if (mFailedRating == mRatingCount) {
-                    setYouTubeLikeButtons(videoId)
+                if (failedRating == ratingCount) {
+                    updateYouTubeLikeButtons(videoId)
                 }
             }
 
-            MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error))
+            MessageHelpers.showLongMessage(contextValue, ErrorMessages.describe(error))
         }, {
             if (!isPlayerVideo(videoId)) {
                 return@execute
             }
 
-            mConfirmedLikeStatus = likeStatus
+            confirmedLikeStatus = likeStatus
 
             // The last press failed before this one was answered
-            if (mFailedRating == mRatingCount) {
-                setYouTubeLikeButtons(videoId)
+            if (failedRating == ratingCount) {
+                updateYouTubeLikeButtons(videoId)
             }
         })
     }
@@ -876,30 +874,30 @@ open class PlayerUIController : BasePlayerController() {
      * The rating YouTube has: the last one it took since the metadata came, otherwise the metadata's. That one has the ratings
      * still sent and none that failed (see MediaItemMetadataImpl of MediaServiceCore), even when it came while one was sent.
      */
-    private fun setYouTubeLikeButtons(videoId: String?) {
-        if (mConfirmedLikeStatus != -1) {
-            setLikeButtons(mConfirmedLikeStatus)
-        } else if (mMetadata != null && Helpers.equals(mMetadata!!.videoId, videoId)) {
-            setLikeButtons(mMetadata!!.likeStatus)
+    private fun updateYouTubeLikeButtons(videoId: String?) {
+        if (confirmedLikeStatus != -1) {
+            updateLikeButtons(confirmedLikeStatus)
+        } else if (metadataValue != null && Helpers.equals(requireNotNull(metadataValue).videoId, videoId)) {
+            updateLikeButtons(requireNotNull(metadataValue).likeStatus)
         }
     }
 
     private fun isPlayerVideo(videoId: String?): Boolean {
-        val video = getVideo()
-        return getPlayer() != null && video != null && Helpers.equals(video.videoId, videoId)
+        val video = videoProp
+        return playerProp != null && video != null && Helpers.equals(video.videoId, videoId)
     }
 
-    private fun setLikeButtons(likeStatus: Int) {
-        getPlayer()?.setButtonState(R.id.action_thumbs_up, if (likeStatus == MediaItemMetadata.LIKE_STATUS_LIKE) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
-        getPlayer()?.setButtonState(R.id.action_thumbs_down, if (likeStatus == MediaItemMetadata.LIKE_STATUS_DISLIKE) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+    private fun updateLikeButtons(likeStatus: Int) {
+        playerProp?.setButtonState(R.id.action_thumbs_up, if (likeStatus == MediaItemMetadata.LIKE_STATUS_LIKE) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+        playerProp?.setButtonState(R.id.action_thumbs_down, if (likeStatus == MediaItemMetadata.LIKE_STATUS_DISLIKE) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }
 
     private fun onSeekInterval() {
         fitVideoIntoDialog()
 
-        val settingsPresenter = getAppDialogPresenter()
+        val settingsPresenter = appDialogPresenter
 
-        AppDialogUtil.appendSeekIntervalDialogItems(getContext()!!, settingsPresenter, getPlayerData(), true)
+        AppDialogUtil.appendSeekIntervalDialogItems(requireNotNull(contextValue), settingsPresenter, playerData, true)
 
         settingsPresenter.showDialog()
     }
@@ -907,21 +905,21 @@ open class PlayerUIController : BasePlayerController() {
     private fun onVideoInfoClicked() {
         fitVideoIntoDialog()
 
-        if (!mIsMetadataLoaded) {
-            MessageHelpers.showMessage(getContext(), R.string.wait_data_loading)
+        if (!isMetadataLoaded) {
+            MessageHelpers.showMessage(contextValue, R.string.wait_data_loading)
             return
         }
 
-        val video = getVideo() ?: return
+        val video = videoProp ?: return
 
         val description = video.description
 
         if (description == null || description.isEmpty()) {
-            MessageHelpers.showMessage(getContext(), R.string.description_not_found)
+            MessageHelpers.showMessage(contextValue, R.string.description_not_found)
             return
         }
 
-        val dialogPresenter = getAppDialogPresenter()
+        val dialogPresenter = appDialogPresenter
 
         val title = String.format("%s - %s", video.titleFull, video.displayAuthor())
 
@@ -934,27 +932,27 @@ open class PlayerUIController : BasePlayerController() {
      * The time codes of the description, a line each: the one playing is selected, and one selected is played from
      */
     private fun onTimestampsClicked() {
-        if (!mIsMetadataLoaded) {
-            MessageHelpers.showMessage(getContext(), R.string.wait_data_loading)
+        if (!isMetadataLoaded) {
+            MessageHelpers.showMessage(contextValue, R.string.wait_data_loading)
             return
         }
 
-        val video = getVideo()
-        val player = getPlayer()
+        val video = videoProp
+        val player = playerProp
 
         if (video == null || player == null) {
             return
         }
 
-        val timestamps = DescriptionTimestamps.parse(video.description, player.getDurationMs())
+        val timestamps = DescriptionTimestamps.parse(video.description, player.durationMsValue)
 
         if (timestamps.isEmpty()) {
-            MessageHelpers.showMessage(getContext(), R.string.timestamps_not_found)
+            MessageHelpers.showMessage(contextValue, R.string.timestamps_not_found)
             return
         }
 
-        val dialogPresenter = getAppDialogPresenter()
-        val current = DescriptionTimestamps.current(timestamps, player.getPositionMs())
+        val dialogPresenter = appDialogPresenter
+        val current = DescriptionTimestamps.current(timestamps, player.positionMsValue)
         val options = ArrayList<OptionItem>()
 
         for (timestamp in timestamps) {
@@ -962,11 +960,11 @@ open class PlayerUIController : BasePlayerController() {
                 UiOptionItem.from(timestamp.text, {
                     dialogPresenter.closeDialog()
 
-                    val currentPlayer = getPlayer()
+                    val currentPlayer = playerProp
                     if (currentPlayer != null) {
                         // As a chapter does (see PlaybackPresenter.setPosition)
-                        currentPlayer.setPositionMs(timestamp.positionMs)
-                        currentPlayer.setPlayWhenReady(true)
+                        currentPlayer.updatePositionMs(timestamp.positionMs)
+                        currentPlayer.updatePlayWhenReady(true)
                         currentPlayer.showOverlay(false)
                     }
                 }, timestamp == current)
@@ -976,7 +974,7 @@ open class PlayerUIController : BasePlayerController() {
         // Only once there's a dialog: the hooks stay until a dialog closes, so the next one (e.g. a suggestion's menu) would get them
         fitVideoIntoDialog()
 
-        dialogPresenter.appendRadioCategory(getContext()!!.getString(R.string.action_timestamps), options)
+        dialogPresenter.appendRadioCategory(requireNotNull(contextValue).getString(R.string.action_timestamps), options)
 
         dialogPresenter.showDialog(video.displayTitle())
     }
@@ -985,21 +983,21 @@ open class PlayerUIController : BasePlayerController() {
      * The links of the description to other videos, a line each: one selected is played, from its time if it has one
      */
     private fun onVideoLinksClicked() {
-        if (!mIsMetadataLoaded) {
-            MessageHelpers.showMessage(getContext(), R.string.wait_data_loading)
+        if (!isMetadataLoaded) {
+            MessageHelpers.showMessage(contextValue, R.string.wait_data_loading)
             return
         }
 
-        val video = getVideo() ?: return
+        val video = videoProp ?: return
 
         val links = DescriptionVideoLinks.parse(video.description, video.videoId)
 
         if (links.isEmpty()) {
-            MessageHelpers.showMessage(getContext(), R.string.video_links_not_found)
+            MessageHelpers.showMessage(contextValue, R.string.video_links_not_found)
             return
         }
 
-        val dialogPresenter = getAppDialogPresenter()
+        val dialogPresenter = appDialogPresenter
         val options = ArrayList<OptionItem>()
 
         for (link in links) {
@@ -1008,7 +1006,7 @@ open class PlayerUIController : BasePlayerController() {
                     dialogPresenter.closeDialog()
                     // Not by the address, as a link of the description is (see Utils.openUrlInternally): one with a playlist (&list=)
                     // would open the playlist
-                    getPlaybackPresenter().openVideo(link.videoId, false, link.positionMs, false)
+                    playbackPresenter.openVideo(link.videoId, false, link.positionMs, false)
                 })
             )
         }
@@ -1016,18 +1014,18 @@ open class PlayerUIController : BasePlayerController() {
         // Only once there's a dialog: the hooks stay until a dialog closes, so the next one (e.g. a suggestion's menu) would get them
         fitVideoIntoDialog()
 
-        dialogPresenter.appendStringsCategory(getContext()!!.getString(R.string.action_video_links), options)
+        dialogPresenter.appendStringsCategory(requireNotNull(contextValue).getString(R.string.action_video_links), options)
 
         dialogPresenter.showDialog(video.displayTitle())
     }
 
     private fun onSearchClicked() {
         startTempBackgroundMode(SearchPresenter::class.java)
-        getSearchPresenter().startSearch(null)
+        searchPresenter.startSearch(null)
     }
 
     private fun finishToBackground() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         player.showOverlay(false)
         player.blockEngine(true)
@@ -1035,7 +1033,7 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     override fun onButtonClicked(buttonId: Int, buttonState: Int) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         if (buttonId == R.id.action_subscribe) {
             onSubscribe(buttonState)
@@ -1050,7 +1048,7 @@ open class PlayerUIController : BasePlayerController() {
         } else if (buttonId == R.id.action_repeat) {
             applyRepeatMode(buttonState)
         } else if (buttonId == R.id.action_channel) {
-            val video = getVideo()
+            val video = videoProp
 
             if (video != null && video.hasCollaborators()) {
                 showCollaborators(video)
@@ -1058,8 +1056,8 @@ open class PlayerUIController : BasePlayerController() {
                 openChannel()
             }
         } else if (buttonId == R.id.action_playback_queue) {
-            AppDialogUtil.showPlaybackQueueDialog(getContext()!!) { item ->
-                getMainController()?.onNewVideo(item)
+            AppDialogUtil.showPlaybackQueueDialog(requireNotNull(contextValue)) { item ->
+                mainController?.onNewVideo(item)
             }
         } else if (buttonId == R.id.action_seek_interval) {
             onSeekInterval()
@@ -1091,8 +1089,8 @@ open class PlayerUIController : BasePlayerController() {
         } else if (buttonId == R.id.action_sound_off) {
             showSoundOffDialog()
         } else if (buttonId == R.id.action_afr) {
-            AutoFrameRateSettingsPresenterEntryPoint.from(getContext()).show {
-                applyAfr(if (getPlayerData().isAfrEnabled) PlayerUI.BUTTON_OFF else PlayerUI.BUTTON_ON)
+            AutoFrameRateSettingsPresenterEntryPoint.from(contextValue).show {
+                applyAfr(if (playerData.isAfrEnabled) PlayerUI.BUTTON_OFF else PlayerUI.BUTTON_ON)
             }
         } else if (buttonId == R.id.action_repeat) {
             showPlaybackModeDialog()
@@ -1103,15 +1101,15 @@ open class PlayerUIController : BasePlayerController() {
 
     private fun disableUiAutoHideTimeout() {
         Log.d(TAG, "Stopping auto hide ui timer...")
-        mHandler.removeCallbacks(mUiAutoHideHandler)
+        handler.removeCallbacks(uiAutoHideHandler)
     }
 
     private fun enableUiAutoHideTimeout() {
         Log.d(TAG, "Starting auto hide ui timer...")
         disableUiAutoHideTimeout()
-        val timeoutMs = getUiHideTimeoutMs()
-        if (mEngineReady && timeoutMs > 0) {
-            mHandler.postDelayed(mUiAutoHideHandler, timeoutMs)
+        val timeoutMs = uiHideTimeoutMs
+        if (engineReady && timeoutMs > 0) {
+            handler.postDelayed(uiAutoHideHandler, timeoutMs)
         }
     }
 
@@ -1119,26 +1117,30 @@ open class PlayerUIController : BasePlayerController() {
      * The seek bar and its preview alone may have a timeout of their own (#177), the rest of the controls have the main one
      * @return 0 never
      */
-    private fun getUiHideTimeoutMs(): Long {
-        val seekUiTimeoutMs = getPlayerData().seekUiHideTimeoutMs
+    private val uiHideTimeoutMs: Long get() {
+        val seekUiTimeoutMs = playerData.seekUiHideTimeoutMs
 
-        if (seekUiTimeoutMs != PlayerData.SEEK_UI_HIDE_SAME_AS_CONTROLS && getPlayer() != null && getPlayer()!!.isSeekUiShown()) {
+        if (seekUiTimeoutMs != PlayerData.SEEK_UI_HIDE_SAME_AS_CONTROLS && playerProp != null && requireNotNull(playerProp).isSeekUiShown()) {
             return seekUiTimeoutMs.toLong()
         }
 
-        return getPlayerData().uiHideTimeoutSec * 1_000L
+        return playerData.uiHideTimeoutSec * 1_000L
     }
 
     private fun disableSuggestionsResetTimeout() {
         Log.d(TAG, "Stopping reset position timer...")
-        mHandler.removeCallbacks(mSuggestionsResetHandler)
+        handler.removeCallbacks(suggestionsResetHandler)
+    }
+
+    private fun resetSuggestedPosition() {
+        playerProp?.resetSuggestedPosition()
     }
 
     private fun enableSuggestionsResetTimeout() {
         Log.d(TAG, "Starting reset position timer...")
         disableSuggestionsResetTimeout()
-        if (mEngineReady) {
-            mHandler.postDelayed(mSuggestionsResetHandler, SUGGESTIONS_RESET_TIMEOUT_MS)
+        if (engineReady) {
+            handler.postDelayed(suggestionsResetHandler, SUGGESTIONS_RESET_TIMEOUT_MS)
         }
     }
 
@@ -1148,7 +1150,7 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun callMediaItemObservable(callable: MediaItemObservable) {
-        val video = getVideo() ?: run {
+        val video = videoProp ?: run {
             Log.e(TAG, "Seems that video isn't initialized yet. Cancelling...")
             return
         }
@@ -1168,8 +1170,8 @@ open class PlayerUIController : BasePlayerController() {
             // 1) Set bg black to "Only audio when pressing HOME"
             // 2) Enable "keep finished activities"
             // 3) Close the video when it fully finished and ready to skip to the next
-            val video = getVideo()
-            val player = getPlayer()
+            val video = videoProp
+            val player = playerProp
             if (video != null && player != null &&
                 (video.isUnplayable || video.isUpcoming) && player.isControlsShown()
             ) {
@@ -1177,7 +1179,7 @@ open class PlayerUIController : BasePlayerController() {
             }
 
             // Back key cooling
-            if (System.currentTimeMillis() - mOverlayHideTimeMs < 1_000) {
+            if (System.currentTimeMillis() - overlayHideTimeMs < 1_000) {
                 return true
             }
         }
@@ -1186,7 +1188,7 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun handleMenuKey(keyCode: Int): Boolean {
-        val player = getPlayer() ?: return false
+        val player = playerProp ?: return false
         val controlsShown = player.isOverlayShown()
         val suggestionsShown = player.isSuggestionsShown()
 
@@ -1202,12 +1204,12 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun handleConfirmKey(keyCode: Int): Boolean {
-        val player = getPlayer() ?: return false
+        val player = playerProp ?: return false
 
         val controlsShown = player.isOverlayShown()
 
         if (KeyHelpers.isConfirmKey(keyCode) && !controlsShown) {
-            when (getPlayerData().okButtonBehavior) {
+            when (playerData.okButtonBehavior) {
                 PlayerData.OK_ONLY_UI -> {
                     player.showOverlay(true)
                     return true // don't show ui
@@ -1218,14 +1220,14 @@ open class PlayerUIController : BasePlayerController() {
                 }
 
                 PlayerData.OK_ONLY_PAUSE -> {
-                    player.setPlayWhenReady(!player.getPlayWhenReady())
+                    player.updatePlayWhenReady(!player.playWhenReady)
                     return true // don't show ui
                 }
 
                 PlayerData.OK_TOGGLE_SPEED -> {
-                    getMainController()?.onButtonClicked(R.id.action_video_speed, player.getButtonState(R.id.action_video_speed))
-                    val speed = getPlayerData().speed
-                    MessageHelpers.showMessage(getContext(), String.format("%sx", speed))
+                    mainController?.onButtonClicked(R.id.action_video_speed, player.getButtonState(R.id.action_video_speed))
+                    val speed = playerData.speed
+                    MessageHelpers.showMessage(contextValue, String.format("%sx", speed))
                     return true
                 }
             }
@@ -1236,7 +1238,7 @@ open class PlayerUIController : BasePlayerController() {
 
     private fun handleStopKey(keyCode: Int): Boolean {
         if (KeyHelpers.isStopKey(keyCode)) {
-            val player = getPlayer()
+            val player = playerProp
             if (player != null) {
                 player.finish()
                 return true
@@ -1247,19 +1249,19 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun handleNumKeys(keyCode: Int): Boolean {
-        if (getPlayerData().isNumberKeySeekEnabled && keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) {
-            val player = getPlayer()
-            if (player != null && player.getDurationMs() > 0) {
+        if (playerData.isNumberKeySeekEnabled && keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) {
+            val player = playerProp
+            if (player != null && player.durationMsValue > 0) {
                 val seekPercent = (keyCode - KeyEvent.KEYCODE_0) / 10f
-                val positionMs = (player.getDurationMs() * seekPercent).toLong()
+                val positionMs = (player.durationMsValue * seekPercent).toLong()
 
                 if (refuseRewind(positionMs)) {
                     return false
                 }
 
-                player.setPositionMs(positionMs)
+                player.updatePositionMs(positionMs)
                 getController(VideoStateController::class.java)?.onSeekPositionChanged(positionMs) // disable live window
-                MessageHelpers.showMessage(getContext(), ServiceHelper.millisToTimeText(positionMs))
+                MessageHelpers.showMessage(contextValue, ServiceHelper.millisToTimeText(positionMs))
             }
         }
 
@@ -1267,9 +1269,9 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun handlePlayPauseKey(keyCode: Int): Boolean {
-        val player = getPlayer()
+        val player = playerProp
         if (keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && player != null) {
-            player.setPlayWhenReady(!player.getPlayWhenReady())
+            player.updatePlayWhenReady(!player.playWhenReady)
             enableUiAutoHideTimeout() // TODO: move out somehow
             return true
         }
@@ -1278,7 +1280,7 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun handleNextFrameKey(keyCode: Int): Boolean {
-        val player = getPlayer()
+        val player = playerProp
         if (KeyHelpers.isNextFrameKey(keyCode) && player != null) {
             player.nextFrame()
             enableUiAutoHideTimeout()
@@ -1289,25 +1291,25 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun handleLeftRightSkip(keyCode: Int): Boolean {
-        val player = getPlayer() ?: return false
-        val video = getVideo() ?: return false
+        val player = playerProp ?: return false
+        val video = videoProp ?: return false
 
         if (player.isOverlayShown() ||
             (
-                (video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsEnabled) ||
-                    (!video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipVideosEnabled)
+                (video.belongsToShortsGroup() && !playerTweaksData.isQuickSkipShortsEnabled) ||
+                    (!video.belongsToShortsGroup() && !playerTweaksData.isQuickSkipVideosEnabled)
                 )
         ) {
             return false
         }
 
         if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
-            getMainController()?.onNextClicked()
+            mainController?.onNextClicked()
             return true // hide ui
         }
 
         if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
-            getMainController()?.onPreviousClicked()
+            mainController?.onPreviousClicked()
             return true // hide ui
         }
 
@@ -1315,25 +1317,25 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun handleUpDownSkip(keyCode: Int): Boolean {
-        val player = getPlayer() ?: return false
-        val video = getVideo() ?: return false
+        val player = playerProp ?: return false
+        val video = videoProp ?: return false
 
         if (player.isOverlayShown() ||
             (
-                (video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsAltEnabled) ||
-                    (!video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipVideosAltEnabled)
+                (video.belongsToShortsGroup() && !playerTweaksData.isQuickSkipShortsAltEnabled) ||
+                    (!video.belongsToShortsGroup() && !playerTweaksData.isQuickSkipVideosAltEnabled)
                 )
         ) {
             return false
         }
 
         if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-            getMainController()?.onNextClicked()
+            mainController?.onNextClicked()
             return true // hide ui
         }
 
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
-            getMainController()?.onPreviousClicked()
+            mainController?.onPreviousClicked()
             return true // hide ui
         }
 
@@ -1345,15 +1347,15 @@ open class PlayerUIController : BasePlayerController() {
      * player's controls leave it to this (see PlaybackFragment#isDpadUpNextChapter).
      */
     private fun handleUpSkip(keyCode: Int): Boolean {
-        val player = getPlayer() ?: return false
-        val video = getVideo() ?: return false
+        val player = playerProp ?: return false
+        val video = videoProp ?: return false
 
-        if (player.isOverlayShown() || video.belongsToShortsGroup() || !getPlayerTweaksData().isQuickSkipChaptersEnabled) {
+        if (player.isOverlayShown() || video.belongsToShortsGroup() || !playerTweaksData.isQuickSkipChaptersEnabled) {
             return false
         }
 
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
-            mSuggestionsController?.onNextChapter()
+            suggestionsController?.onNextChapter()
             return true // hide ui
         }
 
@@ -1361,22 +1363,22 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun setPlaylistAddButtonStateCached() {
-        val video = getVideo() ?: return
+        val video = videoProp ?: return
 
         val videoId = video.videoId
-        mPlaylistInfos = null
+        playlistInfosValue = null
         // The answer for the previous video, when it comes late, isn't this one's
-        Coroutines.disposeActions(mPlaylistInfosAction)
-        mPlaylistInfosAction =
-            YouTubeServiceManager.instance().getMediaItemService().getPlaylistsInfoObserve(videoId)
+        Coroutines.disposeActions(playlistInfosAction)
+        playlistInfosAction =
+            YouTubeServiceManager.instance.mediaItemService.getPlaylistsInfoObserve(videoId)
                 .subscribe(
                     { videoPlaylistInfos ->
-                        val currentVideo = getVideo()
+                        val currentVideo = videoProp
                         if (currentVideo == null || !Helpers.equals(currentVideo.videoId, videoId)) {
                             return@subscribe
                         }
 
-                        mPlaylistInfos = videoPlaylistInfos
+                        playlistInfosValue = videoPlaylistInfos
                         setPlaylistAddButtonState()
                     },
                     { error -> Log.e(TAG, String.format("Add to recent playlist error: %s", error.message)) }
@@ -1388,16 +1390,16 @@ open class PlayerUIController : BasePlayerController() {
      * in the playlist it's played from, in Watch later, or put in one in the app that YouTube doesn't tell about yet
      */
     private fun setPlaylistAddButtonState() {
-        val player = getPlayer() ?: return
-        val playlistInfos = mPlaylistInfos ?: return
+        val player = playerProp ?: return
+        val playlistInfos = playlistInfosValue ?: return
 
-        val isSelected = AppDialogUtil.isInAnyPlaylist(getContext()!!, getVideo(), playlistInfos)
+        val isSelected = AppDialogUtil.isInAnyPlaylist(requireNotNull(contextValue), videoProp, playlistInfos)
 
         player.setButtonState(R.id.action_playlist_add, if (isSelected) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }
 
     private fun setSubtitleButtonState() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         player.setButtonState(
             com.campsite1191.cove.R.id.action_closed_captioning,
@@ -1406,7 +1408,7 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun startTempBackgroundMode(clazz: Class<*>) {
-        val searchData = getSearchData()
+        val searchData = searchData
         if (searchData.isTempBackgroundModeEnabled) {
             searchData.tempBackgroundModeClass = clazz
             finishToBackground()
@@ -1414,9 +1416,9 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun isSubtitleSelected(): Boolean {
-        val player = getPlayer() ?: return false
+        val player = playerProp ?: return false
 
-        val subtitleFormats = player.getSubtitleFormats() ?: return false
+        val subtitleFormats = player.subtitleFormats ?: return false
 
         var isSelected = false
 
@@ -1430,67 +1432,67 @@ open class PlayerUIController : BasePlayerController() {
         return isSelected
     }
 
-    private fun isSubtitleEnabled(): Boolean = !getPlayerData().isSubtitlesPerChannelEnabled || getPlayerData().isSubtitlesPerChannelEnabled(getChannelId())
+    private fun isSubtitleEnabled(): Boolean = !playerData.isSubtitlesPerChannelEnabled || playerData.isSubtitlesPerChannelEnabled(channelIdProp)
 
     private fun enableSubtitleForChannel(enable: Boolean) {
-        if (getPlayer() == null || !getPlayerData().isSubtitlesPerChannelEnabled) {
+        if (playerProp == null || !playerData.isSubtitlesPerChannelEnabled) {
             return
         }
 
-        val channelId = getChannelId()
+        val channelId = channelIdProp
         if (enable) {
-            getPlayerData().enableSubtitlesPerChannel(channelId)
+            playerData.enableSubtitlesPerChannel(channelId)
         } else {
-            getPlayerData().disableSubtitlesPerChannel(channelId)
+            playerData.disableSubtitlesPerChannel(channelId)
         }
     }
 
-    private fun getChannelId(): String? = getVideo()?.channelId
+    private val channelIdProp: String? get() = videoProp?.channelId
 
     private fun onSubscribe(buttonState: Int) {
-        if (getPlayer() == null || getVideo() == null) {
+        if (playerProp == null || videoProp == null) {
             return
         }
 
-        if (!mIsMetadataLoaded) {
-            MessageHelpers.showMessage(getContext(), R.string.wait_data_loading)
+        if (!isMetadataLoaded) {
+            MessageHelpers.showMessage(contextValue, R.string.wait_data_loading)
             return
         }
 
-        val video = getVideo() ?: return
+        val video = videoProp ?: return
 
         if (buttonState == PlayerUI.BUTTON_OFF) {
-            callMediaItemObservable { item -> mMediaItemService.subscribeObserve(item) }
+            callMediaItemObservable { item -> mediaItemService.subscribeObserve(item) }
         } else {
-            callMediaItemObservable { item -> mMediaItemService.unsubscribeObserve(item) }
+            callMediaItemObservable { item -> mediaItemService.unsubscribeObserve(item) }
         }
 
         video.isSubscribed = buttonState == PlayerUI.BUTTON_OFF
-        SubscriptionsEntryPoint.from(getContext()).onSubscriptionChanged(video.channelId, video.displayAuthor(), video.isSubscribed)
+        SubscriptionsEntryPoint.from(contextValue).onSubscriptionChanged(video.channelId, video.displayAuthor(), video.isSubscribed)
         syncCollaboratorSubscription(video)
-        getPlayer()?.setButtonState(R.id.action_subscribe, if (buttonState == PlayerUI.BUTTON_OFF) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+        playerProp?.setButtonState(R.id.action_subscribe, if (buttonState == PlayerUI.BUTTON_OFF) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }
 
     private fun applySoundOff(buttonState: Int) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         if (buttonState == PlayerUI.BUTTON_OFF) {
-            player.setFormat(FormatItem.NO_AUDIO)
-            getPlayerData().isSoundOff = true
-        } else if (getPlayerData().isSoundOff || isNoAudio(player.getAudioFormat())) {
+            player.applyFormat(FormatItem.NO_AUDIO)
+            playerData.isSoundOff = true
+        } else if (playerData.isSoundOff || isNoAudio(player.audioFormat)) {
             // The audio format isn't saved here: it's the policy ranking's, or the one picked for this video
-            getPlayerData().isSoundOff = false
+            playerData.isSoundOff = false
 
-            var tempFormat = getPlayerData().tempAudioFormat
+            var tempFormat = playerData.tempAudioFormat
 
             // No audio picked for this video
             if (tempFormat != null && tempFormat.isDefault) {
-                getPlayerData().tempAudioFormat = null
+                playerData.tempAudioFormat = null
                 tempFormat = null
             }
 
             if (tempFormat != null) {
-                player.setFormat(tempFormat)
+                player.applyFormat(tempFormat)
             } else {
                 player.selectAudioByPolicy()
             }
@@ -1502,12 +1504,12 @@ open class PlayerUIController : BasePlayerController() {
     private fun isNoAudio(audioFormat: FormatItem?): Boolean = audioFormat != null && audioFormat.isDefault
 
     private fun applySoundOffButtonState() {
-        val player = getPlayer()
-        val audioFormat = player?.getAudioFormat()
+        val player = playerProp
+        val audioFormat = player?.audioFormat
         if (player != null && audioFormat != null) {
             player.setButtonState(
                 R.id.action_sound_off,
-                if (audioFormat.isDefault || getPlayerData().playerVolume == 0f) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF
+                if (audioFormat.isDefault || playerData.playerVolume == 0f) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF
             )
         }
     }
@@ -1517,29 +1519,29 @@ open class PlayerUIController : BasePlayerController() {
      * while it's off. Turned on again, it's the format picked for this video, or the one of the settings.
      */
     private fun applyAudioOnly(buttonState: Int) {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
         if (buttonState == PlayerUI.BUTTON_OFF) {
-            getPlayerData().isVideoOff = true
-            getPlayer()!!.setFormat(FormatItem.NO_VIDEO)
+            playerData.isVideoOff = true
+            requireNotNull(playerProp).applyFormat(FormatItem.NO_VIDEO)
             // FIX: no frames to match: the original mode restored, the surface's frame rate cleared (see AutoFrameRateController#skipAfr).
             // They stayed the video's.
             val afrController = getController(AutoFrameRateController::class.java)
 
-            if (afrController != null && getPlayerData().isAfrEnabled) {
+            if (afrController != null && playerData.isAfrEnabled) {
                 afrController.applyAfr()
             }
         } else {
-            getPlayerData().isVideoOff = false
+            playerData.isVideoOff = false
 
-            val tempFormat = getPlayerData().tempVideoFormat
+            val tempFormat = playerData.tempVideoFormat
 
             if (tempFormat != null) {
-                getPlayer()!!.setFormat(tempFormat)
+                requireNotNull(playerProp).applyFormat(tempFormat)
             } else {
-                getPlayer()!!.selectVideoByPolicy()
+                requireNotNull(playerProp).selectVideoByPolicy()
             }
             // The display wasn't matched to a video loaded with no video track (see AutoFrameRateController#skipAfr). FIX: once the video
             // track is back (see AutoFrameRateController#onTrackChanged): applied here, there was none yet, and it stayed so.
@@ -1553,32 +1555,32 @@ open class PlayerUIController : BasePlayerController() {
      * before its tracks are known.
      */
     private fun applyAudioOnlyButtonState() {
-        val player = getPlayer()
+        val player = playerProp
         if (player != null) {
-            player.setButtonState(R.id.action_audio_only, if (getPlayerData().isVideoOff) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+            player.setButtonState(R.id.action_audio_only, if (playerData.isVideoOff) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
         }
     }
 
     private fun applyAfr(buttonState: Int) {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        getPlayerData().isAfrEnabled = buttonState == PlayerUI.BUTTON_OFF
+        playerData.isAfrEnabled = buttonState == PlayerUI.BUTTON_OFF
         getController(AutoFrameRateController::class.java)?.applyAfr()
-        getPlayer()!!.setButtonState(R.id.action_afr, if (buttonState == PlayerUI.BUTTON_OFF) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+        requireNotNull(playerProp).setButtonState(R.id.action_afr, if (buttonState == PlayerUI.BUTTON_OFF) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }
 
     private fun applyRepeatMode(buttonState: Int) {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
         val nextMode = getNextRepeatMode(buttonState)
 
         // The mode of the music videos in a music video, with Music autoplay on
-        getMusicAutoplayManager().setPlaybackMode(getVideo(), nextMode)
-        getPlayer()!!.setButtonState(R.id.action_repeat, nextMode)
+        musicAutoplayManager.setPlaybackMode(videoProp, nextMode)
+        requireNotNull(playerProp).setButtonState(R.id.action_repeat, nextMode)
         onPlaybackModeChanged()
     }
 
@@ -1590,24 +1592,24 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun showPlaybackModeDialog() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
         val category = AppDialogUtil.createPlaybackModeCategory(
-            getContext()!!,
-            getVideo()
+            requireNotNull(contextValue),
+            videoProp
         ) {
             // Picked later: the player may be gone (e.g. the opaque dialog of Android 8 stops it)
-            if (getPlayer() == null) {
+            if (playerProp == null) {
                 return@createPlaybackModeCategory
             }
 
-            getPlayer()!!.setButtonState(R.id.action_repeat, getMusicAutoplayManager().getPlaybackMode(getVideo()))
+            requireNotNull(playerProp).setButtonState(R.id.action_repeat, musicAutoplayManager.getPlaybackMode(videoProp))
             onPlaybackModeChanged()
         }
 
-        val settingsPresenter = getAppDialogPresenter()
+        val settingsPresenter = appDialogPresenter
         settingsPresenter.appendRadioCategory(category.title, category.options)
         settingsPresenter.showDialog()
     }
@@ -1622,7 +1624,7 @@ open class PlayerUIController : BasePlayerController() {
             PlayerConstants.PLAYBACK_MODE_PAUSE,
             PlayerConstants.PLAYBACK_MODE_CLOSE
         )
-        return Helpers.getNextValue(modeList, buttonState)!!
+        return requireNotNull(Helpers.getNextValue(modeList, buttonState))
     }
 
     private fun reorderSubtitles(subtitleFormats: MutableList<FormatItem>?) {
@@ -1633,7 +1635,7 @@ open class PlayerUIController : BasePlayerController() {
         // Move last format to the top
         val begin = if (subtitleFormats[0].isDefault) 1 else 0
         val topSubtitles = ArrayList<FormatItem>()
-        for (item in getPlayerData().lastSubtitleFormats) {
+        for (item in playerData.lastSubtitleFormats) {
             if (item == null || item.language == null) { // skip empty formats
                 continue
             }
@@ -1649,13 +1651,13 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun showNotificationsDialog() {
-        val video = getVideo() ?: return
+        val video = videoProp ?: return
         val notificationStates = video.notificationStates ?: return
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        val settingsPresenter = getAppDialogPresenter()
+        val settingsPresenter = appDialogPresenter
 
         val items = ArrayList<OptionItem>()
 
@@ -1663,43 +1665,43 @@ open class PlayerUIController : BasePlayerController() {
             items.add(
                 UiOptionItem.from(item.title, { optionItem ->
                     if (optionItem.isSelected()) {
-                        getServiceManager().setNotificationState(item) { error ->
-                            MessageHelpers.showMessage(getContext(), ErrorMessages.describe(error))
+                        serviceManager.updateNotificationState(item) { error ->
+                            MessageHelpers.showMessage(contextValue, ErrorMessages.describe(error))
                         }
                         // The player may be gone by the time a row is picked (the video is held weakly, see PlaybackPresenter.getVideo)
-                        val currentVideo = getVideo()
+                        val currentVideo = videoProp
                         if (currentVideo != null) {
                             currentVideo.isSubscribed = true
                             syncCollaboratorSubscription(currentVideo)
                         }
-                        getPlayer()?.setButtonState(R.id.action_subscribe, PlayerUI.BUTTON_ON)
+                        playerProp?.setButtonState(R.id.action_subscribe, PlayerUI.BUTTON_ON)
                     }
                 }, item.isSelected)
             )
         }
 
-        settingsPresenter.appendRadioCategory(getContext()!!.getString(R.string.header_notifications), items)
-        settingsPresenter.showDialog(getContext()!!.getString(R.string.header_notifications))
+        settingsPresenter.appendRadioCategory(requireNotNull(contextValue).getString(R.string.header_notifications), items)
+        settingsPresenter.showDialog(requireNotNull(contextValue).getString(R.string.header_notifications))
     }
 
     private fun showSoundOffDialog() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
 
-        val settingsPresenter = getAppDialogPresenter()
-        val audioVolumeCategory = AppDialogUtil.createAudioVolumeCategory(getContext()!!) {
-            applySoundOff(if (getPlayerData().playerVolume == 0f) PlayerUI.BUTTON_OFF else PlayerUI.BUTTON_ON)
-            getPlayer()?.setVolume(getPlayerData().playerVolume)
+        val settingsPresenter = appDialogPresenter
+        val audioVolumeCategory = AppDialogUtil.createAudioVolumeCategory(requireNotNull(contextValue)) {
+            applySoundOff(if (playerData.playerVolume == 0f) PlayerUI.BUTTON_OFF else PlayerUI.BUTTON_ON)
+            playerProp?.updateVolume(playerData.playerVolume)
         }
-        val pitchEffectCategory = AppDialogUtil.createPitchEffectCategory(getContext()!!)
+        val pitchEffectCategory = AppDialogUtil.createPitchEffectCategory(requireNotNull(contextValue))
         settingsPresenter.appendCategory(audioVolumeCategory)
         settingsPresenter.appendCategory(pitchEffectCategory)
-        settingsPresenter.showDialog(getContext()!!.getString(R.string.player_volume))
+        settingsPresenter.showDialog(requireNotNull(contextValue).getString(R.string.player_volume))
     }
 
     private fun openChannel() {
-        openChannel(getVideo())
+        openChannel(videoProp)
     }
 
     /**
@@ -1707,9 +1709,9 @@ open class PlayerUIController : BasePlayerController() {
      */
     private fun openChannel(item: Video?) {
         // Child mode keeps to the subscribed channels. Checked before the player goes to the background.
-        ChildModeEntryPoint.from(getContext()).checkChannel(getContext(), item?.channelId) {
+        ChildModeEntryPoint.from(contextValue).checkChannel(contextValue, item?.channelId) {
             startTempBackgroundMode(ChannelPresenter::class.java)
-            ChannelEntryPoint.from(getContext()).openChannel(item)
+            ChannelEntryPoint.from(contextValue).openChannel(item)
         }
     }
 
@@ -1717,7 +1719,7 @@ open class PlayerUIController : BasePlayerController() {
      * The channels of the collaboration, as YouTube's Collaborators panel: each one opened, subscribed to or blocked
      */
     private fun showCollaborators(video: Video) {
-        CollaboratorsPresenterEntryPoint.from(getContext()).show(
+        CollaboratorsPresenterEntryPoint.from(contextValue).show(
             video.collaborators,
             object : CollaboratorsPresenter.Listener {
                 override fun onOpenChannel(channel: Video) {
@@ -1726,9 +1728,9 @@ open class PlayerUIController : BasePlayerController() {
 
                 override fun onSubscriptionChanged(channel: Video) {
                     // The Subscribe button is the uploader's
-                    if (getPlayer() != null && video === getVideo() && Helpers.equals(channel.channelId, video.channelId)) {
+                    if (playerProp != null && video === videoProp && Helpers.equals(channel.channelId, video.channelId)) {
                         video.isSubscribed = channel.isSubscribed
-                        getPlayer()?.setButtonState(R.id.action_subscribe, if (video.isSubscribed) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+                        playerProp?.setButtonState(R.id.action_subscribe, if (video.isSubscribed) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
                     }
                 }
             }
@@ -1788,7 +1790,7 @@ open class PlayerUIController : BasePlayerController() {
                 val format = UiOptionItem.toFormat(option)
 
                 if (format != null && format.isDefault) {
-                    option.setBusyState(lookup)
+                    option.updateBusyState(lookup)
                 }
             }
         }

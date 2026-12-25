@@ -1,6 +1,6 @@
 package com.campsite1191.cove.playback.ui.playerglue.tweaks
-
 import kotlin.math.min
+
 
 /**
  * The step of a seek made with the keys: the seek interval of the settings, growing only while a key is held.<br></br>

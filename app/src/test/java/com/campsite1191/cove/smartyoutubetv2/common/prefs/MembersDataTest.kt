@@ -28,20 +28,20 @@ class MembersDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @Test
     fun hiddenEverywhereByDefaultWithAGreenLabel() {
-        val data = getData()
+        val data = dataProp
 
         assertEquals(SectionFilterData.MODE_HIDE, data.mode)
         assertEquals(AiSListFilterData.MARK_COLOR_GREEN, data.markColor)
@@ -58,7 +58,7 @@ class MembersDataTest {
      */
     @Test
     fun markedInHistoryWhenHidden() {
-        val data = getData()
+        val data = dataProp
 
         assertFalse(data.isHidingEnabledIn(MediaGroup.TYPE_HISTORY))
         assertTrue(data.isMarkingEnabledIn(MediaGroup.TYPE_HISTORY))
@@ -66,7 +66,7 @@ class MembersDataTest {
 
     @Test
     fun markedEverywhereWhenSetToMark() {
-        val data = getData()
+        val data = dataProp
         data.applyMode(SectionFilterData.MODE_MARK)
 
         assertFalse(data.isHidingEnabledIn(MediaGroup.TYPE_HOME))
@@ -79,7 +79,7 @@ class MembersDataTest {
 
     @Test
     fun neitherWhenSetToShow() {
-        val data = getData()
+        val data = dataProp
         data.applyMode(SectionFilterData.MODE_SHOW)
 
         assertFalse(data.isHidingEnabledIn(NO_SECTION))
@@ -92,7 +92,7 @@ class MembersDataTest {
      */
     @Test
     fun sectionSetToShowIsLeftAlone() {
-        val data = getData()
+        val data = dataProp
         data.setMode(MediaGroup.TYPE_HOME, SectionFilterData.MODE_SHOW)
 
         assertFalse(data.isHidingEnabledIn(MediaGroup.TYPE_HOME))
@@ -105,7 +105,7 @@ class MembersDataTest {
      */
     @Test
     fun suggestionsGoByTheModeAlone() {
-        val data = getData()
+        val data = dataProp
         data.setMode(MediaGroup.TYPE_SUGGESTIONS, SectionFilterData.MODE_SHOW)
 
         assertFalse(data.isFilteredSection(MediaGroup.TYPE_SUGGESTIONS))
@@ -118,7 +118,7 @@ class MembersDataTest {
      */
     @Test
     fun quickToggleOffMarksInstead() {
-        val data = getData()
+        val data = dataProp
         data.applyQuickToggleEnabled(true)
         data.applyQuickToggleHiding(false)
 
@@ -133,7 +133,7 @@ class MembersDataTest {
      */
     @Test
     fun otherFiltersKeepTheirDefaults() {
-        getData()
+        dataProp
 
         assertEquals(SectionFilterData.MODE_SHOW, ShowsDataEntryPoint.from(RuntimeEnvironment.getApplication()).mode)
     }
@@ -143,7 +143,7 @@ class MembersDataTest {
      */
     @Test
     fun membershipShowsThem() {
-        val data = getData()
+        val data = dataProp
 
         assertTrue(data.onMembershipsRead(listOf(CHANNEL)))
 
@@ -153,7 +153,7 @@ class MembersDataTest {
 
     @Test
     fun noMembershipKeepsThemHidden() {
-        val data = getData()
+        val data = dataProp
 
         assertFalse(data.onMembershipsRead(emptyList()))
 
@@ -166,7 +166,7 @@ class MembersDataTest {
      */
     @Test
     fun channelJoinedLaterShowsThem() {
-        val data = getData()
+        val data = dataProp
         data.onMembershipsRead(emptyList())
 
         assertTrue(data.onMembershipsRead(listOf(CHANNEL)))
@@ -179,7 +179,7 @@ class MembersDataTest {
      */
     @Test
     fun hidePickedBeforeTheyWereReadStays() {
-        val data = getData()
+        val data = dataProp
         data.applyMode(SectionFilterData.MODE_HIDE)
 
         assertFalse(data.onMembershipsRead(listOf(CHANNEL)))
@@ -193,7 +193,7 @@ class MembersDataTest {
      */
     @Test
     fun hidePickedAgainStays() {
-        val data = getData()
+        val data = dataProp
         data.onMembershipsRead(listOf(CHANNEL))
         data.applyMode(SectionFilterData.MODE_HIDE)
 
@@ -204,7 +204,7 @@ class MembersDataTest {
 
     @Test
     fun channelJoinedAfterHideWasPickedAgainShowsThem() {
-        val data = getData()
+        val data = dataProp
         data.onMembershipsRead(listOf(CHANNEL))
         data.applyMode(SectionFilterData.MODE_HIDE)
 
@@ -219,7 +219,7 @@ class MembersDataTest {
      */
     @Test
     fun membershipsAreNeverForgotten() {
-        val data = getData()
+        val data = dataProp
         data.onMembershipsRead(listOf(CHANNEL))
         data.applyMode(SectionFilterData.MODE_HIDE)
         data.onMembershipsRead(emptyList())
@@ -231,7 +231,7 @@ class MembersDataTest {
 
     @Test
     fun markIsLeftAlone() {
-        val data = getData()
+        val data = dataProp
         data.applyMode(SectionFilterData.MODE_MARK)
 
         assertFalse(data.onMembershipsRead(listOf(CHANNEL)))
@@ -244,7 +244,7 @@ class MembersDataTest {
      */
     @Test
     fun otherValuesSavedFirstLeaveTheModeUnpicked() {
-        val data = getData()
+        val data = dataProp
         data.applyMarkColor(AiSListFilterData.MARK_COLOR_RED)
 
         assertTrue(data.onMembershipsRead(listOf(CHANNEL)))
@@ -254,12 +254,12 @@ class MembersDataTest {
 
     @Test
     fun membershipsSurviveRestart() {
-        getData().onMembershipsRead(listOf(CHANNEL, OTHER_CHANNEL))
-        getData().applyMode(SectionFilterData.MODE_HIDE)
+        dataProp.onMembershipsRead(listOf(CHANNEL, OTHER_CHANNEL))
+        dataProp.applyMode(SectionFilterData.MODE_HIDE)
         ShadowLooper.shadowMainLooper().idle() // saved right away
-        getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
+        prefsValue.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertEquals(hashSetOf(CHANNEL, OTHER_CHANNEL), restored.memberships)
         assertFalse(restored.onMembershipsRead(listOf(CHANNEL)))
@@ -271,19 +271,19 @@ class MembersDataTest {
      */
     @Test
     fun eachAccountHasItsMemberships() {
-        getPrefs().onAccountChanged(TestAccounts.FIRST)
-        getData().onMembershipsRead(listOf(CHANNEL))
+        prefsValue.onAccountChanged(TestAccounts.FIRST)
+        dataProp.onMembershipsRead(listOf(CHANNEL))
         ShadowLooper.shadowMainLooper().idle() // saved before the account changes
 
-        getPrefs().onAccountChanged(TestAccounts.SECOND)
+        prefsValue.onAccountChanged(TestAccounts.SECOND)
 
-        assertEquals(SectionFilterData.MODE_HIDE, getData().mode)
-        assertTrue(getData().memberships.isEmpty())
+        assertEquals(SectionFilterData.MODE_HIDE, dataProp.mode)
+        assertTrue(dataProp.memberships.isEmpty())
 
-        getPrefs().onAccountChanged(TestAccounts.FIRST)
+        prefsValue.onAccountChanged(TestAccounts.FIRST)
 
-        assertEquals(SectionFilterData.MODE_SHOW, getData().mode)
-        assertEquals(setOf(CHANNEL), getData().memberships)
+        assertEquals(SectionFilterData.MODE_SHOW, dataProp.mode)
+        assertEquals(setOf(CHANNEL), dataProp.memberships)
     }
 
     companion object {
@@ -298,14 +298,14 @@ class MembersDataTest {
          * AppPrefs outlives the test, so do the saved values
          */
         private fun clearSaved() {
-            TestAccounts.clearSaved(getPrefs(), MembersData::class.java.simpleName)
-            TestAccounts.clearSaved(getPrefs(), ShowsData::class.java.simpleName)
-            getPrefs().onAccountChanged(null) // reads the cleared values again
+            TestAccounts.clearSaved(prefsValue, MembersData::class.java.simpleName)
+            TestAccounts.clearSaved(prefsValue, ShowsData::class.java.simpleName)
+            prefsValue.onAccountChanged(null) // reads the cleared values again
         }
 
-        private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        private fun getData(): MembersData = MembersDataEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val dataProp: MembersData get() = MembersDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
         /**
          * isModePicked is protected: the test read it from the same package in Java, which Kotlin has no equivalent of

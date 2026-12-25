@@ -13,7 +13,7 @@ import java.io.File
  * The services' data each account has its own of, kept in [PREFS_DIR] as "<profile name>_<key>" (see MediaServicePrefs). For
  * Electric Eel's storage sync: it reads these files and writes them, then the selected account's service takes what was written.
  */
-object ServiceProfileData {
+internal object ServiceProfileData {
     const val PREFS_DIR = PREF_NAME
     const val SUBSCRIPTION_GROUPS = ChannelGroupServiceImpl.CHANNEL_GROUP_DATA
     const val PLAYLIST_GROUPS = PlaylistGroupServiceImpl.PLAYLIST_GROUP_DATA

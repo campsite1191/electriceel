@@ -57,7 +57,7 @@ class NextVideoPrefetchTest {
 
     @Before
     fun setUp() {
-        val context = getContext()
+        val context = contextValue
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(context)
         // AppPrefs outlives the test, so do the saved values
@@ -68,7 +68,7 @@ class NextVideoPrefetchTest {
         PlayerDataEntryPoint.from(context).playbackMode = PlayerConstants.PLAYBACK_MODE_ALL
         MusicAutoplayDataEntryPoint.from(context).isEnabled = false
         // No queue (it outlives a test): Close and Pause would go on to its next video
-        Playlist.instance().clear()
+        Playlist.instance.clear()
 
         setCategory(MUSIC_ID, "Music")
         setCategory(MUSIC_NEXT_ID, "Music")
@@ -77,11 +77,11 @@ class NextVideoPrefetchTest {
 
     @After
     fun tearDown() {
-        val context = getContext()
+        val context = contextValue
         PlayerDataEntryPoint.from(context).playbackMode = playbackMode
         MusicAutoplayDataEntryPoint.from(context).isEnabled = isMusicAutoplay
         MusicAutoplayDataEntryPoint.from(context).musicPlaybackMode = musicPlaybackMode
-        MediaServiceData.instance().dataApiKey = null
+        MediaServiceData.instance.dataApiKey = null
         Utils.mainHandler.removeCallbacksAndMessages(null)
         // Static: held for the cards' fetches ahead past the test otherwise
         getHeldNextVideoIdField().set(null, null)
@@ -167,7 +167,7 @@ class NextVideoPrefetchTest {
             PlayerConstants.PLAYBACK_MODE_CLOSE,
             PlayerConstants.PLAYBACK_MODE_LIST
         )) {
-            PlayerDataEntryPoint.from(getContext()).playbackMode = mode
+            PlayerDataEntryPoint.from(contextValue).playbackMode = mode
             val controller = PrefetchController(video("current"), video("next"), 590_000, 1.0f)
 
             controller.onPlay()
@@ -185,13 +185,13 @@ class NextVideoPrefetchTest {
         val queued = video("queued")
         // Add to queue
         queued.isQueued = true
-        val playlist = Playlist.instance()
+        val playlist = Playlist.instance
         playlist.add(current)
         playlist.add(queued)
         playlist.current = current
 
         for (mode in intArrayOf(PlayerConstants.PLAYBACK_MODE_PAUSE, PlayerConstants.PLAYBACK_MODE_CLOSE)) {
-            PlayerDataEntryPoint.from(getContext()).playbackMode = mode
+            PlayerDataEntryPoint.from(contextValue).playbackMode = mode
             val controller = PrefetchController(current, queued, 590_000, 1.0f)
 
             controller.onPlay()
@@ -208,14 +208,14 @@ class NextVideoPrefetchTest {
     fun closeAndPauseStopBeforeAVideoPlayedBefore() {
         val current = video("current")
         val played = video("played")
-        val playlist = Playlist.instance()
+        val playlist = Playlist.instance
         playlist.add(current)
         playlist.add(played)
         // Back to it with Previous
         playlist.current = current
 
         for (mode in intArrayOf(PlayerConstants.PLAYBACK_MODE_PAUSE, PlayerConstants.PLAYBACK_MODE_CLOSE)) {
-            PlayerDataEntryPoint.from(getContext()).playbackMode = mode
+            PlayerDataEntryPoint.from(contextValue).playbackMode = mode
             val controller = PrefetchController(current, played, 590_000, 1.0f)
 
             controller.onPlay()
@@ -353,16 +353,16 @@ class NextVideoPrefetchTest {
      * The video whose formats the cards' fetches ahead leave alone (see VideoLoaderController#startFocusPrefetch)
      */
     private fun getHeldNextVideoIdField(): Field {
-        val field = VideoLoaderController::class.java.getDeclaredField("sNextPrefetchVideoId")
+        val field = VideoLoaderController::class.java.getDeclaredField("heldNextPrefetchVideoId")
         field.isAccessible = true
         return field
     }
 
     private fun enableMusicAutoplay(otherMode: Int, musicMode: Int) {
-        MediaServiceData.instance().dataApiKey = "key"
-        PlayerDataEntryPoint.from(getContext()).playbackMode = otherMode
-        MusicAutoplayDataEntryPoint.from(getContext()).isEnabled = true
-        MusicAutoplayDataEntryPoint.from(getContext()).musicPlaybackMode = musicMode
+        MediaServiceData.instance.dataApiKey = "key"
+        PlayerDataEntryPoint.from(contextValue).playbackMode = otherMode
+        MusicAutoplayDataEntryPoint.from(contextValue).isEnabled = true
+        MusicAutoplayDataEntryPoint.from(contextValue).musicPlaybackMode = musicMode
     }
 
     private fun idle(ms: Long) {
@@ -376,10 +376,10 @@ class NextVideoPrefetchTest {
             String::class.java
         )
         method.isAccessible = true
-        method.invoke(VideoCategoryEntryPoint.from(getContext()), videoId, category)
+        method.invoke(VideoCategoryEntryPoint.from(contextValue), videoId, category)
     }
 
-    private fun getContext(): Context = RuntimeEnvironment.getApplication()
+    private val contextValue: Context get() = RuntimeEnvironment.getApplication()
 
     private fun video(videoId: String?): Video = Video().apply { this.videoId = videoId }
 
@@ -404,11 +404,11 @@ class NextVideoPrefetchTest {
             when (method.name) {
                 "isPlaying" -> isPlaying
 
-                "getDurationMs" -> DURATION_MS
+                "getDurationMsValue" -> DURATION_MS
 
-                "getPositionMs" -> positionNow()
+                "getPositionMsValue" -> positionNow()
 
-                "getSpeed" -> speed
+                "getSpeedValue" -> speed
 
                 else -> when (method.returnType) {
                     Boolean::class.javaPrimitiveType -> false
@@ -421,11 +421,11 @@ class NextVideoPrefetchTest {
         } as PlaybackView
 
         init {
-            setAltContext(RuntimeEnvironment.getApplication())
-            setSuggestions(object : SuggestionsController(hiddenVideoResolver()) {
-                override fun getNext(): Video? = next
+            updateAltContext(RuntimeEnvironment.getApplication())
+            applySuggestions(object : SuggestionsController(hiddenVideoResolver()) {
+                override val nextValue: Video? get() = next
 
-                override fun getPrevious(): Video? = null
+                override val previousValue: Video? get() = null
             })
         }
 
@@ -449,9 +449,9 @@ class NextVideoPrefetchTest {
             return positionMs
         }
 
-        private fun setSuggestions(suggestions: SuggestionsController) {
+        private fun applySuggestions(suggestions: SuggestionsController) {
             try {
-                val field = VideoLoaderController::class.java.getDeclaredField("mSuggestionsController")
+                val field = VideoLoaderController::class.java.getDeclaredField("suggestionsController")
                 field.isAccessible = true
                 field.set(this, suggestions)
             } catch (e: ReflectiveOperationException) {
@@ -459,9 +459,9 @@ class NextVideoPrefetchTest {
             }
         }
 
-        override fun getVideo(): Video? = video
+        override val videoProp: Video? get() = video
 
-        override fun getPlayer(): PlaybackView? = player
+        override val playerProp: PlaybackView? get() = player
 
         override fun isPrefetchAllowed(): Boolean = isAllowed
 

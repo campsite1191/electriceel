@@ -41,7 +41,7 @@ class ITagUtils {
         const val AVC = "AVC"
         const val WEBM = "VP9"
 
-        private val sOrderedITagsAVC = listOf(
+        private val orderedITagsAVC = listOf(
             MUXED_360P_AVC, MUXED_720P_AVC,
             AUDIO_48K_AAC, AUDIO_128K_AAC,
             VIDEO_144P_AVC, VIDEO_240P_AVC,
@@ -49,7 +49,7 @@ class ITagUtils {
             VIDEO_1080P_AVC, VIDEO_1080P_AVC_60FPS, VIDEO_1440P_AVC, VIDEO_2160P_AVC, VIDEO_2160P_AVC_HQ
         )
 
-        private val sOrderedITagsWEBM = listOf(
+        private val orderedITagsWEBM = listOf(
             MUXED_360P_WEBM,
             AUDIO_68K_WEBM, AUDIO_89K_WEBM, AUDIO_133K_WEBM, AUDIO_156K_WEBM,
             VIDEO_144P_WEBM, VIDEO_240P_WEBM,
@@ -58,10 +58,10 @@ class ITagUtils {
             VIDEO_2160P_WEBM, VIDEO_2160P_WEBM_60FPS_HDR, VIDEO_2160P_WEBM_60FPS
         )
 
-        private val sITagsContainer = listOf(sOrderedITagsAVC, sOrderedITagsWEBM)
+        private val iTagsContainer = listOf(orderedITagsAVC, orderedITagsWEBM)
 
         fun compare(leftITag: String?, rightITag: String?): Int {
-            for (iTags in sITagsContainer) {
+            for (iTags in iTagsContainer) {
                 val left = iTags.indexOf(leftITag)
                 val right = iTags.indexOf(rightITag)
                 if (left != -1 && right != -1) {
@@ -84,7 +84,7 @@ class ITagUtils {
         }
 
         private fun getRealType(iTag: String?): String {
-            if (sOrderedITagsAVC.contains(iTag)) {
+            if (orderedITagsAVC.contains(iTag)) {
                 return AVC
             }
             return WEBM

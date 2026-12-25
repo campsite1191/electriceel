@@ -6,17 +6,17 @@ import co.infinum.retromock.meta.MockResponse
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
 import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultTV
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.browse.gen.items
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelId
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.channelIdProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.videoIdProp
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLive
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isUpcoming
 import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResultContinuation
-import com.campsite1191.cove.media.youtubeapi.next.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.next.gen.items
 import com.campsite1191.cove.media.youtubeapi.next.mock.MockUtils
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.util.concurrent.atomic.AtomicInteger
@@ -46,7 +46,7 @@ class ChannelSubscriptionsTest {
     fun setUp() {
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         mApi = TimeWalkingSubscriptionsApi(FIRST_TIME, STEP_S)
-        mService = BrowseService().apply { setBrowseApi(mApi) }
+        mService = BrowseService().apply { updateBrowseApi(mApi) }
     }
 
     @Test
@@ -56,7 +56,7 @@ class ChannelSubscriptionsTest {
         val items = mService.getSubscriptions(setOf(channelId))?.items
 
         assertFalse("Has videos", items.isNullOrEmpty())
-        items!!.forEach { assertEquals(channelId, it?.getChannelId()) }
+        items!!.forEach { assertEquals(channelId, it?.channelIdProp) }
     }
 
     /**
@@ -89,8 +89,8 @@ class ChannelSubscriptionsTest {
     @Test
     fun theVideosOfEachPageAreKept() {
         val channelId = getSharedChannelId()
-        val onFirstPage = getFirstPageItems().count { it?.getChannelId() == channelId }
-        val onNextPage = getNextPageItems().count { it?.getChannelId() == channelId }
+        val onFirstPage = getFirstPageItems().count { it?.channelIdProp == channelId }
+        val onNextPage = getNextPageItems().count { it?.channelIdProp == channelId }
 
         val result = mService.getSubscriptions(setOf(channelId))
 
@@ -103,10 +103,10 @@ class ChannelSubscriptionsTest {
     @Test
     fun movedPartsNotTakenAreReadOneAfterAnother() {
         mApi = TimeWalkingSubscriptionsApi(FIRST_TIME, STEP_S, ignoresMovedTimes = true)
-        mService = BrowseService().apply { setBrowseApi(mApi) }
+        mService = BrowseService().apply { updateBrowseApi(mApi) }
         val channelId = getSharedChannelId()
-        val onFirstPage = getFirstPageItems().count { it?.getChannelId() == channelId }
-        val onNextPage = getNextPageItems().count { it?.getChannelId() == channelId }
+        val onFirstPage = getFirstPageItems().count { it?.channelIdProp == channelId }
+        val onNextPage = getNextPageItems().count { it?.channelIdProp == channelId }
 
         val result = mService.getSubscriptions(setOf(channelId))
 
@@ -143,7 +143,7 @@ class ChannelSubscriptionsTest {
 
         val result = mService.getSubscriptions(setOf(MISSING_CHANNEL_ID))
 
-        assertEquals(firstPage.filter { !it.isLive() && !it.isUpcoming() }.mapNotNull { it.getVideoId() }.take(5), result?.newestVideoIds)
+        assertEquals(firstPage.filter { !it.isLive() && !it.isUpcoming() }.mapNotNull { it.videoIdProp }.take(5), result?.newestVideoIds)
     }
 
     @Test
@@ -151,11 +151,11 @@ class ChannelSubscriptionsTest {
         val firstPage = getFirstPageItems()
         val knownIndex = 3
 
-        val result = mService.getSubscriptions(firstPage.mapNotNull { it?.getChannelId() }.toSet(), listOf(firstPage[knownIndex]!!.getVideoId()!!))
+        val result = mService.getSubscriptions(firstPage.mapNotNull { it?.channelIdProp }.toSet(), listOf(firstPage[knownIndex]!!.videoIdProp!!))
 
         assertEquals("Pages after the first one", 0, mApi.continuations.get())
         assertTrue("Known video", result!!.isKnownReached)
-        assertEquals("The newer ones", firstPage.take(knownIndex).map { it?.getVideoId() }, result.items.map { it?.getVideoId() })
+        assertEquals("The newer ones", firstPage.take(knownIndex).map { it?.videoIdProp }, result.items.map { it?.videoIdProp })
     }
 
     @Test
@@ -163,11 +163,11 @@ class ChannelSubscriptionsTest {
         val channelId = getSharedChannelId()
         val firstPage = getFirstPageItems()
         val nextPage = getNextPageItems()
-        val firstPageVideoIds = firstPage.map { it?.getVideoId() }
-        val knownIndex = nextPage.indexOfFirst { it?.getVideoId() !in firstPageVideoIds }
-        val newer = firstPage.count { it?.getChannelId() == channelId } + nextPage.take(knownIndex).count { it?.getChannelId() == channelId }
+        val firstPageVideoIds = firstPage.map { it?.videoIdProp }
+        val knownIndex = nextPage.indexOfFirst { it?.videoIdProp !in firstPageVideoIds }
+        val newer = firstPage.count { it?.channelIdProp == channelId } + nextPage.take(knownIndex).count { it?.channelIdProp == channelId }
 
-        val result = mService.getSubscriptions(setOf(channelId), listOf(nextPage[knownIndex]!!.getVideoId()!!))
+        val result = mService.getSubscriptions(setOf(channelId), listOf(nextPage[knownIndex]!!.videoIdProp!!))
 
         assertEquals("Pages after the first one", 1, mApi.continuations.get())
         assertTrue("Known video", result!!.isKnownReached)
@@ -188,13 +188,13 @@ class ChannelSubscriptionsTest {
 
     private fun getSharedChannelId(): String = (getFirstPageChannelIds() intersect getNextPageChannelIds()).first()
 
-    private fun getFirstPageChannelIds(): Set<String> = getFirstPageItems().mapNotNull { it?.getChannelId() }.toSet()
+    private fun getFirstPageChannelIds(): Set<String> = getFirstPageItems().mapNotNull { it?.channelIdProp }.toSet()
 
-    private fun getNextPageChannelIds(): Set<String> = getNextPageItems().mapNotNull { it?.getChannelId() }.toSet()
+    private fun getNextPageChannelIds(): Set<String> = getNextPageItems().mapNotNull { it?.channelIdProp }.toSet()
 
-    private fun getFirstPageItems(): List<ItemWrapper?> = MOCK.getBrowseResultTV(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!.getItems()!!
+    private fun getFirstPageItems(): List<ItemWrapper?> = MOCK.getBrowseResultTV(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!.items!!
 
-    private fun getNextPageItems(): List<ItemWrapper?> = MOCK.getContinuationResultTV(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!.getItems()!!
+    private fun getNextPageItems(): List<ItemWrapper?> = MOCK.getContinuationResultTV(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!.items!!
 
     private companion object {
         const val MISSING_CHANNEL_ID = "UC0000000000000000000000"

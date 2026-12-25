@@ -1,10 +1,9 @@
 package com.campsite1191.cove.playback.exoplayer
-
+import com.campsite1191.cove.util.coroutines.threadFactory
 import android.net.Uri
 import android.os.SystemClock
 import androidx.annotation.VisibleForTesting
 import androidx.core.net.toUri
-import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
@@ -22,6 +21,9 @@ import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import kotlin.math.max
 import kotlin.math.min
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
+
 
 /**
  * Asks for the next segments of a live stream with short segments (ultra low latency: 1 s) while the player loads one.<br></br>
@@ -34,6 +36,7 @@ import kotlin.math.min
  * All its segments exist: up to its last one, as long as the server doesn't say its head.
  */
 class LiveSegmentPrefetcher : DataSource.Factory {
+    private val stateLock = ReentrantLock()
     private val upstreamFactory: DataSource.Factory
     private val executor: Executor
 
@@ -68,12 +71,12 @@ class LiveSegmentPrefetcher : DataSource.Factory {
      * The segments asked for ahead and not read yet
      */
     @VisibleForTesting
-    @Synchronized
-    fun getPendingCount(): Int = segments.size
+    @get:Synchronized
+    val pendingCount: Int get() = segments.size
 
     @VisibleForTesting
-    @Synchronized
-    fun getKeptBytes(): Long = keptBytes
+    @get:Synchronized
+    val keptBytesValue: Long get() = keptBytes
 
     /**
      * The segment the player asks for, if asked for ahead. The older ones of its track are dropped: it went past them. So are the ones of
@@ -111,7 +114,7 @@ class LiveSegmentPrefetcher : DataSource.Factory {
     private fun prefetchAfter(id: SegmentId, listeners: List<TransferListener>) {
         val started = ArrayList<Segment>()
 
-        synchronized(this) {
+        (stateLock).withLock {
             val head = if (headSeqNum >= 0) headSeqNum else lastSeqNum
 
             var num = id.num + 1
@@ -153,7 +156,7 @@ class LiveSegmentPrefetcher : DataSource.Factory {
                 read = source.read(buffer, 0, buffer.size)
             }
             segment.data = out.toByteArray()
-            segment.headers = source.getResponseHeaders()
+            segment.headers = source.responseHeaders
             val uri = source.getUri()
             segment.uri = uri ?: segment.id.uri
         } catch (e: IOException) {
@@ -317,7 +320,7 @@ class LiveSegmentPrefetcher : DataSource.Factory {
 
             opened = upstream
             val length = upstream.open(dataSpec)
-            onHeaders(upstream.getResponseHeaders())
+            onHeaders(upstream.responseHeaders)
             prefetchAfter(id, ArrayList(listeners))
             return length
         }
@@ -364,7 +367,7 @@ class LiveSegmentPrefetcher : DataSource.Factory {
             if (served != null) {
                 return served.headers ?: emptyMap()
             }
-            return opened?.getResponseHeaders() ?: emptyMap()
+            return opened?.responseHeaders ?: emptyMap()
         }
 
         override fun close() {
@@ -511,8 +514,9 @@ class LiveSegmentPrefetcher : DataSource.Factory {
                 threads,
                 30,
                 TimeUnit.SECONDS,
-                LinkedBlockingQueue()
-            ) { runnable -> Thread(runnable, "LiveSegmentPrefetcher").apply { isDaemon = true } }
+                LinkedBlockingQueue(),
+                threadFactory("LiveSegmentPrefetcher", isDaemon = true)
+            )
             executor.allowCoreThreadTimeOut(true)
             return executor
         }

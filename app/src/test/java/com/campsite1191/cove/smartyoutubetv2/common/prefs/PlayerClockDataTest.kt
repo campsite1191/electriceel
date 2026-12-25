@@ -28,14 +28,14 @@ class PlayerClockDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
     }
 
@@ -44,23 +44,23 @@ class PlayerClockDataTest {
      */
     @Test
     fun autoHideOffByDefault() {
-        assertFalse(getData().isAutoHideEnabled)
+        assertFalse(dataProp.isAutoHideEnabled)
     }
 
     @Test
     fun valueSurvivesRestart() {
-        getData().isAutoHideEnabled = true
-        getData().persistNow()
+        dataProp.isAutoHideEnabled = true
+        dataProp.persistNow()
         ShadowLooper.shadowMainLooper().idle()
-        getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
+        prefsValue.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        assertTrue(getData().isAutoHideEnabled)
+        assertTrue(dataProp.isAutoHideEnabled)
     }
 
     @Test
     fun eachAccountHasItsOwnValue() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
 
         prefs.onAccountChanged(FIRST_ACCOUNT)
         data.isAutoHideEnabled = true
@@ -88,11 +88,11 @@ class PlayerClockDataTest {
     }
 
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), PlayerClockData::class.java.simpleName)
-        getPrefs().onAccountChanged(null) // reads the cleared values again: what the next start does
+        TestAccounts.clearSaved(prefsValue, PlayerClockData::class.java.simpleName)
+        prefsValue.onAccountChanged(null) // reads the cleared values again: what the next start does
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): PlayerClockData = PlayerClockDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: PlayerClockData get() = PlayerClockDataEntryPoint.from(RuntimeEnvironment.getApplication())
 }

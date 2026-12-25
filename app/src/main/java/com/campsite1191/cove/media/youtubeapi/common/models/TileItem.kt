@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.common.models
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
@@ -15,46 +14,46 @@ import kotlinx.serialization.json.JsonElement
 
 @Serializable(with = TileItem.JsonSerializer2::class)
 class TileItem {
-    private var mStyle: String? = null
+    private var styleValue: String? = null
 
-    private var mHeader: Header? = null
+    private var headerValue: Header? = null
 
-    private var mMetadata: Metadata? = null
+    private var metadataValue: Metadata? = null
 
-    private var mVideoId: String? = null
+    private var videoIdValue: String? = null
 
-    private var mStartTimeSeconds: Int = 0
+    private var startTimeSecondsValue: Int = 0
 
-    private var mPlaylistId: String? = null
+    private var playlistIdValue: String? = null
 
-    private var mVideoIds: List<String>? = null
+    private var videoIds: List<String>? = null
 
-    private var mPlaylistIds: List<String>? = null
+    private var playlistIds: List<String>? = null
 
-    private var mPlaylistParams: String? = null
+    private var playlistParamsValue: String? = null
 
-    private var mChannelId: String? = null
+    private var channelIdValue: String? = null
 
-    private var mGhostState: String? = null
+    private var ghostStateValue: String? = null
 
-    private var mContentType: String? = null
+    private var contentTypeValue: String? = null
 
-    private var mFeedbackToken: List<String>? = null
+    private var feedbackTokenValue: List<String>? = null
 
-    fun getHeader(): Header? = mHeader
+    val headerProp: Header? get() = headerValue
 
-    fun getMetadata(): Metadata? = mMetadata
+    val metadataProp: Metadata? get() = metadataValue
 
-    fun getVideoId(): String? = mVideoId ?: ServiceHelper.getFirst(mVideoIds)
+    val videoIdProp: String? get() = videoIdValue ?: ServiceHelper.getFirst(videoIds)
 
-    fun getTitle(): String? = mMetadata?.getTitle() ?: mHeader?.getTitle()
+    val titleProp: String? get() = metadataValue?.titleProp ?: headerValue?.titleProp
 
     /**
      * Not the members' badge: the card has its own label for it (see #getMembersLabel)
      */
-    fun getDescBadgeText(): String? {
-        val label = mMetadata?.getBadgeLabels()?.get(0)
-        val membersLabel = getMembersLabel()
+    val descBadgeText: String? get() {
+        val label = metadataValue?.badgeLabels?.get(0)
+        val membersLabel = membersLabelValue
 
         return if (membersLabel != null && membersLabel == label) null else label
     }
@@ -62,56 +61,56 @@ class TileItem {
     /**
      * See MediaItem#getMembersLabel
      */
-    fun getMembersLabel(): String? = mMetadata?.getMembersLabel()
+    val membersLabelValue: String? get() = metadataValue?.membersLabelValue
 
-    fun getUserName(): String? = mMetadata?.getUserName()
+    val userName: String? get() = metadataValue?.userName
 
-    fun getPublishedTime(): String? = mMetadata?.getPublishedTime()
+    val publishedTime: String? get() = metadataValue?.publishedTime
 
-    fun getViewCountText(): CharSequence? = mMetadata?.getViewCountText()
+    val viewCountTextProp: CharSequence? get() = metadataValue?.viewCountTextProp
 
-    fun getUpcomingEventText(): String? = null
+    val upcomingEventTextProp: String? get() = null
 
-    fun getThumbnails(): List<Thumbnail>? = mHeader?.getThumbnails()
+    val thumbnailsProp: List<Thumbnail>? get() = headerValue?.thumbnailsProp
 
-    fun getBadgeText(): String? = mHeader?.getBadgeText()
+    val badgeText: String? get() = headerValue?.badgeText
 
-    fun getPercentWatched(): Int = mHeader?.getPercentWatched() ?: -1
+    val percentWatched: Int get() = headerValue?.percentWatched ?: -1
 
-    fun getStartTimeSeconds(): Int = mStartTimeSeconds
+    val startTimeSecondsProp: Int get() = startTimeSecondsValue
 
-    fun getRichThumbnailUrl(): String? = mHeader?.getMovingThumbnailUrl()
+    val richThumbnailUrl: String? get() = headerValue?.movingThumbnailUrl
 
-    fun getChannelId(): String? = mChannelId
+    val channelIdProp: String? get() = channelIdValue
 
-    fun getPlaylistIndex(): Int = 0
+    val playlistIndex: Int get() = 0
 
-    fun getPlaylistId(): String? = mPlaylistId ?: ServiceHelper.getFirst(mPlaylistIds)
+    val playlistIdProp: String? get() = playlistIdValue ?: ServiceHelper.getFirst(playlistIds)
 
-    fun getPlaylistParams(): String? = mPlaylistParams
+    val playlistParams: String? get() = playlistParamsValue
 
-    fun isLive(): Boolean = Helpers.equalsAny(BADGE_STYLE_LIVE, *getBadgeStyles())
+    fun isLive(): Boolean = Helpers.equalsAny(BADGE_STYLE_LIVE, *badgeStyles)
 
-    fun isUpcoming(): Boolean = Helpers.equalsAny(BADGE_STYLE_UPCOMING, *getBadgeStyles())
+    fun isUpcoming(): Boolean = Helpers.equalsAny(BADGE_STYLE_UPCOMING, *badgeStyles)
 
-    fun isMovie(): Boolean = Helpers.equalsAny(BADGE_STYLE_MOVIE, *getBadgeStyles())
+    fun isMovie(): Boolean = Helpers.equalsAny(BADGE_STYLE_MOVIE, *badgeStyles)
 
-    fun isShorts(): Boolean = Helpers.equalsAny(BADGE_STYLE_SHORTS, *getBadgeStyles()) || TILE_STYLE_SHORTS == mStyle
+    fun isShorts(): Boolean = Helpers.equalsAny(BADGE_STYLE_SHORTS, *badgeStyles) || TILE_STYLE_SHORTS == styleValue
 
     fun isShow(): Boolean {
         // On Home a show is a video tile (its latest episode) that opens the show page
-        return GHOST_STATE_SHOW_PAGE == mGhostState || mHeader?.getBadgeIconType() == BADGE_ICON_SHOW
+        return GHOST_STATE_SHOW_PAGE == ghostStateValue || headerValue?.badgeIconType == BADGE_ICON_SHOW
     }
 
-    fun getFeedbackToken(): String? = ServiceHelper.getFirst(mFeedbackToken)
+    val feedbackTokenProp: String? get() = ServiceHelper.getFirst(feedbackTokenValue)
 
-    fun getClickTrackingParams(): String? = null
+    val clickTrackingParamsProp: String? get() = null
 
-    fun getContentType(): String = mContentType ?: CONTENT_TYPE_UNDEFINED
+    val contentTypeProp: String get() = contentTypeValue ?: CONTENT_TYPE_UNDEFINED
 
-    private fun getBadgeStyles(): Array<String> {
-        val headerBadge = mHeader?.getBadgeStyle()
-        val metadataBadge = mMetadata?.getBadgeStyles()
+    private val badgeStyles: Array<String> get() {
+        val headerBadge = headerValue?.badgeStyle
+        val metadataBadge = metadataValue?.badgeStyles
 
         val result = mutableListOf<String>()
 
@@ -358,49 +357,49 @@ class TileItem {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.style }.firstOrNull()
-        value0?.let { mStyle = it }
+        value0?.let { styleValue = it }
         val value1 = listOf(wire).mapNotNull { it?.header }.mapNotNull { it?.tileHeaderRenderer }.mapNotNull { it?.whole }.firstOrNull()
         val value2 = listOf(wire).mapNotNull { it?.header }.mapNotNull { it?.trackTileHeaderRenderer }.firstOrNull()
         val value3 = value1 ?: value2
-        value3?.let { mHeader = it }
+        value3?.let { headerValue = it }
         val value4 = listOf(wire).mapNotNull { it?.metadata }.mapNotNull { it?.tileMetadataRenderer }.firstOrNull()
         val value5 = listOf(wire).mapNotNull { it?.header }.mapNotNull { it?.tileHeaderRenderer }.mapNotNull { it?.extra?.thumbnailOverlays }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.tileMetadataRenderer }.firstOrNull()
         val value6 = value4 ?: value5
-        value6?.let { mMetadata = it }
+        value6?.let { metadataValue = it }
         val value7 = listOf(wire).mapNotNull { it?.onSelectCommand }.mapNotNull { it?.reelWatchEndpoint }.mapNotNull { it?.videoId }.firstOrNull()
         val value8 = listOf(wire).mapNotNull { it?.onSelectCommand }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.videoId }.firstOrNull()
         val value9 = listOf(wire).mapNotNull { it?.onSelectCommand }.mapNotNull { it?.showMenuCommand }.mapNotNull { it?.contentId }.firstOrNull()
         val value10 = value7 ?: value8
         val value11 = value10 ?: value9
-        value11?.let { mVideoId = it }
+        value11?.let { videoIdValue = it }
         val value12 = listOf(wire).mapNotNull { it?.onSelectCommand }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.startTimeSeconds }.firstOrNull()
-        value12?.let { mStartTimeSeconds = it }
+        value12?.let { startTimeSecondsValue = it }
         val value13 = listOf(wire).mapNotNull { it?.onSelectCommand }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.playlistId }.firstOrNull()
         val value14 = listOf(wire).mapNotNull { it?.onSelectCommand }.mapNotNull { it?.watchPlaylistEndpoint }.mapNotNull { it?.playlistId }.firstOrNull()
         val value15 = value13 ?: value14
-        value15?.let { mPlaylistId = it }
+        value15?.let { playlistIdValue = it }
         val value16 = listOf(wire).mapNotNull { it?.menu }.mapNotNull { it?.menuRenderer }.mapNotNull { it?.items }.flatMap { it ?: emptyList() }.mapNotNull { it?.menuNavigationItemRenderer }.mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.videoId }.takeIf { it.isNotEmpty() }
         val value17 = listOf(wire).mapNotNull { it?.onLongPressCommand }.mapNotNull { it?.showMenuCommand }.mapNotNull { it?.menu }.mapNotNull { it?.menuRenderer }.mapNotNull { it?.items }.flatMap { it ?: emptyList() }.mapNotNull { it?.menuNavigationItemRenderer }.mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.videoId }.takeIf { it.isNotEmpty() }
         val value18 = value16 ?: value17
         val value19 = value18?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value19?.let { mVideoIds = it }
+        value19?.let { videoIds = it }
         val value20 = listOf(wire).mapNotNull { it?.menu }.mapNotNull { it?.menuRenderer }.mapNotNull { it?.items }.flatMap { it ?: emptyList() }.mapNotNull { it?.menuNavigationItemRenderer }.mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.playlistId }.takeIf { it.isNotEmpty() }
         val value21 = listOf(wire).mapNotNull { it?.onLongPressCommand }.mapNotNull { it?.showMenuCommand }.mapNotNull { it?.menu }.mapNotNull { it?.menuRenderer }.mapNotNull { it?.items }.flatMap { it ?: emptyList() }.mapNotNull { it?.menuNavigationItemRenderer }.mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.playlistId }.takeIf { it.isNotEmpty() }
         val value22 = value20 ?: value21
         val value23 = value22?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value23?.let { mPlaylistIds = it }
+        value23?.let { playlistIds = it }
         val value24 = listOf(wire).mapNotNull { it?.onSelectCommand }.mapNotNull { it?.browseEndpoint }.mapNotNull { it?.params }.firstOrNull()
-        value24?.let { mPlaylistParams = it }
+        value24?.let { playlistParamsValue = it }
         val value25 = listOf(wire).mapNotNull { it?.onSelectCommand }.mapNotNull { it?.browseEndpoint }.mapNotNull { it?.browseId }.firstOrNull()
-        value25?.let { mChannelId = it }
+        value25?.let { channelIdValue = it }
         val value26 = listOf(wire).mapNotNull { it?.onSelectCommand }.mapNotNull { it?.browseEndpoint }.mapNotNull { it?.pageAnimation }.mapNotNull { it?.preloadPageConfig }.mapNotNull { it?.ghostState }.firstOrNull()
-        value26?.let { mGhostState = it }
+        value26?.let { ghostStateValue = it }
         val value27 = listOf(wire).mapNotNull { it?.contentType }.firstOrNull()
-        value27?.let { mContentType = it }
+        value27?.let { contentTypeValue = it }
         val value28 = listOf(wire).mapNotNull { it?.menu }.mapNotNull { it?.menuRenderer }.mapNotNull { it?.items }.flatMap { it ?: emptyList() }.mapNotNull { it?.menuServiceItemRenderer }.mapNotNull { it?.serviceEndpoint }.mapNotNull { it?.feedbackEndpoint }.mapNotNull { it?.feedbackToken }.takeIf { it.isNotEmpty() }
         val value29 = listOf(wire).mapNotNull { it?.onLongPressCommand }.mapNotNull { it?.showMenuCommand }.mapNotNull { it?.menu }.mapNotNull { it?.menuRenderer }.mapNotNull { it?.items }.flatMap { it ?: emptyList() }.mapNotNull { it?.menuServiceItemRenderer }.mapNotNull { it?.serviceEndpoint }.mapNotNull { it?.feedbackEndpoint }.mapNotNull { it?.feedbackToken }.takeIf { it.isNotEmpty() }
         val value30 = value28 ?: value29
         val value31 = value30?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value31?.let { mFeedbackToken = it }
+        value31?.let { feedbackTokenValue = it }
     }
 }

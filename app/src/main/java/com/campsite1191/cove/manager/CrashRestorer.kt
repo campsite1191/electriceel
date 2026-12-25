@@ -10,10 +10,10 @@ import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
 
 class CrashRestorer(context: Context?, savedState: Bundle?) {
-    private var mSelectedHeaderIndex = -1
-    private var mSelectedVideo: Video? = null
-    private var mIsPlayerInForeground = false
-    private val mContext: Context = context!!.applicationContext
+    private var selectedHeaderIndex = -1
+    private var selectedVideo: Video? = null
+    private var isPlayerInForeground = false
+    private val context: Context = requireNotNull(context).applicationContext
 
     fun interface OnRestoreHeader {
         fun onRestore(selectedHeaderIndex: Int, selectedVideo: Video?)
@@ -28,46 +28,46 @@ class CrashRestorer(context: Context?, savedState: Bundle?) {
             return
         }
 
-        mSelectedHeaderIndex = savedState.getInt(SELECTED_HEADER_INDEX, -1)
-        mSelectedVideo = Video.fromString(savedState.getString(SELECTED_VIDEO))
-        mIsPlayerInForeground = savedState.getBoolean(IS_PLAYER_IN_FOREGROUND, false)
+        selectedHeaderIndex = savedState.getInt(SELECTED_HEADER_INDEX, -1)
+        selectedVideo = Video.fromString(savedState.getString(SELECTED_VIDEO))
+        isPlayerInForeground = savedState.getBoolean(IS_PLAYER_IN_FOREGROUND, false)
     }
 
     fun persistHeaderIndex(outState: Bundle, selectedPosition: Int) {
         // multiple crashes without user interaction
-        val position = if (selectedPosition == -1) mSelectedHeaderIndex else selectedPosition
+        val position = if (selectedPosition == -1) selectedHeaderIndex else selectedPosition
         outState.putInt(SELECTED_HEADER_INDEX, position)
     }
 
     fun persistVideo(outState: Bundle, currentVideo: Video?) {
         // multiple crashes without user interaction
-        val video = currentVideo ?: mSelectedVideo
+        val video = currentVideo ?: selectedVideo
 
         if (video != null) {
             outState.putString(SELECTED_VIDEO, video.toString())
         }
-        outState.putBoolean(IS_PLAYER_IN_FOREGROUND, ViewManagerEntryPoint.from(mContext).isPlayerInForeground())
+        outState.putBoolean(IS_PLAYER_IN_FOREGROUND, ViewManagerEntryPoint.from(context).isPlayerInForeground())
     }
 
     fun restorePlayback() {
-        if (mIsPlayerInForeground && PlaybackEntryPoint.from(mContext).getPlayer() == null) {
-            val stateService = VideoStateServiceEntryPoint.from(mContext)
-            val isVideoStateSynced = mSelectedVideo == null || stateService.getByVideoId(mSelectedVideo?.videoId) != null
-            val lastState: State? = stateService.getLastState()
-            openVideo(if (lastState != null && isVideoStateSynced) lastState.video else mSelectedVideo)
+        if (isPlayerInForeground && PlaybackEntryPoint.from(context).playerProp == null) {
+            val stateService = VideoStateServiceEntryPoint.from(context)
+            val isVideoStateSynced = selectedVideo == null || stateService.getByVideoId(selectedVideo?.videoId) != null
+            val lastState: State? = stateService.lastState
+            openVideo(if (lastState != null && isVideoStateSynced) lastState.video else selectedVideo)
         }
 
         // Restore can be called only once
-        mIsPlayerInForeground = false
+        isPlayerInForeground = false
     }
 
     fun restoreHeader(onRestoreHeader: OnRestoreHeader) {
-        if (mSelectedHeaderIndex != -1) {
-            onRestoreHeader.onRestore(mSelectedHeaderIndex, mSelectedVideo)
+        if (selectedHeaderIndex != -1) {
+            onRestoreHeader.onRestore(selectedHeaderIndex, selectedVideo)
         }
 
         // Restore can be called only once
-        mSelectedHeaderIndex = -1
+        selectedHeaderIndex = -1
     }
 
     private fun openVideo(video: Video?) {
@@ -75,7 +75,7 @@ class CrashRestorer(context: Context?, savedState: Bundle?) {
             video.fromCrashRestorer = true // tell the state controller to not reset the position
         }
 
-        PlaybackEntryPoint.from(mContext).openVideo(video)
+        PlaybackEntryPoint.from(context).openVideo(video)
     }
 
     companion object {

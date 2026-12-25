@@ -25,27 +25,27 @@ class HomeRowsDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
-        TestAccounts.clearSaved(getPrefs(), HomeRowsData.HOME_ROWS_DATA)
+        prefsValue.onAccountChanged(null) // the anonymous account
+        TestAccounts.clearSaved(prefsValue, HomeRowsData.HOME_ROWS_DATA)
         // YouTube's rows only, as the tests of the order and the added rows expect. The fresh install defaults are in their test.
-        getPrefs().setProfileData(
+        prefsValue.setProfileData(
             HomeRowsData.HOME_ROWS_DATA,
             Helpers.mergeData(Helpers.mergeList(listOf(Row.youTube())))
         )
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
-        TestAccounts.clearSaved(getPrefs(), HomeRowsData.HOME_ROWS_DATA)
-        getData().onProfileChanged()
+        prefsValue.onAccountChanged(null)
+        TestAccounts.clearSaved(prefsValue, HomeRowsData.HOME_ROWS_DATA)
+        dataProp.onProfileChanged()
     }
 
     @Test
     fun youTubesRowsInYouTubesOrderByDefault() {
-        val data = getData()
+        val data = dataProp
 
         assertEquals(listOf(Row.youTube()), data.rows)
         assertTrue(data.isDefault)
@@ -60,10 +60,10 @@ class HomeRowsDataTest {
      */
     @Test
     fun freshInstallHasSubscriptionsAboveYouTubeAndTopChannelsHidden() {
-        TestAccounts.clearSaved(getPrefs(), HomeRowsData.HOME_ROWS_DATA)
-        getData().onProfileChanged()
+        TestAccounts.clearSaved(prefsValue, HomeRowsData.HOME_ROWS_DATA)
+        dataProp.onProfileChanged()
 
-        val data = getData()
+        val data = dataProp
 
         assertEquals(listOf(Row.subscriptions(), Row.youTube()), data.rows)
         assertEquals(setOf(MediaGroup.ROW_KIND_TOP_CHANNELS), data.hiddenKinds)
@@ -76,7 +76,7 @@ class HomeRowsDataTest {
      */
     @Test
     fun addedRowsGoToTheTop() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel("UCfirst", "First")
         data.applySubscriptionsAdded(true)
@@ -96,7 +96,7 @@ class HomeRowsDataTest {
      */
     @Test
     fun addedRowsGoAboveYouTubesRows() {
-        val data = getData()
+        val data = dataProp
 
         data.applySubscriptionsAdded(true)
         data.moveRow(Row.subscriptions(), 1)
@@ -107,7 +107,7 @@ class HomeRowsDataTest {
 
     @Test
     fun addedAgainKeepsItsPlaceWithTheNewTitle() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel("UCfirst", "First")
         data.addChannel("UCsecond", "Second")
@@ -120,7 +120,7 @@ class HomeRowsDataTest {
 
     @Test
     fun addedRowsAreRemoved() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel("UCfirst", "First")
         data.applySubscriptionsAdded(true)
@@ -136,7 +136,7 @@ class HomeRowsDataTest {
      */
     @Test
     fun channelGroupsAreAddedAndRemoved() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel("UCfirst", "First")
         data.addChannelGroup("group1", "Music")
@@ -163,7 +163,7 @@ class HomeRowsDataTest {
      */
     @Test
     fun youTubesRowsStay() {
-        val data = getData()
+        val data = dataProp
 
         data.orderYouTubeRows()
         data.remove(Row.youTube())
@@ -174,7 +174,7 @@ class HomeRowsDataTest {
 
     @Test
     fun youTubesRowsGetPlacesOfTheirOwnWhereYouTubesRowsWere() {
-        val data = getData()
+        val data = dataProp
 
         data.applySubscriptionsAdded(true)
         data.orderYouTubeRows()
@@ -189,7 +189,7 @@ class HomeRowsDataTest {
 
     @Test
     fun backToYouTubesOrderKeepsTheAddedRowsInPlace() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel("UCfirst", "First")
         data.orderYouTubeRows()
@@ -202,7 +202,7 @@ class HomeRowsDataTest {
 
     @Test
     fun movedToItsPlace() {
-        val data = getData()
+        val data = dataProp
 
         data.orderYouTubeRows()
         data.moveRow(Row.kind(MediaGroup.ROW_KIND_WATCH_LATER), 0)
@@ -225,7 +225,7 @@ class HomeRowsDataTest {
      */
     @Test
     fun putInANewOrder() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel("UCfirst", "First")
         data.applySubscriptionsAdded(true)
@@ -233,9 +233,9 @@ class HomeRowsDataTest {
 
         assertEquals(listOf(Row.youTube(), Row.subscriptions(), Row.channel("UCfirst", null)), data.rows)
 
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
 
-        assertEquals(listOf(Row.youTube(), Row.subscriptions(), Row.channel("UCfirst", null)), getData().rows)
+        assertEquals(listOf(Row.youTube(), Row.subscriptions(), Row.channel("UCfirst", null)), dataProp.rows)
     }
 
     /**
@@ -243,7 +243,7 @@ class HomeRowsDataTest {
      */
     @Test
     fun newOrderOfOtherRowsIsLeftOut() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel("UCfirst", "First")
         data.applyRows(listOf(Row.youTube(), Row.subscriptions()))
@@ -258,7 +258,7 @@ class HomeRowsDataTest {
      */
     @Test
     fun rowsNotInTheNewOrderComeAfterIt() {
-        val data = getData()
+        val data = dataProp
 
         data.orderYouTubeRows()
         data.setYouTubeRowShown(MediaGroup.ROW_KIND_SHOWS, false)
@@ -274,7 +274,7 @@ class HomeRowsDataTest {
 
     @Test
     fun youTubeRowsAreTakenOutOfHome() {
-        val data = getData()
+        val data = dataProp
 
         data.setYouTubeRowShown(MediaGroup.ROW_KIND_SHORTS, false)
         data.setYouTubeRowShown(MediaGroup.ROW_KIND_NONE, false)
@@ -286,19 +286,19 @@ class HomeRowsDataTest {
         // Not as YouTube shows it anymore
         assertFalse(data.isDefault)
 
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
 
-        assertEquals(hashSetOf(MediaGroup.ROW_KIND_SHORTS, MediaGroup.ROW_KIND_NONE), getData().hiddenKinds)
+        assertEquals(hashSetOf(MediaGroup.ROW_KIND_SHORTS, MediaGroup.ROW_KIND_NONE), dataProp.hiddenKinds)
 
-        getData().setYouTubeRowShown(MediaGroup.ROW_KIND_SHORTS, true)
-        getData().setYouTubeRowShown(MediaGroup.ROW_KIND_NONE, true)
+        dataProp.setYouTubeRowShown(MediaGroup.ROW_KIND_SHORTS, true)
+        dataProp.setYouTubeRowShown(MediaGroup.ROW_KIND_NONE, true)
 
-        assertTrue(getData().isDefault)
+        assertTrue(dataProp.isDefault)
     }
 
     @Test
     fun keptWhenTheAppIsStartedAgain() {
-        val data = getData()
+        val data = dataProp
 
         data.addChannel("UCfirst", "First | of all")
         data.applySubscriptionsAdded(true)
@@ -307,18 +307,18 @@ class HomeRowsDataTest {
         data.moveRow(Row.youTube(), 0)
         val rows = data.rows
 
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
 
-        assertEquals(rows, getData().rows)
-        assertEquals("First | of all", getData().rows[1].title)
-        assertEquals("Music | live", getData().rows[3].title)
-        assertEquals("group1", getData().rows[3].channelGroupId)
+        assertEquals(rows, dataProp.rows)
+        assertEquals("First | of all", dataProp.rows[1].title)
+        assertEquals("Music | live", dataProp.rows[3].title)
+        assertEquals("group1", dataProp.rows[3].channelGroupId)
     }
 
     @Test
     fun eachAccountHasItsOwn() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
 
         prefs.onAccountChanged(TestAccounts.FIRST)
         data.addChannel("UCfirst", "First")
@@ -340,7 +340,7 @@ class HomeRowsDataTest {
      */
     @Test
     fun unreadableRowsAreLeftOut() {
-        getPrefs().setProfileData(
+        prefsValue.setProfileData(
             HomeRowsData.HOME_ROWS_DATA,
             Helpers.mergeData(
                 Helpers.mergeList(
@@ -356,9 +356,9 @@ class HomeRowsDataTest {
                 )
             )
         )
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
 
-        assertEquals(listOf(Row.subscriptions(), Row.youTube()), getData().rows)
+        assertEquals(listOf(Row.subscriptions(), Row.youTube()), dataProp.rows)
     }
 
     /**
@@ -366,11 +366,11 @@ class HomeRowsDataTest {
      */
     @Test
     fun rowsSavedBeforeChannelGroupsAreRead() {
-        getPrefs().setProfileData(HomeRowsData.HOME_ROWS_DATA, Helpers.mergeData(Helpers.mergeList(listOf(Helpers.mergeObj(3, 0, "UCfirst", "First"), Helpers.mergeObj(2, 0, null, null), Helpers.mergeObj(0, 0, null, null)))))
-        getData().onProfileChanged()
+        prefsValue.setProfileData(HomeRowsData.HOME_ROWS_DATA, Helpers.mergeData(Helpers.mergeList(listOf(Helpers.mergeObj(3, 0, "UCfirst", "First"), Helpers.mergeObj(2, 0, null, null), Helpers.mergeObj(0, 0, null, null)))))
+        dataProp.onProfileChanged()
 
-        assertEquals(listOf(Row.channel("UCfirst", null), Row.subscriptions(), Row.youTube()), getData().rows)
-        assertEquals("First", getData().rows[0].title)
+        assertEquals(listOf(Row.channel("UCfirst", null), Row.subscriptions(), Row.youTube()), dataProp.rows)
+        assertEquals("First", dataProp.rows[0].title)
     }
 
     /**
@@ -379,7 +379,7 @@ class HomeRowsDataTest {
      */
     @Test
     fun groupRowsTakeTheGroupsIdsNow() {
-        val data = getData()
+        val data = dataProp
         data.addChannelGroup("Ab12Cd34Ef56", "Music")
         data.addChannelGroup("t-1111111111111111", "Climbing")
         data.addChannelGroup("Gh78Ij90Kl12", "Music")
@@ -400,9 +400,9 @@ class HomeRowsDataTest {
         assertEquals(expected, data.rows)
         assertEquals("Music", data.rows[0].title)
 
-        getData().onProfileChanged()
+        dataProp.onProfileChanged()
 
-        assertEquals(expected, getData().rows)
+        assertEquals(expected, dataProp.rows)
     }
 
     companion object {
@@ -413,8 +413,8 @@ class HomeRowsDataTest {
             Row.youTube()
         )
 
-        private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        private fun getData(): HomeRowsData = HomeRowsDataEntryPoint.from(RuntimeEnvironment.getApplication())
+        private val dataProp: HomeRowsData get() = HomeRowsDataEntryPoint.from(RuntimeEnvironment.getApplication())
     }
 }

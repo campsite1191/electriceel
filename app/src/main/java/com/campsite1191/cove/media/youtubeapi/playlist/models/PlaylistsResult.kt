@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.playlist.models
 
-import androidx.core.view.isNotEmpty
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -9,9 +8,9 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = PlaylistsResult.JsonSerializer2::class)
 class PlaylistsResult {
-    private var mPlaylists: List<PlaylistInfoItem>? = null
+    private var playlistsValue: List<PlaylistInfoItem>? = null
 
-    fun getPlaylists(): List<PlaylistInfoItem>? = mPlaylists
+    val playlistsProp: List<PlaylistInfoItem>? get() = playlistsValue
 
     @Serializable
     internal data class JsonWire(
@@ -45,6 +44,6 @@ class PlaylistsResult {
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.contents }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.addToPlaylistRenderer }.mapNotNull { it?.playlists }.flatMap { it ?: emptyList() }.mapNotNull { it?.playlistAddToOptionRenderer }.takeIf { it.isNotEmpty() }
         val value1 = value0?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value1?.let { mPlaylists = it }
+        value1?.let { playlistsValue = it }
     }
 }

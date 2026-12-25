@@ -13,7 +13,7 @@ open class SeekModePlaybackFragment : SurfacePlaybackFragment() {
      * Show or hide other rows other than PlaybackRow.
      * @param inSeek True to make other rows visible, false to make other rows invisible.
      */
-    override fun setSeekMode(inSeek: Boolean) {
+    override fun updateSeekMode(inSeek: Boolean) {
         if (this.inSeek == inSeek) {
             return
         }

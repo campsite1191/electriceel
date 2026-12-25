@@ -19,7 +19,7 @@ class VoiceMic(private val mic: ImageView) {
         ImageViewCompat.setImageTintList(mic, ColorScheme.micTint(mic.context))
     }
 
-    fun setListening(listening: Boolean) {
+    fun updateListening(listening: Boolean) {
         mic.isActivated = listening
 
         if (listening) {
@@ -38,7 +38,7 @@ class VoiceMic(private val mic: ImageView) {
             duration = THROB_MS
             interpolator = LinearInterpolator()
             repeatCount = ValueAnimator.INFINITE
-            addUpdateListener { animation -> setScale(scaleAt(animation.animatedValue as Float)) }
+            addUpdateListener { animation -> updateScale(scaleAt(animation.animatedValue as Float)) }
             start()
         }
     }
@@ -46,10 +46,10 @@ class VoiceMic(private val mic: ImageView) {
     private fun stopThrob() {
         throb?.cancel()
         throb = null
-        setScale(1f)
+        updateScale(1f)
     }
 
-    private fun setScale(scale: Float) {
+    private fun updateScale(scale: Float) {
         mic.scaleX = scale
         mic.scaleY = scale
     }

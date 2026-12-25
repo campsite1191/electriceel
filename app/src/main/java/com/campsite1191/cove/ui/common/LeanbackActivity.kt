@@ -12,24 +12,26 @@ import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
 import com.campsite1191.cove.playback.ui.PlaybackActivity
 import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager
 import com.campsite1191.cove.util.Utils
+import kotlin.properties.Delegates
 
 /**
  * This parent class contains common methods that run in every activity such as search.
  */
 abstract class LeanbackActivity : MotherActivity() {
-    private lateinit var backgroundManager: UriBackgroundManager
-    private lateinit var modeSyncManager: ModeSyncManager
-    private lateinit var doubleBackManager: DoubleBackManager
-    private val onFinish = Runnable { Utils.forceFinishTheApp(this) }
-    private val restoreWindowFocus = Runnable { restoreWindowFocusIfLost() }
-    private val makeWindowFocusable = Runnable {
+    @get:JvmName("backgroundManagerField")
+    private var backgroundManager: UriBackgroundManager by Delegates.notNull()
+    private var modeSyncManager: ModeSyncManager by Delegates.notNull()
+    private var doubleBackManager: DoubleBackManager by Delegates.notNull()
+    private val onFinish = { Utils.forceFinishTheApp(this) }
+    private val restoreWindowFocus: Runnable = { restoreWindowFocusIfLost() }
+    private val makeWindowFocusable: Runnable = {
         window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         backgroundManager = UriBackgroundManager(this)
-        modeSyncManager = ModeSyncManager.instance()
+        modeSyncManager = ModeSyncManager.instance
         if (this is PlaybackActivity) {
             // Starts on the mode kept, if any: the AFR's from then on
             modeSyncManager.startPlayer(this)
@@ -52,7 +54,7 @@ abstract class LeanbackActivity : MotherActivity() {
         return super.dispatchKeyEvent(event)
     }
 
-    fun getBackgroundManager(): UriBackgroundManager = backgroundManager
+    val backgroundManagerValue: UriBackgroundManager get() = backgroundManager
 
     override fun onStart() {
         super.onStart()
@@ -67,7 +69,7 @@ abstract class LeanbackActivity : MotherActivity() {
 
         // Replaced by the activity of another skin (see Skins)
         if (!isFinishing) {
-            getViewManager().addTop(this)
+            viewManager.addTop(this)
         }
 
         Utils.postDelayed(restoreWindowFocus, WINDOW_FOCUS_CHECK_MS)
@@ -109,19 +111,19 @@ abstract class LeanbackActivity : MotherActivity() {
 
     override fun finish() {
         // user pressed back key
-        if (!getViewManager().hasParentView(this)) {
-            when (getGeneralData().appExitShortcut) {
-                GeneralData.EXIT_DOUBLE_BACK -> doubleBackManager.enableDoubleBackExit(Runnable { finishTheApp() })
+        if (!viewManager.hasParentView(this)) {
+            when (generalData.appExitShortcut) {
+                GeneralData.EXIT_DOUBLE_BACK -> doubleBackManager.enableDoubleBackExit({ finishTheApp() })
                 GeneralData.EXIT_SINGLE_BACK -> finishTheApp()
             }
         } else if (this is PlaybackActivity) {
-            when (getGeneralData().playerExitShortcut) {
-                GeneralData.EXIT_DOUBLE_BACK -> doubleBackManager.enableDoubleBackExit(Runnable { finishReally() })
+            when (generalData.playerExitShortcut) {
+                GeneralData.EXIT_DOUBLE_BACK -> doubleBackManager.enableDoubleBackExit({ finishReally() })
                 GeneralData.EXIT_SINGLE_BACK -> finishReally()
             }
         } else if (isSearchScreen()) {
-            when (getGeneralData().searchExitShortcut) {
-                GeneralData.EXIT_DOUBLE_BACK -> doubleBackManager.enableDoubleBackExit(Runnable { finishReally() })
+            when (generalData.searchExitShortcut) {
+                GeneralData.EXIT_DOUBLE_BACK -> doubleBackManager.enableDoubleBackExit({ finishReally() })
                 GeneralData.EXIT_SINGLE_BACK -> finishReally()
             }
         } else {
@@ -136,12 +138,12 @@ abstract class LeanbackActivity : MotherActivity() {
 
     override fun finishReally() {
         // Mandatory line. Fix un-proper view order (especially for playback view).
-        getViewManager().startParentView(this)
+        viewManager.startParentView(this)
         super.finishReally()
     }
 
     private fun finishTheApp() {
-        getViewManager().addOnFinish(onFinish)
+        viewManager.addOnFinish(onFinish)
 
         Utils.properlyFinishTheApp(this)
     }

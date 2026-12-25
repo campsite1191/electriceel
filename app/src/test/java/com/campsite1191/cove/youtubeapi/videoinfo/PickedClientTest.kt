@@ -26,7 +26,7 @@ class PickedClientTest {
 
     @Test
     fun thePickedClientIsAskedFirstForItsVideoOnly() {
-        val usual = getService().getNextClient()
+        val usual = getService().nextClient
         val picked = getSecondOfTheOrder()
         assertNotEquals(usual, picked)
 
@@ -36,7 +36,7 @@ class PickedClientTest {
         assertEquals(usual, getService().getNextClient("another"))
         assertEquals(usual, getService().getNextClient(null))
         // The next video's, as before
-        assertEquals(usual, getService().getNextClient())
+        assertEquals(usual, getService().nextClient)
     }
 
     /**
@@ -46,7 +46,7 @@ class PickedClientTest {
     fun aClientNotOfTheOrderIsLeftOut() {
         getService().pickClient(VIDEO_ID, AppClient.WEB_DUMMY)
 
-        assertEquals(getService().getNextClient(), getService().getNextClient(VIDEO_ID))
+        assertEquals(getService().nextClient, getService().getNextClient(VIDEO_ID))
     }
 
     /**
@@ -69,7 +69,7 @@ class PickedClientTest {
         getService().clearPickedClient()
 
         assertNull(getService().getPickedClient(VIDEO_ID))
-        assertEquals(getService().getNextClient(), getService().getNextClient(VIDEO_ID))
+        assertEquals(getService().nextClient, getService().getNextClient(VIDEO_ID))
     }
 
     /**
@@ -77,16 +77,16 @@ class PickedClientTest {
      */
     @Test
     fun aClientIsPickedByItsName() {
-        YouTubeServiceManager.instance().pickClient(VIDEO_ID, "NOT_A_CLIENT")
+        YouTubeServiceManager.instance.pickClient(VIDEO_ID, "NOT_A_CLIENT")
         assertFalse(getService().hasPickedClient())
 
-        YouTubeServiceManager.instance().pickClient(VIDEO_ID, getSecondOfTheOrder().name)
+        YouTubeServiceManager.instance.pickClient(VIDEO_ID, getSecondOfTheOrder().name)
         assertEquals(getSecondOfTheOrder(), getService().getPickedClient(VIDEO_ID))
     }
 
-    private fun getSecondOfTheOrder(): AppClient = AppClient.valueOf(MediaServiceData.instance().getClientOrder()[1])
+    private fun getSecondOfTheOrder(): AppClient = AppClient.valueOf(MediaServiceData.instance.clientOrder[1])
 
-    private fun getService(): VideoInfoService = VideoInfoService.instance()
+    private fun getService(): VideoInfoService = VideoInfoService.instance
 
     companion object {
         private const val VIDEO_ID = "bNAlycU0Xzg"

@@ -1,6 +1,5 @@
 package com.campsite1191.cove.playback.exoplayer.selector
 
-import androidx.core.view.isNotEmpty
 import androidx.media3.common.Format
 import com.campsite1191.cove.util.helpers.Helpers
 
@@ -8,101 +7,101 @@ import com.campsite1191.cove.util.helpers.Helpers
  * The quality line of the modern player: the speed, the video quality and the audio quality.
  */
 class TrackInfoFormatter {
-    private var mResolutionStr: String? = null
-    private var mFpsStr: String? = null
-    private var mBitrateStr: String? = null
-    private var mHdrStr: String? = null
-    private var mSpeedStr: String? = null
-    private var mChannelsStr: String? = null
-    private var mHighBitrateStr: String? = null
-    private var mSrStr: String? = null
-    private var mVideoCodecStr: String? = null
-    private var mAudioCodecStr: String? = null
-    private var mAudioBitrateStr: String? = null
-    private var mDrcStr: String? = null
-    private var mVbStr: String? = null
+    private var resolutionStr: String? = null
+    private var fpsStr: String? = null
+    private var bitrateStr: String? = null
+    private var hdrStr: String? = null
+    private var speedStr: String? = null
+    private var channelsStr: String? = null
+    private var highBitrateStr: String? = null
+    private var srStr: String? = null
+    private var videoCodecStr: String? = null
+    private var audioCodecStr: String? = null
+    private var audioBitrateStr: String? = null
+    private var drcStr: String? = null
+    private var vbStr: String? = null
 
-    fun setFormat(format: Format?) {
+    fun applyFormat(format: Format?) {
         format ?: return
 
         if (TrackSelectorUtil.isVideo(format)) {
-            setVideoFormat(format)
+            updateVideoFormat(format)
         } else if (TrackSelectorUtil.isAudio(format)) {
-            setAudioFormat(format)
+            updateAudioFormat(format)
         }
     }
 
-    fun setVideoFormat(format: Format?) {
+    fun updateVideoFormat(format: Format?) {
         if (format == null) {
             return
         }
 
-        mResolutionStr = TrackSelectorUtil.getShortResolutionLabel(format)
+        resolutionStr = TrackSelectorUtil.getShortResolutionLabel(format)
 
         val fpsNum = extractFps(format)
-        mFpsStr = if (fpsNum == 0) "" else fpsNum.toString()
+        fpsStr = if (fpsNum == 0) "" else fpsNum.toString()
 
-        mVideoCodecStr = TrackSelectorUtil.extractCodec(format)
-        mBitrateStr = TrackSelectorUtil.buildBitrateString(format)
+        videoCodecStr = TrackSelectorUtil.extractCodec(format)
+        bitrateStr = TrackSelectorUtil.buildBitrateString(format)
 
-        mHdrStr = TrackSelectorUtil.buildHDRString(format)
+        hdrStr = TrackSelectorUtil.buildHDRString(format)
 
-        mHighBitrateStr = TrackSelectorUtil.buildHighBitrateMark(format)
-        mSrStr = TrackSelectorUtil.buildSrMark(format)
+        highBitrateStr = TrackSelectorUtil.buildHighBitrateMark(format)
+        srStr = TrackSelectorUtil.buildSrMark(format)
     }
 
-    fun setAudioFormat(format: Format?) {
+    fun updateAudioFormat(format: Format?) {
         if (format == null) {
             return
         }
 
-        mAudioCodecStr = buildAudioCodec(format)
-        mAudioBitrateStr = buildAudioBitrate(format)
-        mChannelsStr = TrackSelectorUtil.buildChannels(format)
+        audioCodecStr = buildAudioCodec(format)
+        audioBitrateStr = buildAudioBitrate(format)
+        channelsStr = TrackSelectorUtil.buildChannels(format)
 
-        mDrcStr = TrackSelectorUtil.buildDrcMark(format)
-        mVbStr = TrackSelectorUtil.buildVbMark(format)
+        drcStr = TrackSelectorUtil.buildDrcMark(format)
+        vbStr = TrackSelectorUtil.buildVbMark(format)
     }
 
-    fun setSpeed(speed: Float) {
-        mSpeedStr = if (speed != 1.0f) Helpers.formatFloat(speed.toDouble()) + "x" else ""
+    fun updateSpeed(speed: Float) {
+        speedStr = if (speed != 1.0f) Helpers.formatFloat(speed.toDouble()) + "x" else ""
     }
 
     /**
      * A new video's tracks: no label of the previous one, e.g. its audio when this one has none
      */
     fun resetFormats() {
-        mResolutionStr = null
-        mFpsStr = null
-        mVideoCodecStr = null
-        mBitrateStr = null
-        mHdrStr = null
-        mHighBitrateStr = null
-        mSrStr = null
-        mAudioCodecStr = null
-        mAudioBitrateStr = null
-        mChannelsStr = null
-        mDrcStr = null
-        mVbStr = null
+        resolutionStr = null
+        fpsStr = null
+        videoCodecStr = null
+        bitrateStr = null
+        hdrStr = null
+        highBitrateStr = null
+        srStr = null
+        audioCodecStr = null
+        audioBitrateStr = null
+        channelsStr = null
+        drcStr = null
+        vbStr = null
     }
 
     /**
      * Speed, video quality and audio quality, e.g. `1.25x · 1080p60 AVC 8.5Mbps · Opus 128kbps`.
      * Video and audio are told the same way: codec, then bitrate.
      */
-    fun getQualityLabel(): String = join(" • ", mSpeedStr, buildVideoLabel(), buildAudioLabel())
+    val qualityLabelValue: String get() = join(" • ", speedStr, buildVideoLabel(), buildAudioLabel())
 
     private fun buildVideoLabel(): String {
-        val resolution = mResolutionStr ?: ""
-        val fps = mFpsStr ?: ""
+        val resolution = resolutionStr ?: ""
+        val fps = fpsStr ?: ""
         // A height label (1080) takes its "p" before the fps, a prefix one (4K) doesn't: 1080p24, 4K60
         val isHeight = resolution.isNotEmpty() && resolution.all(Char::isDigit)
         val video = if (isHeight) resolution + "p" + fps else resolution + fps
 
-        return join(" ", video, mVideoCodecStr?.uppercase(), mBitrateStr, mHdrStr, mHighBitrateStr, mSrStr)
+        return join(" ", video, videoCodecStr?.uppercase(), bitrateStr, hdrStr, highBitrateStr, srStr)
     }
 
-    private fun buildAudioLabel(): String = join(" ", mAudioCodecStr, mAudioBitrateStr, mChannelsStr, mDrcStr, mVbStr)
+    private fun buildAudioLabel(): String = join(" ", audioCodecStr, audioBitrateStr, channelsStr, drcStr, vbStr)
 
     companion object {
         private fun buildAudioCodec(format: Format): String {

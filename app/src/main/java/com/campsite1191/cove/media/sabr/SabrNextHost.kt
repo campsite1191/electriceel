@@ -22,6 +22,6 @@ interface SabrNextHost {
         /**
          * @param nextHost of the stream whose requests it makes, null for none: sent again where they were
          */
-        fun setNextHost(nextHost: SabrNextHost?)
+        fun updateNextHost(nextHost: SabrNextHost?)
     }
 }

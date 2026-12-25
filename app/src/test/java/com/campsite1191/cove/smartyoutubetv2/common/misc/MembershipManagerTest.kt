@@ -32,26 +32,26 @@ import org.robolectric.shadows.ShadowLooper
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
 class MembershipManagerTest {
-    private val mContext: Context = RuntimeEnvironment.getApplication()
+    private val context: Context = RuntimeEnvironment.getApplication()
 
     // The channels each account is a member of
     private val mMemberships = HashMap<String, List<String>>()
     private val mReads = ArrayList<String>() // the account of each read
     private lateinit var mManager: MembershipManager
-    private var mAccount: String? = ACCOUNT
+    private var account: String? = ACCOUNT
     private var mIsNetworkDown = false
     private var mPendingRead: TestSubject<List<String>>? = null // the next reads end when the test says
 
     @Before
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
-        GlobalPreferencesEntryPoint.from(mContext)
+        GlobalPreferencesEntryPoint.from(context)
         clearSaved()
-        AppPrefsEntryPoint.from(mContext).onAccountChanged(null) // the anonymous account
+        AppPrefsEntryPoint.from(context).onAccountChanged(null) // the anonymous account
         mMemberships[ACCOUNT] = listOf(CHANNEL)
         mMemberships[OTHER_ACCOUNT] = emptyList()
-        mManager = MembershipManager(mContext, dagger.Lazy { MembersDataEntryPoint.from(mContext) })
-        mManager.resetForTesting({ read() }, { mAccount })
+        mManager = MembershipManager(context, dagger.Lazy { MembersDataEntryPoint.from(context) })
+        mManager.resetForTesting({ read() }, { account })
     }
 
     @After
@@ -74,17 +74,17 @@ class MembershipManagerTest {
     fun memberSeesThem() {
         assertTrue(resolve())
 
-        assertEquals(SectionFilterData.MODE_SHOW, getData().mode)
+        assertEquals(SectionFilterData.MODE_SHOW, dataProp.mode)
         assertEquals(listOf(ACCOUNT), mReads)
     }
 
     @Test
     fun notMemberDoesNot() {
-        mAccount = OTHER_ACCOUNT
+        account = OTHER_ACCOUNT
 
         assertTrue(resolve())
 
-        assertEquals(SectionFilterData.MODE_HIDE, getData().mode)
+        assertEquals(SectionFilterData.MODE_HIDE, dataProp.mode)
     }
 
     /**
@@ -92,7 +92,7 @@ class MembershipManagerTest {
      */
     @Test
     fun readOncePerAccount() {
-        mAccount = OTHER_ACCOUNT
+        account = OTHER_ACCOUNT
 
         resolve()
         resolve()
@@ -102,12 +102,12 @@ class MembershipManagerTest {
 
     @Test
     fun signedOutReadsNothing() {
-        mAccount = null
+        account = null
 
         assertTrue(resolve())
 
         assertTrue(mReads.isEmpty())
-        assertEquals(SectionFilterData.MODE_HIDE, getData().mode)
+        assertEquals(SectionFilterData.MODE_HIDE, dataProp.mode)
     }
 
     /**
@@ -115,12 +115,12 @@ class MembershipManagerTest {
      */
     @Test
     fun readOnlyWhileHidden() {
-        getData().applyMode(SectionFilterData.MODE_MARK)
+        dataProp.applyMode(SectionFilterData.MODE_MARK)
 
         assertTrue(resolve())
 
         assertTrue(mReads.isEmpty())
-        assertEquals(SectionFilterData.MODE_MARK, getData().mode)
+        assertEquals(SectionFilterData.MODE_MARK, dataProp.mode)
     }
 
     @Test
@@ -140,7 +140,7 @@ class MembershipManagerTest {
 
         assertEquals(listOf(true, true), done)
         assertEquals(1, mReads.size)
-        assertEquals(SectionFilterData.MODE_SHOW, getData().mode)
+        assertEquals(SectionFilterData.MODE_SHOW, dataProp.mode)
     }
 
     /**
@@ -154,7 +154,7 @@ class MembershipManagerTest {
         assertTrue(resolve())
 
         assertEquals(1, mReads.size)
-        assertEquals(SectionFilterData.MODE_HIDE, getData().mode)
+        assertEquals(SectionFilterData.MODE_HIDE, dataProp.mode)
     }
 
     /**
@@ -165,12 +165,12 @@ class MembershipManagerTest {
         mIsNetworkDown = true
         resolve()
         mIsNetworkDown = false
-        mManager.setFailedTimeForTesting(2 * MINUTE_MS)
+        mManager.updateFailedTimeForTesting(2 * MINUTE_MS)
 
         assertTrue(resolve())
 
         assertEquals(2, mReads.size)
-        assertEquals(SectionFilterData.MODE_SHOW, getData().mode)
+        assertEquals(SectionFilterData.MODE_SHOW, dataProp.mode)
     }
 
     /**
@@ -186,12 +186,12 @@ class MembershipManagerTest {
         ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS)
 
         assertEquals(listOf(true), done)
-        assertEquals(SectionFilterData.MODE_HIDE, getData().mode)
+        assertEquals(SectionFilterData.MODE_HIDE, dataProp.mode)
 
         read.onNext(mMemberships.getValue(ACCOUNT))
         read.onComplete()
 
-        assertEquals(SectionFilterData.MODE_SHOW, getData().mode)
+        assertEquals(SectionFilterData.MODE_SHOW, dataProp.mode)
     }
 
     /**
@@ -203,18 +203,18 @@ class MembershipManagerTest {
         mPendingRead = read
         TestFlows.subscribe(mManager.resolve())
 
-        mAccount = OTHER_ACCOUNT
+        account = OTHER_ACCOUNT
         read.onNext(mMemberships.getValue(ACCOUNT))
         read.onComplete()
 
-        assertEquals(SectionFilterData.MODE_HIDE, getData().mode)
+        assertEquals(SectionFilterData.MODE_HIDE, dataProp.mode)
 
         // The one left is read again when picked again
-        mAccount = ACCOUNT
+        account = ACCOUNT
         mPendingRead = null
 
         assertTrue(resolve())
-        assertEquals(SectionFilterData.MODE_SHOW, getData().mode)
+        assertEquals(SectionFilterData.MODE_SHOW, dataProp.mode)
     }
 
     @Test
@@ -225,7 +225,7 @@ class MembershipManagerTest {
         assertTrue(mManager.isNeededFor(members))
         assertFalse(mManager.isNeededFor(others))
 
-        getData().applyMode(SectionFilterData.MODE_SHOW)
+        dataProp.applyMode(SectionFilterData.MODE_SHOW)
 
         assertFalse(mManager.isNeededFor(members))
     }
@@ -249,7 +249,7 @@ class MembershipManagerTest {
     }
 
     private fun read(): Flow<List<String>> {
-        mReads.add(mAccount!!)
+        mReads.add(account!!)
 
         val pending = mPendingRead
         if (pending != null) {
@@ -260,10 +260,10 @@ class MembershipManagerTest {
             return TestFlows.error(IllegalStateException("No network"))
         }
 
-        return TestFlows.just(mMemberships.getValue(mAccount!!))
+        return TestFlows.just(mMemberships.getValue(account!!))
     }
 
-    private fun getData(): MembersData = MembersDataEntryPoint.from(mContext)
+    private val dataProp: MembersData get() = MembersDataEntryPoint.from(context)
 
     private fun createGroup(vararg videos: Video): MediaGroup = HiddenVideoResolverTest.createGroup(MediaGroup.TYPE_HOME, null, *videos)
 

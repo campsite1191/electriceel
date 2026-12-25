@@ -51,12 +51,12 @@ class RadioListPreferenceTest {
     }
 
     private fun createVolumeList(): RadioListPreference {
-        val pref = RadioListPreference(getContext())
+        val pref = RadioListPreference(contextValue)
         pref.entries = arrayOf<CharSequence>("95%", "100%", "105%")
         pref.entryValues = arrayOf<CharSequence>("a", "b", "c")
         pref.value = "b"
         return pref
     }
 
-    private fun getContext(): Context = RuntimeEnvironment.getApplication()
+    private val contextValue: Context get() = RuntimeEnvironment.getApplication()
 }

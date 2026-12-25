@@ -1,7 +1,6 @@
 package com.campsite1191.cove.browse.adapter
 
 import androidx.annotation.Nullable
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.helpers.Helpers
@@ -9,6 +8,8 @@ import java.util.Collections
 import java.util.IdentityHashMap
 import java.util.WeakHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * The cards of one or more video groups: an app-owned observable list, no Leanback adapter in between.
@@ -40,7 +41,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
     private var onFiltered: Runnable? = null
 
     init {
-        synchronized(adapterRegistry) { adapterRegistry.add(this) }
+        (adapterRegistryLock).withLock { adapterRegistry.add(this) }
 
         if (videoGroup != null) {
             add(videoGroup)
@@ -377,7 +378,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
      * Its cards changed other than through an update of its screen (see refilterAll): the screen hides the row when it shows no video
      * (see showsNoVideo), or shows it again
      */
-    fun setOnFiltered(onFiltered: Runnable?) {
+    fun updateOnFiltered(onFiltered: Runnable?) {
         this.onFiltered = onFiltered
     }
 
@@ -417,7 +418,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
 
         isNotifyingOtherAdapters = true
         try {
-            val adapters = synchronized(adapterRegistry) { adapterRegistry.toList() }
+            val adapters = (adapterRegistryLock).withLock { adapterRegistry.toList() }
 
             for (adapter in adapters) {
                 if (adapter === this || adapter.isEmpty()) {
@@ -448,6 +449,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
 
     companion object {
         private val adapterRegistry: MutableSet<VideoGroupObjectAdapter> = Collections.newSetFromMap(WeakHashMap())
+        private val adapterRegistryLock = ReentrantLock()
         private var isNotifyingOtherAdapters = false
         private const val TYPE_ADD = 0
         private const val TYPE_REMOVE = 1
@@ -461,7 +463,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
          * @return the groups of the cards
          */
         fun refilterAll(kept: Video?): List<VideoGroup> {
-            val adapters = synchronized(adapterRegistry) { adapterRegistry.toList() }
+            val adapters = (adapterRegistryLock).withLock { adapterRegistry.toList() }
             // A group may be in two adapters at once (see notifyOtherAdapters): applied once, for both. Null: no filter looks at it.
             val marksChanged: MutableMap<VideoGroup, Set<Video>?> = IdentityHashMap()
 

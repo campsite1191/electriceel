@@ -15,7 +15,6 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
-import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.manager.AppDataSourceManager
 import com.campsite1191.cove.manager.BlockedChannelResolver
 import com.campsite1191.cove.manager.BrowseProcessor
@@ -91,25 +90,24 @@ import kotlinx.coroutines.flow.onEach
 @Singleton
 class BrowsePresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mVideoActionPresenter: VideoActionPresenter,
-    private val mChannelUploadsMenuPresenter: ChannelUploadsMenuPresenter,
-    private val mMediaServiceManager: MediaServiceManager,
-    private val mVideoCategoryManager: VideoCategoryManager,
-    private val mAiSListManager: AiSListManager,
-    private val mHiddenVideoResolver: HiddenVideoResolver,
-    private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
-    private val mVideoMenuPresenter: VideoMenuPresenter,
-    private val mSectionMenuPresenter: SectionMenuPresenter,
-    private val mBlockedChannelResolver: BlockedChannelResolver,
-    private val mHomeRowOrderer: HomeRowOrderer,
+    private val videoActionPresenter: VideoActionPresenter,
+    private val channelUploadsMenuPresenter: ChannelUploadsMenuPresenter,
+    private val mediaServiceManager: MediaServiceManager,
+    private val videoCategoryManager: VideoCategoryManager,
+    private val hiddenVideoResolver: HiddenVideoResolver,
+    private val playlistOrderKeeper: PlaylistOrderKeeper,
+    private val videoMenuPresenter: VideoMenuPresenter,
+    private val sectionMenuPresenter: SectionMenuPresenter,
+    private val blockedChannelResolver: BlockedChannelResolver,
+    private val homeRowOrderer: HomeRowOrderer,
     browseProcessorManager: BrowseProcessorManager,
-    private val mGroupReferences: GroupReferences,
+    private val groupReferences: GroupReferences,
     private val hiddenVideosData: HiddenVideosData,
     private val homeRowsData: HomeRowsData,
-    private val mChannelGroupService: ChannelGroupServiceWrapper,
-    private val mSidebarService: SidebarService,
+    private val channelGroupService: ChannelGroupServiceWrapper,
+    override val sidebarService: SidebarService,
     // A new filter for each section load: the rows of one load share it, other loads don't
-    private val mDuplicateFilterProvider: Provider<DuplicateFilter>,
+    private val duplicateFilterProvider: Provider<DuplicateFilter>,
     private val blockedChannelData: BlockedChannelData,
     private val duplicatesData: DuplicatesData,
     private val accountsData: AccountsData,
@@ -118,73 +116,73 @@ class BrowsePresenter @Inject constructor(
     SectionPresenter,
     VideoGroupPresenter,
     AccountChangeListener {
-    private val mSections: MutableList<BrowseSection> = ArrayList()
-    private val mErrorSections: MutableList<BrowseSection> = ArrayList()
-    private val mGridMapping: MutableMap<Int, Flow<MediaGroup>> = HashMap()
-    private val mRowMapping: MutableMap<Int, Flow<List<MediaGroup>>> = HashMap()
-    private val mSettingsGridMapping: MutableMap<Int, Callable<List<SettingsItem>>> = HashMap()
-    private val mLocalGridMappings: MutableMap<Int, Callable<List<Video>>> = HashMap()
-    private val mSectionsMapping: MutableMap<Int, BrowseSection> = HashMap()
-    private val mDataSourcePresenter: AppDataSourceManager = AppDataSourceManager.instance()
-    private val mBrowseProcessor: BrowseProcessor
-    private val mActions: MutableList<Job?> = ArrayList()
+    private val sectionsValue: MutableList<BrowseSection> = ArrayList()
+    private val errorSections: MutableList<BrowseSection> = ArrayList()
+    private val gridMapping: MutableMap<Int, Flow<MediaGroup>> = HashMap()
+    private val rowMapping: MutableMap<Int, Flow<List<MediaGroup>>> = HashMap()
+    private val settingsGridMapping: MutableMap<Int, Callable<List<SettingsItem>>> = HashMap()
+    private val localGridMappings: MutableMap<Int, Callable<List<Video>>> = HashMap()
+    private val sectionsMapping: MutableMap<Int, BrowseSection> = HashMap()
+    private val dataSourcePresenter: AppDataSourceManager = AppDataSourceManager.instance
+    private val browseProcessor: BrowseProcessor
+    private val actions: MutableList<Job?> = ArrayList()
 
     // The rows added to Home in its last load: they're not YouTube's (see HomeRowsData, cleared as Home loads)
-    private val mAddedHomeRows: MutableMap<MediaGroup, Row> =
+    private val addedHomeRows: MutableMap<MediaGroup, Row> =
         Collections.synchronizedMap(IdentityHashMap<MediaGroup, Row>())
 
     // The rows of channels of the last load of Home, with the channel: their cards don't name it (see findAddedHomeRowChannelId)
-    private val mAddedHomeRowChannelIds: MutableMap<VideoGroup, String?> =
+    private val addedHomeRowChannelIds: MutableMap<VideoGroup, String?> =
         Collections.synchronizedMap(IdentityHashMap<VideoGroup, String?>())
-    private val mRefreshSection = Runnable { refresh() }
-    private val mUpdateSections = Runnable { updateSections() }
+    private val refreshSection: Runnable = { refresh() }
+    private val updateSectionsValue: Runnable = { updateSections() }
 
     /**
      * The section shows the videos of one of its channels: a load error doesn't reload the whole section, in a skin that keeps
      * it (see SkinTraits)
      */
-    private var mIsChannelContent = false
-    private var mCurrentSection: BrowseSection? = null
-    private var mCurrentVideo: Video? = null
+    private var isChannelContent = false
+    private var currentSectionValue: BrowseSection? = null
+    private var currentVideoValue: Video? = null
 
     // The cards of the Blocked channels section last shown: the ids, avatars and statuses found are filled into them
     // (see onBlockedChannelsFound)
-    private var mBlockedChannels: List<Video>? = null
-    private var mLastUpdateTimeMs = -1L
+    private var blockedChannels: List<Video>? = null
+    private var lastUpdateTimeMs = -1L
 
     // The search of the section shown, History, Subscriptions, Watch later or My videos (see searchSection): the query whose results are
     // shown in place of its cards, null while its cards are
-    private var mSearchQuery: String? = null
+    private var searchQueryValue: String? = null
 
     // The card of the section selected before the results took its place
-    private var mSearchVideo: Video? = null
+    private var searchVideo: Video? = null
 
     // Apart from the loads of the section: a search that finds nothing leaves the section as it is
-    private var mSearchAction: Job? = null
+    private var searchAction: Job? = null
 
     // The pages of the section read by its searches, while it's shown (see SectionSearch), and the section's id
-    private var mSectionSearch: SectionSearch? = null
-    private var mSectionSearchId = -1
+    private var sectionSearchValue: SectionSearch? = null
+    private var sectionSearchId = -1
 
     // Watch later read whole by its searches, while it's shown (see readPlaylist)
-    private var mPlaylistVideos: PlaylistSearch.Videos? = null
+    private var playlistVideos: PlaylistSearch.Videos? = null
 
     // The sections with the Videos/Shorts toggle that show their shorts (see isShortsShown)
-    private val mShortsSections: MutableSet<Int> = HashSet()
+    private val shortsSections: MutableSet<Int> = HashSet()
 
     // The last search of the section, and whether its reading of the section waits for the screen (see onViewPaused)
-    private var mSearchResults: SectionResults? = null
-    private var mIsSearchPaused = false
-    private var mBootSectionIndex = 0
-    private var mBootstrapSectionId = -1
+    private var searchResults: SectionResults? = null
+    private var isSearchPaused = false
+    private var bootSectionIndex = 0
+    private var bootstrapSectionId = -1
 
     init {
-        mBrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
-        mMediaServiceManager.addAccountListener(this)
-        mBlockedChannelResolver.addListener { onBlockedChannelsFound() }
+        browseProcessor = browseProcessorManager.create { video -> syncItem(video) }
+        mediaServiceManager.addAccountListener(this)
+        blockedChannelResolver.addListener { onBlockedChannelsFound() }
         initSectionMappings()
         // Read above: the Home rows and the pinned items refer to the groups by the ids they have now, before the sections are made
-        mGroupReferences.update()
+        groupReferences.update()
         updateChannelSorting()
         updatePlaylistsStyle()
     }
@@ -194,7 +192,7 @@ class BrowsePresenter @Inject constructor(
      */
     override fun onFiltersApplied(groups: List<VideoGroup>) {
         for (group in groups) {
-            mBrowseProcessor.process(group)
+            browseProcessor.process(group)
         }
 
         // The Shorts quick toggle hides My videos' shorts, or shows them while the settings hide them (see hasKindToggle)
@@ -211,9 +209,9 @@ class BrowsePresenter @Inject constructor(
         updateSections()
 
         // Move default focus
-        val selectedSectionIndex = findSectionIndex(mCurrentSection?.id ?: mBootstrapSectionId)
-        mBootstrapSectionId = -1
-        view!!.selectSection(if (selectedSectionIndex != -1) selectedSectionIndex else mBootSectionIndex, true)
+        val selectedSectionIndex = findSectionIndex(currentSectionValue?.id ?: bootstrapSectionId)
+        bootstrapSectionId = -1
+        requireNotNull(view).selectSection(if (selectedSectionIndex != -1) selectedSectionIndex else bootSectionIndex, true)
     }
 
     override fun onViewPaused() {
@@ -223,31 +221,31 @@ class BrowsePresenter @Inject constructor(
 
         // E.g. a video it found is played: the section's pages aren't read behind it, the rest is read when the screen is back (Watch
         // later, read whole, is read again)
-        if (Coroutines.isAnyActionRunning(mSearchAction)) {
-            Coroutines.disposeActions(mSearchAction)
-            mIsSearchPaused = true
+        if (Coroutines.isAnyActionRunning(searchAction)) {
+            Coroutines.disposeActions(searchAction)
+            isSearchPaused = true
         }
     }
 
     override fun onViewResumed() {
         super.onViewResumed()
 
-        if (mIsSearchPaused) {
-            mIsSearchPaused = false
+        if (isSearchPaused) {
+            isSearchPaused = false
 
-            val results = mSearchResults
+            val results = searchResults
             if (results != null) {
                 readResults(results)
             }
         }
 
         refreshIfNeeded()
-        mMediaServiceManager.warmUpPlaybackIfExpired()
+        mediaServiceManager.warmUpPlaybackIfExpired()
     }
 
     private fun refreshIfNeeded() {
-        if (view == null || !isHomeSection() || mLastUpdateTimeMs == -1L ||
-            System.currentTimeMillis() - mLastUpdateTimeMs < 3 * 60 * 60 * 1_000
+        if (view == null || !isHomeSection() || lastUpdateTimeMs == -1L ||
+            System.currentTimeMillis() - lastUpdateTimeMs < 3 * 60 * 60 * 1_000
         ) {
             return
         }
@@ -258,17 +256,17 @@ class BrowsePresenter @Inject constructor(
     private fun saveSelectedItems() {
         // The results of a search aren't the section's cards: one of them can be far down its feed, which the next visit would load
         // page after page to select it (see VideoGridFragment.restorePosition). The card selected before them is the section's.
-        val video = if (isSearchShown()) mSearchVideo else mCurrentVideo
+        val video = if (isSearchShown()) searchVideo else currentVideoValue
 
         // Fix position reset when jumping between sections
         if (video != null && video.positionInsideGroup == 0 && (System.currentTimeMillis() - video.timestamp) < 10_000) {
             return
         }
 
-        if ((isSubscriptionsSection() && getGeneralData().isRememberSubscriptionsPositionEnabled) ||
-            (isPinnedSection() && getGeneralData().isRememberPinnedPositionEnabled)
+        if ((isSubscriptionsSection() && generalData.isRememberSubscriptionsPositionEnabled) ||
+            (isPinnedSection() && generalData.isRememberPinnedPositionEnabled)
         ) {
-            getGeneralData().setSelectedItem(mCurrentSection!!.id, video)
+            generalData.setSelectedItem(requireNotNull(currentSectionValue).id, video)
         }
     }
 
@@ -277,11 +275,11 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        if ((isSubscriptionsSection() && getGeneralData().isRememberSubscriptionsPositionEnabled) ||
-            (isPinnedSection() && getGeneralData().isRememberPinnedPositionEnabled)
+        if ((isSubscriptionsSection() && generalData.isRememberSubscriptionsPositionEnabled) ||
+            (isPinnedSection() && generalData.isRememberPinnedPositionEnabled)
         ) {
-            val selected = getGeneralData().getSelectedItem(mCurrentSection!!.id) ?: return
-            view!!.selectSectionItem(selected)
+            val selected = generalData.getSelectedItem(requireNotNull(currentSectionValue).id) ?: return
+            requireNotNull(view).selectSectionItem(selected)
         }
     }
 
@@ -296,83 +294,78 @@ class BrowsePresenter @Inject constructor(
 
     private fun initSectionMapping() {
         val country = Locale.getDefault().country
-        val uploadsType = if (getMainUIData().isUploadsOldLookEnabled) BrowseSection.TYPE_GRID else BrowseSection.TYPE_MULTI_GRID
+        val uploadsType = if (mainUIData.isUploadsOldLookEnabled) BrowseSection.TYPE_GRID else BrowseSection.TYPE_MULTI_GRID
 
-        mSectionsMapping[MediaGroup.TYPE_HOME] =
-            BrowseSection(MediaGroup.TYPE_HOME, context!!.getString(R.string.header_home), BrowseSection.TYPE_ROW, R.drawable.icon_home, false)
-        mSectionsMapping[MediaGroup.TYPE_SHORTS] =
-            BrowseSection(MediaGroup.TYPE_SHORTS, context!!.getString(R.string.header_shorts), BrowseSection.TYPE_SHORTS_GRID, R.drawable.icon_shorts)
-        mSectionsMapping[MediaGroup.TYPE_KIDS_HOME] =
-            BrowseSection(MediaGroup.TYPE_KIDS_HOME, context!!.getString(R.string.header_kids_home), BrowseSection.TYPE_ROW, R.drawable.icon_kids_home)
-        mSectionsMapping[MediaGroup.TYPE_SPORTS] =
-            BrowseSection(MediaGroup.TYPE_SPORTS, context!!.getString(R.string.header_sports), BrowseSection.TYPE_ROW, R.drawable.icon_sports)
-        mSectionsMapping[MediaGroup.TYPE_LIVE] =
-            BrowseSection(MediaGroup.TYPE_LIVE, context!!.getString(R.string.badge_live), BrowseSection.TYPE_ROW, R.drawable.icon_live)
-        mSectionsMapping[MediaGroup.TYPE_MY_VIDEOS] =
-            BrowseSection(MediaGroup.TYPE_MY_VIDEOS, context!!.getString(R.string.my_videos), getKindType(MediaGroup.TYPE_MY_VIDEOS), R.drawable.icon_playlist)
-        mSectionsMapping[MediaGroup.TYPE_GAMING] =
-            BrowseSection(MediaGroup.TYPE_GAMING, context!!.getString(R.string.header_gaming), BrowseSection.TYPE_ROW, R.drawable.icon_gaming)
+        sectionsMapping[MediaGroup.TYPE_HOME] =
+            BrowseSection(MediaGroup.TYPE_HOME, requireNotNull(context).getString(R.string.header_home), BrowseSection.TYPE_ROW, R.drawable.icon_home, false)
+        sectionsMapping[MediaGroup.TYPE_SHORTS] =
+            BrowseSection(MediaGroup.TYPE_SHORTS, requireNotNull(context).getString(R.string.header_shorts), BrowseSection.TYPE_SHORTS_GRID, R.drawable.icon_shorts)
+        sectionsMapping[MediaGroup.TYPE_KIDS_HOME] =
+            BrowseSection(MediaGroup.TYPE_KIDS_HOME, requireNotNull(context).getString(R.string.header_kids_home), BrowseSection.TYPE_ROW, R.drawable.icon_kids_home)
+        sectionsMapping[MediaGroup.TYPE_SPORTS] =
+            BrowseSection(MediaGroup.TYPE_SPORTS, requireNotNull(context).getString(R.string.header_sports), BrowseSection.TYPE_ROW, R.drawable.icon_sports)
+        sectionsMapping[MediaGroup.TYPE_LIVE] =
+            BrowseSection(MediaGroup.TYPE_LIVE, requireNotNull(context).getString(R.string.badge_live), BrowseSection.TYPE_ROW, R.drawable.icon_live)
+        sectionsMapping[MediaGroup.TYPE_MY_VIDEOS] =
+            BrowseSection(MediaGroup.TYPE_MY_VIDEOS, requireNotNull(context).getString(R.string.my_videos), getKindType(MediaGroup.TYPE_MY_VIDEOS), R.drawable.icon_playlist)
+        sectionsMapping[MediaGroup.TYPE_GAMING] =
+            BrowseSection(MediaGroup.TYPE_GAMING, requireNotNull(context).getString(R.string.header_gaming), BrowseSection.TYPE_ROW, R.drawable.icon_gaming)
         if (!Helpers.equalsAny(country, "RU", "BY")) {
-            mSectionsMapping[MediaGroup.TYPE_NEWS] =
-                BrowseSection(MediaGroup.TYPE_NEWS, context!!.getString(R.string.header_news), BrowseSection.TYPE_ROW, R.drawable.icon_news)
+            sectionsMapping[MediaGroup.TYPE_NEWS] =
+                BrowseSection(MediaGroup.TYPE_NEWS, requireNotNull(context).getString(R.string.header_news), BrowseSection.TYPE_ROW, R.drawable.icon_news)
         }
-        mSectionsMapping[MediaGroup.TYPE_MUSIC] =
-            BrowseSection(MediaGroup.TYPE_MUSIC, context!!.getString(R.string.header_music), BrowseSection.TYPE_ROW, R.drawable.icon_music)
-        mSectionsMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] =
-            BrowseSection(MediaGroup.TYPE_CHANNEL_UPLOADS, context!!.getString(R.string.header_channels), uploadsType, R.drawable.icon_channels, false)
-        mSectionsMapping[MediaGroup.TYPE_SUBSCRIPTIONS] =
-            BrowseSection(MediaGroup.TYPE_SUBSCRIPTIONS, context!!.getString(R.string.header_subscriptions), BrowseSection.TYPE_GRID, R.drawable.icon_subscriptions, false)
-        mSectionsMapping[MediaGroup.TYPE_HISTORY] =
-            BrowseSection(MediaGroup.TYPE_HISTORY, context!!.getString(R.string.header_history), getKindType(MediaGroup.TYPE_HISTORY), R.drawable.icon_history, true)
-        mSectionsMapping[MediaGroup.TYPE_WATCH_LATER] =
-            BrowseSection(MediaGroup.TYPE_WATCH_LATER, context!!.getString(R.string.watch_later), getKindType(MediaGroup.TYPE_WATCH_LATER), R.drawable.icon_watch_later, true)
-        mSectionsMapping[MediaGroup.TYPE_BLOCKED_CHANNELS] =
-            BrowseSection(MediaGroup.TYPE_BLOCKED_CHANNELS, context!!.getString(R.string.header_blocked_channels), BrowseSection.TYPE_GRID, R.drawable.icon_blocked_channels, false)
-        val blockedAiChannels =
-            BrowseSection(MediaGroup.TYPE_BLOCKED_AI_CHANNELS, context!!.getString(R.string.header_blocked_ai_channels), BrowseSection.TYPE_GRID, R.drawable.icon_blocked_channels, false)
-        // Easily taken for the whole AiSList
-        blockedAiChannels.message = context!!.getString(R.string.blocked_ai_channels_message)
-        mSectionsMapping[MediaGroup.TYPE_BLOCKED_AI_CHANNELS] = blockedAiChannels
-        mSectionsMapping[MediaGroup.TYPE_HIDDEN_VIDEOS] =
-            BrowseSection(MediaGroup.TYPE_HIDDEN_VIDEOS, context!!.getString(R.string.unhide), BrowseSection.TYPE_ROW, R.drawable.icon_unhide, false)
-        mSectionsMapping[MediaGroup.TYPE_USER_PLAYLISTS] =
-            BrowseSection(MediaGroup.TYPE_USER_PLAYLISTS, context!!.getString(R.string.header_playlists), BrowseSection.TYPE_ROW, R.drawable.icon_playlist, false)
-        mSectionsMapping[MediaGroup.TYPE_NOTIFICATIONS] =
-            BrowseSection(MediaGroup.TYPE_NOTIFICATIONS, context!!.getString(R.string.header_notifications), BrowseSection.TYPE_GRID, R.drawable.icon_notification, false)
-        mSectionsMapping[MediaGroup.TYPE_PLAYBACK_QUEUE] =
-            BrowseSection(MediaGroup.TYPE_PLAYBACK_QUEUE, context!!.getString(R.string.playback_queue_category_title), BrowseSection.TYPE_GRID, R.drawable.icon_queue, false)
+        sectionsMapping[MediaGroup.TYPE_MUSIC] =
+            BrowseSection(MediaGroup.TYPE_MUSIC, requireNotNull(context).getString(R.string.header_music), BrowseSection.TYPE_ROW, R.drawable.icon_music)
+        sectionsMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] =
+            BrowseSection(MediaGroup.TYPE_CHANNEL_UPLOADS, requireNotNull(context).getString(R.string.header_channels), uploadsType, R.drawable.icon_channels, false)
+        sectionsMapping[MediaGroup.TYPE_SUBSCRIPTIONS] =
+            BrowseSection(MediaGroup.TYPE_SUBSCRIPTIONS, requireNotNull(context).getString(R.string.header_subscriptions), BrowseSection.TYPE_GRID, R.drawable.icon_subscriptions, false)
+        sectionsMapping[MediaGroup.TYPE_HISTORY] =
+            BrowseSection(MediaGroup.TYPE_HISTORY, requireNotNull(context).getString(R.string.header_history), getKindType(MediaGroup.TYPE_HISTORY), R.drawable.icon_history, true)
+        sectionsMapping[MediaGroup.TYPE_WATCH_LATER] =
+            BrowseSection(MediaGroup.TYPE_WATCH_LATER, requireNotNull(context).getString(R.string.watch_later), getKindType(MediaGroup.TYPE_WATCH_LATER), R.drawable.icon_watch_later, true)
+        sectionsMapping[MediaGroup.TYPE_BLOCKED_CHANNELS] =
+            BrowseSection(MediaGroup.TYPE_BLOCKED_CHANNELS, requireNotNull(context).getString(R.string.header_blocked_channels), BrowseSection.TYPE_GRID, R.drawable.icon_blocked_channels, false)
+        sectionsMapping[MediaGroup.TYPE_HIDDEN_VIDEOS] =
+            BrowseSection(MediaGroup.TYPE_HIDDEN_VIDEOS, requireNotNull(context).getString(R.string.unhide), BrowseSection.TYPE_ROW, R.drawable.icon_unhide, false)
+        sectionsMapping[MediaGroup.TYPE_USER_PLAYLISTS] =
+            BrowseSection(MediaGroup.TYPE_USER_PLAYLISTS, requireNotNull(context).getString(R.string.header_playlists), BrowseSection.TYPE_ROW, R.drawable.icon_playlist, false)
+        sectionsMapping[MediaGroup.TYPE_NOTIFICATIONS] =
+            BrowseSection(MediaGroup.TYPE_NOTIFICATIONS, requireNotNull(context).getString(R.string.header_notifications), BrowseSection.TYPE_GRID, R.drawable.icon_notification, false)
+        sectionsMapping[MediaGroup.TYPE_PLAYBACK_QUEUE] =
+            BrowseSection(MediaGroup.TYPE_PLAYBACK_QUEUE, requireNotNull(context).getString(R.string.playback_queue_category_title), BrowseSection.TYPE_GRID, R.drawable.icon_queue, false)
 
-        if (mSidebarService.isSettingsSectionEnabled()) {
-            mSectionsMapping[MediaGroup.TYPE_SETTINGS] =
-                BrowseSection(MediaGroup.TYPE_SETTINGS, context!!.getString(R.string.header_settings), BrowseSection.TYPE_SETTINGS_GRID, R.drawable.icon_settings)
+        if (sidebarService.isSettingsSectionEnabled()) {
+            sectionsMapping[MediaGroup.TYPE_SETTINGS] =
+                BrowseSection(MediaGroup.TYPE_SETTINGS, requireNotNull(context).getString(R.string.header_settings), BrowseSection.TYPE_SETTINGS_GRID, R.drawable.icon_settings)
         }
     }
 
     private fun initRowAndGridMapping() {
-        mRowMapping[MediaGroup.TYPE_HOME] = createHomeObserve()
-        mRowMapping[MediaGroup.TYPE_KIDS_HOME] = getContentService().getKidsHomeObserve()
-        mRowMapping[MediaGroup.TYPE_SPORTS] = getContentService().getSportsObserve()
-        mRowMapping[MediaGroup.TYPE_LIVE] = getContentService().getLiveObserve()
-        mRowMapping[MediaGroup.TYPE_NEWS] = getContentService().getNewsObserve()
-        mRowMapping[MediaGroup.TYPE_MUSIC] = getContentService().getMusicObserve()
-        mRowMapping[MediaGroup.TYPE_GAMING] = getContentService().getGamingObserve()
-        mRowMapping[MediaGroup.TYPE_USER_PLAYLISTS] = getContentService().getPlaylistRowsObserve()
+        rowMapping[MediaGroup.TYPE_HOME] = createHomeObserve()
+        rowMapping[MediaGroup.TYPE_KIDS_HOME] = contentService.kidsHomeObserve
+        rowMapping[MediaGroup.TYPE_SPORTS] = contentService.sportsObserve
+        rowMapping[MediaGroup.TYPE_LIVE] = contentService.liveObserve
+        rowMapping[MediaGroup.TYPE_NEWS] = contentService.newsObserve
+        rowMapping[MediaGroup.TYPE_MUSIC] = contentService.musicObserve
+        rowMapping[MediaGroup.TYPE_GAMING] = contentService.gamingObserve
+        rowMapping[MediaGroup.TYPE_USER_PLAYLISTS] = contentService.playlistRowsObserve
         // Not shown as rows, they're grids of one kind (see getKindType): their videos and shorts together for the content of the section
         // (see getSectionContentObserve)
-        mRowMapping[MediaGroup.TYPE_MY_VIDEOS] = getContentService().getMyVideosObserve()
-        mRowMapping[MediaGroup.TYPE_HISTORY] = getContentService().getHistoryRowsObserve()
+        rowMapping[MediaGroup.TYPE_MY_VIDEOS] = contentService.myVideosObserve
+        rowMapping[MediaGroup.TYPE_HISTORY] = contentService.historyRowsObserve
 
-        mGridMapping[MediaGroup.TYPE_SHORTS] = getContentService().getShortsObserve()
-        mGridMapping[MediaGroup.TYPE_SUBSCRIPTIONS] = getContentService().getSubscriptionsObserve()
+        gridMapping[MediaGroup.TYPE_SHORTS] = contentService.shortsObserve
+        gridMapping[MediaGroup.TYPE_SUBSCRIPTIONS] = contentService.subscriptionsObserve
         // Their videos, or their shorts (see getGridObservable)
-        mGridMapping[MediaGroup.TYPE_HISTORY] = getContentService().getHistoryVideosObserve()
-        mGridMapping[MediaGroup.TYPE_MY_VIDEOS] = getContentService().getMyVideosGridObserve()
-        mGridMapping[MediaGroup.TYPE_WATCH_LATER] = mPlaylistOrderKeeper.beforeLoad(
+        gridMapping[MediaGroup.TYPE_HISTORY] = contentService.historyVideosObserve
+        gridMapping[MediaGroup.TYPE_MY_VIDEOS] = contentService.myVideosGridObserve
+        gridMapping[MediaGroup.TYPE_WATCH_LATER] = playlistOrderKeeper.beforeLoad(
             WatchLaterManager.WATCH_LATER_PLAYLIST_ID,
-            getContentService().getWatchLaterObserve()
+            contentService.watchLaterObserve
         )
-        mGridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = getContentService().getSubscribedChannelsByNewContentObserve()
-        mGridMapping[MediaGroup.TYPE_NOTIFICATIONS] = getNotificationsService().getNotificationItemsObserve()
+        gridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = contentService.subscribedChannelsByNewContentObserve
+        gridMapping[MediaGroup.TYPE_NOTIFICATIONS] = notificationsService.notificationItemsObserve
     }
 
     /**
@@ -380,18 +373,18 @@ class BrowsePresenter @Inject constructor(
      * As YouTube sends them while that's YouTube's order and nothing is added.
      */
     private fun createHomeObserve(): Flow<List<MediaGroup>> {
-        val youTubeRows = getContentService().getHomeObserve()
+        val youTubeRows = contentService.homeObserve
 
         return flow {
             if (homeRowsData.isDefault) {
                 emitAll(youTubeRows)
             } else {
                 emitAll(
-                    mHomeRowOrderer.order(
+                    homeRowOrderer.order(
                         homeRowsData.hiddenKinds,
                         homeRowsData.rows,
                         youTubeRows
-                    ) { row -> createAddedHomeRowObserve(row).onEach { group -> mAddedHomeRows[group] = row } }
+                    ) { row -> createAddedHomeRowObserve(row).onEach { group -> addedHomeRows[group] = row } }
                 )
             }
         }
@@ -399,13 +392,13 @@ class BrowsePresenter @Inject constructor(
 
     private fun createAddedHomeRowObserve(row: Row): Flow<MediaGroup> {
         if (row.type == Row.TYPE_SUBSCRIPTIONS) {
-            return getContentService().getSubscriptionsObserve()
+            return contentService.subscriptionsObserve
         }
 
         // The uploads of its channels, as the grid of the group in the sidebar. Nothing when the group's gone.
         if (row.type == Row.TYPE_CHANNEL_GROUP) {
-            return getContentService().getChannelFeedObserve(
-                *mChannelGroupService.findChannelIdsForGroup(row.channelGroupId)!!
+            return contentService.getChannelFeedObserve(
+                *requireNotNull(channelGroupService.findChannelIdsForGroup(row.channelGroupId))
             )
         }
 
@@ -414,31 +407,31 @@ class BrowsePresenter @Inject constructor(
         channel.channelId = row.channelId
         channel.title = row.title
 
-        return getContentService().getGroupObserve(SimpleMediaItem.from(channel))
+        return contentService.getGroupObserve(SimpleMediaItem.from(channel))
     }
 
     private fun initPinnedSections() {
-        mSections.clear()
+        sectionsValue.clear()
 
-        val pinnedItems = mSidebarService.getPinnedItems()
+        val pinnedItems = sidebarService.pinnedItemsValue
 
         for (item in pinnedItems) {
             if (item != null) {
                 if (item.sectionId == -1) { // pinned channel or playlist
                     val section = createPinnedSection(item)
-                    mSections.add(section)
+                    sectionsValue.add(section)
                 } else {
-                    val section = mSectionsMapping[item.sectionId]
+                    val section = sectionsMapping[item.sectionId]
 
                     if (section != null) {
-                        mSections.add(section)
+                        sectionsValue.add(section)
                     }
                 }
             }
         }
 
         // Child mode: Channels, then Subscriptions first. Settings is last (see SidebarService.keepSettingsLast).
-        if (getGeneralData().isChildModeEnabled) {
+        if (generalData.isChildModeEnabled) {
             moveSection(MediaGroup.TYPE_SUBSCRIPTIONS)
             moveSection(MediaGroup.TYPE_CHANNEL_UPLOADS)
         }
@@ -448,16 +441,16 @@ class BrowsePresenter @Inject constructor(
      * To the top of the sidebar, when it's shown
      */
     private fun moveSection(sectionId: Int) {
-        val section = mSections.firstOrNull { item -> item.id == sectionId }
+        val section = sectionsValue.firstOrNull { item -> item.id == sectionId }
 
         if (section != null) {
-            mSections.remove(section)
-            mSections.add(0, section)
+            sectionsValue.remove(section)
+            sectionsValue.add(0, section)
         }
     }
 
     private fun initPinnedCallbacks() {
-        val pinnedItems = mSidebarService.getPinnedItems()
+        val pinnedItems = sidebarService.pinnedItemsValue
 
         for (item in pinnedItems) {
             if (item != null && item.sectionId == -1) {
@@ -467,20 +460,19 @@ class BrowsePresenter @Inject constructor(
     }
 
     private fun initSettingsGridMapping() {
-        mSettingsGridMapping[MediaGroup.TYPE_SETTINGS] = Callable { mDataSourcePresenter.getSettingItems(context!!) }
+        settingsGridMapping[MediaGroup.TYPE_SETTINGS] = Callable { dataSourcePresenter.getSettingItems(requireNotNull(context)) }
     }
 
     private fun initLocalGridMapping() {
-        mLocalGridMappings[MediaGroup.TYPE_PLAYBACK_QUEUE] = Callable { Playlist.instance().allReversed }
-        mLocalGridMappings[MediaGroup.TYPE_BLOCKED_CHANNELS] = Callable { getBlockedChannels() }
-        mLocalGridMappings[MediaGroup.TYPE_BLOCKED_AI_CHANNELS] = Callable { mAiSListManager.getBlockedChannels() }
+        localGridMappings[MediaGroup.TYPE_PLAYBACK_QUEUE] = Callable { Playlist.instance.allReversed }
+        localGridMappings[MediaGroup.TYPE_BLOCKED_CHANNELS] = Callable { blockedChannelsValue }
     }
 
     /**
      * A channel's card each, round, with the avatar once it's found. One blocked by its name alone has no id to open: it opens a search
      * for the name, and says when no channel or several have that name now (see BlockedChannelResolver).
      */
-    private fun getBlockedChannels(): List<Video> {
+    private val blockedChannelsValue: List<Video> get() {
         val videos: MutableList<Video> = ArrayList()
 
         for (entry in blockedChannelData.channelIdsWithNames) {
@@ -490,15 +482,15 @@ class BrowsePresenter @Inject constructor(
             videos.add(video)
         }
 
-        mBlockedChannels = videos
+        blockedChannels = videos
         // The ones without an id or an avatar yet: the cards are filled in once they're found
-        mBlockedChannelResolver.onSectionShown()
+        blockedChannelResolver.onSectionShown()
 
         return videos
     }
 
     private fun applyBlockedChannel(video: Video, channelId: String?, channelName: String?) {
-        val resolver = mBlockedChannelResolver
+        val resolver = blockedChannelResolver
         // Not a playlist page's "VL..." id (blocked from a playlist's card by the name): it would open the playlist
         val hasId = BlockedChannelData.isChannelId(channelId)
 
@@ -513,8 +505,8 @@ class BrowsePresenter @Inject constructor(
 
     @Nullable
     private fun getBlockedChannelStatus(status: Int): String? = when (status) {
-        BlockedChannelResolver.STATUS_NOT_FOUND -> context!!.getString(R.string.blocked_channel_not_found)
-        BlockedChannelResolver.STATUS_SEVERAL -> context!!.getString(R.string.blocked_channel_several)
+        BlockedChannelResolver.STATUS_NOT_FOUND -> requireNotNull(context).getString(R.string.blocked_channel_not_found)
+        BlockedChannelResolver.STATUS_SEVERAL -> requireNotNull(context).getString(R.string.blocked_channel_several)
         else -> null
     }
 
@@ -523,10 +515,10 @@ class BrowsePresenter @Inject constructor(
      * The section is loaded again when the list changed meanwhile.
      */
     private fun onBlockedChannelsFound() {
-        val shown = mBlockedChannels
+        val shown = blockedChannels
 
-        if (view == null || context == null || shown == null || mCurrentSection == null ||
-            mCurrentSection!!.id != MediaGroup.TYPE_BLOCKED_CHANNELS
+        if (view == null || context == null || shown == null || currentSectionValue == null ||
+            requireNotNull(currentSectionValue).id != MediaGroup.TYPE_BLOCKED_CHANNELS
         ) {
             return
         }
@@ -575,42 +567,42 @@ class BrowsePresenter @Inject constructor(
         }
 
         // clean up (profile changed etc)
-        view!!.removeAllSections()
+        requireNotNull(view).removeAllSections()
 
-        var bootSectionId = mSidebarService.getBootSectionId()
+        var bootSectionId = sidebarService.bootSectionIdValue
 
         // Empty Home on first run fix. Switch to something non-empty.
-        if (!getSignInService().isSigned() && videoStateService.isEmpty()) {
+        if (!signInService.isSigned() && videoStateService.isEmpty()) {
             bootSectionId = MediaGroup.TYPE_MUSIC
         }
 
         var index = 0
 
-        for (section in mErrorSections) {
-            view!!.addSection(index++, section)
+        for (section in errorSections) {
+            requireNotNull(view).addSection(index++, section)
         }
 
         // The top of the sidebar, past the error sections: First section, or the boot section isn't in the sidebar
-        mBootSectionIndex = index
+        bootSectionIndex = index
 
-        for (section in mSections) { // contains sections and pinned items!
+        for (section in sectionsValue) { // contains sections and pinned items!
             if (section.id == MediaGroup.TYPE_SETTINGS) {
                 section.isEnabled = true
             }
 
             if (section.isEnabled) {
                 if (section.id == bootSectionId) {
-                    mBootSectionIndex = index
+                    bootSectionIndex = index
                 }
-                view!!.addSection(index++, section)
+                requireNotNull(view).addSection(index++, section)
             } else {
-                view!!.removeSection(section!!)
+                requireNotNull(view).removeSection(requireNotNull(section))
             }
         }
 
         // Refresh and restore last focus
-        val selectedSectionIndex = findSectionIndex(mCurrentSection?.id ?: -1)
-        view!!.selectSection(if (selectedSectionIndex != -1) selectedSectionIndex else mBootSectionIndex, false)
+        val selectedSectionIndex = findSectionIndex(currentSectionValue?.id ?: -1)
+        requireNotNull(view).selectSection(if (selectedSectionIndex != -1) selectedSectionIndex else bootSectionIndex, false)
     }
 
     private fun initPinnedData() {
@@ -621,26 +613,26 @@ class BrowsePresenter @Inject constructor(
 
     private fun sortSections() {
         // NOTE: Comparator.comparingInt API >= 24
-        mSections.sortWith { o1, o2 ->
-            mSidebarService.getSectionIndex(o1.id) - mSidebarService.getSectionIndex(o2.id)
+        sectionsValue.sortWith { o1, o2 ->
+            sidebarService.getSectionIndex(o1.id) - sidebarService.getSectionIndex(o2.id)
         }
     }
 
     fun updateChannelSorting() {
-        val sortingType = getMainUIData().channelCategorySorting
+        val sortingType = mainUIData.channelCategorySorting
 
         when (sortingType) {
             MainUIData.CHANNEL_SORTING_DEFAULT ->
-                mGridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = getContentService().getSubscribedChannelsObserve()
+                gridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = contentService.subscribedChannelsObserve
 
             MainUIData.CHANNEL_SORTING_NAME2, MainUIData.CHANNEL_SORTING_NAME ->
-                mGridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = getContentService().getSubscribedChannelsByNameObserve()
+                gridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = contentService.subscribedChannelsByNameObserve
 
             MainUIData.CHANNEL_SORTING_NEW_CONTENT ->
-                mGridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = getContentService().getSubscribedChannelsByNewContentObserve()
+                gridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = contentService.subscribedChannelsByNewContentObserve
 
             MainUIData.CHANNEL_SORTING_LAST_VIEWED ->
-                mGridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = getContentService().getSubscribedChannelsByLastViewedObserve()
+                gridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = contentService.subscribedChannelsByLastViewedObserve
         }
     }
 
@@ -648,21 +640,21 @@ class BrowsePresenter @Inject constructor(
      * The Playlists section as a grid or as rows, by title or as YouTube gives it, the latest edited first (Sort options)
      */
     fun updatePlaylistsStyle() {
-        val playlistsStyle = getMainUIData().playlistsStyle
-        val byTitle = getMainUIData().playlistsSorting == MainUIData.PLAYLISTS_SORTING_NAME
+        val playlistsStyle = mainUIData.playlistsStyle
+        val byTitle = mainUIData.playlistsSorting == MainUIData.PLAYLISTS_SORTING_NAME
 
         when (playlistsStyle) {
             MainUIData.PLAYLISTS_STYLE_GRID -> {
-                mRowMapping.remove(MediaGroup.TYPE_USER_PLAYLISTS)
-                mGridMapping[MediaGroup.TYPE_USER_PLAYLISTS] =
-                    if (byTitle) getContentService().getPlaylistsObserve() else getContentService().getPlaylistsByLastEditedObserve()
+                rowMapping.remove(MediaGroup.TYPE_USER_PLAYLISTS)
+                gridMapping[MediaGroup.TYPE_USER_PLAYLISTS] =
+                    if (byTitle) contentService.playlistsObserve else contentService.playlistsByLastEditedObserve
                 updateCategoryType(MediaGroup.TYPE_USER_PLAYLISTS, BrowseSection.TYPE_GRID)
             }
 
             MainUIData.PLAYLISTS_STYLE_ROWS -> {
-                mGridMapping.remove(MediaGroup.TYPE_USER_PLAYLISTS)
-                mRowMapping[MediaGroup.TYPE_USER_PLAYLISTS] =
-                    if (byTitle) getContentService().getPlaylistRowsObserve() else getContentService().getPlaylistRowsByLastEditedObserve()
+                gridMapping.remove(MediaGroup.TYPE_USER_PLAYLISTS)
+                rowMapping[MediaGroup.TYPE_USER_PLAYLISTS] =
+                    if (byTitle) contentService.playlistRowsObserve else contentService.playlistRowsByLastEditedObserve
                 updateCategoryType(MediaGroup.TYPE_USER_PLAYLISTS, BrowseSection.TYPE_ROW)
             }
         }
@@ -675,20 +667,20 @@ class BrowsePresenter @Inject constructor(
      */
     fun updateKindSections() {
         for (sectionId in KIND_SECTIONS) {
-            val section = mSectionsMapping[sectionId]
+            val section = sectionsMapping[sectionId]
             val kindType = getKindType(sectionId)
             val isChanged = section != null && section.type != kindType
             updateCategoryType(sectionId, kindType)
 
             if (isChanged && view != null && isSection(sectionId)) {
                 // The one shown too, whichever list it's from (see findSectionById)
-                mCurrentSection!!.type = kindType
-                view!!.recreateSection(mCurrentSection!!)
+                requireNotNull(currentSectionValue).type = kindType
+                requireNotNull(view).recreateSection(requireNotNull(currentSectionValue))
             }
         }
 
         if (view != null) {
-            view!!.updateKindToggle()
+            requireNotNull(view).updateKindToggle()
         }
     }
 
@@ -703,7 +695,7 @@ class BrowsePresenter @Inject constructor(
         MediaGroup.TYPE_HISTORY -> !isShortsHistoryHidden()
 
         // As its shorts are read (see MediaGroupOptions): the Shorts quick toggle shows them while the settings hide them
-        MediaGroup.TYPE_MY_VIDEOS -> !MediaServiceData.instance().isContentHidden(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS)
+        MediaGroup.TYPE_MY_VIDEOS -> !MediaServiceData.instance.isContentHidden(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS)
 
         else -> false
     }
@@ -711,7 +703,7 @@ class BrowsePresenter @Inject constructor(
     /**
      * The section shows its shorts, not its videos (see hasKindToggle). Videos at first, each section's kind kept while the app runs.
      */
-    fun isShortsShown(sectionId: Int): Boolean = hasKindToggle(sectionId) && mShortsSections.contains(sectionId)
+    fun isShortsShown(sectionId: Int): Boolean = hasKindToggle(sectionId) && shortsSections.contains(sectionId)
 
     /**
      * The Videos/Shorts toggle of the section shown (see hasKindToggle): the other kind, loaded in its own grid, the shorts as the Shorts
@@ -725,16 +717,16 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        if (!mShortsSections.remove(sectionId)) {
-            mShortsSections.add(sectionId)
+        if (!shortsSections.remove(sectionId)) {
+            shortsSections.add(sectionId)
         }
 
         updateCategoryType(sectionId, getKindType(sectionId))
         // The one the view shows too, whichever list it's from (see findSectionById)
         section.type = getKindType(sectionId)
         // Made again with the grid of the kind, which loads it (see onSectionFocused)
-        view!!.recreateSection(section)
-        view!!.updateKindToggle()
+        requireNotNull(view).recreateSection(section)
+        requireNotNull(view).updateKindToggle()
     }
 
     /**
@@ -751,38 +743,38 @@ class BrowsePresenter @Inject constructor(
 
         return when (sectionId) {
             MediaGroup.TYPE_HISTORY ->
-                if (isShorts) getContentService().getHistoryShortsObserve() else getContentService().getHistoryVideosObserve()
+                if (isShorts) contentService.historyShortsObserve else contentService.historyVideosObserve
 
             MediaGroup.TYPE_MY_VIDEOS ->
-                if (isShorts) getContentService().getMyShortsObserve() else getContentService().getMyVideosGridObserve()
+                if (isShorts) contentService.myShortsObserve else contentService.myVideosGridObserve
 
             MediaGroup.TYPE_WATCH_LATER ->
-                mPlaylistOrderKeeper.beforeLoad(
+                playlistOrderKeeper.beforeLoad(
                     WatchLaterManager.WATCH_LATER_PLAYLIST_ID,
-                    if (isShorts) getContentService().getWatchLaterShortsObserve() else getContentService().getWatchLaterVideosObserve()
+                    if (isShorts) contentService.watchLaterShortsObserve else contentService.watchLaterVideosObserve
                 )
 
-            else -> mGridMapping[sectionId]
+            else -> gridMapping[sectionId]
         }
     }
 
     /**
      * Not the Shorts quick toggle's: History isn't one of its sections (see QuickTogglePresenter)
      */
-    private fun isShortsHistoryHidden(): Boolean = MediaServiceData.instance().isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW)
+    private fun isShortsHistoryHidden(): Boolean = MediaServiceData.instance.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW)
 
     private fun updateCategoryType(categoryId: Int, categoryType: Int) {
         if (categoryType == -1 || categoryId == -1) {
             return
         }
 
-        val section = mSectionsMapping[categoryId]
+        val section = sectionsMapping[categoryId]
 
         if (section != null) {
             section.type = categoryType
         }
 
-        for (category in mSections) {
+        for (category in sectionsValue) {
             if (category.id == categoryId) {
                 category.type = categoryType
                 break
@@ -793,7 +785,7 @@ class BrowsePresenter @Inject constructor(
     override fun onViewDestroyed() {
         super.onViewDestroyed()
         disposeActions()
-        Coroutines.disposeActions(mSearchAction)
+        Coroutines.disposeActions(searchAction)
         saveSelectedItems()
     }
 
@@ -803,14 +795,14 @@ class BrowsePresenter @Inject constructor(
         }
 
         if (belongsToChannelUploadsMultiGrid(item)) {
-            if (getMainUIData().isUploadsAutoLoadEnabled) {
+            if (mainUIData.isUploadsAutoLoadEnabled) {
                 updateChannelUploadsMultiGrid(item)
             } else {
                 updateChannelUploadsMultiGrid(null) // clear
             }
         }
 
-        mCurrentVideo = item
+        currentVideoValue = item
     }
 
     override fun onVideoItemClicked(item: Video) {
@@ -820,13 +812,13 @@ class BrowsePresenter @Inject constructor(
 
         // Check that channels new look enabled and we're on the first column
         if (belongsToChannelUploadsMultiGrid(item)) {
-            if (getMainUIData().isUploadsAutoLoadEnabled) {
-                mVideoActionPresenter.also { it.context = context }.apply(item)
+            if (mainUIData.isUploadsAutoLoadEnabled) {
+                videoActionPresenter.also { it.context = context }.apply(item)
             } else {
                 updateChannelUploadsMultiGrid(item)
             }
         } else {
-            mVideoActionPresenter.also { it.context = context }.apply(item)
+            videoActionPresenter.also { it.context = context }.apply(item)
         }
     }
 
@@ -836,14 +828,14 @@ class BrowsePresenter @Inject constructor(
         }
 
         if (belongsToChannelUploads(item)) { // We need to be sure we exactly on Channels section
-            mChannelUploadsMenuPresenter.also { it.context = context }.showMenu(item) { videoItem, action ->
+            channelUploadsMenuPresenter.also { it.context = context }.showMenu(item) { videoItem, action ->
                 if (action == VideoMenuCallback.ACTION_UNSUBSCRIBE) { // works with any uploads section look
                     // The card of the channel unsubscribed from: another one's when it was picked among a collaboration's channels
                     removeItem(videoItem)
                 }
             }
         } else {
-            mVideoMenuPresenter.also { it.context = context }.showMenu(item) { videoItem, action ->
+            videoMenuPresenter.also { it.context = context }.showMenu(item) { videoItem, action ->
                 if (action == VideoMenuCallback.ACTION_REMOVE || action == VideoMenuCallback.ACTION_HIDE ||
                     action == VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST ||
                     (action == VideoMenuCallback.ACTION_REMOVE_FROM_QUEUE && isPlaybackQueueSection())
@@ -851,15 +843,15 @@ class BrowsePresenter @Inject constructor(
                     removeItem(videoItem)
 
                     // Out of Watch later: a search finds it no more (see readPlaylist)
-                    if (action == VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST && isWatchLaterSection() && mPlaylistVideos != null) {
-                        mPlaylistVideos!!.remove(videoItem.videoId)
+                    if (action == VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST && isWatchLaterSection() && playlistVideos != null) {
+                        requireNotNull(playlistVideos).remove(videoItem.videoId)
                     }
                 } else if (action == VideoMenuCallback.ACTION_UNSUBSCRIBE && isMultiGridChannelUploadsSection()) {
-                    removeItem(mCurrentVideo!!)
-                    mVideoMenuPresenter.also { it.context = context }.closeDialog()
+                    removeItem(requireNotNull(currentVideoValue))
+                    videoMenuPresenter.also { it.context = context }.closeDialog()
                 } else if (action == VideoMenuCallback.ACTION_UNSUBSCRIBE && isSubscriptionsSection()) {
                     removeItemAuthor(videoItem)
-                    mVideoMenuPresenter.also { it.context = context }.closeDialog()
+                    videoMenuPresenter.also { it.context = context }.closeDialog()
                 } else if (action == VideoMenuCallback.ACTION_REMOVE_AUTHOR) {
                     removeItemAuthor(videoItem)
                 }
@@ -889,11 +881,11 @@ class BrowsePresenter @Inject constructor(
 
     override fun onSectionFocused(sectionId: Int) {
         saveSelectedItems() // save previous state
-        mCurrentSection = findSectionById(sectionId)
-        mCurrentVideo = null // fast scroll through the sections (fix empty selected item)
+        currentSectionValue = findSectionById(sectionId)
+        currentVideoValue = null // fast scroll through the sections (fix empty selected item)
 
         if (view != null) {
-            view!!.updateKindToggle()
+            requireNotNull(view).updateKindToggle()
         }
 
         updateCurrentSection()
@@ -901,51 +893,51 @@ class BrowsePresenter @Inject constructor(
     }
 
     override fun onSectionLongPressed(sectionId: Int) {
-        mSectionMenuPresenter.also { it.context = context }.showMenu(findSectionById(sectionId))
+        sectionMenuPresenter.also { it.context = context }.showMenu(findSectionById(sectionId))
     }
 
-    override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(mActions)
+    override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(actions)
 
     fun isItemPinned(item: Video): Boolean {
-        val items = mSidebarService.getPinnedItems()
+        val items = sidebarService.pinnedItemsValue
 
         return items.contains(item)
     }
 
     fun moveSectionUp(section: BrowseSection?) {
-        mCurrentSection = section // move current focus
-        mSidebarService.moveSectionUp(section!!.id)
+        currentSectionValue = section // move current focus
+        sidebarService.moveSectionUp(requireNotNull(section).id)
         updateSections()
     }
 
     fun moveSectionDown(section: BrowseSection?) {
-        mCurrentSection = section // move current focus
-        mSidebarService.moveSectionDown(section!!.id)
+        currentSectionValue = section // move current focus
+        sidebarService.moveSectionDown(requireNotNull(section).id)
         updateSections()
     }
 
     fun sortSectionsByDefault() {
-        mSidebarService.sortSectionsByDefault()
+        sidebarService.sortSectionsByDefault()
         updateSections()
     }
 
     /**
      * @param items pinned items of the sidebar (see SidebarService.getPinnedItems), the others come after them
      */
-    fun setSectionsOrder(items: List<Video>) {
-        mSidebarService.setPinnedItemsOrder(items)
+    fun updateSectionsOrder(items: List<Video>) {
+        sidebarService.updatePinnedItemsOrder(items)
         // Once the moves stop: told at each one, with the key held down too (see ReorderListPreferenceDialogFragment)
-        Utils.postDelayed(mUpdateSections, 500)
+        Utils.postDelayed(updateSectionsValue, 500)
     }
 
     fun renameSection(section: BrowseSection) {
-        mCurrentSection = section // move current focus
-        mSidebarService.renameSection(section.id, section.title!!)
+        currentSectionValue = section // move current focus
+        sidebarService.renameSection(section.id, requireNotNull(section.title))
         updateSections()
     }
 
     fun renameSection(section: Video) {
-        mSidebarService.renameSection(section.ensureId(), section.displayTitle()!!)
+        sidebarService.renameSection(section.ensureId(), requireNotNull(section.displayTitle()))
         updateSections()
     }
 
@@ -969,15 +961,14 @@ class BrowsePresenter @Inject constructor(
         // Hidden by default (see SidebarService.initPinnedItems): only ever hidden here
         if (!enable) {
             enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, false)
-            enableSection(MediaGroup.TYPE_BLOCKED_AI_CHANNELS, false)
         }
     }
 
     fun enableSection(sectionId: Int, enable: Boolean) {
-        mSidebarService.enableSection(sectionId, enable)
+        sidebarService.enableSection(sectionId, enable)
 
-        if (!enable && mCurrentSection != null && mCurrentSection!!.id == sectionId) {
-            mCurrentSection = findNearestSection(sectionId)
+        if (!enable && currentSectionValue != null && requireNotNull(currentSectionValue).id == sectionId) {
+            currentSectionValue = findNearestSection(sectionId)
         }
 
         updateSections()
@@ -988,23 +979,23 @@ class BrowsePresenter @Inject constructor(
      * the saved items when it opens (see initPinnedSections)
      */
     fun pinItem(item: Video) {
-        val idx = mSidebarService.addPinnedItem(item)
+        val idx = sidebarService.addPinnedItem(item)
 
         createPinnedMapping(item)
 
         val newSection = createPinnedSection(item)
-        if (!mSections.contains(newSection)) {
+        if (!sectionsValue.contains(newSection)) {
             // Past the end when stored items aren't shown (e.g. a section that isn't there anymore)
-            if (idx != -1 && idx <= mSections.size) {
-                mSections.add(idx, newSection)
+            if (idx != -1 && idx <= sectionsValue.size) {
+                sectionsValue.add(idx, newSection)
             } else {
-                mSections.add(newSection)
+                sectionsValue.add(newSection)
             }
         }
 
         if (view != null) {
             // The error sections are shown first (see refreshSections)
-            view!!.addSection(if (idx != -1) idx + mErrorSections.size else -1, newSection)
+            requireNotNull(view).addSection(if (idx != -1) idx + errorSections.size else -1, newSection)
         }
     }
 
@@ -1017,36 +1008,36 @@ class BrowsePresenter @Inject constructor(
         }
 
         val newSection = BrowseSection(title.hashCode(), title, BrowseSection.TYPE_ERROR, resId, false, data)
-        mErrorSections.removeAll { section -> section.id == newSection.id }
-        mErrorSections.add(newSection)
-        view!!.addSection(0, newSection)
+        errorSections.removeAll { section -> section.id == newSection.id }
+        errorSections.add(newSection)
+        requireNotNull(view).addSection(0, newSection)
 
         return true
     }
 
     private fun appendToSections(title: String, resId: Int, data: ErrorFragmentData) {
         val id = title.hashCode()
-        mSections.removeAll { section -> section.id == id }
-        mSections.add(BrowseSection(id, title, BrowseSection.TYPE_ERROR, resId, false, data))
+        sectionsValue.removeAll { section -> section.id == id }
+        sectionsValue.add(BrowseSection(id, title, BrowseSection.TYPE_ERROR, resId, false, data))
     }
 
     fun unpinItem(item: Video) {
-        mSidebarService.removePinnedItem(item)
-        getGeneralData().removeSelectedItem(item.ensureId())
+        sidebarService.removePinnedItem(item)
+        generalData.removeSelectedItem(item.ensureId())
 
         var section: BrowseSection? = null
 
-        for (cat in mSections) {
+        for (cat in sectionsValue) {
             if (cat.id == item.ensureId()) {
                 section = cat
                 break
             }
         }
 
-        mGridMapping.remove(item.ensureId())
+        gridMapping.remove(item.ensureId())
 
         if (view != null) {
-            view!!.removeSection(section!!)
+            requireNotNull(view).removeSection(requireNotNull(section))
         }
     }
 
@@ -1060,7 +1051,7 @@ class BrowsePresenter @Inject constructor(
     fun findAddedHomeRowChannelId(video: Video?): String? {
         val group = video?.group
 
-        return if (group != null) mAddedHomeRowChannelIds[group] else null
+        return if (group != null) addedHomeRowChannelIds[group] else null
     }
 
     /**
@@ -1075,14 +1066,14 @@ class BrowsePresenter @Inject constructor(
     fun refresh(focusOnContent: Boolean) {
         updateCurrentSection()
         if (focusOnContent && view != null) {
-            view!!.focusOnContent()
+            requireNotNull(view).focusOnContent()
         }
     }
 
     /**
      * The section shown can be searched (see searchSection)
      */
-    fun canSearchSection(): Boolean = mCurrentSection != null && isSearchable(mCurrentSection!!.id)
+    fun canSearchSection(): Boolean = currentSectionValue != null && isSearchable(requireNotNull(currentSectionValue).id)
 
     /**
      * The section can be searched when it's shown (see canSearchSection), whichever section is focused here: a view shows its section
@@ -1093,17 +1084,17 @@ class BrowsePresenter @Inject constructor(
     fun isSearchable(sectionId: Int): Boolean = (
         sectionId == MediaGroup.TYPE_HISTORY || sectionId == MediaGroup.TYPE_SUBSCRIPTIONS ||
             sectionId == MediaGroup.TYPE_WATCH_LATER || sectionId == MediaGroup.TYPE_MY_VIDEOS
-        ) && getSignInService().isSigned()
+        ) && signInService.isSigned()
 
     /**
      * The query whose results take the place of the cards of the section shown, null while its cards are shown
      */
-    fun getSectionSearchQuery(): String? = mSearchQuery
+    val sectionSearchQuery: String? get() = searchQueryValue
 
     /**
      * The results of a search take the place of the section's cards
      */
-    private fun isSearchShown(): Boolean = mSearchQuery != null && mSearchResults != null && isSection(mSearchResults!!.section.id)
+    private fun isSearchShown(): Boolean = searchQueryValue != null && searchResults != null && isSection(requireNotNull(searchResults).section.id)
 
     /**
      * Search inside the section shown, History (#187), Subscriptions, Watch later (#196) or My videos (#197): its videos whose title or
@@ -1120,12 +1111,12 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        Coroutines.disposeActions(mSearchAction)
+        Coroutines.disposeActions(searchAction)
 
-        val results = SectionResults(mCurrentSection!!, query!!.trim(), queryWords)
-        mSearchResults = results
-        mIsSearchPaused = false
-        view!!.showProgressBar(true)
+        val results = SectionResults(requireNotNull(currentSectionValue), requireNotNull(query).trim(), queryWords)
+        searchResults = results
+        isSearchPaused = false
+        requireNotNull(view).showProgressBar(true)
 
         if (results.isPlaylist) {
             readPlaylist(results)
@@ -1133,13 +1124,13 @@ class BrowsePresenter @Inject constructor(
         }
 
         // Of the kind shown: the other kind loads the section again, which starts the reading again (see resetSectionSearch)
-        if (mSectionSearch == null || mSectionSearchId != mCurrentSection!!.id) {
-            mSectionSearch = SectionSearch()
-            mSectionSearchId = mCurrentSection!!.id
+        if (sectionSearchValue == null || sectionSearchId != requireNotNull(currentSectionValue).id) {
+            sectionSearchValue = SectionSearch()
+            sectionSearchId = requireNotNull(currentSectionValue).id
         }
 
         // The pages read before at once, then the rest of the section
-        showSectionResults(results, mSectionSearch!!.find(queryWords, 0))
+        showSectionResults(results, requireNotNull(sectionSearchValue).find(queryWords, 0))
         readSection(results)
     }
 
@@ -1166,24 +1157,24 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        val read = mPlaylistVideos
+        val read = playlistVideos
         val playlist: Flow<PlaylistSearch.Videos> = if (read != null) {
             flowOf(read)
         } else {
-            getContentService().getPlaylistVideosObserve(WatchLaterManager.WATCH_LATER_PLAYLIST_ID)
+            contentService.getPlaylistVideosObserve(WatchLaterManager.WATCH_LATER_PLAYLIST_ID)
                 .map { group -> PlaylistSearch.Videos(group, results.section.title) }
                 .flowOn(Dispatchers.Default)
                 // Not after the section is loaded again: that disposes the search first (see resetSectionSearch)
-                .onEach { videos -> mPlaylistVideos = videos }
+                .onEach { videos -> playlistVideos = videos }
         }
 
-        mSearchAction = playlist
+        searchAction = playlist
             .flatMapConcat { videos ->
                 val found = videos.find(results.queryWords)
                 val group: Flow<MediaGroup> = flowOf(PlaylistSearch.toMediaGroup(found, MediaGroup.TYPE_WATCH_LATER))
 
-                mHiddenVideoResolver.resolveGroup(
-                    mVideoCategoryManager.resolveGroup(group)!!,
+                hiddenVideoResolver.resolveGroup(
+                    requireNotNull(videoCategoryManager.resolveGroup(group)),
                     results.section
                 ).map { found }
             }
@@ -1192,7 +1183,7 @@ class BrowsePresenter @Inject constructor(
                     showSectionResults(results, found)
 
                     if (view != null) {
-                        view!!.showProgressBar(false)
+                        requireNotNull(view).showProgressBar(false)
                     }
 
                     if (!results.isShown) {
@@ -1203,7 +1194,7 @@ class BrowsePresenter @Inject constructor(
                     Log.e(TAG, String.format("searchSection error: %s", error.message))
 
                     if (view != null) {
-                        view!!.showProgressBar(false)
+                        requireNotNull(view).showProgressBar(false)
                     }
 
                     // Says why and the server's host (e.g. "HTTP 429 (www.youtube.com)"). The next search reads it again.
@@ -1217,14 +1208,14 @@ class BrowsePresenter @Inject constructor(
      * search that found nothing in all of it says so.
      */
     private fun readSection(results: SectionResults) {
-        val sectionSearch = mSectionSearch
+        val sectionSearch = sectionSearchValue
 
         if (sectionSearch == null || view == null) {
             return
         }
 
         if (sectionSearch.isComplete()) {
-            view!!.showProgressBar(false)
+            requireNotNull(view).showProgressBar(false)
 
             if (!results.isShown) {
                 MessageHelpers.showMessage(context, R.string.nothing_found)
@@ -1234,16 +1225,16 @@ class BrowsePresenter @Inject constructor(
         }
 
         // The grid the section shows: of its kind (e.g. the shorts of History), each next page too (see getGridObservable)
-        val lastPage = sectionSearch.getLastPage()
+        val lastPage = sectionSearch.lastPageValue
         val page: Flow<MediaGroup>? = if (lastPage != null) {
-            getContentService().continueGroupObserve(lastPage)
+            contentService.continueGroupObserve(lastPage)
         } else {
             getGridObservable(results.section.id)
         }
 
         // As the section's pages are (see updateVideoGrid): what hides some of their videos is known before they're matched
-        mSearchAction = mHiddenVideoResolver.resolveGroup(
-            mVideoCategoryManager.resolveGroup(page)!!,
+        searchAction = hiddenVideoResolver.resolveGroup(
+            requireNotNull(videoCategoryManager.resolveGroup(page)),
             results.section
         )
             .subscribe(
@@ -1263,7 +1254,7 @@ class BrowsePresenter @Inject constructor(
                     }
 
                     if (view != null) {
-                        view!!.showProgressBar(false)
+                        requireNotNull(view).showProgressBar(false)
                     }
 
                     // A request that failed says why and the server's host (e.g. "HTTP 429 (www.youtube.com)"). The next search
@@ -1297,28 +1288,28 @@ class BrowsePresenter @Inject constructor(
         }
 
         if (!results.isShown) {
-            if (mSearchQuery == null) {
-                mSearchVideo = mCurrentVideo
+            if (searchQueryValue == null) {
+                searchVideo = currentVideoValue
             }
 
-            mSearchQuery = results.query
+            searchQueryValue = results.query
             results.isShown = true
             // The section's loads and next pages: their cards would go among the results
             disposeActions()
-            view!!.showProgressBar(false)
+            requireNotNull(view).showProgressBar(false)
 
             val clear = VideoGroup.from(results.section)
             clear.action = VideoGroup.ACTION_REPLACE
-            view!!.updateSection(clear)
+            requireNotNull(view).updateSection(clear)
         }
 
         // The same group each time: only the videos not shown yet are added (see VideoGroupObjectAdapter)
-        view!!.updateSection(results.videos)
-        mBrowseProcessor.process(results.videos)
+        requireNotNull(view).updateSection(results.videos)
+        browseProcessor.process(results.videos)
 
         if (videoCount == 0) {
-            view!!.setSectionSearchQuery(results.query)
-            view!!.focusOnContent()
+            requireNotNull(view).updateSectionSearchQuery(results.query)
+            requireNotNull(view).focusOnContent()
         }
     }
 
@@ -1358,50 +1349,50 @@ class BrowsePresenter @Inject constructor(
      * @return true when they were
      */
     fun onBack(): Boolean {
-        if (mSearchQuery == null) {
+        if (searchQueryValue == null) {
             // A search still running ends with the screen or the section
-            if (Coroutines.isAnyActionRunning(mSearchAction)) {
-                Coroutines.disposeActions(mSearchAction)
+            if (Coroutines.isAnyActionRunning(searchAction)) {
+                Coroutines.disposeActions(searchAction)
 
                 if (view != null) {
-                    view!!.showProgressBar(false)
+                    requireNotNull(view).showProgressBar(false)
                 }
             }
 
             return false
         }
 
-        val selected = mSearchVideo
+        val selected = searchVideo
 
         // Loaded again: a result watched meanwhile is on top now
         refresh(true)
 
         if (view != null) {
-            view!!.selectSectionItem(selected!!)
+            requireNotNull(view).selectSectionItem(requireNotNull(selected))
         }
 
         return true
     }
 
     private fun resetSectionSearch() {
-        Coroutines.disposeActions(mSearchAction)
-        val isShown = mSearchQuery != null
-        mSearchQuery = null
-        mSearchVideo = null
+        Coroutines.disposeActions(searchAction)
+        val isShown = searchQueryValue != null
+        searchQueryValue = null
+        searchVideo = null
         // The section loaded again can have more videos on top: the next search reads it again
-        mSectionSearch = null
-        mSectionSearchId = -1
-        mPlaylistVideos = null
-        mSearchResults = null
-        mIsSearchPaused = false
+        sectionSearchValue = null
+        sectionSearchId = -1
+        playlistVideos = null
+        searchResults = null
+        isSearchPaused = false
 
         if (isShown && view != null) {
-            view!!.setSectionSearchQuery(null)
+            requireNotNull(view).updateSectionSearchQuery(null)
         }
     }
 
     private fun updateRefreshTime() {
-        mLastUpdateTimeMs = System.currentTimeMillis()
+        lastUpdateTimeMs = System.currentTimeMillis()
     }
 
     private fun updateCurrentSection() {
@@ -1409,7 +1400,7 @@ class BrowsePresenter @Inject constructor(
         // The section loaded again (shown again, refreshed, another account): the section, not the results of a search of it
         resetSectionSearch()
 
-        val section = mCurrentSection
+        val section = currentSectionValue
         if (view == null || section == null) {
             return
         }
@@ -1419,15 +1410,15 @@ class BrowsePresenter @Inject constructor(
     }
 
     private fun updateSection(section: BrowseSection) {
-        mIsChannelContent = false
+        isChannelContent = false
 
         when (section.type) {
             BrowseSection.TYPE_GRID, BrowseSection.TYPE_SHORTS_GRID -> {
-                if (mGridMapping.containsKey(section.id)) {
+                if (gridMapping.containsKey(section.id)) {
                     val group = getGridObservable(section.id)
                     updateVideoGrid(section, group, section.isAuthOnly)
-                } else if (mLocalGridMappings.containsKey(section.id)) {
-                    val localVideos = mLocalGridMappings[section.id]
+                } else if (localGridMappings.containsKey(section.id)) {
+                    val localVideos = localGridMappings[section.id]
                     updateLocalGrid(section, localVideos)
                 }
             }
@@ -1438,22 +1429,22 @@ class BrowsePresenter @Inject constructor(
                     return
                 }
 
-                val groups = mRowMapping[section.id]
+                val groups = rowMapping[section.id]
                 updateVideoRows(section, groups, section.isAuthOnly)
             }
 
             BrowseSection.TYPE_SETTINGS_GRID -> {
-                val items = mSettingsGridMapping[section.id]
+                val items = settingsGridMapping[section.id]
                 updateSettingsGrid(section, items)
             }
 
             BrowseSection.TYPE_MULTI_GRID -> {
-                val group2 = mGridMapping[section.id]
+                val group2 = gridMapping[section.id]
                 updateVideoGrid(section, group2, 0, section.isAuthOnly)
             }
 
             BrowseSection.TYPE_ERROR -> {
-                view!!.showProgressBar(false)
+                requireNotNull(view).showProgressBar(false)
             }
         }
 
@@ -1461,17 +1452,17 @@ class BrowsePresenter @Inject constructor(
     }
 
     private fun updateSettingsGrid(section: BrowseSection, items: Callable<List<SettingsItem>>?) {
-        view!!.updateSection(SettingsGroup.from(runCatching { items?.call() }.getOrNull(), section))
-        view!!.showProgressBar(false)
+        requireNotNull(view).updateSection(SettingsGroup.from(runCatching { items?.call() }.getOrNull(), section))
+        requireNotNull(view).showProgressBar(false)
     }
 
     private fun updateLocalGrid(section: BrowseSection, items: Callable<List<Video>>?) {
-        val videoGroup = VideoGroup.from(runCatching { items?.call() }.getOrNull()!!, section)
+        val videoGroup = VideoGroup.from(requireNotNull(runCatching { items?.call() }.getOrNull()), section)
         videoGroup.action = VideoGroup.ACTION_REPLACE
         videoGroup.id = videoGroup.hashCode()
         videoGroup.title = section.title
-        view!!.updateSection(videoGroup)
-        view!!.showProgressBar(false)
+        requireNotNull(view).updateSection(videoGroup)
+        requireNotNull(view).showProgressBar(false)
     }
 
     /**
@@ -1481,11 +1472,11 @@ class BrowsePresenter @Inject constructor(
     private fun updateHiddenVideoRows(section: BrowseSection) {
         val clear = VideoGroup.from(section)
         clear.action = VideoGroup.ACTION_REPLACE
-        view!!.updateSection(clear)
+        requireNotNull(view).updateSection(clear)
 
         val hiddenSections = HiddenVideosData.sortForRows(
             hiddenVideosData.sections,
-            mSidebarService.getDefaultSections().values
+            sidebarService.defaultSectionsValue.values
         )
 
         for (hidden in hiddenSections) {
@@ -1493,10 +1484,10 @@ class BrowsePresenter @Inject constructor(
             val row = VideoGroup.from(ArrayList(hidden.videos), section, -1)
             row.id = row.hashCode()
             row.title = getHiddenVideosRowTitle(hidden)
-            view!!.updateSection(row)
+            requireNotNull(view).updateSection(row)
         }
 
-        view!!.showProgressBar(false)
+        requireNotNull(view).showProgressBar(false)
     }
 
     /**
@@ -1504,15 +1495,15 @@ class BrowsePresenter @Inject constructor(
      */
     private fun getHiddenVideosRowTitle(hidden: HiddenVideosData.Section): String? {
         when (hidden.sectionId) {
-            SectionFilterData.SECTION_CHANNEL_GROUPS -> return context!!.getString(R.string.subscription_groups)
-            MediaGroup.TYPE_SEARCH -> return context!!.getString(R.string.action_search)
-            MediaGroup.TYPE_CHANNEL -> return context!!.getString(R.string.unhide_channel_pages)
-            MediaGroup.TYPE_SUGGESTIONS -> return context!!.getString(R.string.suggestions)
+            SectionFilterData.SECTION_CHANNEL_GROUPS -> return requireNotNull(context).getString(R.string.subscription_groups)
+            MediaGroup.TYPE_SEARCH -> return requireNotNull(context).getString(R.string.action_search)
+            MediaGroup.TYPE_CHANNEL -> return requireNotNull(context).getString(R.string.unhide_channel_pages)
+            MediaGroup.TYPE_SUGGESTIONS -> return requireNotNull(context).getString(R.string.suggestions)
         }
 
-        for (defaultSection in mSidebarService.getDefaultSections().entries) {
+        for (defaultSection in sidebarService.defaultSectionsValue.entries) {
             if (defaultSection.value == hidden.sectionId) {
-                return context!!.getString(defaultSection.key)
+                return requireNotNull(context).getString(defaultSection.key)
             }
         }
 
@@ -1544,39 +1535,39 @@ class BrowsePresenter @Inject constructor(
 
         if (view == null) {
             Log.e(TAG, "Browse view has been unloaded from the memory. Low RAM?")
-            getViewManager().startView(BrowseView::class.java)
+            viewManager.startView(BrowseView::class.java)
             return
         }
 
-        view!!.showProgressBar(true)
+        requireNotNull(view).showProgressBar(true)
 
         val firstGroup = VideoGroup.from(section)
         firstGroup.action = VideoGroup.ACTION_REPLACE
-        view!!.updateSection(firstGroup)
+        requireNotNull(view).updateSection(firstGroup)
 
         if (groups == null) {
             // No group. Maybe just clear.
-            view!!.showProgressBar(false)
+            requireNotNull(view).showProgressBar(false)
             return
         }
 
         // While it loads, not after: the first video's player can take longer than the section
-        mMediaServiceManager.warmUpPlaybackOnLoad()
+        mediaServiceManager.warmUpPlaybackOnLoad()
 
         // Not where Home is loaded: a load of its content elsewhere (e.g. the preview of KeywordFilterSettingsPresenter) runs alongside
         if (section.id == MediaGroup.TYPE_HOME) {
-            mAddedHomeRows.clear()
-            mAddedHomeRowChannelIds.clear()
+            addedHomeRows.clear()
+            addedHomeRowChannelIds.clear()
         }
 
         val groupIndex = AtomicInteger(-1)
         // The top row (Recommended) mixes everything: the categories leave it its single video (see VideoGroup.hideCategoryRowIfNeeded)
         val isTopRowPending = AtomicBoolean(true)
         // The rows of this load share it: a video is kept by the first row that has it
-        val duplicateFilter = if (duplicatesData.isSectionEnabled(section.id)) mDuplicateFilterProvider.get() else null
+        val duplicateFilter = if (duplicatesData.isSectionEnabled(section.id)) duplicateFilterProvider.get() else null
 
-        val updateAction = mHiddenVideoResolver.resolveGroups(
-            mVideoCategoryManager.resolveGroups(groups)!!,
+        val updateAction = hiddenVideoResolver.resolveGroups(
+            requireNotNull(videoCategoryManager.resolveGroups(groups)),
             section
         )
             // The rows that lost their videos to Hide content get the next ones before they're shown. Not the hidden ones: they're
@@ -1584,7 +1575,7 @@ class BrowsePresenter @Inject constructor(
             .flatMapConcat { mediaGroups ->
                 val rows = createRowGroups(section, mediaGroups, groupIndex, isTopRowPending, duplicateFilter)
 
-                mMediaServiceManager.fillRowGroups(context, getShownRows(rows)) { group ->
+                mediaServiceManager.fillRowGroups(context, getShownRows(rows)) { group ->
                     continueGroupObserve(group)
                 }.map { rows }
             }
@@ -1596,19 +1587,19 @@ class BrowsePresenter @Inject constructor(
                         return@subscribe
                     }
 
-                    view!!.showProgressBar(false)
+                    requireNotNull(view).showProgressBar(false)
 
                     for (videoGroup in videoGroups) {
                         // Hidden as a whole (see createRowGroups): kept by the view, to show when the filters change. Not
                         // continued.
                         if (isHiddenRow(videoGroup)) {
-                            view!!.updateSection(videoGroup)
+                            requireNotNull(view).updateSection(videoGroup)
                             continue
                         }
 
-                        view!!.updateSection(videoGroup)
-                        mBrowseProcessor.process(videoGroup)
-                        mMediaServiceManager.warmUpPlaybackIfNeeded(videoGroup)
+                        requireNotNull(view).updateSection(videoGroup)
+                        browseProcessor.process(videoGroup)
+                        mediaServiceManager.warmUpPlaybackIfNeeded(videoGroup)
 
                         continueGroupIfNeeded(videoGroup, false)
                     }
@@ -1620,7 +1611,7 @@ class BrowsePresenter @Inject constructor(
                 { handleLoadError(null) }
             )
 
-        mActions.add(updateAction)
+        actions.add(updateAction)
     }
 
     /**
@@ -1647,20 +1638,20 @@ class BrowsePresenter @Inject constructor(
             }
 
             // Before its videos: a subscription group may hide its channels from the Subscriptions row (see ChannelGroupFilter)
-            val addedRow = mAddedHomeRows[mediaGroup]
+            val addedRow = addedHomeRows[mediaGroup]
             val videoGroup = VideoGroup.from(mediaGroup, section, groupIndex.get() + 1, duplicateFilter, addedRow)
             videoGroup.isTopRow = !mediaGroup.isEmpty() && isTopRowPending.getAndSet(false)
             // A row about a hidden topic, or that the categories left a single video
             videoGroup.hideCategoryRowIfNeeded()
 
-            if (section.id == MediaGroup.TYPE_USER_PLAYLISTS && YouTubeMediaItemService.instance().isKeptOnDevice(mediaGroup)) {
+            if (section.id == MediaGroup.TYPE_USER_PLAYLISTS && YouTubeMediaItemService.instance.isKeptOnDevice(mediaGroup)) {
                 // Apart from one on YouTube of the same title: they're separate playlists
                 videoGroup.title =
                     String.format(
                         "%s %s %s",
                         videoGroup.title,
                         Video.TERTIARY_TEXT_DELIM,
-                        context!!.getString(R.string.on_this_device)
+                        requireNotNull(context).getString(R.string.on_this_device)
                     )
             }
 
@@ -1673,12 +1664,12 @@ class BrowsePresenter @Inject constructor(
                 }
 
                 if (addedRow.type == Row.TYPE_CHANNEL) {
-                    mAddedHomeRowChannelIds[videoGroup] = addedRow.channelId
+                    addedHomeRowChannelIds[videoGroup] = addedRow.channelId
                 }
             }
 
             if (TextUtils.isEmpty(videoGroup.title)) {
-                videoGroup.title = context!!.getString(R.string.suggestions)
+                videoGroup.title = requireNotNull(context).getString(R.string.suggestions)
             }
 
             result.add(videoGroup)
@@ -1724,11 +1715,11 @@ class BrowsePresenter @Inject constructor(
     @Nullable
     private fun getAddedHomeRowTitle(row: Row): String? {
         if (row.type == Row.TYPE_SUBSCRIPTIONS) {
-            return context!!.getString(R.string.header_subscriptions)
+            return requireNotNull(context).getString(R.string.header_subscriptions)
         }
 
         if (row.type == Row.TYPE_CHANNEL_GROUP) {
-            val group: ItemGroup? = mChannelGroupService.findChannelGroupById(row.channelGroupId)
+            val group: ItemGroup? = channelGroupService.findChannelGroupById(row.channelGroupId)
 
             if (group != null) {
                 return group.title
@@ -1749,8 +1740,8 @@ class BrowsePresenter @Inject constructor(
 
         for (video in group.videos) {
             val mediaItem = video.mediaItem
-            if (mediaItem != null && YouTubeMediaItemService.instance().isKeptOnDevice(mediaItem)) {
-                video.secondTitle = context!!.getString(R.string.on_this_device)
+            if (mediaItem != null && YouTubeMediaItemService.instance.isKeptOnDevice(mediaItem)) {
+                video.secondTitle = requireNotNull(context).getString(R.string.on_this_device)
             }
         }
     }
@@ -1760,42 +1751,42 @@ class BrowsePresenter @Inject constructor(
 
         if (view == null) {
             Log.e(TAG, "Browse view has been unloaded from the memory. Low RAM?")
-            getViewManager().startView(BrowseView::class.java)
+            viewManager.startView(BrowseView::class.java)
             return
         }
 
         Log.d(TAG, "updateGridHeader: Start loading section: " + section.title)
 
-        view!!.showProgressBar(true)
+        requireNotNull(view).showProgressBar(true)
 
         // Stay on the same group in case of multiple subscribe calls
         val baseGroup = VideoGroup.from(section, column)
         baseGroup.action = VideoGroup.ACTION_REPLACE
-        view!!.updateSection(baseGroup)
+        requireNotNull(view).updateSection(baseGroup)
 
         if (group == null) {
             // No group. Maybe just clear.
-            view!!.showProgressBar(false)
+            requireNotNull(view).showProgressBar(false)
             return
         }
 
         // While it loads, not after: the first video's player can take longer than the section
-        mMediaServiceManager.warmUpPlaybackOnLoad()
+        mediaServiceManager.warmUpPlaybackOnLoad()
         // The first page has no card to show and its next pages are read for some (e.g. Watch later's shorts further down): its end
         // isn't an empty section, the end of that reading is (see continueGroup)
         val isReadOn = AtomicBoolean()
 
-        val updateAction = mHiddenVideoResolver.resolveGroup(
-            mVideoCategoryManager.resolveGroup(group)!!,
+        val updateAction = hiddenVideoResolver.resolveGroup(
+            requireNotNull(videoCategoryManager.resolveGroup(group)),
             section
         )
             .subscribe(
                 { mediaGroup ->
-                    view!!.showProgressBar(false)
+                    requireNotNull(view).showProgressBar(false)
 
                     if (view == null) {
                         Log.e(TAG, "Browse view has been unloaded from the memory. Low RAM?")
-                        getViewManager().startView(BrowseView::class.java)
+                        viewManager.startView(BrowseView::class.java)
                         return@subscribe
                     }
 
@@ -1808,9 +1799,9 @@ class BrowsePresenter @Inject constructor(
                         section.type == BrowseSection.TYPE_SHORTS_GRID,
                         videoGroup.isEmpty() && mediaGroup.nextPageKey == null
                     )
-                    view!!.updateSection(videoGroup)
-                    mBrowseProcessor.process(videoGroup)
-                    mMediaServiceManager.warmUpPlaybackIfNeeded(videoGroup)
+                    requireNotNull(view).updateSection(videoGroup)
+                    browseProcessor.process(videoGroup)
+                    mediaServiceManager.warmUpPlaybackIfNeeded(videoGroup)
 
                     isReadOn.set(continueGroupIfNeeded(videoGroup) && videoGroup.isEmpty())
                 },
@@ -1832,7 +1823,7 @@ class BrowsePresenter @Inject constructor(
                 }
             )
 
-        mActions.add(updateAction)
+        actions.add(updateAction)
     }
 
     private fun continueGroup(group: VideoGroup?) {
@@ -1857,9 +1848,9 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        val currentSection = mCurrentSection
+        val currentSection = currentSectionValue
         if (currentSection != null && (
-                mLocalGridMappings.containsKey(currentSection.id) ||
+                localGridMappings.containsKey(currentSection.id) ||
                     currentSection.id == MediaGroup.TYPE_HIDDEN_VIDEOS
                 )
         ) {
@@ -1871,7 +1862,7 @@ class BrowsePresenter @Inject constructor(
 
         // Small amount of items == small load time. Loading bar are useless?
         if (showLoading) {
-            view!!.showProgressBar(true)
+            requireNotNull(view).showProgressBar(true)
         }
 
         val size = group.size
@@ -1885,11 +1876,11 @@ class BrowsePresenter @Inject constructor(
                         return@subscribe
                     }
 
-                    view!!.showProgressBar(false)
+                    requireNotNull(view).showProgressBar(false)
 
                     val videoGroup = VideoGroup.from(group, continueGroup)
-                    view!!.updateSection(videoGroup)
-                    mBrowseProcessor.process(videoGroup)
+                    requireNotNull(view).updateSection(videoGroup)
+                    browseProcessor.process(videoGroup)
 
                     // Nothing new to show: the row would stop at the card that asked for the page
                     if (videoGroup.size == size && videoGroup.duplicateCount > duplicateCount &&
@@ -1900,29 +1891,29 @@ class BrowsePresenter @Inject constructor(
                     }
 
                     // Read on for a first page with no card to show, without one (see updateVideoGrid): the section is empty
-                    if (!continueGroupIfNeeded(videoGroup, showLoading) && view!!.isEmpty() && !showLocalHistoryIfEmpty()) {
+                    if (!continueGroupIfNeeded(videoGroup, showLoading) && requireNotNull(view).isEmpty() && !showLocalHistoryIfEmpty()) {
                         handleLoadError(null)
                     }
                 },
                 { error ->
                     Log.e(TAG, String.format("continueGroup error: %s", error.message))
                     if (view != null) {
-                        view!!.showProgressBar(false)
+                        requireNotNull(view).showProgressBar(false)
 
                         // Read on for a first page with no card to show, and failed (see updateVideoGrid): why, and the server's host
-                        if (view!!.isEmpty() && !(ErrorMessages.isEmptyResult(error) && showLocalHistoryIfEmpty())) {
+                        if (requireNotNull(view).isEmpty() && !(ErrorMessages.isEmptyResult(error) && showLocalHistoryIfEmpty())) {
                             handleLoadError(error)
                         }
                     }
                 },
                 {
                     if (view != null) {
-                        view!!.showProgressBar(false)
+                        requireNotNull(view).showProgressBar(false)
                     }
                 }
             )
 
-        mActions.add(continueAction)
+        actions.add(continueAction)
     }
 
     private fun continueGroupObserve(group: VideoGroup): Flow<MediaGroup> {
@@ -1934,8 +1925,8 @@ class BrowsePresenter @Inject constructor(
         //    continuation = getContentService().continueGroupObserve(mediaGroup);
         // }
 
-        return mHiddenVideoResolver.resolveGroup(
-            mVideoCategoryManager.resolveGroup(getContentService().continueGroupObserve(mediaGroup))!!,
+        return hiddenVideoResolver.resolveGroup(
+            requireNotNull(videoCategoryManager.resolveGroup(contentService.continueGroupObserve(mediaGroup))),
             group.section
         )
     }
@@ -1946,16 +1937,16 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        view!!.showProgressBar(true)
+        requireNotNull(view).showProgressBar(true)
 
-        if (getSignInService().isSigned()) {
+        if (signInService.isSigned()) {
             callback.run()
         } else if (view != null) {
             if (isHistorySection() && !videoStateService.isEmpty()) {
                 updateLocalHistory()
             } else {
-                view!!.showProgressBar(false)
-                view!!.showError(SignInError(context!!))
+                requireNotNull(view).showProgressBar(false)
+                requireNotNull(view).showError(SignInError(requireNotNull(context)))
             }
         }
     }
@@ -1970,7 +1961,7 @@ class BrowsePresenter @Inject constructor(
      * @return its next page is read
      */
     private fun continueGroupIfNeeded(group: VideoGroup, showLoading: Boolean): Boolean {
-        if (mMediaServiceManager.shouldContinueTheGroup(context, group, isGridSection())) {
+        if (mediaServiceManager.shouldContinueTheGroup(context, group, isGridSection())) {
             continueGroup(group, showLoading)
             return true
         }
@@ -1979,19 +1970,19 @@ class BrowsePresenter @Inject constructor(
     }
 
     private fun disposeActions() {
-        Coroutines.disposeActions(mActions)
-        Utils.removeCallbacks(mRefreshSection)
-        mLastUpdateTimeMs = -1
-        mBrowseProcessor.dispose()
+        Coroutines.disposeActions(actions)
+        Utils.removeCallbacks(refreshSection)
+        lastUpdateTimeMs = -1
+        browseProcessor.dispose()
     }
 
     private fun updateChannelUploadsMultiGrid(item: Video?) {
-        if (mCurrentSection == null) {
+        if (currentSectionValue == null) {
             return
         }
 
-        mIsChannelContent = true
-        updateVideoGrid(mCurrentSection!!, ChannelUploadsEntryPoint.from(context!!).obtainUploadsObservable(item), 1, false)
+        isChannelContent = true
+        updateVideoGrid(requireNotNull(currentSectionValue), ChannelUploadsEntryPoint.from(requireNotNull(context)).obtainUploadsObservable(item), 1, false)
     }
 
     private fun belongsToChannelUploadsMultiGrid(item: Video): Boolean = isMultiGridChannelUploadsSection() && belongsToChannelUploads(item)
@@ -1999,24 +1990,24 @@ class BrowsePresenter @Inject constructor(
     private fun belongsToChannelUploads(item: Video): Boolean = item.belongsToChannelUploads() && !item.hasVideo()
 
     val currentSection: BrowseSection?
-        get() = mCurrentSection
+        get() = currentSectionValue
 
     /**
      * The enabled sidebar sections, in rail order (the shell's Search destination shows the same rail).
      */
-    fun getRailSections(): List<BrowseSection> = mSections.filter { it.isEnabled }
+    val railSections: List<BrowseSection> get() = sectionsValue.filter { it.isEnabled }
 
     /**
      * The sidebar sections with videos from YouTube (e.g. not Channels, Settings or the playback queue)
      */
-    fun getVideoSections(): List<BrowseSection> {
+    val videoSections: List<BrowseSection> get() {
         val result: MutableList<BrowseSection> = ArrayList()
 
-        for (section in mSections) { // contains sections and pinned items!
+        for (section in sectionsValue) { // contains sections and pinned items!
             val sectionId = section.id
 
             if (section.isEnabled && sectionId != MediaGroup.TYPE_CHANNEL_UPLOADS &&
-                (mRowMapping.containsKey(sectionId) || mGridMapping.containsKey(sectionId))
+                (rowMapping.containsKey(sectionId) || gridMapping.containsKey(sectionId))
             ) {
                 result.add(section)
             }
@@ -2029,25 +2020,25 @@ class BrowsePresenter @Inject constructor(
      * The rows of a section from [getVideoSections], in parts. A grid is one row, only its first page.
      */
     fun getSectionContentObserve(sectionId: Int): Flow<List<MediaGroup>>? {
-        val rows = mRowMapping[sectionId]
+        val rows = rowMapping[sectionId]
 
         if (rows != null) {
             return rows
         }
 
-        val grid = mGridMapping[sectionId]
+        val grid = gridMapping[sectionId]
 
         return grid?.map { listOf(it) }
     }
 
     private fun findSectionById(sectionId: Int): BrowseSection? {
-        for (section in mErrorSections) {
+        for (section in errorSections) {
             if (section.id == sectionId) {
                 return section
             }
         }
 
-        for (section in mSections) {
+        for (section in sectionsValue) {
             if (section.id == sectionId) {
                 return section
             }
@@ -2061,13 +2052,13 @@ class BrowsePresenter @Inject constructor(
      */
     @Nullable
     private fun findTopSection(): BrowseSection? {
-        for (section in mErrorSections) {
+        for (section in errorSections) {
             if (section.isEnabled) {
                 return section
             }
         }
 
-        for (section in mSections) {
+        for (section in sectionsValue) {
             if (section.isEnabled) {
                 return section
             }
@@ -2083,7 +2074,7 @@ class BrowsePresenter @Inject constructor(
 
         var sectionIndex = -1
 
-        for (section in mErrorSections) {
+        for (section in errorSections) {
             if (section.isEnabled) {
                 sectionIndex++
                 if (section.id == sectionId) {
@@ -2092,7 +2083,7 @@ class BrowsePresenter @Inject constructor(
             }
         }
 
-        for (section in mSections) {
+        for (section in sectionsValue) {
             if (section.isEnabled) {
                 sectionIndex++
                 if (section.id == sectionId) {
@@ -2105,10 +2096,10 @@ class BrowsePresenter @Inject constructor(
     }
 
     private fun findNearestSection(sectionId: Int): BrowseSection? {
-        var result = findNearestSection(mErrorSections, sectionId)
+        var result = findNearestSection(errorSections, sectionId)
 
         if (result == null) {
-            result = findNearestSection(mSections, sectionId)
+            result = findNearestSection(sectionsValue, sectionId)
         }
 
         return result
@@ -2142,7 +2133,7 @@ class BrowsePresenter @Inject constructor(
 
         // Not a row added to Home, e.g. a channel with News in its name
         (mediaGroups as MutableList<MediaGroup>).removeAll { value ->
-            !mAddedHomeRows.containsKey(value) && (
+            !addedHomeRows.containsKey(value) && (
                 Helpers.containsAny(
                     value.title,
                     "Primetime", // Free movies and shows row
@@ -2155,19 +2146,19 @@ class BrowsePresenter @Inject constructor(
                 ) || Helpers.equalsAny(
                     value.title,
                     // context!!.getString(R.string.news_row_name),
-                    context!!.getString(R.string.breaking_news_row_name),
-                    context!!.getString(R.string.covid_news_row_name)
+                    requireNotNull(context).getString(R.string.breaking_news_row_name),
+                    requireNotNull(context).getString(R.string.covid_news_row_name)
                 )
                 )
         }
     }
 
     private fun createPinnedGridAction(item: Video): Flow<MediaGroup> = if (item.channelGroupId != null) {
-        getContentService().getChannelFeedObserve(
-            *mChannelGroupService.findChannelIdsForGroup(item.channelGroupId)!!
+        contentService.getChannelFeedObserve(
+            *requireNotNull(channelGroupService.findChannelIdsForGroup(item.channelGroupId))
         )
     } else {
-        ChannelUploadsEntryPoint.from(context!!).obtainUploadsObservable(item)!!
+        requireNotNull(ChannelUploadsEntryPoint.from(requireNotNull(context)).obtainUploadsObservable(item))
     }
 
     private fun createPinnedRowAction(item: Video): Flow<List<MediaGroup>> = ChannelEntryPoint.from(context).obtainChannelObservable(item.channelId)
@@ -2175,8 +2166,8 @@ class BrowsePresenter @Inject constructor(
     /**
      * Is Channels new look enabled?
      */
-    fun isMultiGridChannelUploadsSection(): Boolean = mCurrentSection != null && mCurrentSection!!.type == BrowseSection.TYPE_MULTI_GRID &&
-        mCurrentSection!!.id == MediaGroup.TYPE_CHANNEL_UPLOADS
+    fun isMultiGridChannelUploadsSection(): Boolean = currentSectionValue != null && requireNotNull(currentSectionValue).type == BrowseSection.TYPE_MULTI_GRID &&
+        requireNotNull(currentSectionValue).id == MediaGroup.TYPE_CHANNEL_UPLOADS
 
     fun isSettingsSection(): Boolean = isSection(MediaGroup.TYPE_SETTINGS)
 
@@ -2194,17 +2185,17 @@ class BrowsePresenter @Inject constructor(
 
     fun isPlaybackQueueSection(): Boolean = isSection(MediaGroup.TYPE_PLAYBACK_QUEUE)
 
-    fun isPinnedSection(): Boolean = mCurrentSection != null && isPinnedId(mCurrentSection!!.id)
+    fun isPinnedSection(): Boolean = currentSectionValue != null && isPinnedId(requireNotNull(currentSectionValue).id)
 
     private fun isPinnedId(id: Int): Boolean = id > 100
 
-    private fun isSection(sectionId: Int): Boolean = mCurrentSection != null && mCurrentSection!!.id == sectionId
+    private fun isSection(sectionId: Int): Boolean = currentSectionValue != null && requireNotNull(currentSectionValue).id == sectionId
 
     fun selectSection(sectionId: Int) {
-        getViewManager().startView(BrowseView::class.java) // focus view
+        viewManager.startView(BrowseView::class.java) // focus view
 
         if (view == null) {
-            mBootstrapSectionId = sectionId
+            bootstrapSectionId = sectionId
             return
         }
 
@@ -2213,11 +2204,11 @@ class BrowsePresenter @Inject constructor(
         if (sectionIndex == -1) {
             enableSection(sectionId, true)
             sectionIndex = findSectionIndex(sectionId)
-            mSidebarService.enableSection(sectionId, false) // enable temporally (till restart)
+            sidebarService.enableSection(sectionId, false) // enable temporally (till restart)
         }
 
         if (sectionIndex != -1) {
-            view!!.selectSection(sectionIndex, true)
+            requireNotNull(view).selectSection(sectionIndex, true)
         }
     }
 
@@ -2234,15 +2225,15 @@ class BrowsePresenter @Inject constructor(
 
         // Now, not once the view tells the section focused: an activity recreated or replaced meanwhile (another account's
         // color scheme or skin) shows it too (see onViewInitialized)
-        mCurrentSection = top
+        currentSectionValue = top
         // The item of the section shown before, not to be remembered as the top section's (see saveSelectedItems)
-        mCurrentVideo = null
-        view!!.selectSection(findSectionIndex(top.id), true)
+        currentVideoValue = null
+        requireNotNull(view).selectSection(findSectionIndex(top.id), true)
     }
 
-    fun inForeground(): Boolean = getViewManager().topView == BrowseView::class.java
+    fun inForeground(): Boolean = viewManager.topView == BrowseView::class.java
 
-    private fun isGridSection(): Boolean = mCurrentSection != null && mCurrentSection!!.type != BrowseSection.TYPE_ROW
+    private fun isGridSection(): Boolean = currentSectionValue != null && requireNotNull(currentSectionValue).type != BrowseSection.TYPE_ROW
 
     override fun onAccountChanged(account: Account?) {
         Log.d(TAG, "On account changed")
@@ -2257,22 +2248,22 @@ class BrowsePresenter @Inject constructor(
         updateSections()
     }
 
-    fun getCurrentVideo(): Video? = mCurrentVideo
+    val currentVideo: Video? get() = currentVideoValue
 
     private fun initPasswordSection() {
         if (accountsData.accountPassword == null || accountsData.isPasswordAccepted()) {
             return
         }
 
-        mSections.clear()
-        appendToSections(context!!.getString(R.string.header_notifications), R.drawable.icon_notification, PasswordError(context!!))
+        sectionsValue.clear()
+        appendToSections(requireNotNull(context).getString(R.string.header_notifications), R.drawable.icon_notification, PasswordError(requireNotNull(context)))
     }
 
     private fun createPinnedMapping(item: Video) {
         if (enableRows(item)) {
-            mRowMapping[item.ensureId()] = createPinnedRowAction(item)
+            rowMapping[item.ensureId()] = createPinnedRowAction(item)
         } else {
-            mGridMapping[item.ensureId()] = createPinnedGridAction(item)
+            gridMapping[item.ensureId()] = createPinnedGridAction(item)
         }
     }
 
@@ -2286,39 +2277,39 @@ class BrowsePresenter @Inject constructor(
         item
     )
 
-    private fun enableRows(item: Video): Boolean = getMainUIData().isPinnedChannelRowsEnabled && item.hasChannel() && !item.isPlaylistAsChannel()
+    private fun enableRows(item: Video): Boolean = mainUIData.isPinnedChannelRowsEnabled && item.hasChannel() && !item.isPlaylistAsChannel()
 
     private fun handleLoadError(error: Throwable?) {
         if (view == null) {
             return
         }
 
-        view!!.showProgressBar(false)
+        requireNotNull(view).showProgressBar(false)
 
-        if (view!!.isEmpty() || error != null) {
+        if (requireNotNull(view).isEmpty() || error != null) {
             val errorFragmentData: ErrorFragmentData
             // A source that gave nothing (see Coroutines#NULL_RESULT): empty, or its request failed, which says why and the server's host
             // (e.g. "HTTP 429 (www.youtube.com)"), shown with the content's message
             val isNullResult = ErrorMessages.isNullResult(error)
 
             if (error != null && !isNullResult) {
-                errorFragmentData = CategoryEmptyError(context!!, error)
-            } else if (getSignInService().isSigned()) {
+                errorFragmentData = CategoryEmptyError(requireNotNull(context), error)
+            } else if (signInService.isSigned()) {
                 errorFragmentData = CategoryEmptyError(
-                    context!!,
+                    requireNotNull(context),
                     if (isNullResult && !ErrorMessages.isEmptyResult(error)) error else null
                 )
             } else {
-                errorFragmentData = SignInError(context!!)
+                errorFragmentData = SignInError(requireNotNull(context))
             }
 
-            view!!.showError(errorFragmentData)
+            requireNotNull(view).showError(errorFragmentData)
 
-            if (mIsChannelContent) {
+            if (isChannelContent) {
                 return
             }
 
-            Utils.postDelayed(mRefreshSection, 30_000)
+            Utils.postDelayed(refreshSection, 30_000)
         }
     }
 
@@ -2327,7 +2318,7 @@ class BrowsePresenter @Inject constructor(
      * @return they're shown
      */
     private fun showLocalHistoryIfEmpty(): Boolean {
-        if (isHistorySection() && view != null && view!!.isEmpty() && !videoStateService.isEmpty()) {
+        if (isHistorySection() && view != null && requireNotNull(view).isEmpty() && !videoStateService.isEmpty()) {
             updateLocalHistory()
             return true
         }
@@ -2340,7 +2331,7 @@ class BrowsePresenter @Inject constructor(
      * history with no video of the kind it shows (see isShortsShown). Without one, as History without a video.
      */
     private fun updateLocalHistory() {
-        view!!.showProgressBar(false)
+        requireNotNull(view).showProgressBar(false)
 
         val grid = VideoGroup.from(currentSection, -1)
         grid.action = VideoGroup.ACTION_REPLACE
@@ -2351,7 +2342,7 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        view!!.updateSection(grid)
+        requireNotNull(view).updateSection(grid)
     }
 
     /**
@@ -2377,8 +2368,8 @@ class BrowsePresenter @Inject constructor(
 
         val states: MutableList<State> = ArrayList()
 
-        for (state in stateService.getStates()) {
-            if (state.video!!.isShorts == isShortsGrid) {
+        for (state in stateService.statesProp) {
+            if (requireNotNull(state.video).isShorts == isShortsGrid) {
                 states.add(state)
             }
         }
@@ -2395,7 +2386,7 @@ class BrowsePresenter @Inject constructor(
         }
 
         for (state in states) {
-            if (isHistoryEmpty || state.timestamp > stateService.getSessionStartTimeMs()) {
+            if (isHistoryEmpty || state.timestamp > stateService.sessionStartTimeMs) {
                 videoGroup.add(0, state.video)
             }
         }

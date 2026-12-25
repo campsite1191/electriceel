@@ -24,7 +24,7 @@ internal object SearchServiceWrapper : SearchService() {
         val result = super.getSearchTags(searchText)
 
         if (result == null || result.isEmpty()) {
-            return getTagsIfNeeded()
+            return tagsIfNeeded
         }
 
         return result
@@ -40,7 +40,7 @@ internal object SearchServiceWrapper : SearchService() {
         super.removeTag(tag)
     }
 
-    private fun getTagsIfNeeded(): List<String>? {
+    private val tagsIfNeeded: List<String>? get() {
         if (GlobalPreferencesEntryPoint.isInitialized()) {
             return SearchTagStorage.tags
         }

@@ -1,5 +1,4 @@
 package com.campsite1191.cove.playback.exoplayer.other
-
 import android.content.Context
 import android.os.Build
 import androidx.media3.common.AudioAttributes
@@ -19,6 +18,7 @@ import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.util.helpers.DeviceHelpers
 import kotlin.math.max
 import kotlin.math.min
+
 
 /**
  * Builds the app's player: the buffer held to the device's memory, the audio focus and volume boost,
@@ -70,6 +70,12 @@ class PlayerFactory(context: Context) {
             .setTrackSelector(trackSelector)
             .setLoadControl(TimedLoadControl(loadControl))
             .setBandwidthMeter(bandwidthMeter)
+            // Pause rather than route audio to the TV speakers when a headset disconnects.
+            .setHandleAudioBecomingNoisy(true)
+            // This app doesn't support screen-off playback, so don't hold a CPU wake lock for it.
+            .setWakeMode(C.WAKE_MODE_NONE)
+            // Keep playback metrics in the app's local diagnostics, not Android platform diagnostics.
+            .setUsePlatformDiagnostics(false)
             // The app owns Surface#setFrameRate (see ExoPlayerController#setVideoFrameRateHint and AutoFrameRateController):
             // Media3's own helper must not overwrite the AFR target rate with the media's estimated rate.
             .setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF)
@@ -102,7 +108,7 @@ class PlayerFactory(context: Context) {
         return newPlayer
     }
 
-    private fun getAudioAttributes(): AudioAttributes {
+    private val audioAttributesValue: AudioAttributes get() {
         val current = audioAttributes
         if (current != null) {
             return current
@@ -210,7 +216,7 @@ class PlayerFactory(context: Context) {
     private fun setupAudioFocus(player: ExoPlayer) {
         if (playerTweaksData.isAudioFocusEnabled) {
             try {
-                player.setAudioAttributes(getAudioAttributes(), true)
+                player.setAudioAttributes(audioAttributesValue, true)
             } catch (e: SecurityException) { // uid 10390 not allowed to perform TAKE_AUDIO_FOCUS
                 e.printStackTrace()
             }
@@ -231,7 +237,7 @@ class PlayerFactory(context: Context) {
         }
     }
 
-    fun getVolumeBoost(): Float = volumeBoost
+    val volumeBoostValue: Float get() = volumeBoost
 
     fun release() {
         val booster = volumeBooster

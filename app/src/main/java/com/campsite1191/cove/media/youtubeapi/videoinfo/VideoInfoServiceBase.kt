@@ -26,17 +26,20 @@ import java.io.InterruptedIOException
 import java.net.URI
 import java.net.URISyntaxException
 import retrofit2.Response
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 abstract class VideoInfoServiceBase protected constructor() {
-    private val mDashInfoApi: DashInfoApi
-    private val mFileApi: FileApi
+    private val dashInfoApi: DashInfoApi
+    private val fileApi: FileApi
 
-    protected val mAppService: AppService
+    @get:JvmName("getMAppService")
+    protected val appService: AppService
 
     init {
-        mAppService = AppService.instance()
-        mDashInfoApi = RetrofitHelper.create(DashInfoApi::class.java)
-        mFileApi = RetrofitHelper.create(FileApi::class.java)
+        appService = AppService.instance
+        dashInfoApi = RetrofitHelper.create(DashInfoApi::class.java)
+        fileApi = RetrofitHelper.create(FileApi::class.java)
     }
 
     protected fun transformFormats(videoInfo: VideoInfo?) {
@@ -55,27 +58,27 @@ abstract class VideoInfoServiceBase protected constructor() {
             videoInfo.sync(FetchStages.time("dash info", null) { getDashInfo(videoInfo) })
         }
 
-        videoInfo.setVisitorCookie(getData().getVisitorCookie())
+        videoInfo.updateVisitorCookie(dataProp.visitorCookie)
     }
 
     private fun decipherFormats(videoInfo: VideoInfo) {
-        val adaptiveFormats: List<VideoFormat>? = videoInfo.getAdaptiveFormats()
-        val regularFormats: List<VideoFormat>? = videoInfo.getRegularFormats()
+        val adaptiveFormats: List<VideoFormat>? = videoInfo.adaptiveFormatsProp
+        val regularFormats: List<VideoFormat>? = videoInfo.regularFormats
 
         val urlHolders = ArrayList<VideoUrlHolder>()
         if (adaptiveFormats != null) {
             for (videoFormat in adaptiveFormats) {
-                urlHolders.add(videoFormat.getUrlHolder())
+                urlHolders.add(videoFormat.urlHolder)
             }
         }
         if (regularFormats != null) {
             for (videoFormat in regularFormats) {
-                urlHolders.add(videoFormat.getUrlHolder())
+                urlHolders.add(videoFormat.urlHolder)
             }
         }
-        urlHolders.add(videoInfo.getUrlHolder())
+        urlHolders.add(videoInfo.urlHolder)
 
-        val result = mAppService.bulkSigExtract(videoInfo.getClient(), extractNParams(urlHolders), extractSParams(urlHolders))
+        val result = appService.bulkSigExtract(videoInfo.client, extractNParams(urlHolders), extractSParams(urlHolders))
 
         if (result != null) {
             val nParams = result.first
@@ -85,8 +88,8 @@ abstract class VideoInfoServiceBase protected constructor() {
             applySignatures(urlHolders, signatures)
         }
 
-        val poToken = PoTokenGate.getPoToken(videoInfo.getClient()!!, videoInfo.getVideoDetails()!!.getVideoId())
-        videoInfo.setPoToken(poToken)
+        val poToken = PoTokenGate.getPoToken(requireNotNull(videoInfo.client), requireNotNull(videoInfo.videoDetailsProp).videoIdProp)
+        videoInfo.updatePoToken(poToken)
         applySessionPoToken(urlHolders, poToken)
     }
 
@@ -115,14 +118,15 @@ abstract class VideoInfoServiceBase protected constructor() {
         /**
          * By media server (the SABR URL's host): when its live head last timed out on both tries, elapsed realtime. Guarded by itself.
          */
-        private val sSabrHeadTimeouts = HashMap<String, Long>()
+        private val sabrHeadTimeouts = HashMap<String, Long>()
+        private val sabrHeadTimeoutsLock = ReentrantLock()
         private const val HTTP_FORBIDDEN = 403
 
         private fun extractSParams(urlHolders: List<VideoUrlHolder>): List<String?> {
             val result = ArrayList<String?>()
 
             for (urlHolder in urlHolders) {
-                result.add(urlHolder.getSParam())
+                result.add(urlHolder.signatureParam)
             }
 
             return result
@@ -138,7 +142,7 @@ abstract class VideoInfoServiceBase protected constructor() {
             }
 
             for (i in urlHolders.indices) {
-                urlHolders[i].setSignature(signatures[i])
+                urlHolders[i].updateSignature(signatures[i])
             }
         }
 
@@ -146,7 +150,7 @@ abstract class VideoInfoServiceBase protected constructor() {
             val result = ArrayList<String?>()
 
             for (urlHolder in urlHolders) {
-                result.add(urlHolder.getNParam())
+                result.add(urlHolder.nParam)
                 // All throttled strings has same values
             }
 
@@ -162,7 +166,7 @@ abstract class VideoInfoServiceBase protected constructor() {
             val sameSize = nParams.size == urlHolders.size
 
             for (i in urlHolders.indices) {
-                urlHolders[i].setNParam(nParams[if (sameSize) i else 0])
+                urlHolders[i].updateNParam(nParams[if (sameSize) i else 0])
             }
         }
 
@@ -172,7 +176,7 @@ abstract class VideoInfoServiceBase protected constructor() {
             }
 
             for (i in urlHolders.indices) {
-                urlHolders[i].setPoToken(poToken)
+                urlHolders[i].updatePoToken(poToken)
             }
         }
 
@@ -184,12 +188,12 @@ abstract class VideoInfoServiceBase protected constructor() {
                 return -1
             }
 
-            synchronized(sSabrHeadTimeouts) {
-                val atMs = sSabrHeadTimeouts[host]
+            (sabrHeadTimeoutsLock).withLock {
+                val atMs = sabrHeadTimeouts[host]
                 val agoMs = if (atMs != null) SystemClock.elapsedRealtime() - atMs else -1L
 
                 if (agoMs >= SABR_HEAD_SKIP_MS) {
-                    sSabrHeadTimeouts.remove(host)
+                    sabrHeadTimeouts.remove(host)
                     return -1
                 }
 
@@ -202,13 +206,13 @@ abstract class VideoInfoServiceBase protected constructor() {
                 return
             }
 
-            synchronized(sSabrHeadTimeouts) {
+            (sabrHeadTimeoutsLock).withLock {
                 // A few servers a run: the ones before were of streams long gone
-                if (sSabrHeadTimeouts.size >= 16) {
-                    sSabrHeadTimeouts.clear()
+                if (sabrHeadTimeouts.size >= 16) {
+                    sabrHeadTimeouts.clear()
                 }
 
-                sSabrHeadTimeouts[host] = SystemClock.elapsedRealtime()
+                sabrHeadTimeouts[host] = SystemClock.elapsedRealtime()
             }
         }
 
@@ -227,7 +231,7 @@ abstract class VideoInfoServiceBase protected constructor() {
             }
         }
 
-        internal fun getData(): MediaServiceData = MediaServiceData.instance()
+        internal val dataProp: MediaServiceData get() = MediaServiceData.instance
     }
 
     private fun getDashInfoUrl(url: String?): DashInfoUrl? {
@@ -235,7 +239,7 @@ abstract class VideoInfoServiceBase protected constructor() {
             return null
         }
 
-        return RetrofitHelper.get(mDashInfoApi.getDashInfoUrl(url))
+        return RetrofitHelper.get(dashInfoApi.getDashInfoUrl(url))
     }
 
     private fun getDashInfoContent(url: String?): DashInfoContent? {
@@ -243,7 +247,7 @@ abstract class VideoInfoServiceBase protected constructor() {
             return null
         }
 
-        return RetrofitHelper.get(mDashInfoApi.getDashInfoContent(url))
+        return RetrofitHelper.get(dashInfoApi.getDashInfoContent(url))
     }
 
     private fun getDashInfoHeaders(url: String?): DashInfoHeaders? {
@@ -253,7 +257,7 @@ abstract class VideoInfoServiceBase protected constructor() {
 
         // Range doesn't work???
         // return RetrofitHelper.getHeaders(mFileApi.getHeaders(url + SMALL_RANGE));
-        val response = RetrofitHelper.getResponse(mFileApi.getHeaders(url))
+        val response = RetrofitHelper.getResponse(fileApi.getHeaders(url))
 
         if (response != null && response.code() == HTTP_FORBIDDEN) {
             throw FormatUrlRefusedException(response.code())
@@ -263,7 +267,7 @@ abstract class VideoInfoServiceBase protected constructor() {
     }
 
     private fun getDashInfo(videoInfo: VideoInfo?): DashInfo? {
-        if (videoInfo == null || videoInfo.getAdaptiveFormats() == null || videoInfo.getAdaptiveFormats()!!.isEmpty()) {
+        if (videoInfo == null || videoInfo.adaptiveFormatsProp == null || requireNotNull(videoInfo.adaptiveFormatsProp).isEmpty()) {
             return null
         }
 
@@ -274,7 +278,7 @@ abstract class VideoInfoServiceBase protected constructor() {
         // getDashInfoSabr), and a third doesn't answer either (4ZGGSAYY wzyn3HDnymg: two probes of 5 s each before the start went on
         // without it, left at 22.8 s).
         if (!probe.isTimedOut &&
-            (info == null || info.getSegmentDurationUs() <= 0 || info.getStartTimeMs() <= 0 || info.getStartSegmentNum() < 0)
+            (info == null || info.segmentDurationUsProp <= 0 || info.startTimeMsValue <= 0 || info.startSegmentNumProp < 0)
         ) {
             info = getCumulativeDashInfo(videoInfo, DASH_INFO_RETRY, probe)
         }
@@ -297,7 +301,7 @@ abstract class VideoInfoServiceBase protected constructor() {
      */
     private fun getCumulativeDashInfo(videoInfo: VideoInfo, detail: String?, probe: SabrHeadProbe): DashInfo? {
         val format = getSmallestAudio(videoInfo) ?: return null
-        val url = format.getUrl()
+        val url = format.urlProp
 
         // Only the SABR URL: its stream tells the head (see SabrLiveHead)
         if (url == null) {
@@ -339,7 +343,7 @@ abstract class VideoInfoServiceBase protected constructor() {
         if (info != null) {
             Log.d(TAG, "Format URLs refused, played from the SABR URL")
 
-            for (format in videoInfo.getAdaptiveFormats()!!) {
+            for (format in requireNotNull(videoInfo.adaptiveFormatsProp)) {
                 format.clearUrl()
             }
         }
@@ -355,10 +359,10 @@ abstract class VideoInfoServiceBase protected constructor() {
      * @param detail of the stages: [DASH_INFO_RETRY] for the fetch's second try
      */
     private fun getDashInfoSabr(videoInfo: VideoInfo, audio: AdaptiveVideoFormat, detail: String?, probe: SabrHeadProbe): DashInfo? {
-        val source = SabrLiveHead.getSource() ?: return null
-        val sabrUrl = videoInfo.getServerAbrStreamingUrl() ?: return null
-        val ustreamerConfig = videoInfo.getVideoPlaybackUstreamerConfig() ?: return null
-        val client = videoInfo.getClient() ?: return null
+        val source = SabrLiveHead.source ?: return null
+        val sabrUrl = videoInfo.serverAbrStreamingUrlProp ?: return null
+        val ustreamerConfig = videoInfo.videoPlaybackUstreamerConfigProp ?: return null
+        val client = videoInfo.client ?: return null
 
         val video = getSmallestVideo(videoInfo)
         val host = getHost(sabrUrl)
@@ -381,7 +385,7 @@ abstract class VideoInfoServiceBase protected constructor() {
                 val head = source.fetch(
                     sabrUrl,
                     ustreamerConfig,
-                    videoInfo.getPoToken(),
+                    videoInfo.poToken,
                     client,
                     toSabrFormat(audio),
                     if (video != null) toSabrFormat(video) else null,
@@ -424,17 +428,17 @@ abstract class VideoInfoServiceBase protected constructor() {
         return null
     }
 
-    private fun toSabrFormat(format: AdaptiveVideoFormat): SabrLiveHead.Format = SabrLiveHead.Format(format.getITag(), Helpers.parseLong(format.getLastModified()), format.getXtags(), format.getBitrate())
+    private fun toSabrFormat(format: AdaptiveVideoFormat): SabrLiveHead.Format = SabrLiveHead.Format(format.iTagValue, Helpers.parseLong(format.lastModifiedValue), format.xtagsValue, format.bitrateValue)
 
     private fun getSmallestAudio(videoInfo: VideoInfo): AdaptiveVideoFormat? {
-        return videoInfo.getAdaptiveFormats()?.firstOrNull { item -> MediaFormatUtils.isAudio(item.getMimeType()) } // smallest format
+        return videoInfo.adaptiveFormatsProp?.firstOrNull { item -> MediaFormatUtils.isAudio(item.mimeTypeValue) } // smallest format
     }
 
     private fun getSmallestVideo(videoInfo: VideoInfo): AdaptiveVideoFormat? {
-        return videoInfo.getAdaptiveFormats()?.lastOrNull { item -> MediaFormatUtils.isVideo(item.getMimeType()) } // smallest format
+        return videoInfo.adaptiveFormatsProp?.lastOrNull { item -> MediaFormatUtils.isVideo(item.mimeTypeValue) } // smallest format
     }
 
     private fun getLargestVideo(videoInfo: VideoInfo): AdaptiveVideoFormat? {
-        return videoInfo.getAdaptiveFormats()?.firstOrNull { item -> MediaFormatUtils.isVideo(item.getMimeType()) } // first is largest
+        return videoInfo.adaptiveFormatsProp?.firstOrNull { item -> MediaFormatUtils.isVideo(item.mimeTypeValue) } // first is largest
     }
 }

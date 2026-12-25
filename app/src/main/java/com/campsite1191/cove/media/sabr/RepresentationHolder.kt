@@ -60,10 +60,10 @@ class RepresentationHolder internal constructor(
             val extractor: Extractor
             if (MimeTypes.APPLICATION_RAWCC == containerMimeType) {
                 extractor = RawCcExtractor(representation.format)
-            } else if (mimeTypeIsWebm(containerMimeType!!)) {
-                extractor = SabrMatroskaAdapter(SabrMatroskaAdapter.FLAG_DISABLE_SEEK_FOR_CUES, sabrStream!!)
+            } else if (mimeTypeIsWebm(requireNotNull(containerMimeType))) {
+                extractor = SabrMatroskaAdapter(SabrMatroskaAdapter.FLAG_DISABLE_SEEK_FOR_CUES, requireNotNull(sabrStream))
             } else {
-                extractor = SabrFragmentedMp4Adapter(sabrStream!!)
+                extractor = SabrFragmentedMp4Adapter(requireNotNull(sabrStream))
             }
 
             // Prefer drmInitData obtained from the manifest over drmInitData obtained from the stream,

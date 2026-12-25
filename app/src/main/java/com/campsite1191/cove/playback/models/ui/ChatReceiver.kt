@@ -8,5 +8,5 @@ interface ChatReceiver {
     }
 
     fun addChatItem(chatItem: ChatItem)
-    fun setCallback(callback: Callback?)
+    fun updateCallback(callback: Callback?)
 }

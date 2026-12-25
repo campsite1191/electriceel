@@ -11,7 +11,7 @@ import com.campsite1191.cove.media.youtubeapi.browse.FixedCall
 import com.campsite1191.cove.media.youtubeapi.browse.InstantSubscriptionsApiMock
 import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResult
 import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultTV
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.browse.gen.items
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.next.mock.MockUtils
 import com.campsite1191.cove.media.youtubeapi.videocategory.PublishedDates
@@ -54,14 +54,14 @@ class ChannelFeedServiceTest {
     fun setUp() {
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         mApi = PlaylistsApi()
-        ChannelFeedService.setBrowseService(BrowseService().apply { setBrowseApi(mApi) })
+        ChannelFeedService.updateBrowseService(BrowseService().apply { updateBrowseApi(mApi) })
         PublishedDates.clearForTesting()
         PublishedDates.resetForTesting(::lookUp)
     }
 
     @After
     fun tearDown() {
-        ChannelFeedService.setBrowseService(BrowseServiceWrapper)
+        ChannelFeedService.updateBrowseService(BrowseServiceWrapper)
         PublishedDates.clearForTesting()
         PublishedDates.resetForTesting(VideoCategoryService::getPublishedDates)
     }
@@ -223,7 +223,7 @@ class ChannelFeedServiceTest {
             for (file in mFiles.values) {
                 var previousMs = Long.MAX_VALUE
 
-                for (wrapper in APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(file)).getItems().orEmpty()) {
+                for (wrapper in APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(file)).items.orEmpty()) {
                     val item = ChannelFeedMediaItem(wrapper ?: continue, CHANNEL_NONE)
                     val videoId = item.videoId ?: continue
                     val latestMs = RelativeDate.getTimeMs(item.secondTitle, NOW_MS) ?: continue

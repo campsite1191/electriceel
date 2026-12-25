@@ -26,11 +26,13 @@ import javax.inject.Inject
  */
 @AndroidEntryPoint
 open class PlaybackActivity : LeanbackActivity() {
-    @Inject lateinit var appDialogPresenter: AppDialogPresenter
+    @JvmField @Inject var appDialogPresenterBacking: AppDialogPresenter? = null
+    private val appDialogPresenter: AppDialogPresenter get() = requireNotNull(appDialogPresenterBacking)
 
-    @Inject lateinit var mPlayerTweaksData: PlayerTweaksData
+    @JvmField @Inject var playerTweaksDataValueBacking: PlayerTweaksData? = null
+    private val playerTweaksDataValue: PlayerTweaksData get() = requireNotNull(playerTweaksDataValueBacking)
 
-    override fun getPlayerTweaksData(): PlayerTweaksData = mPlayerTweaksData
+    override val playerTweaksData: PlayerTweaksData get() = playerTweaksDataValue
     private companion object {
         private val TAG = PlaybackActivity::class.java.simpleName
         private const val GAMEPAD_TRIGGER_INTENSITY_ON = 0.5f
@@ -44,7 +46,7 @@ open class PlaybackActivity : LeanbackActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(getContentLayoutId())
+        setContentView(contentLayoutId)
         val fragment = supportFragmentManager.findFragmentByTag(getString(R.string.playback_tag))
         if (fragment is PlaybackFragment) {
             playbackFragment = fragment
@@ -54,10 +56,10 @@ open class PlaybackActivity : LeanbackActivity() {
     /**
      * Layout that hosts the playback fragment.
      */
-    protected open fun getContentLayoutId(): Int = R.layout.fragment_playback
+    protected open val contentLayoutId: Int get() = R.layout.fragment_playback
 
     override fun initTheme() {
-        val playerThemeResId = getMainUIData().colorScheme.playerThemeResId
+        val playerThemeResId = mainUIData.colorScheme.playerThemeResId
         if (playerThemeResId > 0) {
             setTheme(playerThemeResId)
         }
@@ -103,22 +105,22 @@ open class PlaybackActivity : LeanbackActivity() {
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         when (keyCode) {
             KeyEvent.KEYCODE_BUTTON_R1 -> {
-                playbackFragment!!.skipToNext()
+                requireNotNull(playbackFragment).skipToNext()
                 return true
             }
 
             KeyEvent.KEYCODE_BUTTON_L1 -> {
-                playbackFragment!!.skipToPrevious()
+                requireNotNull(playbackFragment).skipToPrevious()
                 return true
             }
 
             KeyEvent.KEYCODE_BUTTON_L2 -> {
-                playbackFragment!!.rewind()
+                requireNotNull(playbackFragment).rewind()
                 return true
             }
 
             KeyEvent.KEYCODE_BUTTON_R2 -> {
-                playbackFragment!!.fastForward()
+                requireNotNull(playbackFragment).fastForward()
                 return true
             }
         }
@@ -131,12 +133,12 @@ open class PlaybackActivity : LeanbackActivity() {
         if (event.getAxisValue(MotionEvent.AXIS_LTRIGGER) > GAMEPAD_TRIGGER_INTENSITY_ON &&
             !gamepadTriggerPressed
         ) {
-            playbackFragment!!.rewind()
+            requireNotNull(playbackFragment).rewind()
             gamepadTriggerPressed = true
         } else if (event.getAxisValue(MotionEvent.AXIS_RTRIGGER) > GAMEPAD_TRIGGER_INTENSITY_ON &&
             !gamepadTriggerPressed
         ) {
-            playbackFragment!!.fastForward()
+            requireNotNull(playbackFragment).fastForward()
             gamepadTriggerPressed = true
         } else if (event.getAxisValue(MotionEvent.AXIS_LTRIGGER) < GAMEPAD_TRIGGER_INTENSITY_OFF &&
             event.getAxisValue(MotionEvent.AXIS_RTRIGGER) < GAMEPAD_TRIGGER_INTENSITY_OFF
@@ -144,7 +146,7 @@ open class PlaybackActivity : LeanbackActivity() {
             gamepadTriggerPressed = false
         } else if ((event.source and InputDevice.SOURCE_CLASS_POINTER) != 0 && event.action == MotionEvent.ACTION_SCROLL) {
             // mouse wheel handling
-            Utils.volumeUp(this, getPlaybackView(), event.getAxisValue(MotionEvent.AXIS_VSCROLL) < 0.0f)
+            Utils.volumeUp(this, playbackView, event.getAxisValue(MotionEvent.AXIS_VSCROLL) < 0.0f)
             return true
         }
         return super.onGenericMotionEvent(event)
@@ -166,17 +168,17 @@ open class PlaybackActivity : LeanbackActivity() {
         // More info: https://developer.android.com/guide/topics/ui/picture-in-picture#continuing_playback
 
         if (doNotDestroy()) {
-            playbackFragment!!.blockEngine(true)
+            requireNotNull(playbackFragment).blockEngine(true)
             // Ensure to opening this activity when the user is returning to the app
-            getViewManager().blockTop(this)
-            getViewManager().startParentView(this)
+            viewManager.blockTop(this)
+            viewManager.startParentView(this)
         } else {
-            if (getPlayerTweaksData().isKeepFinishedActivityEnabled) {
+            if (playerTweaksData.isKeepFinishedActivityEnabled) {
                 // moveTaskToBack(true); // Don't do this or you'll have problems when player overlaps other apps (e.g. casting)
-                getViewManager().startParentView(this)
+                viewManager.startParentView(this)
 
                 // Player with TextureView keeps running in background because onStop() fired with huge delay (~5sec).
-                playbackFragment!!.maybeReleasePlayer()
+                requireNotNull(playbackFragment).maybeReleasePlayer()
             } else {
                 super.finish()
             }
@@ -186,14 +188,14 @@ open class PlaybackActivity : LeanbackActivity() {
     override fun finishReally() {
         super.finishReally()
 
-        playbackFragment!!.onFinish()
+        requireNotNull(playbackFragment).onFinish()
     }
 
     override fun onPause() {
-        val isScreenOff = getPlayerData().backgroundMode != PlayerConstants.BACKGROUND_MODE_DEFAULT && Utils.isHardScreenOff(this)
+        val isScreenOff = playerData.backgroundMode != PlayerConstants.BACKGROUND_MODE_DEFAULT && Utils.isHardScreenOff(this)
 
         if (isScreenOff) {
-            playbackFragment!!.blockEngine(true)
+            requireNotNull(playbackFragment).blockEngine(true)
         }
 
         // Run the code before the contained fragment
@@ -203,7 +205,7 @@ open class PlaybackActivity : LeanbackActivity() {
     @Suppress("DEPRECATION")
     override fun onVisibleBehindCanceled() {
         // App-specific method to stop playback and release resources
-        playbackFragment!!.onDestroy()
+        requireNotNull(playbackFragment).onDestroy()
         super.onVisibleBehindCanceled()
     }
 
@@ -214,11 +216,11 @@ open class PlaybackActivity : LeanbackActivity() {
         super.onUserLeaveHint()
         // Check that user not open dialog/search activity instead of really leaving the activity
         // Activity may be overlapped by the dialog, back is pressed or new view started
-        if (isBackPressed || isFinishing || getViewManager().isNewViewPending() || getGeneralData().backgroundPlaybackShortcut == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK) {
+        if (isBackPressed || isFinishing || viewManager.isNewViewPending() || generalData.backgroundPlaybackShortcut == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK) {
             return
         }
 
-        when (getPlayerData().backgroundMode) {
+        when (playerData.backgroundMode) {
             PlayerConstants.BACKGROUND_MODE_PLAY_BEHIND -> {
                 // Do we need to do something additional when running Play Behind?
             }
@@ -226,19 +228,19 @@ open class PlaybackActivity : LeanbackActivity() {
             PlayerConstants.BACKGROUND_MODE_SOUND -> {
                 if (doNotDestroy()) {
                     // Ensure to continue a playback
-                    playbackFragment!!.blockEngine(true)
-                    getViewManager().blockTop(this)
+                    requireNotNull(playbackFragment).blockEngine(true)
+                    viewManager.blockTop(this)
                     // getViewManager().enableMoveToBack(true);
                 }
             }
         }
     }
 
-    fun getPlaybackView(): PlaybackView? = playbackFragment
+    val playbackView: PlaybackView? get() = playbackFragment
 
-    private fun isEngineBlocked(): Boolean = playbackFragment != null && playbackFragment!!.isEngineBlocked()
+    private fun isEngineBlocked(): Boolean = playbackFragment != null && requireNotNull(playbackFragment).isEngineBlocked()
 
-    private fun doNotDestroy(): Boolean = getPlayerData().backgroundMode == PlayerConstants.BACKGROUND_MODE_SOUND || isEngineBlocked()
+    private fun doNotDestroy(): Boolean = playerData.backgroundMode == PlayerConstants.BACKGROUND_MODE_SOUND || isEngineBlocked()
 
     // private boolean isBackgroundBackEnabled() {
     //    return getGeneralData().getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK ||

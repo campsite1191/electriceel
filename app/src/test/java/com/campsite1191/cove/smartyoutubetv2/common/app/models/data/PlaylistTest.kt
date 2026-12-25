@@ -468,9 +468,9 @@ class PlaylistTest {
 
     @Test
     fun `the instance is a singleton`() {
-        assertSame(Playlist.instance(), Playlist.instance())
+        assertSame(Playlist.instance, Playlist.instance)
 
-        Playlist.instance().clear()
+        Playlist.instance.clear()
     }
 
     private fun playlist(maxSize: Int = 10): Playlist = Playlist(maxSize)

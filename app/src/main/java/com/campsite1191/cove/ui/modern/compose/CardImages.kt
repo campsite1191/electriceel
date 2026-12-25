@@ -7,14 +7,14 @@ import com.campsite1191.cove.util.CardImageUrls
 /**
  * The images of the cards, shared by the Compose cards (and the modern view card).
  */
-object CardImages {
+internal object CardImages {
     // The urls the card images are tried from, and the ones that aren't there, of all the cards
     private val imageUrls = CardImageUrls()
 
     /**
      * The urls the card images are tried from, and the ones that aren't there, of all the cards (of every skin)
      */
-    fun getImageUrls(): CardImageUrls = imageUrls
+    val imageUrlsValue: CardImageUrls get() = imageUrls
 
     /**
      * The url isn't there (404): the next one is tried right away from now on (see CardImageUrls)

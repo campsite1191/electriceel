@@ -60,7 +60,7 @@ class AccountsData @Inject constructor(
 
     val accountPassword: String?
         get() {
-            val account = mediaServiceManager.getSelectedAccount() ?: return null
+            val account = mediaServiceManager.selectedAccountValue ?: return null
 
             var passwordItem = passwords[account.profileName]
 
@@ -117,7 +117,7 @@ class AccountsData @Inject constructor(
      */
     private val profileName: String?
         get() {
-            val account = mediaServiceManager.getSelectedAccount()
+            val account = mediaServiceManager.selectedAccountValue
             return account?.profileName
         }
 

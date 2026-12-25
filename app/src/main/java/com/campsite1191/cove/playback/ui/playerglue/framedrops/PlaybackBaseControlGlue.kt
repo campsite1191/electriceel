@@ -24,7 +24,6 @@ import android.view.KeyEvent
 import android.view.View
 import androidx.annotation.CallSuper
 import com.campsite1191.cove.playback.ui.glue.Action
-import com.campsite1191.cove.playback.ui.glue.ArrayObjectAdapter
 import com.campsite1191.cove.playback.ui.glue.OnActionClickedListener
 import com.campsite1191.cove.playback.ui.glue.PlaybackControlsRow
 import com.campsite1191.cove.playback.ui.glue.PlaybackGlue
@@ -63,49 +62,49 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
     // The m-prefixed fields are read directly by Java subclasses (e.g. PlaybackTransportControlGlue),
     // so they stay with their original names.
 
-    val mPlayerAdapter: T = impl
+    val playerAdapterValue: T = impl
 
     /**
      * Kotlin-friendly alias of [mPlayerAdapter]: a field (not a getter) so the
      * [getPlayerAdapter] method stays callable from Kotlin subclasses too.
      */
-    val playerAdapter: T = mPlayerAdapter
+    val playerAdapter: T = playerAdapterValue
 
-    var mControlsRow: PlaybackControlsRow? = null
+    var controlsRowValue: PlaybackControlsRow? = null
 
-    var mControlsRowPresenter: PlaybackRowPresenter? = null
+    var controlsRowPresenter: PlaybackRowPresenter? = null
 
-    var mPlayPauseAction: PlaybackControlsRow.PlayPauseAction? = null
+    var playPauseActionValue: PlaybackControlsRow.PlayPauseAction? = null
 
-    var mIsPlaying: Boolean = false
+    var isPlayingValue: Boolean = false
 
-    var mFadeWhenPlaying: Boolean = true
+    var fadeWhenPlaying: Boolean = true
 
-    var mBody: CharSequence? = null
+    var bodyValue: CharSequence? = null
 
-    var mSubtitle: CharSequence? = null
+    var subtitleValue: CharSequence? = null
 
-    var mTitle: CharSequence? = null
+    var titleValue: CharSequence? = null
 
-    var mCover: Drawable? = null
+    var coverValue: Drawable? = null
 
-    var mPlayerCallback: PlaybackGlueHost.PlayerCallback? = null
+    var playerCallbackValue: PlaybackGlueHost.PlayerCallback? = null
 
-    var mBuffering: Boolean = false
+    var buffering: Boolean = false
 
-    var mVideoWidth: Int = 0
+    var videoWidth: Int = 0
 
-    var mVideoHeight: Int = 0
+    var videoHeight: Int = 0
 
-    var mErrorSet: Boolean = false
+    var errorSet: Boolean = false
 
-    var mErrorCode: Int = 0
+    var errorCodeValue: Int = 0
 
-    var mErrorMessage: String? = null
+    var errorMessageValue: String? = null
 
-    var mIsControlsVisible: Boolean = false
+    var isControlsVisibleValue: Boolean = false
 
-    val mAdapterCallback: PlayerAdapter.Callback = object : PlayerAdapter.Callback() {
+    val adapterCallback: PlayerAdapter.Callback = object : PlayerAdapter.Callback() {
 
         override fun onPlayStateChanged(wrapper: PlayerAdapter) {
             if (DEBUG) Log.v(TAG, "onPlayStateChanged")
@@ -138,21 +137,21 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
         }
 
         override fun onVideoSizeChanged(wrapper: PlayerAdapter, width: Int, height: Int) {
-            mVideoWidth = width
-            mVideoHeight = height
-            mPlayerCallback?.onVideoSizeChanged(width, height)
+            videoWidth = width
+            videoHeight = height
+            playerCallbackValue?.onVideoSizeChanged(width, height)
         }
 
         override fun onError(wrapper: PlayerAdapter, errorCode: Int, errorMessage: String?) {
-            mErrorSet = true
-            mErrorCode = errorCode
-            mErrorMessage = errorMessage
-            mPlayerCallback?.onError(errorCode, errorMessage)
+            errorSet = true
+            errorCodeValue = errorCode
+            errorMessageValue = errorMessage
+            playerCallbackValue?.onError(errorCode, errorMessage)
         }
 
         override fun onBufferingStateChanged(wrapper: PlayerAdapter, start: Boolean) {
-            mBuffering = start
-            mPlayerCallback?.onBufferingStateChanged(start)
+            buffering = start
+            playerCallbackValue?.onBufferingStateChanged(start)
         }
 
         override fun onMetadataChanged(wrapper: PlayerAdapter) {
@@ -161,72 +160,72 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
     }
 
     init {
-        mPlayerAdapter.setCallback(mAdapterCallback)
+        playerAdapterValue.updateCallback(adapterCallback)
     }
 
     // Keeping a parameter (vararg) gives this a different signature than the playerAdapter
     // field's accessor, so Kotlin callers can still call it; Java callers pass no arguments.
-    fun getPlayerAdapter(vararg unused: Any?): T = mPlayerAdapter
+    fun getPlayerAdapter(vararg unused: Any?): T = playerAdapterValue
 
-    open fun getControlsRow(): PlaybackControlsRow = mControlsRow!!
+    open val controlsRowProp: PlaybackControlsRow get() = requireNotNull(controlsRowValue)
 
     override fun onAttachedToHost(host: PlaybackGlueHost) {
         super.onAttachedToHost(host)
-        host.setOnKeyInterceptListener(this)
-        host.setOnActionClickedListener(this)
+        host.updateOnKeyInterceptListener(this)
+        host.updateOnActionClickedListener(this)
         onCreateDefaultControlsRow()
         onCreateDefaultRowPresenter()
-        host.setPlaybackRowPresenter(getPlaybackRowPresenter())
-        host.setPlaybackRow(getControlsRow())
+        host.updatePlaybackRowPresenter(playbackRowPresenter)
+        host.updatePlaybackRow(controlsRowProp)
 
-        mPlayerCallback = host.playerCallback
+        playerCallbackValue = host.playerCallback
         onAttachHostCallback()
-        mPlayerAdapter.onAttachedToHost(host)
+        playerAdapterValue.onAttachedToHost(host)
     }
 
     protected open fun onAttachHostCallback() {
-        val playerCallback = mPlayerCallback ?: return
-        if (mVideoWidth != 0 && mVideoHeight != 0) {
-            playerCallback.onVideoSizeChanged(mVideoWidth, mVideoHeight)
+        val playerCallback = playerCallbackValue ?: return
+        if (videoWidth != 0 && videoHeight != 0) {
+            playerCallback.onVideoSizeChanged(videoWidth, videoHeight)
         }
-        if (mErrorSet) {
-            playerCallback.onError(mErrorCode, mErrorMessage)
+        if (errorSet) {
+            playerCallback.onError(errorCodeValue, errorMessageValue)
         }
-        playerCallback.onBufferingStateChanged(mBuffering)
+        playerCallback.onBufferingStateChanged(buffering)
     }
 
     protected open fun onDetachHostCallback() {
-        mErrorSet = false
-        mErrorCode = 0
-        mErrorMessage = null
-        mPlayerCallback?.onBufferingStateChanged(false)
+        errorSet = false
+        errorCodeValue = 0
+        errorMessageValue = null
+        playerCallbackValue?.onBufferingStateChanged(false)
     }
 
     override fun onHostStart() {
-        mPlayerAdapter.setProgressUpdatingEnabled(true)
+        playerAdapterValue.updateProgressUpdatingEnabled(true)
     }
 
     override fun onHostStop() {
-        mPlayerAdapter.setProgressUpdatingEnabled(false)
+        playerAdapterValue.updateProgressUpdatingEnabled(false)
     }
 
     override fun onDetachedFromHost() {
         onDetachHostCallback()
-        mPlayerCallback = null
-        mPlayerAdapter.onDetachedFromHost()
-        mPlayerAdapter.setProgressUpdatingEnabled(false)
+        playerCallbackValue = null
+        playerAdapterValue.onDetachedFromHost()
+        playerAdapterValue.updateProgressUpdatingEnabled(false)
         super.onDetachedFromHost()
     }
 
     protected open fun onCreateDefaultControlsRow() {
-        if (mControlsRow == null) {
-            setControlsRow(PlaybackControlsRow(this))
+        if (controlsRowValue == null) {
+            applyControlsRow(PlaybackControlsRow(this))
         }
     }
 
     protected open fun onCreateDefaultRowPresenter() {
-        if (mControlsRowPresenter == null) {
-            setPlaybackRowPresenter(onCreateRowPresenter())
+        if (controlsRowPresenter == null) {
+            updatePlaybackRowPresenter(onCreateRowPresenter())
         }
     }
 
@@ -237,10 +236,10 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
      * @param enable True to enable auto hide after a timeout when media is playing.
      * @see PlaybackGlueHost.setControlsOverlayAutoHideEnabled
      */
-    open fun setControlsOverlayAutoHideEnabled(enable: Boolean) {
-        mFadeWhenPlaying = enable
-        if (!mFadeWhenPlaying) {
-            host?.setControlsOverlayAutoHideEnabled(false)
+    open fun updateControlsOverlayAutoHideEnabled(enable: Boolean) {
+        fadeWhenPlaying = enable
+        if (!fadeWhenPlaying) {
+            host?.updateControlsOverlayAutoHideEnabled(false)
         }
     }
 
@@ -248,34 +247,34 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
      * Returns true if the controls auto hides after a timeout when media is playing.
      * @see PlaybackGlueHost.isControlsOverlayAutoHideEnabled
      */
-    open fun isControlsOverlayAutoHideEnabled(): Boolean = mFadeWhenPlaying
+    open fun isControlsOverlayAutoHideEnabled(): Boolean = fadeWhenPlaying
 
     /**
      * Sets the controls row to be managed by the glue layer. If
      * [PlaybackControlsRow.getPrimaryActionsAdapter] is not provided, a default
-     * [ArrayObjectAdapter] will be created and initialized in
+     * [MutableList] will be created and initialized in
      * [onCreatePrimaryActions]. If
      * [PlaybackControlsRow.getSecondaryActionsAdapter] is not provided, a default
-     * [ArrayObjectAdapter] will be created and initialized in
+     * [MutableList] will be created and initialized in
      * [onCreateSecondaryActions].
      * The primary actions and playback state related aspects of the row
      * are updated by the glue.
      */
-    open fun setControlsRow(controlsRow: PlaybackControlsRow) {
-        mControlsRow = controlsRow
+    open fun applyControlsRow(controlsRow: PlaybackControlsRow) {
+        controlsRowValue = controlsRow
         controlsRow.currentPosition = -1L
         controlsRow.duration = -1L
         controlsRow.bufferedPosition = -1L
         if (controlsRow.primaryActionsAdapter == null) {
-            val adapter = ArrayObjectAdapter()
+            val adapter = mutableListOf<Any>()
             onCreatePrimaryActions(adapter)
             controlsRow.primaryActionsAdapter = adapter
         }
         // Add secondary actions
         if (controlsRow.secondaryActionsAdapter == null) {
-            val secondaryActions = ArrayObjectAdapter()
+            val secondaryActions = mutableListOf<Any>()
             onCreateSecondaryActions(secondaryActions)
-            getControlsRow().secondaryActionsAdapter = secondaryActions
+            controlsRowProp.secondaryActionsAdapter = secondaryActions
         }
         updateControlsRow()
     }
@@ -283,14 +282,14 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
     /**
      * Sets the controls row Presenter to be managed by the glue layer.
      */
-    open fun setPlaybackRowPresenter(presenter: PlaybackRowPresenter?) {
-        mControlsRowPresenter = presenter
+    open fun updatePlaybackRowPresenter(presenter: PlaybackRowPresenter?) {
+        controlsRowPresenter = presenter
     }
 
     /**
      * Returns the playback controls row Presenter managed by the glue layer.
      */
-    open fun getPlaybackRowPresenter(): PlaybackRowPresenter? = mControlsRowPresenter
+    open val playbackRowPresenter: PlaybackRowPresenter? get() = controlsRowPresenter
 
     /**
      * Handles action clicks.  A subclass may override this add support for additional actions.
@@ -307,9 +306,9 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
         onMetadataChanged()
     }
 
-    final override fun isPlaying(): Boolean = mPlayerAdapter.isPlaying()
+    final override fun isPlaying(): Boolean = playerAdapterValue.isPlaying()
 
-    override fun isPrepared(): Boolean = mPlayerAdapter.isPrepared()
+    override fun isPrepared(): Boolean = playerAdapterValue.isPrepared()
 
     /**
      * Whether a seek to the position is refused (e.g. a rewind past a live stream's start, see PlaybackFragment#refuseRewind).
@@ -318,26 +317,26 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
         fun isSeekRefused(positionMs: Long): Boolean
     }
 
-    private var mSeekRefuser: SeekRefuser? = null
+    private var seekRefuserValue: SeekRefuser? = null
 
-    open fun setSeekRefuser(seekRefuser: SeekRefuser?) {
-        mSeekRefuser = seekRefuser
+    open fun updateSeekRefuser(seekRefuser: SeekRefuser?) {
+        seekRefuserValue = seekRefuser
     }
 
     override fun play() {
-        mPlayerAdapter.play()
+        playerAdapterValue.play()
     }
 
     override fun pause() {
-        mPlayerAdapter.pause()
+        playerAdapterValue.pause()
     }
 
     override fun next() {
-        mPlayerAdapter.next()
+        playerAdapterValue.next()
     }
 
     override fun previous() {
-        mPlayerAdapter.previous()
+        playerAdapterValue.previous()
     }
 
     /**
@@ -346,7 +345,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
      *
      * @param primaryActionsAdapter The adapter to add primary [Action]s.
      */
-    protected open fun onCreatePrimaryActions(primaryActionsAdapter: ArrayObjectAdapter) {
+    protected open fun onCreatePrimaryActions(primaryActionsAdapter: MutableList<Any>) {
     }
 
     /**
@@ -354,67 +353,67 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
      *
      * @param secondaryActionsAdapter The adapter you need to add the [Action]s to.
      */
-    protected open fun onCreateSecondaryActions(secondaryActionsAdapter: ArrayObjectAdapter) {
+    protected open fun onCreateSecondaryActions(secondaryActionsAdapter: MutableList<Any>) {
     }
 
     // MOD: fix frame drops: don't update progress too often
 
     protected open fun onUpdateControlsVisibility() {
-        if (mIsControlsVisible) {
+        if (isControlsVisibleValue) {
             updateProgress()
             updateBufferedProgress()
         }
     }
 
-    open fun setControlsVisibility(show: Boolean) {
-        mIsControlsVisible = show
+    open fun updateControlsVisibility(show: Boolean) {
+        isControlsVisibleValue = show
         onUpdateControlsVisibility()
     }
 
-    open fun isControlsVisible(): Boolean = mIsControlsVisible
+    open fun isControlsVisible(): Boolean = isControlsVisibleValue
 
     @CallSuper
     protected open fun onUpdateProgress() {
-        if (mIsControlsVisible) {
+        if (isControlsVisibleValue) {
             updateProgress()
         }
     }
 
     private fun updateProgress() {
-        mControlsRow?.currentPosition = if (mPlayerAdapter.isPrepared()) getCurrentPosition() else -1L
+        controlsRowValue?.currentPosition = if (playerAdapterValue.isPrepared()) currentPosition else -1L
     }
 
     @CallSuper
     protected open fun onUpdateBufferedProgress() {
-        if (mIsControlsVisible) {
+        if (isControlsVisibleValue) {
             updateBufferedProgress()
         }
     }
 
     private fun updateBufferedProgress() {
-        mControlsRow?.bufferedPosition = mPlayerAdapter.getBufferedPosition()
+        controlsRowValue?.bufferedPosition = playerAdapterValue.bufferedPosition
     }
 
     @CallSuper
     protected open fun onUpdateDuration() {
-        mControlsRow?.duration = if (mPlayerAdapter.isPrepared()) mPlayerAdapter.getDuration() else -1L
+        controlsRowValue?.duration = if (playerAdapterValue.isPrepared()) playerAdapterValue.duration else -1L
     }
 
     /**
      * @return The duration of the media item in milliseconds.
      */
     val duration: Long
-        get() = mPlayerAdapter.getDuration()
+        get() = playerAdapterValue.duration
 
     /**
      * @return The current position of the media item in milliseconds.
      */
-    open fun getCurrentPosition(): Long = mPlayerAdapter.getCurrentPosition()
+    open val currentPosition: Long get() = playerAdapterValue.currentPosition
 
     /**
      * @return The current buffered position of the media item in milliseconds.
      */
-    fun getBufferedPosition(): Long = mPlayerAdapter.getBufferedPosition()
+    val bufferedPosition: Long get() = playerAdapterValue.bufferedPosition
 
     /**
      * Sets the drawable representing cover image. The drawable will be rendered by default
@@ -422,12 +421,12 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
      * [PlaybackTransportRowPresenter.setDescriptionPresenter].
      * @param cover The drawable representing cover image.
      */
-    open fun setArt(cover: Drawable?) {
-        if (mCover === cover) {
+    open fun updateArt(cover: Drawable?) {
+        if (coverValue === cover) {
             return
         }
-        mCover = cover
-        mControlsRow?.imageDrawable = mCover
+        coverValue = cover
+        controlsRowValue?.imageDrawable = coverValue
         host?.notifyPlaybackRowChanged()
     }
 
@@ -435,18 +434,18 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
      * @return The drawable representing cover image.
      */
     open val art: Drawable?
-        get() = mCover
+        get() = coverValue
 
     /**
      * Sets the media body (located under subtitle). The body will be rendered by default description presenter
      * [PlaybackTransportRowPresenter.setDescriptionPresenter].
      * @param body Body to set.
      */
-    open fun setBody(body: CharSequence?) {
-        if (TextUtils.equals(body, mBody)) {
+    open fun updateBody(body: CharSequence?) {
+        if (TextUtils.equals(body, bodyValue)) {
             return
         }
-        mBody = body
+        bodyValue = body
         host?.notifyPlaybackRowChanged()
     }
 
@@ -454,18 +453,18 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
      * Return The media body (located under subtitle).
      */
     open val body: CharSequence?
-        get() = mBody
+        get() = bodyValue
 
     /**
      * Sets the media subtitle. The subtitle will be rendered by default description presenter
      * [PlaybackTransportRowPresenter.setDescriptionPresenter].
      * @param subtitle Subtitle to set.
      */
-    open fun setSubtitle(subtitle: CharSequence?) {
-        if (TextUtils.equals(subtitle, mSubtitle)) {
+    open fun updateSubtitle(subtitle: CharSequence?) {
+        if (TextUtils.equals(subtitle, subtitleValue)) {
             return
         }
-        mSubtitle = subtitle
+        subtitleValue = subtitle
         host?.notifyPlaybackRowChanged()
     }
 
@@ -473,17 +472,17 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
      * Return The media subtitle.
      */
     open val subtitle: CharSequence?
-        get() = mSubtitle
+        get() = subtitleValue
 
     /**
      * Sets the media title. The title will be rendered by default description presenter
      * [PlaybackTransportRowPresenter.setDescriptionPresenter].
      */
-    open fun setTitle(title: CharSequence?) {
-        if (TextUtils.equals(title, mTitle)) {
+    open fun updateTitle(title: CharSequence?) {
+        if (TextUtils.equals(title, titleValue)) {
             return
         }
-        mTitle = title
+        titleValue = title
         host?.notifyPlaybackRowChanged()
     }
 
@@ -491,19 +490,19 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
      * Returns the title of the media item.
      */
     open val title: CharSequence?
-        get() = mTitle
+        get() = titleValue
 
     /**
      * Event when metadata changed
      */
     protected open fun onMetadataChanged() {
-        val controlsRow = mControlsRow ?: return
+        val controlsRow = controlsRowValue ?: return
 
         if (DEBUG) Log.v(TAG, "updateRowMetadata")
 
         controlsRow.imageDrawable = art
         controlsRow.duration = duration
-        controlsRow.currentPosition = getCurrentPosition()
+        controlsRow.currentPosition = currentPosition
 
         host?.notifyPlaybackRowChanged()
     }
@@ -513,7 +512,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
      */
     @CallSuper
     protected open fun onPlayStateChanged() {
-        getPlayerCallbacks()?.forEach { it.onPlayStateChanged(this) }
+        playerCallbacksValue?.forEach { it.onPlayStateChanged(this) }
     }
 
     /**
@@ -521,7 +520,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
      */
     @CallSuper
     protected open fun onPlayCompleted() {
-        getPlayerCallbacks()?.forEach { it.onPlayCompleted(this) }
+        playerCallbacksValue?.forEach { it.onPlayCompleted(this) }
     }
 
     /**
@@ -530,7 +529,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
     @CallSuper
     protected open fun onPreparedStateChanged() {
         onUpdateDuration()
-        getPlayerCallbacks()?.forEach { it.onPreparedStateChanged(this) }
+        playerCallbacksValue?.forEach { it.onPreparedStateChanged(this) }
     }
 
     /**
@@ -538,18 +537,18 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
      * @param position New position.
      */
     fun seekTo(position: Long) {
-        val seekRefuser = mSeekRefuser
+        val seekRefuser = seekRefuserValue
         if (seekRefuser != null && seekRefuser.isSeekRefused(position)) {
             return
         }
 
-        mPlayerAdapter.seekTo(position)
+        playerAdapterValue.seekTo(position)
     }
 
     /**
      * Returns a bitmask of actions supported by the media player.
      */
-    open fun getSupportedActions(): Long = mPlayerAdapter.getSupportedActions()
+    open val supportedActions: Long get() = playerAdapterValue.supportedActions
 
     companion object {
         /**
@@ -605,16 +604,9 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
         // Companion extension properties keep Kotlin property syntax working in subclasses
         // (even across the Java glue), while the Java-style getters stay callable/overridable.
         val PlaybackBaseControlGlue<*>.currentPosition: Long
-            get() = getCurrentPosition()
+            get() = currentPosition
 
         val PlaybackBaseControlGlue<*>.controlsRow: PlaybackControlsRow
-            get() = getControlsRow()
-
-        protected fun notifyItemChanged(adapter: ArrayObjectAdapter, obj: Any) {
-            val index = adapter.indexOf(obj)
-            if (index >= 0) {
-                adapter.notifyArrayItemRangeChanged(index, 1)
-            }
-        }
+            get() = controlsRowProp
     }
 }

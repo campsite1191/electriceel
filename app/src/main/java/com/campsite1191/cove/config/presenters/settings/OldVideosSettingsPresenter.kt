@@ -23,7 +23,7 @@ import javax.inject.Singleton
 @Singleton
 class OldVideosSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val sidebarService: SidebarService,
+    override val sidebarService: SidebarService,
     private val appDialogPresenter: AppDialogPresenter,
     private val oldVideosData: OldVideosData
 ) : BasePresenter<Void>(context) {
@@ -35,7 +35,7 @@ class OldVideosSettingsPresenter @Inject constructor(
         // The caller's context localizes the panel it opens (see BasePresenter.context)
         appDialogPresenter.context = context
         appDialogPresenter.showPanel(
-            context!!.getString(R.string.hide_old_videos),
+            requireNotNull(context).getString(R.string.hide_old_videos),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@OldVideosSettingsPresenter.appendRows(rows)
@@ -56,7 +56,7 @@ class OldVideosSettingsPresenter @Inject constructor(
         for (months in OldVideosData.PERIODS_MONTHS) {
             periods.add(
                 UiOptionItem.from(
-                    OldVideoFilter.getPeriodTitle(context!!, months),
+                    OldVideoFilter.getPeriodTitle(requireNotNull(context), months),
                     { option ->
                         if (option.isSelected()) {
                             data.applyPeriodMonths(months)
@@ -80,22 +80,22 @@ class OldVideosSettingsPresenter @Inject constructor(
         val options = mutableListOf<OptionItem>()
 
         val quickToggle: OptionItem = UiOptionItem.from(
-            context!!.getString(R.string.quick_toggle),
+            requireNotNull(context).getString(R.string.quick_toggle),
             { option -> data.applyQuickToggleEnabled(option.isSelected()) },
             data.isQuickToggleEnabled()
         )
-        quickToggle.setToggle(true)
+        quickToggle.updateToggle(true)
         options.add(quickToggle)
 
         val sections: OptionItem = UiOptionItem.from(
-            context!!.getString(R.string.hide_old_videos_sections)
+            requireNotNull(context).getString(R.string.hide_old_videos_sections)
         ) { showOldVideosSectionsMenu() }
-        sections.setMenu(true)
+        sections.updateMenu(true)
         options.add(sections)
 
         options.addAll(periods)
 
-        val title = context!!.getString(R.string.hide_old_videos)
+        val title = requireNotNull(context).getString(R.string.hide_old_videos)
         presenter.appendCheckedCategory(title, options)
     }
 
@@ -111,7 +111,7 @@ class OldVideosSettingsPresenter @Inject constructor(
 
         val options = mutableListOf<OptionItem>()
 
-        for (section in sidebarService.getDefaultSections().entries) {
+        for (section in sidebarService.defaultSectionsValue.entries) {
             val sectionId = section.value
 
             if (OldVideoFilter.isSupportedSection(sectionId)) {
@@ -123,13 +123,13 @@ class OldVideosSettingsPresenter @Inject constructor(
             }
         }
 
-        val title = context!!.getString(R.string.hide_old_videos_sections)
+        val title = requireNotNull(context).getString(R.string.hide_old_videos_sections)
         presenter.appendCheckedCategory(title, options)
         presenter.showDialog(title)
     }
 
     private fun createSectionItem(data: OldVideosData, titleResId: Int, sectionId: Int): OptionItem = UiOptionItem.from(
-        context!!.getString(titleResId),
+        requireNotNull(context).getString(titleResId),
         { option -> data.setSectionEnabled(sectionId, option.isSelected()) },
         data.isSectionEnabled(sectionId)
     )

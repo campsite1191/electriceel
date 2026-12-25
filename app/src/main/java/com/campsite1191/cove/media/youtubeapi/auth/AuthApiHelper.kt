@@ -32,13 +32,13 @@ data class OAuthAccessTokenRequest(
     @SerialName("grant_type") val grantType: String
 )
 
-object AuthApiHelper {
+internal object AuthApiHelper {
     private const val APP_SCOPE = "http://gdata.youtube.com https://www.googleapis.com/auth/youtube-paid-content"
     private const val GRANT_TYPE_DEFAULT = "http://oauth.net/grant_type/device/1.0"
     private const val GRANT_TYPE_REFRESH = "refresh_token"
     private const val MODEL_NAME = "ytlr::"
 
-    fun getAccountsListQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) {
+    val accountsListQuery: InnertubeRequest get() = innertubeRequest(AppClient.TV) {
         accountReadMask = InnertubeAccountReadMask(
             returnOwner = true,
             returnBrandAccounts = true,
@@ -48,7 +48,7 @@ object AuthApiHelper {
 
     fun getUserCodeQuery(clientId: String?): OAuthUserCodeRequest = OAuthUserCodeRequest(
         clientId = clientId,
-        deviceId = MediaServiceData.instance().getDeviceId(),
+        deviceId = MediaServiceData.instance.deviceId,
         modelName = MODEL_NAME,
         scope = APP_SCOPE
     )

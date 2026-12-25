@@ -60,7 +60,7 @@ class AutoFrameRateHelperTest {
 
         assertFalse("30 on 59.94 Hz: a frame held a refresh more each 33 s", helper.isPlayedEvenly(format(30)))
 
-        helper.setFpsCorrectionEnabled(true)
+        helper.updateFpsCorrectionEnabled(true)
 
         assertTrue(helper.isPlayedEvenly(format(30)))
     }
@@ -68,34 +68,34 @@ class AutoFrameRateHelperTest {
     @Test
     fun with48FpsCorrectedTheNtscModeIsPlayedEvenly() {
         display(UhdHelper.NTSC_48)
-        helper.setFpsCorrectionEnabled(true)
+        helper.updateFpsCorrectionEnabled(true)
 
         assertTrue(helper.isPlayedEvenly(format(48)))
     }
 
     @Test
     fun theModesSignatureIsOfTheModesLastRead() {
-        assertNull("none read yet", helper.getModesSignature())
+        assertNull("none read yet", helper.modesSignatureValue)
 
         display(60f)
         helper.isSupported()
-        val signature = helper.getModesSignature()
+        val signature = helper.modesSignatureValue
 
         assertNotNull(signature)
 
         // Another display (e.g. another TV on the HDMI): its modes
         ShadowDisplayManager.setSupportedModes(Display.DEFAULT_DISPLAY, mode(0, 3840, 2160, 60f), mode(1, 3840, 2160, 24f))
 
-        assertEquals("not read again by the checks", signature, helper.getModesSignature())
+        assertEquals("not read again by the checks", signature, helper.modesSignatureValue)
 
         helper.isSupported()
 
-        assertNotEquals(signature, helper.getModesSignature())
+        assertNotEquals(signature, helper.modesSignatureValue)
     }
 
     @Test
     fun theDefaultModesSizeIsForgottenWithTheInstance() {
-        UhdHelper.setDefaultModeSize(DisplayHolder.Mode(0, 3840, 2160, 60f))
+        UhdHelper.updateDefaultModeSize(DisplayHolder.Mode(0, 3840, 2160, 60f))
 
         AutoFrameRateHelper.resetForTesting()
 

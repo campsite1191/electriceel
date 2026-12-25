@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.next.infocards
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.models.items.TextItem
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
@@ -23,36 +22,36 @@ class InfoCardLockup {
         private const val PLAYLIST_BROWSE_PREFIX = "VL"
     }
 
-    private var mTitle: TextItem? = null
+    private var titleValue: TextItem? = null
 
     // The author of a video ("by ..."), the subscribers of a channel, the description of a link
-    private var mMetadata: TextItem? = null
+    private var metadataValue: TextItem? = null
 
-    private var mLength: TextItem? = null
+    private var lengthValue: TextItem? = null
 
-    private var mThumbnails: List<Thumbnail?>? = null
+    private var thumbnailsValue: List<Thumbnail?>? = null
 
-    private var mVideoId: String? = null
+    private var videoIdValue: String? = null
 
-    private var mPlaylistId: String? = null
+    private var playlistIdValue: String? = null
 
-    private var mBrowseId: String? = null
+    private var browseIdValue: String? = null
 
-    private var mUrl: String? = null
+    private var urlValue: String? = null
 
     /**
      * One of the InfoCardItem.TYPE_* constants, -1 when it goes nowhere this knows
      */
-    fun getType(): Int {
-        if (mUrl != null) {
+    val typeValue: Int get() {
+        if (urlValue != null) {
             return InfoCardItem.TYPE_LINK
         }
 
-        if (mVideoId != null) {
-            return if (mPlaylistId != null) InfoCardItem.TYPE_PLAYLIST else InfoCardItem.TYPE_VIDEO
+        if (videoIdValue != null) {
+            return if (playlistIdValue != null) InfoCardItem.TYPE_PLAYLIST else InfoCardItem.TYPE_VIDEO
         }
 
-        val browseId = mBrowseId
+        val browseId = browseIdValue
 
         if (browseId != null) {
             return if (browseId.startsWith(PLAYLIST_BROWSE_PREFIX)) InfoCardItem.TYPE_PLAYLIST else InfoCardItem.TYPE_CHANNEL
@@ -61,51 +60,51 @@ class InfoCardLockup {
         return -1
     }
 
-    fun getTitle(): String? = mTitle?.let { Helpers.toString(it.getText()) }
+    val titleProp: String? get() = titleValue?.let { Helpers.toString(it.textValue) }
 
-    fun getMetadata(): String? = mMetadata?.let { Helpers.toString(it.getText()) }
+    val metadataProp: String? get() = metadataValue?.let { Helpers.toString(it.textValue) }
 
-    fun getBadge(): String? {
-        val length = mLength
+    val badge: String? get() {
+        val length = lengthValue
 
-        return if (length != null && getType() == InfoCardItem.TYPE_VIDEO) Helpers.toString(length.getText()) else null
+        return if (length != null && typeValue == InfoCardItem.TYPE_VIDEO) Helpers.toString(length.textValue) else null
     }
 
     /**
      * The largest image: they're all small (at most 224 px wide), for a thumbnail in a list
      */
-    fun getImageUrl(): String? {
-        val thumbnails = mThumbnails ?: return null
+    val imageUrl: String? get() {
+        val thumbnails = thumbnailsValue ?: return null
 
         var result: Thumbnail? = null
 
         for (thumbnail in thumbnails) {
-            if (thumbnail != null && thumbnail.getUrl() != null && (result == null || thumbnail.getWidth() > result.getWidth())) {
+            if (thumbnail != null && thumbnail.urlProp != null && (result == null || thumbnail.widthProp > result.widthProp)) {
                 result = thumbnail
             }
         }
 
-        return result?.getUrl()
+        return result?.urlProp
     }
 
-    fun getVideoId(): String? = mVideoId
+    val videoIdProp: String? get() = videoIdValue
 
-    fun getPlaylistId(): String? {
-        if (mPlaylistId != null) {
-            return mPlaylistId
+    val playlistIdProp: String? get() {
+        if (playlistIdValue != null) {
+            return playlistIdValue
         }
 
-        val browseId = mBrowseId
+        val browseId = browseIdValue
 
         return if (browseId != null && browseId.startsWith(PLAYLIST_BROWSE_PREFIX)) browseId.substring(PLAYLIST_BROWSE_PREFIX.length) else null
     }
 
-    fun getChannelId(): String? = if (getType() == InfoCardItem.TYPE_CHANNEL) mBrowseId else null
+    val channelIdProp: String? get() = if (typeValue == InfoCardItem.TYPE_CHANNEL) browseIdValue else null
 
     /**
      * The site itself, not YouTube's redirect to it
      */
-    fun getUrl(): String? = EndScreenElement.unwrapRedirect(mUrl)
+    val urlProp: String? get() = EndScreenElement.unwrapRedirect(urlValue)
 
     @Serializable
     internal data class JsonWire(
@@ -187,35 +186,35 @@ class InfoCardLockup {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.title }.firstOrNull()
-        value0?.let { mTitle = it }
+        value0?.let { titleValue = it }
         val value1 = listOf(wire).mapNotNull { it?.shortBylineText }.firstOrNull()
         val value2 = listOf(wire).mapNotNull { it?.subscriberCountText }.firstOrNull()
         val value3 = listOf(wire).mapNotNull { it?.subtitle }.firstOrNull()
         val value4 = value1 ?: value2
         val value5 = value4 ?: value3
-        value5?.let { mMetadata = it }
+        value5?.let { metadataValue = it }
         val value6 = listOf(wire).mapNotNull { it?.lengthText }.firstOrNull()
-        value6?.let { mLength = it }
+        value6?.let { lengthValue = it }
         val value7 = listOf(wire).mapNotNull { it?.thumbnail }.mapNotNull { it?.thumbnails }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
         val value8 = listOf(wire).mapNotNull { it?.thumbnailDetails }.mapNotNull { it?.thumbnails }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
         val value9 = value7 ?: value8
         val value10 = value9?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value10?.let { mThumbnails = it }
+        value10?.let { thumbnailsValue = it }
         val value11 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.videoId }.firstOrNull()
         val value12 = listOf(wire).mapNotNull { it?.endpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.videoId }.firstOrNull()
         val value13 = value11 ?: value12
-        value13?.let { mVideoId = it }
+        value13?.let { videoIdValue = it }
         val value14 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.playlistId }.firstOrNull()
         val value15 = listOf(wire).mapNotNull { it?.endpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.playlistId }.firstOrNull()
         val value16 = value14 ?: value15
-        value16?.let { mPlaylistId = it }
+        value16?.let { playlistIdValue = it }
         val value17 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.browseEndpoint }.mapNotNull { it?.browseId }.firstOrNull()
         val value18 = listOf(wire).mapNotNull { it?.endpoint }.mapNotNull { it?.browseEndpoint }.mapNotNull { it?.browseId }.firstOrNull()
         val value19 = value17 ?: value18
-        value19?.let { mBrowseId = it }
+        value19?.let { browseIdValue = it }
         val value20 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.urlEndpoint }.mapNotNull { it?.url }.firstOrNull()
         val value21 = listOf(wire).mapNotNull { it?.endpoint }.mapNotNull { it?.urlEndpoint }.mapNotNull { it?.url }.firstOrNull()
         val value22 = value20 ?: value21
-        value22?.let { mUrl = it }
+        value22?.let { urlValue = it }
     }
 }

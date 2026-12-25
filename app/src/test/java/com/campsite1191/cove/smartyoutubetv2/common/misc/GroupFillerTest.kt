@@ -408,8 +408,8 @@ class GroupFillerTest {
             items.add(SimpleMediaItem.from(video))
         }
 
-        group.setMediaItems(items)
-        group.setTitle("Row")
+        group.updateMediaItems(items)
+        group.updateTitle("Row")
 
         return group
     }

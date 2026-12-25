@@ -20,19 +20,19 @@ class OAuth2ServiceTest {
 
         ShadowLog.stream = System.out // catch Log class output
 
-        mService = OAuth2Service.instance()
+        mService = OAuth2Service.instance
         RetrofitOkHttpHelper.disableCompression = true
         RetrofitOkHttpHelper.authHeaders.clear()
     }
 
     @Test
     fun testThatUserCodeNotEmpty() {
-        val code = mService.getUserCode()!!
-        assertTrue(notEmpty(code.getUserCode()))
-        assertTrue(notEmpty(code.getDeviceCode()))
-        assertTrue(notEmpty(code.getVerificationUrl()))
-        assertTrue(code.getInterval() > 0)
-        assertTrue(code.getExpiresIn() > 0)
+        val code = mService.userCodeValue!!
+        assertTrue(notEmpty(code.userCodeValue))
+        assertTrue(notEmpty(code.deviceCodeValue))
+        assertTrue(notEmpty(code.verificationUrlValue))
+        assertTrue(code.intervalValue > 0)
+        assertTrue(code.expiresInValue > 0)
     }
 
     private fun notEmpty(userCode: String?): Boolean {

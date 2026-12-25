@@ -39,24 +39,24 @@ import java.util.Collections
 import java.util.WeakHashMap
 
 open class MotherActivity : FragmentActivity() {
-    private var mLastKeyDownTime: Long = 0
-    private var mEnableThrottleKeyDown = false
-    private var mIsOculusQuestFixEnabled = false
-    private var mIsFullscreenModeEnabled = false
-    private var mIsBackPressed = false
-    private var mColorSchemeId = 0
-    private val mRecreateIfThemeOrLocaleChanged = Runnable { recreateIfThemeOrLocaleChanged(false) }
+    private var lastKeyDownTime: Long = 0
+    private var enableThrottleKeyDown = false
+    private var isOculusQuestFixEnabled = false
+    private var isFullscreenModeEnabled = false
+    private var backPressed = false
+    private var colorSchemeId = 0
+    private val recreateIfThemeOrLocaleChanged: Runnable = { recreateIfThemeOrLocaleChanged(false) }
 
     /**
      * Stopped (hidden) since it was last resumed: false while it was only paused, visible behind the settings panel
      */
-    private var mWasHidden = false
+    private var wasHidden = false
 
     // Posted, so the data classes have restored the new profile's settings before the check.
     // A field, because AppPrefs holds its listeners weakly.
-    private val mOnProfileChanged = object : ProfileChangeListener {
+    private val onProfileChanged = object : ProfileChangeListener {
         override fun onProfileChanged() {
-            Utils.post(mRecreateIfThemeOrLocaleChanged)
+            Utils.post(recreateIfThemeOrLocaleChanged)
         }
     }
 
@@ -79,20 +79,20 @@ open class MotherActivity : FragmentActivity() {
 
         Log.d(TAG, String.format("Starting %s...", javaClass.simpleName))
 
-        mIsOculusQuestFixEnabled = PlayerTweaksDataEntryPoint.from(this).isOculusQuestFixEnabled
-        mIsFullscreenModeEnabled = GeneralDataEntryPoint.from(this).isFullscreenModeEnabled
+        isOculusQuestFixEnabled = PlayerTweaksDataEntryPoint.from(this).isOculusQuestFixEnabled
+        isFullscreenModeEnabled = GeneralDataEntryPoint.from(this).isFullscreenModeEnabled
 
-        sInstances.add(this)
+        instances.add(this)
 
         initDpi()
         initTheme()
         // Kept on while the app is used: the screensaver and the screen-off timeout are gone (see FR-008)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val mainUiData = MainUIDataEntryPoint.from(this)
-        mColorSchemeId = mainUiData.colorScheme.id
+        colorSchemeId = mainUiData.colorScheme.id
 
         // Search Fullscreen routine inside onPause() method
-        if (!mIsFullscreenModeEnabled) {
+        if (!isFullscreenModeEnabled) {
             // There's no way to do this programmatically!
             setTheme(R.style.FitSystemWindows)
 
@@ -103,7 +103,7 @@ open class MotherActivity : FragmentActivity() {
             // }
         }
 
-        if (mIsOculusQuestFixEnabled) {
+        if (isOculusQuestFixEnabled) {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
         }
 
@@ -206,7 +206,7 @@ open class MotherActivity : FragmentActivity() {
     }
 
     override fun onResume() {
-        mIsBackPressed = false
+        backPressed = false
         try {
             super.onResume()
         } catch (e: IllegalArgumentException) {
@@ -222,9 +222,9 @@ open class MotherActivity : FragmentActivity() {
 
         recreateIfThemeOrLocaleChanged(true)
 
-        mWasHidden = false
+        wasHidden = false
         // Switching the account (e.g. the account button on Home) changes the profile without pausing this activity
-        AppPrefsEntryPoint.from(this).addListener(mOnProfileChanged)
+        AppPrefsEntryPoint.from(this).addListener(onProfileChanged)
     }
 
     /**
@@ -246,7 +246,7 @@ open class MotherActivity : FragmentActivity() {
 
         showNewThemeBackground()
 
-        if (isResumed && !mWasHidden && isRestartedInPlace() && restartInPlace()) {
+        if (isResumed && !wasHidden && isRestartedInPlace() && restartInPlace()) {
             return
         }
 
@@ -337,7 +337,7 @@ open class MotherActivity : FragmentActivity() {
         val mainUiData = MainUIDataEntryPoint.from(this)
         val schemeId = mainUiData.colorScheme.id
 
-        return schemeId != mColorSchemeId
+        return schemeId != colorSchemeId
     }
 
     /**
@@ -348,19 +348,19 @@ open class MotherActivity : FragmentActivity() {
 
     override fun onStop() {
         super.onStop()
-        mWasHidden = true
+        wasHidden = true
     }
 
     override fun onPause() {
         super.onPause()
 
         // onResume checks the scheme again
-        AppPrefsEntryPoint.from(this).removeListener(mOnProfileChanged)
-        Utils.removeCallbacks(mRecreateIfThemeOrLocaleChanged)
+        AppPrefsEntryPoint.from(this).removeListener(onProfileChanged)
+        Utils.removeCallbacks(recreateIfThemeOrLocaleChanged)
     }
 
     override fun onDestroy() {
-        sInstances.remove(this)
+        instances.remove(this)
 
         super.onDestroy()
     }
@@ -386,7 +386,7 @@ open class MotherActivity : FragmentActivity() {
         // Don't disable caching or you will experience weird sizes on cards in video suggestions (e.g. after exit from PIP)!
         // A window of PIP or of split screen is smaller than the display: the density cached for the full screen is kept for it
         // (read again on the way out, see onResume and onConfigurationChanged).
-        val cachedDisplayMetrics = sCachedDisplayMetrics
+        val cachedDisplayMetrics = cachedDisplayMetrics
         if (cachedDisplayMetrics != null && isInMultiWindowMode) {
             return cachedDisplayMetrics
         }
@@ -398,17 +398,17 @@ open class MotherActivity : FragmentActivity() {
         // Take into the account screen orientation (e.g. when running on phone)
         val widthPixels = Math.max(displayMetrics.widthPixels, displayMetrics.heightPixels)
         // The display mode may change while the app runs (e.g. the AFR resolution switch): the cached density follows it
-        if (sCachedDisplayMetrics == null || sCachedWidthPixels != widthPixels || java.lang.Float.compare(sCachedUiScale, uiScale) != 0) {
+        if (cachedDisplayMetrics == null || cachedWidthPixels != widthPixels || java.lang.Float.compare(cachedUiScale, uiScale) != 0) {
             val widthRatio = DEFAULT_WIDTH / widthPixels
             val density = DEFAULT_DENSITY / widthRatio * uiScale
             displayMetrics.density = density
             displayMetrics.scaledDensity = density
-            sCachedDisplayMetrics = displayMetrics
-            sCachedWidthPixels = widthPixels
-            sCachedUiScale = uiScale
+            MotherActivity.cachedDisplayMetrics = displayMetrics
+            cachedWidthPixels = widthPixels
+            cachedUiScale = uiScale
         }
 
-        return sCachedDisplayMetrics ?: displayMetrics
+        return cachedDisplayMetrics ?: displayMetrics
     }
 
     private fun applyCustomConfig() {
@@ -418,7 +418,7 @@ open class MotherActivity : FragmentActivity() {
     }
 
     private fun applyFullscreenModeIfNeeded() {
-        if (mIsFullscreenModeEnabled) {
+        if (isFullscreenModeEnabled) {
             // Most of the fullscreen tweaks could be performed in styles but not all.
             // E.g. Hide bottom navigation bar (couldn't be done in styles).
             Helpers.makeActivityFullscreen2(this)
@@ -428,45 +428,45 @@ open class MotherActivity : FragmentActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
 
-        mOnPermissions?.let { callbacks ->
+        permissionCallbacks?.let { callbacks ->
             for (callback in callbacks) {
                 callback.onPermissions(requestCode, permissions, grantResults)
             }
             callbacks.clear()
-            mOnPermissions = null
+            permissionCallbacks = null
         }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
-        mOnResults?.let { callbacks ->
+        onResults?.let { callbacks ->
             for (callback in callbacks) {
                 callback.onResult(requestCode, resultCode, data)
             }
             callbacks.clear()
-            mOnResults = null
+            onResults = null
         }
     }
 
     override fun onBackPressed() {
-        mIsBackPressed = true
+        backPressed = true
         super.onBackPressed()
         // Oculus Quest fix: back button not closing the activity
-        if (mIsOculusQuestFixEnabled) {
+        if (isOculusQuestFixEnabled) {
             finish()
         }
     }
 
     open fun addOnPermissions(onPermissions: OnPermissions) {
-        val callbacks = mOnPermissions ?: ArrayList<OnPermissions>().also { mOnPermissions = it }
+        val callbacks = permissionCallbacks ?: ArrayList<OnPermissions>().also { permissionCallbacks = it }
 
         callbacks.remove(onPermissions)
         callbacks.add(onPermissions)
     }
 
     open fun addOnResult(onResult: OnResult) {
-        val callbacks = mOnResults ?: ArrayList<OnResult>().also { mOnResults = it }
+        val callbacks = onResults ?: ArrayList<OnResult>().also { onResults = it }
 
         callbacks.remove(onResult)
         callbacks.add(onResult)
@@ -477,13 +477,13 @@ open class MotherActivity : FragmentActivity() {
      * https://stackoverflow.com/questions/34277425/recyclerview-items-lose-focus
      */
     private fun throttleKeyDown(keyCode: Int): Boolean {
-        if (mEnableThrottleKeyDown && keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+        if (enableThrottleKeyDown && keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
             val current = System.currentTimeMillis()
-            if (current - mLastKeyDownTime < 100) {
+            if (current - lastKeyDownTime < 100) {
                 return true
             }
 
-            mLastKeyDownTime = current
+            lastKeyDownTime = current
         }
 
         return false
@@ -494,7 +494,7 @@ open class MotherActivity : FragmentActivity() {
      * https://stackoverflow.com/questions/34277425/recyclerview-items-lose-focus
      */
     open fun enableThrottleKeyDown(enable: Boolean) {
-        mEnableThrottleKeyDown = enable
+        enableThrottleKeyDown = enable
     }
 
     // @Override
@@ -507,23 +507,23 @@ open class MotherActivity : FragmentActivity() {
     //    }
     // }
 
-    protected open fun getViewManager(): ViewManager = ViewManagerEntryPoint.from(this)
+    protected open val viewManager: ViewManager get() = ViewManagerEntryPoint.from(this)
 
-    protected open fun getGeneralData(): GeneralData = GeneralDataEntryPoint.from(this)
+    protected open val generalData: GeneralData get() = GeneralDataEntryPoint.from(this)
 
-    protected open fun getPlayerTweaksData(): PlayerTweaksData = PlayerTweaksDataEntryPoint.from(this)
+    protected open val playerTweaksData: PlayerTweaksData get() = PlayerTweaksDataEntryPoint.from(this)
 
-    protected open fun getPlayerData(): PlayerData = PlayerDataEntryPoint.from(this)
+    protected open val playerData: PlayerData get() = PlayerDataEntryPoint.from(this)
 
-    protected open fun getMainUIData(): MainUIData = MainUIDataEntryPoint.from(this)
+    protected open val mainUIData: MainUIData get() = MainUIDataEntryPoint.from(this)
 
-    protected open fun getMediaServiceData(): MediaServiceData = MediaServiceData.instance()
+    protected open val mediaServiceData: MediaServiceData get() = MediaServiceData.instance
 
     protected val isBackPressed: Boolean
-        get() = mIsBackPressed
+        get() = backPressed
 
     protected fun resetBackState() {
-        mIsBackPressed = false
+        backPressed = false
     }
 
     companion object {
@@ -532,15 +532,15 @@ open class MotherActivity : FragmentActivity() {
         private const val DEFAULT_WIDTH = 1920f // xhdpi
 
         // The metrics cached (see getDisplayMetrics), and what they were worked out from: the window width and the UI scale
-        private var sCachedDisplayMetrics: DisplayMetrics? = null
-        private var sCachedWidthPixels = -1
-        private var sCachedUiScale = -1f
+        private var cachedDisplayMetrics: DisplayMetrics? = null
+        private var cachedWidthPixels = -1
+        private var cachedUiScale = -1f
 
         // Make static in case Don't keep activities enabled in Developer settings
         // The activities alive, so the one behind the settings panel takes a picked theme at once (see onThemePicked)
-        private val sInstances: MutableSet<MotherActivity> = Collections.newSetFromMap(WeakHashMap<MotherActivity, Boolean>())
-        private var mOnPermissions: MutableList<OnPermissions>? = null
-        private var mOnResults: MutableList<OnResult>? = null
+        private val instances: MutableSet<MotherActivity> = Collections.newSetFromMap(WeakHashMap<MotherActivity, Boolean>())
+        private var permissionCallbacks: MutableList<OnPermissions>? = null
+        private var onResults: MutableList<OnResult>? = null
 
         /**
          * A color scheme was picked in the settings panel. The screen visible behind the panel would show its old colors once
@@ -549,7 +549,7 @@ open class MotherActivity : FragmentActivity() {
          * the panel again for a moment when going back from that screen.
          */
         fun onThemePicked(context: Context) {
-            for (activity in ArrayList(sInstances)) {
+            for (activity in ArrayList(instances)) {
                 // Started, not resumed: visible behind the panel
                 if (activity.lifecycle.currentState == Lifecycle.State.STARTED && !activity.isFinishing &&
                     activity.isRecreatedOnThemeOrLocaleChange() && activity.isThemedBehindPanel() &&
@@ -570,7 +570,7 @@ open class MotherActivity : FragmentActivity() {
          * An activity of this class is alive in an old skin or color scheme: it's recreated as it comes back
          */
         fun hasStaleInstance(activityClass: Class<*>): Boolean {
-            for (activity in ArrayList(sInstances)) {
+            for (activity in ArrayList(instances)) {
                 if (activity.javaClass == activityClass && !activity.isFinishing && activity.isRecreatedOnThemeOrLocaleChange() &&
                     activity.isThemeOrLocaleStale()
                 ) {
@@ -586,9 +586,9 @@ open class MotherActivity : FragmentActivity() {
          * Big troubles with AFR resolution switch!
          */
         fun invalidate() {
-            sCachedDisplayMetrics = null
+            MotherActivity.cachedDisplayMetrics = null
         }
 
-        fun getCachedDisplayMetrics(): DisplayMetrics? = sCachedDisplayMetrics
+        val cachedDisplayMetricsValue: DisplayMetrics? get() = cachedDisplayMetrics
     }
 }

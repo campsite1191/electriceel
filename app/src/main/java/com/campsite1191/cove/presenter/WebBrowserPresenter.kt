@@ -12,6 +12,7 @@ class WebBrowserPresenter @Inject constructor(
     @ApplicationContext context: Context
 ) : BasePresenter<WebBrowserView>(context) {
     private var url: String? = null
+    var openHandler: (() -> Boolean)? = null
 
     override fun onViewInitialized() {
         val url = url
@@ -23,7 +24,9 @@ class WebBrowserPresenter @Inject constructor(
     fun loadUrl(url: String?) {
         this.url = url
 
-        getViewManager().startView(WebBrowserView::class.java)
+        if (openHandler?.invoke() != true) {
+            viewManager.startView(WebBrowserView::class.java)
+        }
 
         if (url != null) {
             view?.loadUrl(url)

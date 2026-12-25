@@ -46,7 +46,7 @@ class ReorderListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment
         private var pickedPosition = RecyclerView.NO_POSITION
 
         init {
-            val size = mEntries?.size ?: 0
+            val size = entriesValue?.size ?: 0
 
             for (i in 0 until size) {
                 order.add(i)
@@ -62,7 +62,7 @@ class ReorderListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment
         }
 
         override fun onBindViewHolder(@NonNull holder: LeanbackListPreferenceDialogFragment.ViewHolder, position: Int) {
-            holder.titleView.text = String.format("%s %s", position + 1, mEntries[order[position]])
+            holder.titleView.text = String.format("%s %s", position + 1, entriesValue[order[position]])
             val handle = holder.itemView.findViewById<ImageView>(R.id.reorder_handle)
             handle.setImageResource(
                 if (position == pickedPosition) {
@@ -159,7 +159,7 @@ class ReorderListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment
             val values = ArrayList<String>()
 
             for (index in order) {
-                values.add(mEntryValues[index].toString())
+                values.add(entryValuesValue[index].toString())
             }
 
             preference.callChangeListener(values)

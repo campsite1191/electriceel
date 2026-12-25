@@ -13,7 +13,7 @@ import java.lang.reflect.Field
 import java.lang.reflect.ParameterizedType
 import java.lang.reflect.Type
 
-object ReflectionHelper {
+internal object ReflectionHelper {
     fun getGenericParamType(field: Field): Class<*>? {
         val params = getGenericParams(field)
 

@@ -38,7 +38,7 @@ class CollaborationsDataTest {
 
     @Test
     fun markedByDefaultInEverySection() {
-        val data = getData()
+        val data = dataProp
 
         assertEquals(SectionFilterData.MODE_MARK, data.mode)
         assertEquals(AiSListFilterData.MARK_COLOR_GREEN, data.markColor)
@@ -64,7 +64,7 @@ class CollaborationsDataTest {
      */
     @Test
     fun localListsAreNeverFiltered() {
-        val data = getData()
+        val data = dataProp
 
         data.applyMode(SectionFilterData.MODE_HIDE)
 
@@ -86,7 +86,7 @@ class CollaborationsDataTest {
      */
     @Test
     fun historyIsMarkedNotHidden() {
-        val data = getData()
+        val data = dataProp
 
         data.applyMode(SectionFilterData.MODE_HIDE)
 
@@ -105,7 +105,7 @@ class CollaborationsDataTest {
 
     @Test
     fun eachSectionHasItsOwnMode() {
-        val data = getData()
+        val data = dataProp
 
         data.setMode(MediaGroup.TYPE_HOME, SectionFilterData.MODE_HIDE)
         data.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_SHOW)
@@ -135,7 +135,7 @@ class CollaborationsDataTest {
      */
     @Test
     fun modeOfAllReplacesEachSectionsMode() {
-        val data = getData()
+        val data = dataProp
 
         data.setMode(MediaGroup.TYPE_HOME, SectionFilterData.MODE_SHOW)
         data.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_HIDE)
@@ -156,7 +156,7 @@ class CollaborationsDataTest {
     @Test
     fun modeOfAllSavedBeforeAppliesToThePickedSections() {
         saveOld(SectionFilterData.MODE_HIDE, (1 shl MediaGroup.TYPE_HOME) or (1 shl MediaGroup.TYPE_HISTORY))
-        val data = getData()
+        val data = dataProp
 
         assertEquals(SectionFilterData.MODE_HIDE, data.getMode(MediaGroup.TYPE_HOME))
         assertEquals(SectionFilterData.MODE_MARK, data.getMode(MediaGroup.TYPE_HISTORY))
@@ -178,7 +178,7 @@ class CollaborationsDataTest {
     @Test
     fun showSavedBeforeShowsEverySection() {
         saveOld(SectionFilterData.MODE_SHOW, Int.MAX_VALUE)
-        val data = getData()
+        val data = dataProp
 
         assertEquals(SectionFilterData.MODE_SHOW, data.mode)
         assertEquals(SectionFilterData.MODE_SHOW, data.getMode(MediaGroup.TYPE_HOME))
@@ -195,7 +195,7 @@ class CollaborationsDataTest {
     @Test
     fun markSavedBeforeWithoutSectionsMarksEverySection() {
         saveOld(SectionFilterData.MODE_MARK)
-        val data = getData()
+        val data = dataProp
 
         data.setMode(MediaGroup.TYPE_SEARCH, SectionFilterData.MODE_HIDE)
 
@@ -206,7 +206,7 @@ class CollaborationsDataTest {
 
     @Test
     fun sectionModesSurviveRestart() {
-        val data = getData()
+        val data = dataProp
 
         data.setMode(MediaGroup.TYPE_HOME, SectionFilterData.MODE_HIDE)
         data.setMode(MediaGroup.TYPE_SUBSCRIPTIONS, SectionFilterData.MODE_SHOW)
@@ -214,7 +214,7 @@ class CollaborationsDataTest {
         ShadowLooper.shadowMainLooper().idle()
         prefs.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertEquals(SectionFilterData.MODE_HIDE, restored.getMode(MediaGroup.TYPE_HOME))
         assertEquals(SectionFilterData.MODE_SHOW, restored.getMode(MediaGroup.TYPE_SUBSCRIPTIONS))
@@ -223,7 +223,7 @@ class CollaborationsDataTest {
 
     @Test
     fun pinnedItemsAreNeverFiltered() {
-        val data = getData()
+        val data = dataProp
         val pinnedItemId = "Pinned playlist".hashCode()
 
         data.applyMode(SectionFilterData.MODE_HIDE)
@@ -235,7 +235,7 @@ class CollaborationsDataTest {
 
     @Test
     fun unknownModeIsTheDefault() {
-        val data = getData()
+        val data = dataProp
 
         data.applyMode(7)
 
@@ -247,14 +247,14 @@ class CollaborationsDataTest {
      */
     @Test
     fun defaultsSurviveSavingLaterValues() {
-        val data = getData()
+        val data = dataProp
 
         data.applyMarkColor(AiSListFilterData.MARK_COLOR_RED)
         data.persistNow()
         ShadowLooper.shadowMainLooper().idle()
         prefs.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertEquals(SectionFilterData.MODE_MARK, restored.mode)
         assertEquals(AiSListFilterData.MARK_COLOR_RED, restored.markColor)
@@ -267,7 +267,7 @@ class CollaborationsDataTest {
      */
     @Test
     fun shownSectionsSurviveRestart() {
-        val data = getData()
+        val data = dataProp
 
         for (sectionId in 0..MediaGroup.TYPE_BLOCKED_AI_CHANNELS) {
             data.setMode(sectionId, SectionFilterData.MODE_SHOW)
@@ -277,7 +277,7 @@ class CollaborationsDataTest {
         ShadowLooper.shadowMainLooper().idle()
         prefs.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertEquals(SectionFilterData.MODE_SHOW, restored.getMode(MediaGroup.TYPE_HOME))
         assertEquals(SectionFilterData.MODE_SHOW, restored.getMode(MediaGroup.TYPE_SUBSCRIPTIONS))
@@ -290,7 +290,7 @@ class CollaborationsDataTest {
     fun searchAndChannelPagesHaveTheModeInSectionsSavedBefore() {
         // Home unchecked: the sections added later have the bits that weren't cleared
         saveOld(SectionFilterData.MODE_HIDE, Int.MAX_VALUE and (1 shl MediaGroup.TYPE_HOME).inv())
-        val data = getData()
+        val data = dataProp
 
         assertEquals(SectionFilterData.MODE_SHOW, data.getMode(MediaGroup.TYPE_HOME))
         assertEquals(SectionFilterData.MODE_HIDE, data.getMode(MediaGroup.TYPE_SEARCH))
@@ -302,7 +302,7 @@ class CollaborationsDataTest {
         ShadowLooper.shadowMainLooper().idle()
         prefs.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertEquals(SectionFilterData.MODE_SHOW, restored.getMode(MediaGroup.TYPE_SEARCH))
         assertEquals(SectionFilterData.MODE_MARK, restored.getMode(MediaGroup.TYPE_CHANNEL))
@@ -312,7 +312,7 @@ class CollaborationsDataTest {
 
     @Test
     fun valuesSurviveRestart() {
-        val data = getData()
+        val data = dataProp
 
         data.applyMode(SectionFilterData.MODE_MARK)
         data.setMode(MediaGroup.TYPE_HOME, SectionFilterData.MODE_SHOW)
@@ -321,7 +321,7 @@ class CollaborationsDataTest {
         ShadowLooper.shadowMainLooper().idle()
         prefs.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertEquals(SectionFilterData.MODE_MARK, restored.mode)
         assertEquals(SectionFilterData.MODE_SHOW, restored.getMode(MediaGroup.TYPE_HOME))
@@ -334,14 +334,14 @@ class CollaborationsDataTest {
      */
     @Test
     fun showSurvivesRestart() {
-        val data = getData()
+        val data = dataProp
 
         data.applyMode(SectionFilterData.MODE_SHOW)
         data.persistNow()
         ShadowLooper.shadowMainLooper().idle()
         prefs.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertEquals(SectionFilterData.MODE_SHOW, restored.mode)
         assertFalse(restored.isEnabled(MediaGroup.TYPE_HOME))
@@ -352,20 +352,20 @@ class CollaborationsDataTest {
      */
     @Test
     fun markColorOffSurvivesRestart() {
-        val data = getData()
+        val data = dataProp
 
         data.applyMarkColor(AiSListFilterData.MARK_COLOR_OFF)
         data.persistNow()
         ShadowLooper.shadowMainLooper().idle()
         prefs.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        assertEquals(AiSListFilterData.MARK_COLOR_OFF, getData().markColor)
+        assertEquals(AiSListFilterData.MARK_COLOR_OFF, dataProp.markColor)
     }
 
     @Test
     fun eachAccountHasItsOwnValues() {
         val appPrefs = prefs
-        val data = getData()
+        val data = dataProp
 
         appPrefs.onAccountChanged(TestAccounts.FIRST)
         data.applyMode(SectionFilterData.MODE_HIDE)
@@ -393,7 +393,7 @@ class CollaborationsDataTest {
      */
     @Test
     fun quickToggleOffMarksInsteadOfHiding() {
-        val data = getData()
+        val data = dataProp
 
         data.applyMode(SectionFilterData.MODE_HIDE)
 
@@ -419,7 +419,7 @@ class CollaborationsDataTest {
 
     @Test
     fun setToHideOnlyInSectionsSetToHideOtherThanHistory() {
-        val data = getData()
+        val data = dataProp
 
         assertFalse(data.isSetToHide(MediaGroup.TYPE_HOME)) // marked by default
 
@@ -433,14 +433,14 @@ class CollaborationsDataTest {
 
     @Test
     fun quickToggleSurvivesRestart() {
-        val data = getData()
+        val data = dataProp
 
         data.applyQuickToggleEnabled(true)
         data.applyQuickToggleHiding(false)
         ShadowLooper.shadowMainLooper().idle() // saved right away
         prefs.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        val restored = getData()
+        val restored = dataProp
 
         assertTrue(restored.isQuickToggleEnabled())
         assertFalse(restored.isQuickToggleHiding())
@@ -451,21 +451,21 @@ class CollaborationsDataTest {
      */
     @Test
     fun quickToggleIsOnUntilTurnedOff() {
-        val data = getData()
+        val data = dataProp
 
         data.applyMarkColor(AiSListFilterData.MARK_COLOR_RED)
         ShadowLooper.shadowMainLooper().idle()
         prefs.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        assertFalse(getData().isQuickToggleEnabled())
-        assertTrue(getData().isQuickToggleHiding())
+        assertFalse(dataProp.isQuickToggleEnabled())
+        assertTrue(dataProp.isQuickToggleHiding())
 
-        getData().applyQuickToggleEnabled(true)
+        dataProp.applyQuickToggleEnabled(true)
         ShadowLooper.shadowMainLooper().idle()
         prefs.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        assertTrue(getData().isQuickToggleEnabled())
-        assertTrue(getData().isQuickToggleHiding())
+        assertTrue(dataProp.isQuickToggleEnabled())
+        assertTrue(dataProp.isQuickToggleHiding())
     }
 
     private fun clearSaved() {
@@ -484,5 +484,5 @@ class CollaborationsDataTest {
     private val prefs: AppPrefs
         get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): CollaborationsData = CollaborationsDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: CollaborationsData get() = CollaborationsDataEntryPoint.from(RuntimeEnvironment.getApplication())
 }

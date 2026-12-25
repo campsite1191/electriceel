@@ -14,7 +14,7 @@ import com.campsite1191.cove.util.ViewUtil
 class StringListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment() {
     private var isTransparent = false
 
-    override fun onCreateAdapter(): RecyclerView.Adapter<LeanbackListPreferenceDialogFragment.ViewHolder> = AdapterMultiStrings(mEntries, mEntryValues, mInitialSelections)
+    override fun onCreateAdapter(): RecyclerView.Adapter<LeanbackListPreferenceDialogFragment.ViewHolder> = AdapterMultiStrings(entriesValue, entryValuesValue, initialSelectionsValue)
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         val view = super.onCreateView(inflater, container, savedInstanceState)
@@ -42,8 +42,8 @@ class StringListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment(
         }
 
         override fun onBindViewHolder(holder: LeanbackListPreferenceDialogFragment.ViewHolder, position: Int) {
-            holder.widgetView.isChecked = mSelections.contains(mEntryValues[position].toString())
-            holder.titleView.text = mEntries[position]
+            holder.widgetView.isChecked = selectionsValue.contains(entryValuesValue[position].toString())
+            holder.titleView.text = entriesValue[position]
         }
     }
 

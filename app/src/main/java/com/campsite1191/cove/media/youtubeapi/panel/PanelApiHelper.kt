@@ -11,8 +11,8 @@ internal object PanelApiHelper {
     private const val HOME_BROWSE_ID = "FEwhat_to_watch"
 
     fun getPanelQuery(panelId: String, params: String): InnertubeRequest = QueryBuilder(AppClient.TV)
-        .setPanelId(panelId)
-        .setParams(params)
+        .updatePanelId(panelId)
+        .updateParams(params)
         .build()
 
     /**

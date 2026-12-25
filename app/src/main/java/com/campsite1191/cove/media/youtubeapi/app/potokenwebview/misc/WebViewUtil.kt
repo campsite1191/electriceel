@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit
 
 private const val TAG = "WebViewUtil"
 
-private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
+private val mainHandler by lazy { Handler.createAsync(Looper.getMainLooper()) }
 
 internal const val POT_LIB_PREFIX = "potokenwebview/"
 
@@ -123,7 +123,7 @@ internal fun WebView.destroyBotGuard(isRendererGone: Boolean) {
 
 /**
  * Runs [runnable] on the main thread. If already on the main thread, it runs immediately
- * and synchronously; otherwise it is posted via `Handler(Looper.getMainLooper()).post()`.
+ * and synchronously; otherwise it is posted via `Handler.createAsync(Looper.getMainLooper()).post()`.
  *
  * @throws PoTokenException if the `post` fails.
  */

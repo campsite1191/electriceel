@@ -64,11 +64,11 @@ class MediaFormatUtils {
 
         fun extractCodecs(format: MediaFormat): String {
             // input example: video/mp4;+codecs="avc1.640033"
-            val match = CODECS_PATTERN.find(format.mimeType!!)
-            return match!!.groupValues[1]
+            val match = CODECS_PATTERN.find(requireNotNull(format.mimeType))
+            return requireNotNull(match).groupValues[1]
         }
 
-        fun isLiveMedia(format: MediaFormat): Boolean = isLiveMedia(format.url!!)
+        fun isLiveMedia(format: MediaFormat): Boolean = isLiveMedia(requireNotNull(format.url))
 
         fun isLiveMedia(url: String): Boolean = url.contains("live=1") || url.contains("yt_live_broadcast")
 

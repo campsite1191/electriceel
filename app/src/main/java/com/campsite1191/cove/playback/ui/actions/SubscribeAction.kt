@@ -16,6 +16,6 @@ class SubscribeAction(context: Context) :
         // Note, labels denote the action taken when clicked
         labels[TwoStateAction.INDEX_OFF] = context.getString(com.campsite1191.cove.R.string.unsubscribed_from_channel)
         labels[TwoStateAction.INDEX_ON] = context.getString(com.campsite1191.cove.R.string.subscribed_to_channel)
-        setLabels(labels)
+        updateLabels(labels)
     }
 }

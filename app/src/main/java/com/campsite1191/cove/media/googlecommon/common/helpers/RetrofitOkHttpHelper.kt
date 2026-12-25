@@ -19,6 +19,8 @@ import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 internal object RetrofitOkHttpHelper {
     private val TAG = RetrofitOkHttpHelper::class.java.simpleName
@@ -39,7 +41,7 @@ internal object RetrofitOkHttpHelper {
 
     @Volatile
     private var cronet: Interceptor? = null
-    private val cronetLock = Any()
+    private val cronetLock = ReentrantLock()
 
     var disableCompression: Boolean = false
 
@@ -87,7 +89,7 @@ internal object RetrofitOkHttpHelper {
     /**
      * The ones of the requests made on this thread: its own (see callWithAuthHeaders), else the selected account's
      */
-    fun getRequestAuthHeaders(): Map<String, String> = threadAuthHeaders.get() ?: authHeaders
+    val requestAuthHeadersValue: Map<String, String> get() = threadAuthHeaders.get() ?: authHeaders
 
     private val apiHeaders = mapOf(
         "User-Agent" to DefaultHeaders.APP_USER_AGENT,
@@ -119,7 +121,7 @@ internal object RetrofitOkHttpHelper {
     private val tParamSuffixes = listOf("/browse", "/next", "/reel", "/playlist")
 
     private fun createClient(): OkHttpClient {
-        val base = OkHttpManager.instance().client
+        val base = OkHttpManager.instance.client
         val builder = base.newBuilder()
         // Each /next as it went (see NextExchanges)
         builder.eventListenerFactory(NextExchanges.eventListenerFactory(base.eventListenerFactory))
@@ -145,13 +147,13 @@ internal object RetrofitOkHttpHelper {
 
                 // Empty Home fix (anonymous user) and improve Recommendations for everyone
                 if (visitorApiSuffixes.any { url.contains(it) }) {
-                    headers["X-Goog-Visitor-Id"] ?: AppService.instance().getVisitorData()?.let { requestBuilder.header("X-Goog-Visitor-Id", it) }
+                    headers["X-Goog-Visitor-Id"] ?: AppService.instance.visitorDataProp?.let { requestBuilder.header("X-Goog-Visitor-Id", it) }
                 }
 
                 applyHeaders(this.apiHeaders, headers, requestBuilder)
 
                 val tParam = if (tParamSuffixes.any { url.contains(it) }) YouTubeHelper.generateTParameter() else null
-                val requestAuthHeaders = getRequestAuthHeaders()
+                val requestAuthHeaders = requestAuthHeadersValue
 
                 if (requestAuthHeaders.isEmpty() || doSkipAuth) {
                     applyQueryKeys(
@@ -252,7 +254,7 @@ internal object RetrofitOkHttpHelper {
     private fun cronetInterceptor(): Interceptor? {
         cronet?.let { return it }
 
-        synchronized(cronetLock) {
+        (cronetLock).withLock {
             cronet?.let { return it }
 
             // Not AppService's context: the service builds this client while it's being made, so asking for it here makes it again

@@ -27,7 +27,7 @@ import com.campsite1191.cove.ui.widgets.marqueetextviewcompat.MarqueeTextViewCom
 import com.campsite1191.cove.ui.widgets.speedmarquee.SpeedMarquee
 import com.campsite1191.cove.util.helpers.Helpers
 
-object ViewUtil {
+internal object ViewUtil {
     /**
      * Scroll continue threshold
      */
@@ -109,13 +109,13 @@ object ViewUtil {
         }
     }
 
-    fun setTextScrollSpeed(textView: TextView, speed: Float) {
+    fun updateTextScrollSpeed(textView: TextView, speed: Float) {
         if (textView is MarqueeTextViewCompat) {
-            textView.setMarqueeSpeedFactor(speed)
+            textView.updateMarqueeSpeedFactor(speed)
         } else if (textView is MarqueeTextView) {
-            textView.setMarqueeSpeedFactor(speed)
+            textView.updateMarqueeSpeedFactor(speed)
         } else if (textView is SpeedMarquee) {
-            textView.setSpeed(speed)
+            textView.updateSpeed(speed)
         }
     }
 
@@ -228,7 +228,7 @@ object ViewUtil {
         iconView.colorFilter = filter
     }
 
-    fun setGravity(view: View?, gravity: Int) {
+    fun updateGravity(view: View?, gravity: Int) {
         if (view == null) {
             return
         }
@@ -240,7 +240,7 @@ object ViewUtil {
         }
     }
 
-    fun setWidth(view: View?, width: Int) {
+    fun updateWidth(view: View?, width: Int) {
         if (view == null) {
             return
         }

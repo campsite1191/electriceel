@@ -23,22 +23,22 @@ class YouTubeStoryParser private constructor(spec: String?) {
         fun from(storyboardSpec: String?): YouTubeStoryParser = YouTubeStoryParser(storyboardSpec)
     }
 
-    private val mSpec: String? = spec
-    private var mSegmentDurationUs: Int = 0
-    private var mStartSegmentNum: Int = 0
+    private val specValue: String? = spec
+    private var segmentDurationUsValue: Int = 0
+    private var startSegmentNumValue: Int = 0
 
     fun extractStory(): Storyboard? {
-        val spec = mSpec ?: return null
+        val spec = specValue ?: return null
 
         return parseStoryboardSpec(spec)
     }
 
-    fun setSegmentDurationUs(segmentDurationUs: Int) {
-        mSegmentDurationUs = segmentDurationUs
+    fun updateSegmentDurationUs(segmentDurationUs: Int) {
+        segmentDurationUsValue = segmentDurationUs
     }
 
-    fun setStartSegmentNum(startSegmentNum: Int) {
-        mStartSegmentNum = startSegmentNum
+    fun updateStartSegmentNum(startSegmentNum: Int) {
+        startSegmentNumValue = startSegmentNum
     }
 
     private fun parseStoryboardSpec(spec: String): Storyboard? {
@@ -62,17 +62,17 @@ class YouTubeStoryParser private constructor(spec: String?) {
             return null
         }
 
-        storyboard.mBaseUrl = sizes[0]
+        storyboard.baseUrl = sizes[0]
 
         val size = Size()
-        size.mWidth = sizes[1].toInt()
-        size.mHeight = sizes[2].toInt()
-        size.mColsCount = sizes[3].toInt()
-        size.mRowsCount = sizes[4].toInt()
-        size.mDurationEachMS = mSegmentDurationUs / 1_000
-        size.mStartNum = mStartSegmentNum
+        size.widthValue = sizes[1].toInt()
+        size.heightValue = sizes[2].toInt()
+        size.colsCount = sizes[3].toInt()
+        size.rowsCount = sizes[4].toInt()
+        size.durationEachMSValue = segmentDurationUsValue / 1_000
+        size.startNumValue = startSegmentNumValue
 
-        storyboard.mSizes.add(size)
+        storyboard.sizesValue.add(size)
 
         return storyboard
     }
@@ -80,7 +80,7 @@ class YouTubeStoryParser private constructor(spec: String?) {
     // EX: https:\/\/i.ytimg.com\/sb\/Pk2oW4SDDxY\/storyboard3_L$L\/$N.jpg|48#27#100#10#10#0#default#vpw4l5h3xmm2AkCT6nMZbvFIyJw|80#45#90#10#10#2000#M$M#hCWDvBSbgeV52mPYmOHjgdLFI1o|160#90#90#5#5#2000#M$M#ys1MKEnwYXA1QAcFiugAA_cZ81Q
     private fun parseRegularStoryboard(spec: String, sections: List<String>): Storyboard? {
         val storyboard = Storyboard()
-        storyboard.mBaseUrl = sections[0]
+        storyboard.baseUrl = sections[0]
 
         for (i in 1 until sections.size) {
             val sizes = sections[i].split(SPEC_DELIM)
@@ -90,49 +90,49 @@ class YouTubeStoryParser private constructor(spec: String?) {
             }
 
             val size = Size()
-            size.mWidth = sizes[0].toInt()
-            size.mHeight = sizes[1].toInt()
-            size.mQuality = sizes[2].toInt()
-            size.mColsCount = sizes[3].toInt()
-            size.mRowsCount = sizes[4].toInt()
-            size.mDurationEachMS = sizes[5].toInt()
-            size.mImageName = sizes[6]
-            size.mSignature = sizes[7]
+            size.widthValue = sizes[0].toInt()
+            size.heightValue = sizes[1].toInt()
+            size.quality = sizes[2].toInt()
+            size.colsCount = sizes[3].toInt()
+            size.rowsCount = sizes[4].toInt()
+            size.durationEachMSValue = sizes[5].toInt()
+            size.imageName = sizes[6]
+            size.signature = sizes[7]
 
-            storyboard.mSizes.add(size)
+            storyboard.sizesValue.add(size)
         }
 
         return storyboard
     }
 
     inner class Storyboard {
-        internal var mBaseUrl: String? = null
-        internal val mSizes: MutableList<Size> = ArrayList()
-        private var mCachedIdx: Int = -1
-        private var mCachedLenMS: Int = -1
+        internal var baseUrl: String? = null
+        internal val sizesValue: MutableList<Size> = ArrayList()
+        private var cachedIdx: Int = -1
+        private var cachedLenMS: Int = -1
 
         fun getGroupUrl(imgNum: Int): String {
             // EX: https:\/\/i.ytimg.com\/sb\/2XY3AvVgDns\/storyboard3_L$L\/$N.jpg
             // EX: https://i.ytimg.com/sb/k4YRWT_Aldo/storyboard3_L2/M0.jpg?sigh=RVdv4fMsE-eDcsCUzIy-iCQNteI
 
-            var link = mBaseUrl!!.replace("\\", "")
+            var link = requireNotNull(baseUrl).replace("\\", "")
             val bestIdx = chooseBestSizeIdx()
-            val bestSize = mSizes[bestIdx]
+            val bestSize = sizesValue[bestIdx]
 
             link = link.replace(INDEX_VAR, bestIdx.toString())
-            if (bestSize.mImageName != null) {
-                link = link.replace(IMG_NAME_VAR, bestSize.mImageName!!)
+            if (bestSize.imageName != null) {
+                link = link.replace(IMG_NAME_VAR, requireNotNull(bestSize.imageName))
             }
             link = link.replace(IMG_NUM_VAR, imgNum.toString())
 
-            if (bestSize.mSignature != null) {
+            if (bestSize.signature != null) {
                 link += if (link.contains("?")) {
                     "&"
                 } else {
                     "?"
                 }
 
-                link += "$SIGNATURE_PARAM=${bestSize.mSignature}"
+                link += "$SIGNATURE_PARAM=${bestSize.signature}"
             }
 
             return link
@@ -142,38 +142,38 @@ class YouTubeStoryParser private constructor(spec: String?) {
          * Get duration of all thumbnails group
          * @return duration
          */
-        fun getGroupDurationMS(): Int {
-            if (mCachedLenMS != -1) {
-                return mCachedLenMS
+        val groupDurationMS: Int get() {
+            if (cachedLenMS != -1) {
+                return cachedLenMS
             }
 
-            val size = mSizes[chooseBestSizeIdx()]
+            val size = sizesValue[chooseBestSizeIdx()]
 
-            val lenMS = size.mRowsCount * size.mColsCount * size.mDurationEachMS
+            val lenMS = size.rowsCount * size.colsCount * size.durationEachMSValue
 
-            mCachedLenMS = lenMS
+            cachedLenMS = lenMS
 
             return lenMS
         }
 
-        fun getGroupSize(): Size {
+        val groupSize: Size get() {
             val bestIdx = chooseBestSizeIdx()
-            return mSizes[bestIdx]
+            return sizesValue[bestIdx]
         }
 
         private fun chooseBestSizeIdx(): Int {
-            if (mCachedIdx != -1) {
-                return mCachedIdx
+            if (cachedIdx != -1) {
+                return cachedIdx
             }
 
             var widest = 0
             var widestIdx = -1
 
-            for (size in mSizes) {
-                if (widest < size.mWidth || (widest == size.mWidth && mSizes[widestIdx].mColsCount < size.mColsCount)) {
-                    if (size.mColsCount >= MIN_WIDTH) {
-                        widest = size.mWidth
-                        widestIdx = mSizes.indexOf(size)
+            for (size in sizesValue) {
+                if (widest < size.widthValue || (widest == size.widthValue && sizesValue[widestIdx].colsCount < size.colsCount)) {
+                    if (size.colsCount >= MIN_WIDTH) {
+                        widest = size.widthValue
+                        widestIdx = sizesValue.indexOf(size)
                     }
                 }
             }
@@ -182,39 +182,39 @@ class YouTubeStoryParser private constructor(spec: String?) {
                 widestIdx = 0
             }
 
-            mCachedIdx = widestIdx
+            cachedIdx = widestIdx
 
             return widestIdx
         }
     }
 
     inner class Size {
-        internal var mWidth: Int = 0
-        internal var mHeight: Int = 0
-        internal var mQuality: Int = 0
-        internal var mColsCount: Int = 0
-        internal var mRowsCount: Int = 0
-        internal var mDurationEachMS: Int = 0 // duration of each thumbnail
-        internal var mStartNum: Int = 0
-        internal var mImageName: String? = null
-        internal var mSignature: String? = null
+        internal var widthValue: Int = 0
+        internal var heightValue: Int = 0
+        internal var quality: Int = 0
+        internal var colsCount: Int = 0
+        internal var rowsCount: Int = 0
+        internal var durationEachMSValue: Int = 0 // duration of each thumbnail
+        internal var startNumValue: Int = 0
+        internal var imageName: String? = null
+        internal var signature: String? = null
 
         /**
          * Duration of each thumbnail in ms
          * @return thumbnail duration
          */
-        fun getDurationEachMS(): Int = mDurationEachMS
+        val durationEachMS: Int get() = durationEachMSValue
 
-        fun getStartNum(): Int = mStartNum
+        val startNum: Int get() = startNumValue
 
-        fun getWidth(): Int = mWidth
+        val widthProp: Int get() = widthValue
 
-        fun getHeight(): Int = mHeight
+        val heightProp: Int get() = heightValue
 
-        fun getRowCount(): Int = mRowsCount
+        val rowCount: Int get() = rowsCount
 
-        fun getColCount(): Int = mColsCount
+        val colCount: Int get() = colsCount
 
-        override fun toString(): String = String.format("{width: %s, height: %s, quality: %s}", mWidth, mHeight, mQuality)
+        override fun toString(): String = String.format("{width: %s, height: %s, quality: %s}", widthValue, heightValue, quality)
     }
 }

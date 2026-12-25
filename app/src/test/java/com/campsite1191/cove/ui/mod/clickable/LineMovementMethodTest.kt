@@ -36,7 +36,7 @@ class LineMovementMethodTest {
         }
 
         view.text = text
-        view.movementMethod = LineMovementMethod.getInstance()
+        view.movementMethod = LineMovementMethod.instanceValue
 
         // Five and a half lines high: lining up the bottom line would cut the top one
         val height = view.lineHeight * 11 / 2 + 2 * PADDING

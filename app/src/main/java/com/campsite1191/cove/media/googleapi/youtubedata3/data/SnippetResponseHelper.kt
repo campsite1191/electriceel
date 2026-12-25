@@ -4,20 +4,20 @@ private const val TYPE_VIDEO = "youtube#video"
 private const val TYPE_CHANNEL = "youtube#channel"
 private const val TYPE_PLAYLIST = "youtube#playlist"
 
-internal fun SnippetWrapper.getTitle(): String? = snippet?.title
-internal fun SnippetWrapper.getVideoId(): String? = if (isVideo()) id else null
-internal fun SnippetWrapper.getChannelId(): String? = snippet?.channelId ?: id
-internal fun SnippetWrapper.getPlaylistId(): String? = id
-internal fun SnippetWrapper.getChannelTitle(): String? = snippet?.channelTitle ?: snippet?.title
-internal fun SnippetWrapper.getPublishedAt(): String? = snippet?.publishedAt
-internal fun SnippetWrapper.getDescription(): String? = snippet?.description
-internal fun SnippetWrapper.getChannelUrl(): String? = snippet?.customUrl
-internal fun SnippetWrapper.getCategoryId(): String? = snippet?.categoryId
-internal fun SnippetWrapper.getThumbnailUrl(): String? = snippet?.thumbnails?.medium?.url
-internal fun SnippetWrapper.getDurationIso(): String? = contentDetails?.duration
-internal fun SnippetWrapper.getItemCount(): Int? = contentDetails?.itemCount
-internal fun SnippetWrapper.getViewCount(): Long? = statistics?.viewCount?.toLongOrNull()
-internal fun SnippetWrapper.getTopics(): List<String> = topicDetails?.topicCategories?.mapNotNull { it?.substringAfterLast('/')?.ifEmpty { null } } ?: emptyList()
+internal val SnippetWrapper.titleProp: String? get() = snippet?.title
+internal val SnippetWrapper.videoIdProp: String? get() = if (isVideo()) id else null
+internal val SnippetWrapper.channelIdProp: String? get() = snippet?.channelId ?: id
+internal val SnippetWrapper.playlistIdProp: String? get() = id
+internal val SnippetWrapper.channelTitle: String? get() = snippet?.channelTitle ?: snippet?.title
+internal val SnippetWrapper.publishedAt: String? get() = snippet?.publishedAt
+internal val SnippetWrapper.description: String? get() = snippet?.description
+internal val SnippetWrapper.channelUrl: String? get() = snippet?.customUrl
+internal val SnippetWrapper.categoryId: String? get() = snippet?.categoryId
+internal val SnippetWrapper.thumbnailUrl: String? get() = snippet?.thumbnails?.medium?.url
+internal val SnippetWrapper.durationIso: String? get() = contentDetails?.duration
+internal val SnippetWrapper.itemCount: Int? get() = contentDetails?.itemCount
+internal val SnippetWrapper.viewCountProp: Long? get() = statistics?.viewCount?.toLongOrNull()
+internal val SnippetWrapper.topics: List<String> get() = topicDetails?.topicCategories?.mapNotNull { it?.substringAfterLast('/')?.ifEmpty { null } } ?: emptyList()
 private fun SnippetWrapper.isVideo() = kind == TYPE_VIDEO
 private fun SnippetWrapper.isChannel() = kind == TYPE_CHANNEL
 private fun SnippetWrapper.isPlaylist() = kind == TYPE_PLAYLIST

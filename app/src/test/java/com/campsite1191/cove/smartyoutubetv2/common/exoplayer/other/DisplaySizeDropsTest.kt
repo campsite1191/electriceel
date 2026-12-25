@@ -24,7 +24,7 @@ class DisplaySizeDropsTest {
     @Before
     fun setUp() {
         DisplaySizeDrops.clock = { mNow[0] }
-        DisplaySizeDrops.resetForTesting(getContext())
+        DisplaySizeDrops.resetForTesting(contextValue)
     }
 
     @After
@@ -34,17 +34,17 @@ class DisplaySizeDropsTest {
 
     @Test
     fun aDropIsKeptForItsDisplay() {
-        assertNull(DisplaySizeDrops.get(getContext(), 1280))
+        assertNull(DisplaySizeDrops.get(contextValue, 1280))
 
-        DisplaySizeDrops.remember(getContext(), "avc", 1080, 59.94f, 1280)
+        DisplaySizeDrops.remember(contextValue, "avc", 1080, 59.94f, 1280)
 
-        val drop = DisplaySizeDrops.get(getContext(), 1280)
+        val drop = DisplaySizeDrops.get(contextValue, 1280)
         assertNotNull(drop)
         assertEquals("avc", drop!!.codec)
         assertEquals(1080, drop.size)
         assertEquals(59.94f, drop.frameRate, 0.001f)
         // Another display (e.g. the box moved to a 4K TV) has its own
-        assertNull(DisplaySizeDrops.get(getContext(), 3840))
+        assertNull(DisplaySizeDrops.get(contextValue, 3840))
     }
 
     /**
@@ -52,29 +52,29 @@ class DisplaySizeDropsTest {
      */
     @Test
     fun theLatestDropIsTheOneKept() {
-        DisplaySizeDrops.remember(getContext(), "avc", 1080, 60f, 1280)
-        DisplaySizeDrops.remember(getContext(), "avc", 1080, 24f, 1280)
+        DisplaySizeDrops.remember(contextValue, "avc", 1080, 60f, 1280)
+        DisplaySizeDrops.remember(contextValue, "avc", 1080, 24f, 1280)
 
-        assertEquals(24f, DisplaySizeDrops.get(getContext(), 1280)!!.frameRate, 0.001f)
+        assertEquals(24f, DisplaySizeDrops.get(contextValue, 1280)!!.frameRate, 0.001f)
     }
 
     @Test
     fun aDropIsForgottenAfterAWhile() {
-        DisplaySizeDrops.remember(getContext(), "avc", 1080, 60f, 1280)
+        DisplaySizeDrops.remember(contextValue, "avc", 1080, 60f, 1280)
         mNow[0] += DisplaySizeDrops.KEEP_MS + 1
 
-        assertNull(DisplaySizeDrops.get(getContext(), 1280))
+        assertNull(DisplaySizeDrops.get(contextValue, 1280))
     }
 
     @Test
     fun nothingIsKeptWithoutAContextOrASize() {
         DisplaySizeDrops.remember(null, "avc", 1080, 60f, 1280)
-        DisplaySizeDrops.remember(getContext(), null, 1080, 60f, 1280)
-        DisplaySizeDrops.remember(getContext(), "avc", 1080, 60f, -1)
+        DisplaySizeDrops.remember(contextValue, null, 1080, 60f, 1280)
+        DisplaySizeDrops.remember(contextValue, "avc", 1080, 60f, -1)
 
-        assertNull(DisplaySizeDrops.get(getContext(), 1280))
+        assertNull(DisplaySizeDrops.get(contextValue, 1280))
         assertNull(DisplaySizeDrops.get(null, 1280))
     }
 
-    private fun getContext(): Context = RuntimeEnvironment.getApplication()
+    private val contextValue: Context get() = RuntimeEnvironment.getApplication()
 }

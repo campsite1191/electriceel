@@ -10,17 +10,19 @@ import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.util.AppDialogUtil
+import kotlin.properties.Delegates
 
 open class HQDialogController : BasePlayerController() {
-    private val mCategories = LinkedHashMap<Int, OptionCategory>()
-    private val mCategoriesInt = LinkedHashMap<Int, OptionCategory>()
-    private val mHideListeners = HashSet<Runnable>()
-    private lateinit var mAppDialogPresenter: AppDialogPresenter
-    private var mVideoLoaderController: VideoLoaderController? = null
+    private val categoriesValue = LinkedHashMap<Int, OptionCategory>()
+    private val categoriesInt = LinkedHashMap<Int, OptionCategory>()
+    private val hideListeners = HashSet<Runnable>()
+    @get:JvmName("appDialogPresenterField")
+    override var appDialogPresenter: AppDialogPresenter by Delegates.notNull()
+    private var videoLoaderController: VideoLoaderController? = null
 
     override fun onInit() {
-        mAppDialogPresenter = AppDialogEntryPoint.from(getContext())
-        mVideoLoaderController = getController(VideoLoaderController::class.java)
+        appDialogPresenter = AppDialogEntryPoint.from(contextValue)
+        videoLoaderController = getController(VideoLoaderController::class.java)
     }
 
     override fun onViewResumed() {
@@ -45,25 +47,25 @@ open class HQDialogController : BasePlayerController() {
         addPitchEffectCategory()
         // addBackgroundPlaybackCategory();
 
-        appendOptions(mCategoriesInt)
-        appendOptions(mCategories)
+        appendOptions(categoriesInt)
+        appendOptions(categoriesValue)
 
-        mAppDialogPresenter.showDialog(getContext()!!.getString(R.string.playback_settings), this::onDialogHide)
+        appDialogPresenter.showDialog(requireNotNull(contextValue).getString(R.string.playback_settings), this::onDialogHide)
     }
 
     private fun addQualityCategories() {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
-        val videoFormats = player.getVideoFormats()
-        val videoFormatsTitle = getContext()!!.getString(R.string.title_video_formats)
+        val videoFormats = player.videoFormats
+        val videoFormatsTitle = requireNotNull(contextValue).getString(R.string.title_video_formats)
 
-        val audioFormats = player.getAudioFormats()
-        val audioFormatsTitle = getContext()!!.getString(R.string.title_audio_formats)
+        val audioFormats = player.audioFormats
+        val audioFormatsTitle = requireNotNull(contextValue).getString(R.string.title_audio_formats)
 
-        val videoOptions = UiOptionItem.from(videoFormats, this::selectFormatOption, getContext()!!.getString(R.string.option_disabled))
+        val videoOptions = UiOptionItem.from(videoFormats, this::selectFormatOption, requireNotNull(contextValue).getString(R.string.option_disabled))
 
         if (videoOptions != null && player.hasHiddenHdrFormats()) {
-            videoOptions.add(0, AppDialogUtil.createHdrNotDecodableNote(getContext()!!))
+            videoOptions.add(0, AppDialogUtil.createHdrNotDecodableNote(requireNotNull(contextValue)))
         }
 
         addCategoryInt(
@@ -79,16 +81,16 @@ open class HQDialogController : BasePlayerController() {
                 AUDIO_FORMATS_ID,
                 OptionCategory.TYPE_RADIO_LIST,
                 audioFormatsTitle,
-                UiOptionItem.from(audioFormats, this::selectFormatOption, getContext()!!.getString(R.string.option_disabled))
+                UiOptionItem.from(audioFormats, this::selectFormatOption, requireNotNull(contextValue).getString(R.string.option_disabled))
             )
         )
     }
 
     private fun selectFormatOption(option: OptionItem) {
-        val player = getPlayer() ?: return
+        val player = playerProp ?: return
 
         val formatItem = UiOptionItem.toFormat(option) ?: return
-        player.setFormat(formatItem)
+        player.applyFormat(formatItem)
         applyPickedFormat(formatItem)
 
         if (formatItem.type == FormatItem.TYPE_VIDEO) {
@@ -122,71 +124,71 @@ open class HQDialogController : BasePlayerController() {
         if (formatItem.type == FormatItem.TYPE_VIDEO) {
             if (formatItem.isDefault) {
                 // Disabled: audio only for every video, as the audio only button
-                getPlayerData().isVideoOff = true
-                getPlayerData().tempVideoFormat = null
+                playerData.isVideoOff = true
+                playerData.tempVideoFormat = null
             } else {
                 // For this video only: nothing persists across videos (the policy ranking applies otherwise)
-                getPlayerData().isVideoOff = false
-                getPlayerData().tempVideoFormat = formatItem
+                playerData.isVideoOff = false
+                playerData.tempVideoFormat = formatItem
             }
         } else if (formatItem.type == FormatItem.TYPE_AUDIO) {
             // For this video only. The audio format of the other videos is in the settings.
-            getPlayerData().tempAudioFormat = formatItem
+            playerData.tempAudioFormat = formatItem
 
             // A track picked: the sound is on
-            if (!formatItem.isDefault && getPlayerData().isSoundOff) {
-                getPlayerData().isSoundOff = false
+            if (!formatItem.isDefault && playerData.isSoundOff) {
+                playerData.isSoundOff = false
             }
         } else {
-            getPlayerData().updateFormat(formatItem)
+            playerData.updateFormat(formatItem)
         }
     }
 
     private fun addVideoBufferCategory() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
         addCategoryInt(
-            AppDialogUtil.createVideoBufferCategory(getContext()!!) { getPlayer()?.restartEngine() }
+            AppDialogUtil.createVideoBufferCategory(requireNotNull(contextValue)) { playerProp?.restartEngine() }
         )
     }
 
     private fun addAudioDelayCategory() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
         addCategoryInt(
-            AppDialogUtil.createAudioDelayCategory(getContext()!!) { getPlayer()?.restartEngine() }
+            AppDialogUtil.createAudioDelayCategory(requireNotNull(contextValue)) { playerProp?.restartEngine() }
         )
     }
 
     private fun addPitchEffectCategory() {
-        addCategoryInt(AppDialogUtil.createPitchEffectCategory(getContext()!!))
+        addCategoryInt(AppDialogUtil.createPitchEffectCategory(requireNotNull(contextValue)))
     }
 
     private fun addAudioLanguage() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
         addCategoryInt(
-            AppDialogUtil.createAudioLanguageCategory(getContext()!!) {
+            AppDialogUtil.createAudioLanguageCategory(requireNotNull(contextValue)) {
                 // The format picked for this video goes on in the language chosen
-                val track = FormatItem.toMediaTrack(getPlayerData().tempAudioFormat)
+                val track = FormatItem.toMediaTrack(playerData.tempAudioFormat)
                 if (track != null) {
                     track.isSaved = true
                 }
 
-                getPlayer()?.restartEngine()
+                playerProp?.restartEngine()
             }
         )
     }
 
     private fun addNetworkEngine() {
-        if (getPlayer() == null) {
+        if (playerProp == null) {
             return
         }
         addCategoryInt(
-            AppDialogUtil.createNetworkEngineCategory(getContext()!!) { getPlayer()?.restartEngine() }
+            AppDialogUtil.createNetworkEngineCategory(requireNotNull(contextValue)) { playerProp?.restartEngine() }
         )
     }
 
@@ -195,18 +197,18 @@ open class HQDialogController : BasePlayerController() {
      * for this video only (see VideoLoaderController#pickClient).
      */
     private fun addClientCategory() {
-        val loader = mVideoLoaderController ?: return
-        if (getPlayer() == null || getVideo() == null) {
+        val loader = videoLoaderController ?: return
+        if (playerProp == null || videoProp == null) {
             return
         }
 
-        val current = loader.getFormatClient()
+        val current = loader.formatClient
         val options = ArrayList<OptionItem>()
 
-        for (client in MediaServiceData.instance().getClientOrder()) {
+        for (client in MediaServiceData.instance.clientOrder) {
             options.add(
                 UiOptionItem.from(
-                    AppDialogUtil.getClientTitle(getContext()!!, client),
+                    AppDialogUtil.getClientTitle(requireNotNull(contextValue), client),
                     { pickClient(client) },
                     client == current
                 )
@@ -217,35 +219,35 @@ open class HQDialogController : BasePlayerController() {
             OptionCategory.from(
                 CLIENT_ID,
                 OptionCategory.TYPE_RADIO_LIST,
-                getContext()!!.getString(R.string.player_client),
+                requireNotNull(contextValue).getString(R.string.player_client),
                 options
             )
         )
     }
 
     private fun pickClient(client: String) {
-        val loader = mVideoLoaderController ?: return
+        val loader = videoLoaderController ?: return
 
         // Playing from it already
-        if (client == loader.getFormatClient()) {
+        if (client == loader.formatClient) {
             return
         }
 
         // The video reloads: it's seen
-        mAppDialogPresenter.closeDialog()
+        appDialogPresenter.closeDialog()
         loader.pickClient(client)
     }
 
     private fun onDialogHide() {
         // updateBackgroundPlayback();
 
-        for (listener in mHideListeners) {
+        for (listener in hideListeners) {
             listener.run()
         }
 
-        mHideListeners.clear()
-        mCategories.clear()
-        mCategoriesInt.clear()
+        hideListeners.clear()
+        categoriesValue.clear()
+        categoriesInt.clear()
     }
 
     // private void updateBackgroundPlayback() {
@@ -264,32 +266,32 @@ open class HQDialogController : BasePlayerController() {
     // }
 
     private fun removeCategoryInt(id: Int) {
-        mCategoriesInt.remove(id)
+        categoriesInt.remove(id)
     }
 
     private fun addCategoryInt(category: OptionCategory) {
-        mCategoriesInt[category.id] = category
+        categoriesInt[category.id] = category
     }
 
     fun removeCategory(id: Int) {
-        mCategories.remove(id)
+        categoriesValue.remove(id)
     }
 
     fun addCategory(category: OptionCategory) {
-        mCategories[category.id] = category
+        categoriesValue[category.id] = category
     }
 
     fun addOnDialogHide(listener: Runnable) {
-        mHideListeners.add(listener)
+        hideListeners.add(listener)
     }
 
     fun removeOnDialogHide(listener: Runnable) {
-        mHideListeners.remove(listener)
+        hideListeners.remove(listener)
     }
 
     private fun appendOptions(categories: Map<Int, OptionCategory>) {
         for (category in categories.values) {
-            mAppDialogPresenter.appendCategory(category)
+            appDialogPresenter.appendCategory(category)
         }
     }
 

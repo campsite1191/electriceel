@@ -2,7 +2,6 @@ package com.campsite1191.cove.util
 
 import android.net.Uri
 import androidx.annotation.Nullable
-import androidx.core.view.isNotEmpty
 import androidx.media3.datasource.HttpDataSource
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.NoAnswerException
@@ -63,7 +62,7 @@ class ErrorMessages private constructor() {
             // E.g. "SABR server requested a player response reload (rr3---sn-4g5e6nzl.googlevideo.com)"
             if (sabrError != null) {
                 val text = sabrError.message ?: sabrError.javaClass.simpleName
-                return RetrofitHelper.withHost(text, sabrError.getHost())
+                return RetrofitHelper.withHost(text, sabrError.hostValue)
             }
 
             val cause = error.cause

@@ -13,7 +13,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.util.Locale
 
-object YouTubeHelper {
+internal object YouTubeHelper {
     const val TEXT_DELIM = "•"
     const val TEXT_DELIM_ALT = "·"
 
@@ -34,7 +34,7 @@ object YouTubeHelper {
         }
 
         // The largest available: maxresdefault when the server lists it, else the best it has (sddefault and below)
-        return thumbnails[thumbnails.size - 1].getUrl()
+        return thumbnails[thumbnails.size - 1].urlProp
     }
 
     /**
@@ -51,7 +51,7 @@ object YouTubeHelper {
             return null
         }
 
-        return thumbnails[size - 1].getUrl()
+        return thumbnails[size - 1].urlProp
     }
 
     /**
@@ -64,8 +64,8 @@ object YouTubeHelper {
         }
 
         for (thumbnail in thumbnails) {
-            if (thumbnail != null && thumbnail.getWidth() > 0 && thumbnail.getHeight() > 0) {
-                return thumbnail.getHeight() > thumbnail.getWidth()
+            if (thumbnail != null && thumbnail.widthProp > 0 && thumbnail.heightProp > 0) {
+                return thumbnail.heightProp > thumbnail.widthProp
             }
         }
 
@@ -81,7 +81,7 @@ object YouTubeHelper {
         var result: String? = null
 
         if (mediaGroup is YouTubeMediaGroup) {
-            result = mediaGroup.mNextPageKey
+            result = mediaGroup.nextPageKeyValue
         } else if (mediaGroup is SuggestionsGroup) {
             result = mediaGroup.nextPageKey
         }
@@ -103,8 +103,8 @@ object YouTubeHelper {
             // LIVE & UPCOMING videos always on top
             mediaItems.sortWith(
                 Comparator { o1, o2 ->
-                    val item1 = o1!!
-                    val item2 = o2!!
+                    val item1 = requireNotNull(o1)
+                    val item2 = requireNotNull(o2)
                     if (item1.isLive == item2.isLive && item1.isUpcoming == item2.isUpcoming) {
                         0
                     } else if (item1.isLive || (item1.isUpcoming && !item2.isLive)) {
@@ -118,7 +118,7 @@ object YouTubeHelper {
 
         // The group is used again for the next page (see YouTubeMediaGroup.create): not the items of the page before
         if (mediaGroup is YouTubeMediaGroup) {
-            mediaGroup.setAllMediaItems(null)
+            mediaGroup.updateAllMediaItems(null)
         }
 
         if (GlobalPreferencesEntryPoint.isInitialized()) {
@@ -126,7 +126,7 @@ object YouTubeHelper {
 
             for (mediaItem in mediaItems) {
                 if (mediaItem is YouTubeMediaItem) {
-                    mediaItem.setContentFlags(getLegacyContentFlags(mediaItem, type))
+                    mediaItem.updateContentFlags(getLegacyContentFlags(mediaItem, type))
                 }
             }
 
@@ -143,7 +143,7 @@ object YouTubeHelper {
 
                 // Kept, so a change of the filters can show them without a reload (see MediaGroup.getAllMediaItems)
                 if (all != null && all.size != mediaItems.size) {
-                    (mediaGroup as YouTubeMediaGroup).setAllMediaItems(all)
+                    (mediaGroup as YouTubeMediaGroup).updateAllMediaItems(all)
                 }
             }
         }

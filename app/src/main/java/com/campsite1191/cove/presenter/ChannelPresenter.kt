@@ -2,7 +2,6 @@ package com.campsite1191.cove.presenter
 
 import android.content.Context
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.ChildModeEntryPoint
@@ -43,22 +42,22 @@ class ChannelPresenter @Inject constructor(
     browseProcessorManager: BrowseProcessorManager
 ) : BasePresenter<ChannelView>(context),
     VideoGroupPresenter {
-    private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
-    private var mChannelId: String? = null
-    private val mPendingGroups: MutableList<List<MediaGroup>> = ArrayList()
-    private var mUpdateAction: Job? = null
-    private var mScrollAction: Job? = null
+    private val browseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
+    private var channelIdValue: String? = null
+    private val pendingGroups: MutableList<List<MediaGroup>> = ArrayList()
+    private var updateAction: Job? = null
+    private var scrollAction: Job? = null
 
     // Loads a row's next page before it's needed. Apart, so it never holds up the one the user waits for.
-    private var mPreloadAction: Job? = null
-    private var mSortIdx = 0
-    private var mChannel: Video? = null
+    private var preloadAction: Job? = null
+    private var sortIdx = 0
+    private var channelValue: Video? = null
 
     // Whether the account is subscribed to the channel: as its page has it, or as it was changed here. Null until then.
-    private var mIsSubscribed: Boolean? = null
+    private var isSubscribedValue: Boolean? = null
 
     // Not disposed with the page: leaving it doesn't take the change back
-    private var mSubscribeAction: Job? = null
+    private var subscribeAction: Job? = null
 
     /**
      * Opens the channel screen elsewhere, e.g. the NavHost: the channel id it shows.
@@ -79,23 +78,23 @@ class ChannelPresenter @Inject constructor(
      */
     override fun onFiltersApplied(groups: List<VideoGroup>) {
         for (group in groups) {
-            mBrowseProcessor.process(group)
+            browseProcessor.process(group)
         }
     }
 
     override fun onViewInitialized() {
         super.onViewInitialized()
 
-        val channelId = mChannelId
+        val channelId = channelIdValue
         if (channelId != null) {
-            view!!.clear()
+            requireNotNull(view).clear()
             updateRows(obtainChannelObservable(channelId))
-        } else if (mPendingGroups.isNotEmpty()) {
-            view!!.clear()
-            for (group in mPendingGroups) {
+        } else if (pendingGroups.isNotEmpty()) {
+            requireNotNull(view).clear()
+            for (group in pendingGroups) {
                 updateRows(group)
             }
-            mPendingGroups.clear()
+            pendingGroups.clear()
         }
     }
 
@@ -109,8 +108,8 @@ class ChannelPresenter @Inject constructor(
 
         // Destroy the cache only (!) when user pressed back (e.g. wants to explicitly kill the activity)
         // Otherwise keep the cache to easily restore in case activity is killed by the system.
-        mChannelId = null
-        mPendingGroups.clear()
+        channelIdValue = null
+        pendingGroups.clear()
         disposeActions()
     }
 
@@ -151,7 +150,7 @@ class ChannelPresenter @Inject constructor(
         continueGroup(group, false)
     }
 
-    override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(mScrollAction, mUpdateAction)
+    override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(scrollAction, updateAction)
 
     /**
      * Whether the account is subscribed to the channel: as its page has it (or as it was changed here), before that as the item it
@@ -159,8 +158,8 @@ class ChannelPresenter @Inject constructor(
      */
     val isSubscribed: Boolean
         get() {
-            val channel = mChannel
-            val isSubscribed = mIsSubscribed
+            val channel = channelValue
+            val isSubscribed = isSubscribedValue
 
             if (isSubscribed == null) {
                 return channel != null &&
@@ -175,30 +174,30 @@ class ChannelPresenter @Inject constructor(
      * Subscribes to the channel or unsubscribes from it (the subscribe button of the channel's page)
      */
     fun toggleSubscribe() {
-        val channelId = getChannelId() ?: return
+        val channelId = channelIdProp ?: return
 
         val subscribe = !isSubscribed
-        setSubscribed(subscribe)
-        SubscriptionsEntryPoint.from(context).onSubscriptionChanged(channelId, mChannel?.displayAuthor(), subscribe)
+        updateSubscribed(subscribe)
+        SubscriptionsEntryPoint.from(context).onSubscriptionChanged(channelId, channelValue?.displayAuthor(), subscribe)
 
-        Coroutines.disposeActions(mSubscribeAction)
-        mSubscribeAction = Coroutines.execute(
-            if (subscribe) getMediaItemService().subscribeObserve(channelId) else getMediaItemService().unsubscribeObserve(channelId)
+        Coroutines.disposeActions(subscribeAction)
+        subscribeAction = Coroutines.execute(
+            if (subscribe) mediaItemService.subscribeObserve(channelId) else mediaItemService.unsubscribeObserve(channelId)
         )
     }
 
-    private fun setSubscribed(subscribed: Boolean) {
-        mIsSubscribed = subscribed
+    private fun updateSubscribed(subscribed: Boolean) {
+        isSubscribedValue = subscribed
 
         // The channel's menu shows the same
-        mChannel?.isSubscribed = subscribed
+        channelValue?.isSubscribed = subscribed
     }
 
     private fun disposeActions() {
-        Coroutines.disposeActions(mUpdateAction, mScrollAction, mPreloadAction)
-        getServiceManager().disposeActions()
-        mSortIdx = 0
-        mBrowseProcessor.dispose()
+        Coroutines.disposeActions(updateAction, scrollAction, preloadAction)
+        serviceManager.disposeActions()
+        sortIdx = 0
+        browseProcessor.dispose()
     }
 
     private fun updateRows(group: Flow<List<MediaGroup>>) {
@@ -206,41 +205,41 @@ class ChannelPresenter @Inject constructor(
 
         disposeActions()
 
-        view!!.showProgressBar(true)
+        requireNotNull(view).showProgressBar(true)
 
-        mUpdateAction = HiddenVideoResolverEntryPoint.from(context).resolveGroups(group, null)
+        updateAction = HiddenVideoResolverEntryPoint.from(context).resolveGroups(group, null)
             .subscribe(
                 { groups -> updateRows(groups) },
                 { error ->
                     Log.e(TAG, String.format("updateRows error: %s", error.message))
-                    view!!.showProgressBar(false)
+                    requireNotNull(view).showProgressBar(false)
                 },
                 // Also with no rows at all (e.g. its page couldn't be read): the page shows, without the spinner
                 {
                     if (view != null) {
-                        view!!.showProgressBar(false)
+                        requireNotNull(view).showProgressBar(false)
                     }
                 }
             )
     }
 
-    fun obtainChannelObservable(channelId: String?): Flow<List<MediaGroup>> = getContentService().getChannelObserve(channelId)
+    fun obtainChannelObservable(channelId: String?): Flow<List<MediaGroup>> = contentService.getChannelObserve(channelId)
 
     fun updateRows(mediaGroups: List<MediaGroup>) {
         if (view == null) { // starting from outside (e.g. MediaServiceManager)
-            mChannelId = null
-            mPendingGroups.add(mediaGroups)
-            startChannelView(mChannelId)
+            channelIdValue = null
+            pendingGroups.add(mediaGroups)
+            startChannelView(channelIdValue)
             return
         }
 
         // The view could be running in the background
-        startChannelView(getChannelId())
+        startChannelView(channelIdProp)
 
         for (mediaGroup in mediaGroups) {
             // Once: not over a change made meanwhile
-            if (mIsSubscribed == null && mediaGroup.isChannelSubscribed != null) {
-                setSubscribed(mediaGroup.isChannelSubscribed!!)
+            if (isSubscribedValue == null && mediaGroup.isChannelSubscribed != null) {
+                updateSubscribed(requireNotNull(mediaGroup.isChannelSubscribed))
             }
 
             if (mediaGroup.mediaItems == null) {
@@ -249,11 +248,11 @@ class ChannelPresenter @Inject constructor(
             }
 
             val group = VideoGroup.from(mediaGroup)
-            view!!.update(group)
-            mBrowseProcessor.process(group)
+            requireNotNull(view).update(group)
+            browseProcessor.process(group)
         }
 
-        view!!.showProgressBar(false)
+        requireNotNull(view).showProgressBar(false)
     }
 
     private fun continueGroup(group: VideoGroup) {
@@ -261,7 +260,7 @@ class ChannelPresenter @Inject constructor(
     }
 
     private fun continueGroup(group: VideoGroup?, showLoading: Boolean) {
-        val runningAction = if (showLoading) mScrollAction else mPreloadAction
+        val runningAction = if (showLoading) scrollAction else preloadAction
         val scrollInProgress = runningAction != null && !runningAction.isActive
 
         if (scrollInProgress) {
@@ -281,36 +280,36 @@ class ChannelPresenter @Inject constructor(
         Log.d(TAG, "continueGroup: start continue group: " + group.title)
 
         if (showLoading) {
-            view!!.showProgressBar(true)
+            requireNotNull(view).showProgressBar(true)
         }
 
         val mediaGroup = group.mediaGroup
 
         val action = HiddenVideoResolverEntryPoint.from(context)
-            .resolveGroup(getContentService().continueGroupObserve(mediaGroup), group.section)
+            .resolveGroup(contentService.continueGroupObserve(mediaGroup), group.section)
             .subscribe(
                 { continueMediaGroup ->
                     val newGroup = VideoGroup.from(group, continueMediaGroup)
-                    view!!.update(newGroup)
-                    mBrowseProcessor.process(newGroup)
+                    requireNotNull(view).update(newGroup)
+                    browseProcessor.process(newGroup)
                 },
                 { error ->
                     Log.e(TAG, String.format("continueGroup error: %s", error.message))
                     if (showLoading && view != null) {
-                        view!!.showProgressBar(false)
+                        requireNotNull(view).showProgressBar(false)
                     }
                 },
                 {
                     if (showLoading && view != null) {
-                        view!!.showProgressBar(false)
+                        requireNotNull(view).showProgressBar(false)
                     }
                 }
             )
 
         if (showLoading) {
-            mScrollAction = action
+            scrollAction = action
         } else {
-            mPreloadAction = action
+            preloadAction = action
         }
     }
 
@@ -329,7 +328,7 @@ class ChannelPresenter @Inject constructor(
             return
         }
 
-        val rowName = context!!.getString(rowNameResId)
+        val rowName = requireNotNull(context).getString(rowNameResId)
 
         val group = mediaGroups.filter { value -> rowName == value.title }
         mediaGroups.removeAll(group)
@@ -340,12 +339,12 @@ class ChannelPresenter @Inject constructor(
     }
 
     fun clear() {
-        mIsSubscribed = null
+        isSubscribedValue = null
         if (view != null) {
-            view!!.clear()
+            requireNotNull(view).clear()
         }
-        mChannel = null
-        mChannelId = null
+        channelValue = null
+        channelIdValue = null
     }
 
     private fun extractChannelId(item: Video?, callback: OnChannelId) {
@@ -355,7 +354,7 @@ class ChannelPresenter @Inject constructor(
                 callback.onChannelId(channelId)
             } else if (item.videoId != null) {
                 LoadingManager.showLoading(context, true)
-                getServiceManager().loadMetadata(
+                serviceManager.loadMetadata(
                     item,
                     { metadata ->
                         LoadingManager.showLoading(context, false)
@@ -377,7 +376,7 @@ class ChannelPresenter @Inject constructor(
 
                         override fun onCollaborators(collaborators: List<Video>) {
                             // The channel picked is the one shown (see getChannel)
-                            collaboratorsPresenter.also { it.context = context }.pickChannel(collaborators, context!!.getString(R.string.open_channel)) { channel ->
+                            collaboratorsPresenter.also { it.context = context }.pickChannel(collaborators, requireNotNull(context).getString(R.string.open_channel)) { channel ->
                                 AppDialogEntryPoint.from(context).closeDialog()
                                 openChannel(channel)
                             }
@@ -389,7 +388,7 @@ class ChannelPresenter @Inject constructor(
     }
 
     fun onSearchSettingsClicked() {
-        val sorting = getContentService().getChannelSortingOptionsObserve(getChannelId())
+        val sorting = contentService.getChannelSortingOptionsObserve(channelIdProp)
         sorting.subscribe(
             { items ->
                 val dialogPresenter = AppDialogEntryPoint.from(context)
@@ -400,7 +399,7 @@ class ChannelPresenter @Inject constructor(
                     options.add(
                         UiOptionItem.from(group.title) { _ ->
                             // dialogPresenter.closeDialog();
-                            val continuation = getContentService().continueGroupObserve(group)
+                            val continuation = contentService.continueGroupObserve(group)
                             continuation.subscribe { mediaGroup ->
                                 if (view == null) {
                                     return@subscribe
@@ -410,15 +409,15 @@ class ChannelPresenter @Inject constructor(
                                 replace.id = 144
                                 replace.position = 0
                                 replace.action = VideoGroup.ACTION_REPLACE
-                                view!!.update(replace)
+                                requireNotNull(view).update(replace)
                                 // getView().setPosition(1);
-                                mSortIdx = tempIdx
+                                sortIdx = tempIdx
                             }
                         }
                     )
                     idx++
                 }
-                dialogPresenter.appendRadioCategory(context!!.getString(R.string.search_sorting), options)
+                dialogPresenter.appendRadioCategory(requireNotNull(context).getString(R.string.search_sorting), options)
                 dialogPresenter.showDialog()
             },
             { error -> Log.e(TAG, String.format("onSearchSettingsClicked error: %s", error.message)) }
@@ -426,7 +425,7 @@ class ChannelPresenter @Inject constructor(
     }
 
     fun onSearchSubmit(query: String?): Boolean {
-        val search = getContentService().getChannelSearchObserve(getChannelId(), query)
+        val search = contentService.getChannelSearchObserve(channelIdProp, query)
         search.subscribe(
             { items ->
                 if (view == null) {
@@ -443,8 +442,8 @@ class ChannelPresenter @Inject constructor(
                 update.id = 112
                 update.position = 0
                 update.action = VideoGroup.ACTION_REPLACE
-                view!!.update(update)
-                view!!.setPosition(1)
+                requireNotNull(view).update(update)
+                requireNotNull(view).updatePosition(1)
             },
             { error -> Log.e(TAG, String.format("onSearchSubmit error: %s", error.message)) }
         )
@@ -462,7 +461,7 @@ class ChannelPresenter @Inject constructor(
 
             // Kept only when it opens: the channel shown might be another (e.g. its search, see getChannelId)
             ChildModeEntryPoint.from(context).checkChannel(context, channelId) {
-                mChannel = item
+                channelValue = item
                 openChannelInt(channelId)
             }
         }
@@ -476,7 +475,7 @@ class ChannelPresenter @Inject constructor(
         // Child mode keeps to the subscribed channels
         ChildModeEntryPoint.from(context).checkChannel(context, channelId) {
             // By its id alone: not the item another channel was opened from before (its id, name and subscription, see getChannelId)
-            mChannel = null
+            channelValue = null
             openChannelInt(channelId)
         }
     }
@@ -484,11 +483,11 @@ class ChannelPresenter @Inject constructor(
     private fun openChannelInt(channelId: String) {
         disposeActions()
 
-        mChannelId = channelId
-        mIsSubscribed = null
+        channelIdValue = channelId
+        isSubscribedValue = null
 
         if (view != null) {
-            view!!.clear()
+            requireNotNull(view).clear()
             updateRows(obtainChannelObservable(channelId))
             // Fix double results. Prevent from doing the same in onViewInitialized()
             // mChannelId = null;
@@ -506,19 +505,19 @@ class ChannelPresenter @Inject constructor(
             return
         }
 
-        getViewManager().startView(ChannelView::class.java)
+        viewManager.startView(ChannelView::class.java)
     }
 
-    fun getChannelId(): String? = if (mChannel != null && mChannel!!.channelId != null) mChannel!!.channelId else mChannelId
+    val channelIdProp: String? get() = if (channelValue != null && requireNotNull(channelValue).channelId != null) requireNotNull(channelValue).channelId else channelIdValue
 
-    fun setChannelId(channelId: String?) {
-        mChannelId = channelId
+    fun updateChannelId(channelId: String?) {
+        channelIdValue = channelId
     }
 
-    fun getChannel(): Video? = mChannel
+    val channelProp: Video? get() = channelValue
 
-    fun setChannel(channel: Video?) {
-        mChannel = channel
+    fun updateChannel(channel: Video?) {
+        channelValue = channel
     }
 
     companion object {

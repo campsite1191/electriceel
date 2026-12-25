@@ -8,7 +8,7 @@ import com.campsite1191.cove.di.MainUIDataEntryPoint
 /**
  * Tile sizes of the browse pages, scaled by the "Video grid scale" setting (UI scale settings).
  */
-object Tiles {
+internal object Tiles {
     /**
      * A tile dimension (width, thumbnail height, channel size) multiplied by the grid scale.
      */

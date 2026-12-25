@@ -15,7 +15,7 @@ class RemoveGroupMenuProvider(
     private val service: ChannelGroupServiceWrapper
 ) : ContextMenuProvider(context, idx) {
 
-    override fun getTitleResId(): Int = R.string.unpin_group_from_sidebar
+    override val titleResId: Int get() = R.string.unpin_group_from_sidebar
 
     override fun onClicked(item: Video, callback: VideoMenuCallback?) {
         val currentContext = context ?: return
@@ -29,5 +29,5 @@ class RemoveGroupMenuProvider(
 
     override fun isEnabled(item: Video?): Boolean = item != null && item.channelGroupId != null
 
-    override fun getMenuType(): Int = ContextMenuProvider.MENU_TYPE_SECTION
+    override val menuType: Int get() = ContextMenuProvider.MENU_TYPE_SECTION
 }

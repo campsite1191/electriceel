@@ -33,32 +33,32 @@ import javax.inject.Singleton
 @Singleton
 class SectionFilterSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mAppDialogPresenter: AppDialogPresenter,
-    private val mSidebarService: SidebarService,
-    private val mFilterExclusionData: FilterExclusionData,
-    private val mCollaborationsData: CollaborationsData,
-    private val mWatchLaterData: WatchLaterData,
-    private val mShowsData: ShowsData,
-    private val mMembersData: MembersData,
-    private val mStreamedData: StreamedData,
-    private val mTopChannelsData: TopChannelsData,
-    private val mExploreTopicsData: ExploreTopicsData
+    private val dialogPresenter: AppDialogPresenter,
+    override val sidebarService: SidebarService,
+    private val filterExclusionData: FilterExclusionData,
+    private val collaborationsData: CollaborationsData,
+    private val watchLaterData: WatchLaterData,
+    private val showsData: ShowsData,
+    private val membersData: MembersData,
+    private val streamedData: StreamedData,
+    private val topChannelsData: TopChannelsData,
+    private val exploreTopicsData: ExploreTopicsData
 ) : BasePresenter<Void>(context) {
 
     fun collaborations(context: Context): Panel = Panel(
-        context, mCollaborationsData, R.string.collaborations,
+        context, collaborationsData, R.string.collaborations,
         R.string.collaborations_show, R.string.collaborations_mark, R.string.collaborations_mark_desc, R.string.collaborations_hide,
         true, true, FilterExclusionData.FILTER_COLLABORATIONS, true
     )
 
     fun watchLater(context: Context): Panel = Panel(
-        context, mWatchLaterData, R.string.watch_later,
+        context, watchLaterData, R.string.watch_later,
         R.string.watch_later_show, R.string.watch_later_mark, R.string.watch_later_mark_desc, R.string.watch_later_hide,
         true, true, FilterExclusionData.FILTER_WATCH_LATER, true
     )
 
     fun shows(context: Context): Panel = Panel(
-        context, mShowsData, R.string.shows,
+        context, showsData, R.string.shows,
         R.string.shows_show, R.string.shows_mark, R.string.shows_mark_desc, R.string.shows_hide,
         true, true, 0, false
     )
@@ -67,19 +67,19 @@ class SectionFilterSettingsPresenter @Inject constructor(
      * Hidden by default (see MembersData)
      */
     fun members(context: Context): Panel = Panel(
-        context, mMembersData, R.string.members,
+        context, membersData, R.string.members,
         R.string.members_show, R.string.members_mark, R.string.members_mark_desc, R.string.members_hide,
         true, true, 0, false
     )
 
     fun streamed(context: Context): Panel = Panel(
-        context, mStreamedData, R.string.streamed,
+        context, streamedData, R.string.streamed,
         R.string.streamed_show, R.string.streamed_mark, R.string.streamed_mark_desc, R.string.streamed_hide,
         true, true, FilterExclusionData.FILTER_STREAMED, true
     )
 
     fun topChannels(context: Context): Panel = Panel(
-        context, mTopChannelsData, R.string.top_channels,
+        context, topChannelsData, R.string.top_channels,
         R.string.top_channels_show, R.string.top_channels_mark, R.string.top_channels_mark_desc, R.string.top_channels_hide,
         true, false, 0, false
     )
@@ -94,7 +94,7 @@ class SectionFilterSettingsPresenter @Inject constructor(
     )
 
     fun exploreTopics(context: Context): Panel = Panel(
-        context, mExploreTopicsData, R.string.explore_topics,
+        context, exploreTopicsData, R.string.explore_topics,
         R.string.explore_topics_show, R.string.explore_topics_mark, R.string.explore_topics_mark_desc, R.string.explore_topics_hide,
         true, false, 0, false
     )
@@ -105,16 +105,16 @@ class SectionFilterSettingsPresenter @Inject constructor(
      */
     inner class Panel(
         context: Context,
-        private val mData: SectionFilterData,
-        private val mTitleResId: Int,
+        private val filterData: SectionFilterData,
+        private val panelTitleResId: Int,
         showResId: Int,
         markResId: Int,
-        private val mMarkDescResId: Int,
+        private val markDescriptionResId: Int,
         hideResId: Int,
-        private val mHasSections: Boolean,
-        private val mHasPageSections: Boolean,
-        private val mExclusionFilter: Int,
-        private val mHasQuickToggle: Boolean
+        private val hasSections: Boolean,
+        private val hasPageSections: Boolean,
+        private val exclusionFilter: Int,
+        private val hasQuickToggle: Boolean
     ) : BasePresenter<Void>(context) {
         // Outside the sidebar: the title, the section id the filter knows it by (see VideoGroup.getFilterSectionId)
         private val pageSections = arrayOf(
@@ -122,7 +122,7 @@ class SectionFilterSettingsPresenter @Inject constructor(
             intArrayOf(R.string.channel_pages, MediaGroup.TYPE_CHANNEL),
             intArrayOf(R.string.suggestions, MediaGroup.TYPE_SUGGESTIONS)
         )
-        private val mModes: Array<IntArray> = arrayOf(
+        private val modes: Array<IntArray> = arrayOf(
             intArrayOf(showResId, SectionFilterData.MODE_SHOW),
             intArrayOf(markResId, SectionFilterData.MODE_MARK),
             intArrayOf(hideResId, SectionFilterData.MODE_HIDE)
@@ -130,9 +130,9 @@ class SectionFilterSettingsPresenter @Inject constructor(
 
         fun show() {
             // The caller's context localizes the panel it opens (see BasePresenter.context)
-            mAppDialogPresenter.context = context
-            mAppDialogPresenter.showPanel(
-                context!!.getString(mTitleResId),
+            dialogPresenter.context = context
+            dialogPresenter.showPanel(
+                requireNotNull(context).getString(panelTitleResId),
                 object : SettingsPanel {
                     override fun appendRows(rows: SettingsRows) {
                         this@Panel.appendRows(rows)
@@ -148,7 +148,7 @@ class SectionFilterSettingsPresenter @Inject constructor(
         fun appendRows(presenter: SettingsRows) {
             val hideModes = mutableListOf<OptionItem>()
             val markModes = mutableListOf<OptionItem>()
-            val modeCategories: List<OptionCategory> = if (mHasSections) {
+            val modeCategories: List<OptionCategory> = if (hasSections) {
                 createSectionCategories(hideModes, markModes)
             } else {
                 listOf(createModeCategory(hideModes, markModes))
@@ -170,19 +170,19 @@ class SectionFilterSettingsPresenter @Inject constructor(
         private fun createModeCategory(hideModes: MutableList<OptionItem>, markModes: MutableList<OptionItem>): OptionCategory {
             val options = mutableListOf<OptionItem>()
 
-            for (pair in mModes) {
+            for (pair in modes) {
                 val option: OptionItem = UiOptionItem.from(
-                    context!!.getString(pair[0]),
+                    requireNotNull(context).getString(pair[0]),
                     getModeDescription(pair[1]),
-                    { mData.applyMode(pair[1]) },
-                    mData.mode == pair[1]
+                    { filterData.applyMode(pair[1]) },
+                    filterData.mode == pair[1]
                 )
                 options.add(option)
                 addMode(option, pair[1], hideModes, markModes)
             }
 
             // Titled as SponsorBlock's: not the filter's own name, which its page is titled with (e.g. a category of Home)
-            return OptionCategory.radioList(context!!.getString(R.string.content_block_action_type), options)
+            return OptionCategory.radioList(requireNotNull(context).getString(R.string.content_block_action_type), options)
         }
 
         /**
@@ -194,19 +194,19 @@ class SectionFilterSettingsPresenter @Inject constructor(
         private fun createSectionCategories(hideModes: MutableList<OptionItem>, markModes: MutableList<OptionItem>): List<OptionCategory> {
             val titledSections = mutableListOf<IntArray>()
 
-            for (section in mSidebarService.getDefaultSections().entries) {
-                if (mData.isFilteredSection(section.value)) {
+            for (section in sidebarService.defaultSectionsValue.entries) {
+                if (filterData.isFilteredSection(section.value)) {
                     titledSections.add(intArrayOf(section.key, section.value))
                 }
 
-                if (mHasPageSections && section.value == MediaGroup.TYPE_SUBSCRIPTIONS) {
+                if (hasPageSections && section.value == MediaGroup.TYPE_SUBSCRIPTIONS) {
                     titledSections.add(intArrayOf(R.string.subscription_groups, SectionFilterData.SECTION_CHANNEL_GROUPS))
                 }
             }
 
-            if (mHasPageSections) {
+            if (hasPageSections) {
                 for (section in pageSections) {
-                    if (mData.isFilteredSection(section[1])) {
+                    if (filterData.isFilteredSection(section[1])) {
                         titledSections.add(section)
                     }
                 }
@@ -218,59 +218,59 @@ class SectionFilterSettingsPresenter @Inject constructor(
                 val sectionId = section[1]
                 val options = mutableListOf<OptionItem>()
 
-                for (pair in mModes) {
+                for (pair in modes) {
                     if (pair[1] == SectionFilterData.MODE_HIDE && sectionId == MediaGroup.TYPE_HISTORY) {
                         continue
                     }
 
                     val option: OptionItem = UiOptionItem.from(
-                        context!!.getString(pair[0]),
+                        requireNotNull(context).getString(pair[0]),
                         getModeDescription(pair[1]),
                         { optionItem ->
-                            mData.setMode(sectionId, pair[1])
+                            filterData.setMode(sectionId, pair[1])
 
                             // A pick selects only the option picked: the others of the row are read later, when another row
                             // changes, to grey out the quick toggle and the label color (see their requirements)
                             for (other in options) {
                                 if (other != optionItem) {
-                                    other.setSelected(false)
+                                    other.updateSelected(false)
                                 }
                             }
                         },
-                        mData.getMode(sectionId) == pair[1]
+                        filterData.getMode(sectionId) == pair[1]
                     )
                     options.add(option)
                     addMode(option, pair[1], hideModes, markModes)
                 }
 
-                categories.add(OptionCategory.radioList(context!!.getString(section[0]), options))
+                categories.add(OptionCategory.radioList(requireNotNull(context).getString(section[0]), options))
             }
 
             return categories
         }
 
-        private fun getModeDescription(mode: Int): String? = if (mode == SectionFilterData.MODE_MARK) context!!.getString(mMarkDescResId) else null
+        private fun getModeDescription(mode: Int): String? = if (mode == SectionFilterData.MODE_MARK) requireNotNull(context).getString(markDescriptionResId) else null
 
         /**
          * The button on the main screen that turns the hiding off and on, only for a filter that has one.
          * Greyed out while no section is set to Hide.
          */
         private fun appendQuickToggleSwitch(presenter: SettingsRows, hideModes: List<OptionItem>) {
-            if (!mHasQuickToggle) {
+            if (!hasQuickToggle) {
                 return
             }
 
             val quickToggle: OptionItem = UiOptionItem.from(
-                context!!.getString(R.string.quick_toggle),
+                requireNotNull(context).getString(R.string.quick_toggle),
                 { option ->
                     if (option.isSelected()) {
                         // Starts on: the videos are hidden as before
-                        mData.applyQuickToggleHiding(true)
+                        filterData.applyQuickToggleHiding(true)
                     }
 
-                    mData.applyQuickToggleEnabled(option.isSelected())
+                    filterData.applyQuickToggleEnabled(option.isSelected())
                 },
-                mData.isQuickToggleEnabled()
+                filterData.isQuickToggleEnabled()
             )
             quickToggle.setRequired(*hideModes.toTypedArray())
             presenter.appendSingleSwitch(quickToggle)
@@ -285,15 +285,15 @@ class SectionFilterSettingsPresenter @Inject constructor(
 
             for (pair in AiSListSettingsPresenter.MARK_COLORS) {
                 val option: OptionItem = UiOptionItem.from(
-                    context!!.getString(pair[0]),
-                    { mData.applyMarkColor(pair[1]) },
-                    mData.markColor == pair[1]
+                    requireNotNull(context).getString(pair[0]),
+                    { filterData.applyMarkColor(pair[1]) },
+                    filterData.markColor == pair[1]
                 )
                 option.setRequired(*required)
                 options.add(option)
             }
 
-            presenter.appendRadioCategory(context!!.getString(R.string.aislist_mark_color), options)
+            presenter.appendRadioCategory(requireNotNull(context).getString(R.string.aislist_mark_color), options)
         }
 
         /**
@@ -301,11 +301,11 @@ class SectionFilterSettingsPresenter @Inject constructor(
          * Unchecking includes a channel again. It stays in the list until the list is opened again, so it can be checked back.
          */
         private fun appendExcludedChannelsCategory(presenter: SettingsRows) {
-            if (mExclusionFilter == 0) {
+            if (exclusionFilter == 0) {
                 return
             }
 
-            val channels = mFilterExclusionData.getChannels(mExclusionFilter)
+            val channels = filterExclusionData.getChannels(exclusionFilter)
 
             if (channels.isEmpty()) {
                 return
@@ -317,13 +317,13 @@ class SectionFilterSettingsPresenter @Inject constructor(
                 options.add(
                     UiOptionItem.from(
                         if (channel.second != null) channel.second else channel.first,
-                        { option -> mFilterExclusionData.setExcluded(mExclusionFilter, channel.first, channel.second, option.isSelected()) },
+                        { option -> filterExclusionData.setExcluded(exclusionFilter, channel.first, channel.second, option.isSelected()) },
                         true
                     )
                 )
             }
 
-            presenter.appendCheckedCategory(context!!.getString(R.string.excluded_channels), options)
+            presenter.appendCheckedCategory(requireNotNull(context).getString(R.string.excluded_channels), options)
         }
 
         private fun addMode(option: OptionItem, mode: Int, hideModes: MutableList<OptionItem>, markModes: MutableList<OptionItem>) {

@@ -90,12 +90,12 @@ class ChannelUploadsPresenterSearchTest {
                 item("v3", "Minecraft cooking", "Chef")
             )
         )
-        mPresenter.mPlaylistReader = ChannelUploadsPresenter.PlaylistReader { playlistId ->
+        mPresenter.playlistReader = ChannelUploadsPresenter.PlaylistReader { playlistId ->
             mReads.add(playlistId)
             mRead
         }
         // The lookups of the shared managers (see HiddenVideoResolver) are other tests' (see HiddenVideoResolverTest)
-        mPresenter.mHiddenResolver = ChannelUploadsPresenter.HiddenResolver { _, found -> found }
+        mPresenter.hiddenResolver = ChannelUploadsPresenter.HiddenResolver { _, found -> found }
     }
 
     @After
@@ -248,7 +248,7 @@ class ChannelUploadsPresenterSearchTest {
         val card = Video()
         card.channelId = "VL$playlistId"
         card.title = "Test playlist"
-        mPresenter.setChannel(card)
+        mPresenter.updateChannel(card)
         mPresenter.update(group(item("v1", "Minecraft survival", "Builder"), item("v2", "Cooking pasta", "Chef")))
         ShadowLooper.idleMainLooper()
     }
@@ -283,7 +283,7 @@ class ChannelUploadsPresenterSearchTest {
 
     private fun getSearchAction(): Job? {
         try {
-            val field = ChannelUploadsPresenter::class.java.getDeclaredField("mSearchAction")
+            val field = ChannelUploadsPresenter::class.java.getDeclaredField("searchAction")
             field.isAccessible = true
             return field.get(mPresenter) as Job?
         } catch (e: ReflectiveOperationException) {
@@ -293,7 +293,7 @@ class ChannelUploadsPresenterSearchTest {
 
     private fun group(vararg items: MediaItem): MediaGroup {
         val group = YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL_UPLOADS)
-        group.setMediaItems(items.toList())
+        group.updateMediaItems(items.toList())
         return group
     }
 
@@ -334,15 +334,15 @@ class ChannelUploadsPresenterSearchTest {
         override val position: Int
             get() = mPosition
 
-        override fun setPosition(index: Int) {
+        override fun updatePosition(index: Int) {
             mPosition = index
         }
 
-        override fun setSearchEnabled(enabled: Boolean) {
+        override fun updateSearchEnabled(enabled: Boolean) {
             mIsSearchEnabled = enabled
         }
 
-        override fun setSearchQuery(@Nullable query: String?) {
+        override fun updateSearchQuery(@Nullable query: String?) {
             mQuery = query
         }
 

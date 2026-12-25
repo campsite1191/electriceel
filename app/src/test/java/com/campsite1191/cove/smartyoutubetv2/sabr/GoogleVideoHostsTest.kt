@@ -23,7 +23,7 @@ class GoogleVideoHostsTest {
         failedAgo["sn-4gxb5u-qo3l"] = 6 * 60 * 1_000L
         failedAgo["sn-3c27sn7y"] = 31 * 60 * 1_000L
         val told = ArrayList<String>()
-        GoogleVideoHosts.setStore(object : GoogleVideoHosts.Store {
+        GoogleVideoHosts.updateStore(object : GoogleVideoHosts.Store {
             override fun onNetworkFailed(network: String) {
                 told.add(network)
             }

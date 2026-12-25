@@ -1,5 +1,4 @@
 package com.campsite1191.cove.playback.exoplayer.other
-
 import android.content.Context
 import androidx.annotation.VisibleForTesting
 import androidx.media3.common.C
@@ -9,6 +8,9 @@ import com.campsite1191.cove.util.Utils
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
+
 
 /**
  * A video's real frame rate, timed from its frames as they're loaded, before they play (see ChunkSampleStream#videoSampleListenerFactory):
@@ -18,6 +20,7 @@ import kotlin.math.min
  * 60 is 3 ms in 3 s). Known only near a common rate (not e.g. a variable one), and snapped to it. A stream's own, so a player's.
  */
 class FrameRateMeter {
+    private val stateLock = ReentrantLock()
     /**
      * Of each format (see Format#id)
      */
@@ -51,7 +54,7 @@ class FrameRateMeter {
     fun onSampleQueued(timeUs: Long, flags: Int, format: Format?) {
         val isChanged: Boolean
 
-        synchronized(this) {
+        (stateLock).withLock {
             isChanged = onSample(timeUs, (flags and C.BUFFER_FLAG_KEY_FRAME) != 0, format)
         }
 
@@ -202,7 +205,7 @@ class FrameRateMeter {
         /**
          * Told on the main thread when a format's rate is known or changes (see AutoFrameRateController): it may be another player's
          */
-        fun setOnMeasured(onMeasured: Runnable?) {
+        fun updateOnMeasured(onMeasured: Runnable?) {
             onMeasuredCallback = onMeasured
         }
 

@@ -31,9 +31,9 @@ interface MediaItemService {
     fun getMetadata(videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): MediaItemMetadata?
     fun updateHistoryPosition(item: MediaItem?, positionSec: Float)
     fun updateHistoryPosition(videoId: String?, positionSec: Float)
-    fun setLike(item: MediaItem?)
+    fun updateLike(item: MediaItem?)
     fun removeLike(item: MediaItem?)
-    fun setDislike(item: MediaItem?)
+    fun updateDislike(item: MediaItem?)
     fun removeDislike(item: MediaItem?)
     fun subscribe(item: MediaItem?)
     fun subscribe(channelId: String?)
@@ -90,9 +90,9 @@ interface MediaItemService {
     fun markAsNotInterestedObserve(feedbackToken: String?): Flow<Unit>
     fun getFeedbackReasonsObserve(feedbackToken: String?): Flow<FeedbackReasons>
     fun getFeedbackTokensObserve(endpoint: FeedbackEndpoint?): Flow<List<String>>
-    fun setLikeObserve(item: MediaItem?): Flow<Unit>
+    fun updateLikeObserve(item: MediaItem?): Flow<Unit>
     fun removeLikeObserve(item: MediaItem?): Flow<Unit>
-    fun setDislikeObserve(item: MediaItem?): Flow<Unit>
+    fun updateDislikeObserve(item: MediaItem?): Flow<Unit>
     fun removeDislikeObserve(item: MediaItem?): Flow<Unit>
     fun getPlaylistsInfoObserve(videoId: String?): Flow<List<PlaylistInfo>>
     fun addToPlaylistObserve(playlistId: String?, videoId: String?): Flow<Unit>
@@ -128,7 +128,7 @@ interface MediaItemService {
     fun getSponsorSegmentsObserve(videoId: String?, categories: Set<String>?): Flow<List<SponsorSegment>>
     fun getDeArrowDataObserve(videoId: String?): Flow<DeArrowData>
     fun getDeArrowDataObserve(videoIds: List<String>?): Flow<DeArrowData>
-    fun getAiSListDataObserve(): Flow<AiSListData>
+    val aiSListDataObserve: Flow<AiSListData>
 
     /**
      * Sends the channel to AiSList's review as one that publishes AI-generated content.

@@ -2,7 +2,6 @@ package com.campsite1191.cove.media.sabr.manifest
 
 import android.net.Uri
 import android.text.TextUtils
-import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.DrmInitData
 import androidx.media3.common.DrmInitData.SchemeData
@@ -25,18 +24,19 @@ import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.MediaFormatUt
 import com.campsite1191.cove.util.helpers.Helpers
 import java.util.Locale
 import java.util.TreeSet
+import kotlin.properties.Delegates
 
 /**
  * Builds a SABR manifest from the formats the media service fetched (see com.campsite1191.cove.media.sabr.SabrMediaSource).
  */
 open class SabrManifestBuilder {
     private var idCounter = 0
-    private lateinit var formatInfo: MediaItemFormatInfo
-    private lateinit var mp4Videos: MutableSet<MediaFormat>
-    private lateinit var webmVideos: MutableSet<MediaFormat>
-    private lateinit var mp4Audios: MutableMap<String, MutableSet<MediaFormat>>
-    private lateinit var webmAudios: MutableMap<String, MutableSet<MediaFormat>>
-    private lateinit var subs: MutableList<MediaSubtitle>
+    private var formatInfo: MediaItemFormatInfo by Delegates.notNull()
+    private var mp4Videos: MutableSet<MediaFormat> by Delegates.notNull()
+    private var webmVideos: MutableSet<MediaFormat> by Delegates.notNull()
+    private var mp4Audios: MutableMap<String, MutableSet<MediaFormat>> by Delegates.notNull()
+    private var webmAudios: MutableMap<String, MutableSet<MediaFormat>> by Delegates.notNull()
+    private var subs: MutableList<MediaSubtitle> by Delegates.notNull()
 
     fun build(formatInfo: MediaItemFormatInfo): SabrManifest {
         this.formatInfo = formatInfo
@@ -77,10 +77,10 @@ open class SabrManifestBuilder {
             suggestedPresentationDelayMs,
             publishTimeMs,
             periods,
-            formatInfo.serverAbrStreamingUrl!!,
+            requireNotNull(formatInfo.serverAbrStreamingUrl),
             formatInfo.videoPlaybackUstreamerConfig,
             formatInfo.poToken,
-            formatInfo.videoId!!,
+            requireNotNull(formatInfo.videoId),
             createClientInfo(formatInfo),
             formatInfo.visitorCookie,
             if (formatInfo.isLive) getLiveSegmentTargetDurationSec(formatInfo) else SabrManifest.NOT_LIVE,
@@ -95,7 +95,7 @@ open class SabrManifestBuilder {
      */
     private fun getLiveSegmentTargetDurationSec(formatInfo: MediaItemFormatInfo): Int {
         if (formatInfo.adaptiveFormats != null) {
-            for (format in formatInfo.adaptiveFormats!!) {
+            for (format in requireNotNull(formatInfo.adaptiveFormats)) {
                 if (format.targetDurationSec > 0) {
                     return format.targetDurationSec
                 }
@@ -135,12 +135,12 @@ open class SabrManifestBuilder {
         val durationMs = getDurationMs(formatInfo)
         val adaptationSets = ArrayList<AdaptationSet>()
 
-        for (format in formatInfo.adaptiveFormats!!) {
+        for (format in requireNotNull(formatInfo.adaptiveFormats)) {
             append(format)
         }
 
         if (formatInfo.subtitles != null) {
-            append(formatInfo.subtitles!!)
+            append(requireNotNull(formatInfo.subtitles))
         }
 
         // MXPlayer fix: write high quality formats first
@@ -333,7 +333,7 @@ open class SabrManifestBuilder {
         var elapsedTime = 0L
 
         // SegmentURL tag
-        for (segment in format.globalSegmentList!!) {
+        for (segment in requireNotNull(format.globalSegmentList)) {
             val duration = Helpers.parseLong(segment, C.TIME_UNSET)
             val count = 1
             for (i in 0 until count) {
@@ -369,7 +369,7 @@ open class SabrManifestBuilder {
         }
 
         // SegmentURL tag
-        for (url in format.segmentUrlList!!) {
+        for (url in requireNotNull(format.segmentUrlList)) {
             segments.add(parseRangedUrl(url, null))
         }
 
@@ -413,7 +413,7 @@ open class SabrManifestBuilder {
         val audioChannels = Format.NO_VALUE
         val audioSamplingRate = Helpers.parseInt(ITagUtils.getAudioRateByTag(mediaFormat.iTag), Format.NO_VALUE)
         val language = mediaFormat.language
-        val baseUrl = formatInfo.serverAbrStreamingUrl!!
+        val baseUrl = requireNotNull(formatInfo.serverAbrStreamingUrl)
         val label = mediaFormat.qualityLabel
         val isDrc = mediaFormat.isDrc
         val isVb = mediaFormat.isVb
@@ -529,7 +529,7 @@ open class SabrManifestBuilder {
 
         val segmentBase: SegmentBase = SingleSegmentBase()
 
-        return RepresentationInfo(format, baseUrl!!, segmentBase, drmSchemeType, drmSchemeDatas, Representation.REVISION_ID_DEFAULT)
+        return RepresentationInfo(format, requireNotNull(baseUrl), segmentBase, drmSchemeType, drmSchemeDatas, Representation.REVISION_ID_DEFAULT)
     }
 
     protected open fun buildRepresentation(
@@ -649,7 +649,7 @@ open class SabrManifestBuilder {
         val sampleMimeType = format.sampleMimeType
         if (TextUtils.isEmpty(sampleMimeType)) {
             return C.TRACK_TYPE_UNKNOWN
-        } else if (MimeTypes.isVideo(sampleMimeType!!)) {
+        } else if (MimeTypes.isVideo(requireNotNull(sampleMimeType))) {
             return C.TRACK_TYPE_VIDEO
         } else if (MimeTypes.isAudio(sampleMimeType)) {
             return C.TRACK_TYPE_AUDIO
@@ -745,7 +745,7 @@ open class SabrManifestBuilder {
                 keys.add(getFormatKey(format.iTag, Helpers.parseLong(format.lmt), format.xtags))
             }
 
-            for (i in 0 until manifest.getPeriodCount()) {
+            for (i in 0 until manifest.periodCount) {
                 for (adaptationSet in manifest.getPeriod(i).adaptationSets) {
                     if (adaptationSet.type != C.TRACK_TYPE_AUDIO && adaptationSet.type != C.TRACK_TYPE_VIDEO) {
                         continue
@@ -788,9 +788,9 @@ open class SabrManifestBuilder {
                 return null
             }
 
-            for (i in 0 until format.metadata!!.length()) {
-                if (format.metadata!!.get(i) is SabrFormatMetadata) {
-                    return (format.metadata!!.get(i) as SabrFormatMetadata).xTags
+            for (i in 0 until requireNotNull(format.metadata).length()) {
+                if (requireNotNull(format.metadata).get(i) is SabrFormatMetadata) {
+                    return (requireNotNull(format.metadata).get(i) as SabrFormatMetadata).xTags
                 }
             }
 
@@ -907,7 +907,7 @@ open class SabrManifestBuilder {
 
             val itags = HashSet<Int>()
 
-            for (format in formatInfo.adaptiveFormats!!) {
+            for (format in requireNotNull(formatInfo.adaptiveFormats)) {
                 val itag = Helpers.parseInt(format.iTag)
 
                 if (itag > 0) {
@@ -916,8 +916,8 @@ open class SabrManifestBuilder {
             }
 
             return SabrSession(
-                formatInfo.serverAbrStreamingUrl!!,
-                formatInfo.videoPlaybackUstreamerConfig!!,
+                requireNotNull(formatInfo.serverAbrStreamingUrl),
+                requireNotNull(formatInfo.videoPlaybackUstreamerConfig),
                 formatInfo.poToken,
                 clientInfo,
                 itags

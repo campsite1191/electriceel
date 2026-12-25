@@ -1,6 +1,10 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
+
+private val clientAttemptsLock = ReentrantLock()
 
 /**
  * Why each YouTube client failed to give the formats of a video, in the order they were tried: the app attaches them to the
@@ -172,7 +176,7 @@ class ClientAttempts private constructor() {
          */
         private const val DIRECTION_MARKS = "[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]"
 
-        private val sAttempts = object : LinkedHashMap<String, MutableList<Attempt>>() {
+        private val attemptsValue = object : LinkedHashMap<String, MutableList<Attempt>>() {
             override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, MutableList<Attempt>>?): Boolean = size > MAX_VIDEOS
         }
 
@@ -184,8 +188,8 @@ class ClientAttempts private constructor() {
                 return
             }
 
-            synchronized(ClientAttempts::class.java) {
-                sAttempts.remove(videoId)
+            (clientAttemptsLock).withLock {
+                attemptsValue.remove(videoId)
             }
         }
 
@@ -197,8 +201,8 @@ class ClientAttempts private constructor() {
                 return
             }
 
-            synchronized(ClientAttempts::class.java) {
-                val attempts = sAttempts.getOrPut(videoId) { ArrayList() }
+            (clientAttemptsLock).withLock {
+                val attempts = attemptsValue.getOrPut(videoId) { ArrayList() }
 
                 if (attempts.size < MAX_ATTEMPTS) {
                     attempts.add(attempt)
@@ -242,8 +246,8 @@ class ClientAttempts private constructor() {
         }
 
         fun resetForTesting() {
-            synchronized(ClientAttempts::class.java) {
-                sAttempts.clear()
+            (clientAttemptsLock).withLock {
+                attemptsValue.clear()
             }
         }
 
@@ -251,8 +255,8 @@ class ClientAttempts private constructor() {
          * In the order they were tried. Empty when the video wasn't fetched (or long ago).
          */
         fun get(videoId: String?): List<Attempt> {
-            synchronized(ClientAttempts::class.java) {
-                val attempts = if (videoId != null) sAttempts[videoId] else null
+            (clientAttemptsLock).withLock {
+                val attempts = if (videoId != null) attemptsValue[videoId] else null
 
                 return if (attempts != null) ArrayList(attempts).toList() else emptyList()
             }

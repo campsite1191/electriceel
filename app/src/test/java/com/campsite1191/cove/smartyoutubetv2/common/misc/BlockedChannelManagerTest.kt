@@ -28,22 +28,22 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
 class BlockedChannelManagerTest {
-    private val mContext: Context = RuntimeEnvironment.getApplication()
+    private val context: Context = RuntimeEnvironment.getApplication()
 
     @Before
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
-        GlobalPreferencesEntryPoint.from(mContext)
-        getData().clear()
-        val aiSListManager = AiSListEntryPoint.from(mContext)
+        GlobalPreferencesEntryPoint.from(context)
+        dataProp.clear()
+        val aiSListManager = AiSListEntryPoint.from(context)
         aiSListManager.setListsForTesting(emptySet(), emptySet())
-        aiSListManager.setHandleLookupForTesting(this::lookUp)
-        BlockedChannelManagerEntryPoint.from(mContext).resetForTesting(this::lookUp)
+        aiSListManager.updateHandleLookupForTesting(this::lookUp)
+        BlockedChannelManagerEntryPoint.from(context).resetForTesting(this::lookUp)
     }
 
     @After
     fun tearDown() {
-        getData().clear()
+        dataProp.clear()
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
@@ -51,13 +51,13 @@ class BlockedChannelManagerTest {
     fun homeCardIsBlockedWithItsChannelId() {
         getManager().block(createVideo("news", "News"))
 
-        assertEquals(listOf(Pair(NEWS_ID, "News")), getData().channelIdsWithNames)
+        assertEquals(listOf(Pair(NEWS_ID, "News")), dataProp.channelIdsWithNames)
         assertFalse(getManager().isBlocked(createVideo("fake", "News", FAKE_NEWS_ID)))
     }
 
     @Test
     fun otherChannelOfTheSameNameIsNotBlocked() {
-        getData().addChannel(NEWS_ID, "News")
+        dataProp.addChannel(NEWS_ID, "News")
         val fake = createVideo("fake", "News")
         val news = createVideo("news", "News")
 
@@ -69,20 +69,20 @@ class BlockedChannelManagerTest {
 
     @Test
     fun otherChannelOfTheSameNameCanBeBlockedToo() {
-        getData().addChannel(NEWS_ID, "News")
+        dataProp.addChannel(NEWS_ID, "News")
         val fake = createVideo("fake", "News")
 
         resolve(fake)
         getManager().block(fake)
 
-        assertEquals(2, getData().channelCount)
-        assertTrue(getData().containsChannel(NEWS_ID, "News"))
-        assertTrue(getData().containsChannel(FAKE_NEWS_ID, "News"))
+        assertEquals(2, dataProp.channelCount)
+        assertTrue(dataProp.containsChannel(NEWS_ID, "News"))
+        assertTrue(dataProp.containsChannel(FAKE_NEWS_ID, "News"))
     }
 
     @Test
     fun renamedChannelIsBlocked() {
-        getData().addChannel(NEWS_ID, "News")
+        dataProp.addChannel(NEWS_ID, "News")
         val renamed = createVideo("renamed", "News Daily")
 
         resolve(renamed)
@@ -95,8 +95,8 @@ class BlockedChannelManagerTest {
      */
     @Test
     fun renamedChannelIsBlockedWhenItsVideoIsNotFound() {
-        getData().addChannel(NEWS_ID, "News")
-        TestFlows.subscribe(AiSListEntryPoint.from(mContext).resolveHandles(mapOf("News Daily" to "renamed")))
+        dataProp.addChannel(NEWS_ID, "News")
+        TestFlows.subscribe(AiSListEntryPoint.from(context).resolveHandles(mapOf("News Daily" to "renamed")))
         val unknown = createVideo("unknown", "News Daily")
 
         TestFlows.subscribe(getManager().resolve(listOf(unknown)))
@@ -109,7 +109,7 @@ class BlockedChannelManagerTest {
      */
     @Test
     fun channelIsBlockedByNameWhenItsVideoIsNotFound() {
-        getData().addChannel(NEWS_ID, "News")
+        dataProp.addChannel(NEWS_ID, "News")
         val unknown = createVideo("unknown", "News")
 
         resolve(unknown)
@@ -119,13 +119,13 @@ class BlockedChannelManagerTest {
 
     @Test
     fun renamedChannelIsUnblockedFromItsCard() {
-        getData().addChannel(NEWS_ID, "News")
+        dataProp.addChannel(NEWS_ID, "News")
         val renamed = createVideo("renamed", "News Daily")
 
         resolve(renamed)
         getManager().unblock(renamed)
 
-        assertTrue(getData().isEmpty)
+        assertTrue(dataProp.isEmpty)
     }
 
     /**
@@ -133,7 +133,7 @@ class BlockedChannelManagerTest {
      */
     @Test
     fun playlistIsMatchedByName() {
-        getData().addChannel(NEWS_ID, "News")
+        dataProp.addChannel(NEWS_ID, "News")
         val playlist = createVideo("fake", "News")
         playlist.itemType = MediaItem.TYPE_PLAYLIST
 
@@ -147,7 +147,7 @@ class BlockedChannelManagerTest {
      */
     @Test
     fun collaborationIsBlockedByItsOtherChannel() {
-        getData().addChannel(FREQUENSI_ID, "Frequensi")
+        dataProp.addChannel(FREQUENSI_ID, "Frequensi")
         val collaboration = createVideo("collab", COLLABORATION)
 
         resolve(collaboration)
@@ -160,7 +160,7 @@ class BlockedChannelManagerTest {
      */
     @Test
     fun collaborationWithItsUploadersIdIsBlockedByItsOtherChannel() {
-        getData().addChannel(FREQUENSI_ID, "Frequensi")
+        dataProp.addChannel(FREQUENSI_ID, "Frequensi")
         val collaboration = createVideo("collab", COLLABORATION, FEXL_ID)
 
         resolve(collaboration)
@@ -170,7 +170,7 @@ class BlockedChannelManagerTest {
 
     @Test
     fun collaborationIsBlockedByItsUploader() {
-        getData().addChannel(FEXL_ID, "Fexl")
+        dataProp.addChannel(FEXL_ID, "Fexl")
         val collaboration = createVideo("collab", COLLABORATION)
 
         resolve(collaboration)
@@ -183,8 +183,8 @@ class BlockedChannelManagerTest {
      */
     @Test
     fun collaborationIsBlockedWhenItsVideoIsNotFound() {
-        getData().addChannel(FREQUENSI_ID, "Frequensi")
-        TestFlows.subscribe(AiSListEntryPoint.from(mContext).resolveHandles(mapOf(COLLABORATION to "collab")))
+        dataProp.addChannel(FREQUENSI_ID, "Frequensi")
+        TestFlows.subscribe(AiSListEntryPoint.from(context).resolveHandles(mapOf(COLLABORATION to "collab")))
         val unknown = createVideo("unknown", COLLABORATION)
 
         TestFlows.subscribe(getManager().resolve(listOf(unknown)))
@@ -197,7 +197,7 @@ class BlockedChannelManagerTest {
      */
     @Test
     fun uploaderStaysWhenItsCollaboratorIsBlocked() {
-        getData().addChannel(FREQUENSI_ID, "Frequensi")
+        dataProp.addChannel(FREQUENSI_ID, "Frequensi")
         val fexl = createVideo("fexl", "Fexl")
 
         resolve(fexl)
@@ -207,13 +207,13 @@ class BlockedChannelManagerTest {
 
     @Test
     fun collaborationIsUnblockedFromItsCard() {
-        getData().addChannel(FREQUENSI_ID, "Frequensi")
+        dataProp.addChannel(FREQUENSI_ID, "Frequensi")
         val collaboration = createVideo("collab", COLLABORATION)
 
         resolve(collaboration)
         getManager().unblock(collaboration)
 
-        assertTrue(getData().isEmpty)
+        assertTrue(dataProp.isEmpty)
         assertFalse(getManager().isBlocked(collaboration))
     }
 
@@ -228,7 +228,7 @@ class BlockedChannelManagerTest {
 
         getManager().block(channel)
 
-        assertEquals(listOf(Pair(FREQUENSI_ID, "Frequensi")), getData().channelIdsWithNames)
+        assertEquals(listOf(Pair(FREQUENSI_ID, "Frequensi")), dataProp.channelIdsWithNames)
         assertTrue(getManager().isBlocked(channel))
     }
 
@@ -242,7 +242,7 @@ class BlockedChannelManagerTest {
             videoIdByKey.putIfAbsent(AiSListManager.getLookupKey(video)!!, video.videoId!!)
         }
 
-        TestFlows.subscribe(AiSListEntryPoint.from(mContext).resolveHandles(videoIdByKey))
+        TestFlows.subscribe(AiSListEntryPoint.from(context).resolveHandles(videoIdByKey))
         TestFlows.subscribe(getManager().resolve(videos.toList()))
     }
 
@@ -252,9 +252,9 @@ class BlockedChannelManagerTest {
         return if (handles != null) TestFlows.just(handles) else TestFlows.error(IllegalStateException("No handle"))
     }
 
-    private fun getManager(): BlockedChannelManager = BlockedChannelManagerEntryPoint.from(mContext)
+    private fun getManager(): BlockedChannelManager = BlockedChannelManagerEntryPoint.from(context)
 
-    private fun getData(): BlockedChannelData = BlockedChannelDataEntryPoint.from(mContext)
+    private val dataProp: BlockedChannelData get() = BlockedChannelDataEntryPoint.from(context)
 
     /**
      * A card of Home: the channel name alone

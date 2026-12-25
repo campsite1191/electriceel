@@ -9,7 +9,8 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class SubscriptionsLauncherActivity : MotherActivity() {
-    @Inject lateinit var browsePresenter: BrowsePresenter
+    @JvmField @Inject var browsePresenterBacking: BrowsePresenter? = null
+    private val browsePresenter: BrowsePresenter get() = requireNotNull(browsePresenterBacking)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 

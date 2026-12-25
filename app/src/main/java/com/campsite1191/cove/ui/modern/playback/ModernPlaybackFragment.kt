@@ -1,5 +1,4 @@
 package com.campsite1191.cove.ui.modern.playback
-
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
@@ -47,6 +46,7 @@ import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
+
 /**
  * Player with the modern controls overlay. Playback logic is inherited unchanged.
  *
@@ -57,7 +57,8 @@ import kotlin.math.min
  */
 @AndroidEntryPoint
 class ModernPlaybackFragment : PlaybackFragment() {
-    @Inject lateinit var videoMenuPresenter: VideoMenuPresenter
+    @JvmField @Inject var videoMenuPresenterBacking: VideoMenuPresenter? = null
+    private val videoMenuPresenter: VideoMenuPresenter get() = requireNotNull(videoMenuPresenterBacking)
     private val styleProgress = ViewTreeObserver.OnGlobalLayoutListener { styleOverlay() }
     private var glue: ModernVideoPlayerGlue? = null
     private var shorts: ShortsOverlay? = null
@@ -91,13 +92,13 @@ class ModernPlaybackFragment : PlaybackFragment() {
      * The controls just appeared: the base row presenter moves the focus to the progress bar, the reference keeps it on play/pause.
      */
     private var focusPlayOnShow = false
-    private val endFocusPlayOnShow = Runnable { focusPlayOnShow = false }
+    private val endFocusPlayOnShow: Runnable = { focusPlayOnShow = false }
 
     /**
      * After the Short's first frame, once its start is likely over: a start going on isn't fetched ahead of (see
      * VideoLoaderController#prefetchFocused)
      */
-    private val prefetchNextShort = Runnable { prefetchNextShort() }
+    private val prefetchNextShort: Runnable = { prefetchNextShort() }
     private val focusChanged = ViewTreeObserver.OnGlobalFocusChangeListener { oldFocus, newFocus -> onFocusChanged(oldFocus, newFocus) }
 
     override fun onCreatePlayerGlue(
@@ -106,7 +107,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         actionListener: OnActionClickedListener
     ): VideoPlayerGlue {
         glue = ModernVideoPlayerGlue(context, playerAdapter, actionListener)
-        return glue!!
+        return requireNotNull(glue)
     }
 
     // Video surface: a Compose PlayerSurface (media3-ui-compose) instead of the SurfaceView added by SurfacePlaybackFragment
@@ -115,7 +116,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
     override fun onComposeSurfaceCreated(surfaceRoot: ViewGroup) {
         surfaceState = VideoSurfaceState()
-        surfaceCompose = createVideoSurface(requireContext(), surfaceState!!)
+        surfaceCompose = createVideoSurface(requireContext(), requireNotNull(surfaceState))
         surfaceRoot.addView(surfaceCompose, 0)
         syncSurfaceType()
     }
@@ -130,7 +131,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
      * swapping the surface view, now the surface type of the Compose PlayerSurface.
      */
     private fun syncSurfaceType() {
-        val surfaceRoot = getSurfaceRootView()
+        val surfaceRoot = surfaceRootView
         val surfaceState = surfaceState
 
         if (surfaceState == null || surfaceRoot == null) {
@@ -139,19 +140,19 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
         val texture = !isHdrPlayback() &&
             (
-                mPlayerTweaksData.isTextureViewEnabled ||
+                playerTweaksDataValue.isTextureViewEnabled ||
                     surfaceRoot.rotation != 0f || surfaceRoot.scaleX < 0f
                 )
 
         surfaceState.surfaceType = if (texture) SURFACE_TYPE_TEXTURE_VIEW else SURFACE_TYPE_SURFACE_VIEW
     }
 
-    override fun getSurfaceView(): View? = surfaceCompose ?: super.getSurfaceView()
+    override val surfaceView: View? get() = surfaceCompose ?: super.surfaceView
 
-    override fun setSurfaceVisible(visible: Boolean) {
+    override fun updateSurfaceVisible(visible: Boolean) {
         surfaceCompose?.visibility = if (visible) View.VISIBLE else View.INVISIBLE
 
-        super.setSurfaceVisible(visible)
+        super.updateSurfaceVisible(visible)
     }
 
     override fun onPlayerCreated(player: ExoPlayer) {
@@ -208,7 +209,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
         if (onProgress && focusPlayOnShow) {
             focusPlayOnShow = false
-            newFocus!!.post { focusPlayPause() }
+            requireNotNull(newFocus).post { focusPlayPause() }
             return
         }
     }
@@ -267,9 +268,9 @@ class ModernPlaybackFragment : PlaybackFragment() {
         }
     }
 
-    override fun getControlsBackgroundResId(): Int = ColorScheme.drawable(requireContext(), R.attr.PlayerScrimControls, R.drawable.player_scrim_controls)
+    override val controlsBackgroundResId: Int get() = ColorScheme.drawable(requireContext(), R.attr.PlayerScrimControls, R.drawable.player_scrim_controls)
 
-    override fun getSuggestionsBackgroundResId(): Int = ColorScheme.drawable(requireContext(), R.attr.PlayerScrimSuggestions, R.drawable.player_scrim_suggestions)
+    override val suggestionsBackgroundResId: Int get() = ColorScheme.drawable(requireContext(), R.attr.PlayerScrimSuggestions, R.drawable.player_scrim_suggestions)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -357,7 +358,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
     }
 
     private val isTopBarShown: Boolean
-        get() = isControlsOverlayVisible() && !isShortsMode && getPlayerRowIndex() == 0
+        get() = isControlsOverlayVisible() && !isShortsMode && playerRowIndex == 0
 
     // Suggestions
 
@@ -419,7 +420,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
                 }
             }
 
-            setSuggestionBackground(video)
+            updateSuggestionBackground(video)
             showControlsRow(row)
         }
 
@@ -434,7 +435,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
             }
 
             updateSuggestionsVisibility()
-            showControlsRow(getPlayerRowIndex())
+            showControlsRow(playerRowIndex)
 
             // Back on the controls: their own background
             if (!focused) {
@@ -494,9 +495,9 @@ class ModernPlaybackFragment : PlaybackFragment() {
             val groupId = group.id
             suggestionAdapters[groupId] = adapter
             // Its last card hidden by a filter: the empty row goes, as after a removal
-            adapter.setOnFiltered {
+            adapter.updateOnFiltered {
                 if (suggestionAdapters[groupId] !== adapter || !adapter.isEmpty()) {
-                    return@setOnFiltered
+                    return@updateOnFiltered
                 }
 
                 val index = rowIndexOf(adapter)
@@ -587,7 +588,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
     }
 
     override fun resetSuggestedPosition() {
-        setPlayerRowIndex(0)
+        updatePlayerRowIndex(0)
     }
 
     override fun clearSuggestions() {
@@ -602,9 +603,9 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
     override fun isSuggestionsEmpty(): Boolean = suggestionRows.isEmpty()
 
-    override fun getPlayerRowIndex(): Int = if (suggestionsFocused || isSuggestionsPending) 1 else 0
+    override val playerRowIndex: Int get() = if (suggestionsFocused || isSuggestionsPending) 1 else 0
 
-    override fun setPlayerRowIndex(index: Int) {
+    override fun updatePlayerRowIndex(index: Int) {
         if (index == 0) {
             isSuggestionsPending = false
             if (isControlsOverlayVisible()) {
@@ -650,14 +651,14 @@ class ModernPlaybackFragment : PlaybackFragment() {
         val compose = suggestionsCompose ?: return
 
         // GONE, not just transparent: the host must not take the focus (or a key) while the controls have it
-        val shown = isControlsOverlayVisible() && !isShortsMode && getPlayerRowIndex() != 0
+        val shown = isControlsOverlayVisible() && !isShortsMode && playerRowIndex != 0
         compose.visibility = if (shown) View.VISIBLE else View.GONE
     }
 
     // Shorts
 
-    override fun setVideo(video: Video?) {
-        super.setVideo(video)
+    override fun updateVideo(video: Video?) {
+        super.updateVideo(video)
         this.video = video
         updateShortsMode()
         updateTopBarContent()
@@ -668,11 +669,11 @@ class ModernPlaybackFragment : PlaybackFragment() {
      * (the duration may still be 0 here, the seek bar inits it once it knows it).
      */
     override fun loadStoryboard() {
-        seekPreview?.init(getVideo(), getDurationMs())
+        seekPreview?.init(videoProp, durationMsValue)
     }
 
-    override fun setTitle(title: String?) {
-        super.setTitle(title)
+    override fun updateTitle(title: String?) {
+        super.updateTitle(title)
         updateTopBarContent()
     }
 
@@ -702,9 +703,9 @@ class ModernPlaybackFragment : PlaybackFragment() {
         }
     }
 
-    override fun setChannelIcons(iconUrls: List<String>?) {
-        super.setChannelIcons(iconUrls)
-        shorts?.setChannelIcons(iconUrls)
+    override fun updateChannelIcons(iconUrls: List<String>?) {
+        super.updateChannelIcons(iconUrls)
+        shorts?.updateChannelIcons(iconUrls)
     }
 
     override fun setButtonState(buttonId: Int, buttonState: Int) {
@@ -736,7 +737,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         focusPlayOnShow = false
 
         if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP && !isControlsOverlayVisible() &&
-            !mPlayerTweaksData.isQuickSkipVideosAltEnabled && !isDpadUpNextChapter()
+            !playerTweaksDataValue.isQuickSkipVideosAltEnabled && !isDpadUpNextChapter()
         ) {
             notifyKey(event)
             // Not this class' showControlsOverlay: it moves the focus to play/pause, a frame later
@@ -780,12 +781,12 @@ class ModernPlaybackFragment : PlaybackFragment() {
      * The shorts screen places the video itself: the gravity set around dialogs (fit the video next to a panel and back)
      * would move it out of its area.
      */
-    override fun setVideoGravity(gravity: Int) {
+    override fun updateVideoGravity(gravity: Int) {
         if (isShortsMode) {
             return
         }
 
-        super.setVideoGravity(gravity)
+        super.updateVideoGravity(gravity)
     }
 
     /**
@@ -851,7 +852,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
             overlay.visibility = if (shorts) View.VISIBLE else View.GONE
             if (shorts) {
                 hideControlsOverlay(false)
-                overlay.bind(video!!)
+                overlay.bind(requireNotNull(video))
                 val left = resources.getDimensionPixelSize(R.dimen.shorts_video_left)
                 // Before the first layout the root has no size yet
                 val height = if (root.height > 0) root.height else resources.displayMetrics.heightPixels
@@ -880,7 +881,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
     private fun createShortsOverlay(root: ViewGroup) {
         val overlay = ShortsOverlay.inflate(root)
         shorts = overlay
-        overlay.setListener(object : ShortsOverlay.Listener {
+        overlay.updateListener(object : ShortsOverlay.Listener {
             override fun onShortsAction(actionId: Int) {
                 glue?.performAction(actionId)
             }
@@ -903,13 +904,13 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
             override fun isShortsActionActive(actionId: Int): Boolean = glue?.isActionActive(actionId) == true
 
-            override fun getShortsPositionMs(): Long = getPositionMs()
+            override val shortsPositionMs: Long get() = positionMsValue
 
-            override fun getShortsDurationMs(): Long = getDurationMs()
+            override val shortsDurationMs: Long get() = durationMsValue
 
             override fun isShortsPlaying(): Boolean {
                 // Not isPlaying(): false while the next short loads, the play icon is only for a pause
-                return getPlayWhenReady()
+                return playWhenReady
             }
         })
         // Above the video, below nothing: the controls overlay is not used for shorts
@@ -959,7 +960,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
                 val preview = SeekPreviewState(requireContext())
                 seekPreview = preview
                 state.seekPreview = preview
-                preview.init(video, getDurationMs())
+                preview.init(video, durationMsValue)
                 view.setTransportContent(state, transportCallbacks)
 
                 val glue = glue
@@ -1091,14 +1092,14 @@ class ModernPlaybackFragment : PlaybackFragment() {
         }
 
         view.setTag(R.id.action_group, true)
-        view.setBarHeight(resources.getDimensionPixelSize(R.dimen.player_bar_height))
-        view.setActiveBarHeight(resources.getDimensionPixelSize(R.dimen.player_bar_active_height))
-        view.setActiveRadius(resources.getDimensionPixelSize(R.dimen.player_knob_radius))
-        view.setTrackColor(ContextCompat.getColor(requireContext(), R.color.white_30))
+        view.updateBarHeight(resources.getDimensionPixelSize(R.dimen.player_bar_height))
+        view.updateActiveBarHeight(resources.getDimensionPixelSize(R.dimen.player_bar_active_height))
+        view.updateActiveRadius(resources.getDimensionPixelSize(R.dimen.player_knob_radius))
+        view.updateTrackColor(ContextCompat.getColor(requireContext(), R.color.white_30))
         // The played part in the color of the scheme (as the classic player), focused or not: the focus shows as the taller
         // bar and its knob
         val accent = ColorScheme.accent(requireContext())
-        view.setProgressColor(accent)
+        view.updateProgressColor(accent)
         // The knob stays white (the SeekBar default): accent on the accent segment would vanish
     }
 

@@ -13,10 +13,10 @@ abstract class ContextMenuProvider(context: Context, idx: Int) {
     val context: Context?
         get() = contextRef.get()
 
-    abstract fun getTitleResId(): Int
+    abstract val titleResId: Int
     abstract fun onClicked(item: Video, callback: VideoMenuCallback?)
     abstract fun isEnabled(item: Video?): Boolean
-    abstract fun getMenuType(): Int
+    abstract val menuType: Int
 
     companion object {
         const val MENU_TYPE_ANY = 0

@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.feedback.models
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.models.items.TextItem
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -10,17 +9,17 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = FeedbackResponse.JsonSerializer2::class)
 class FeedbackResponse {
-    private var mIsProcessed: Boolean = false
+    private var isProcessedValue: Boolean = false
 
-    private var mReasons: List<FeedbackReason>? = null
+    private var reasonsValue: List<FeedbackReason>? = null
 
-    private var mTitle: TextItem? = null
+    private var titleValue: TextItem? = null
 
-    fun isProcessed(): Boolean = mIsProcessed
+    fun isProcessed(): Boolean = isProcessedValue
 
-    fun getReasons(): List<FeedbackReason>? = mReasons
+    val reasonsProp: List<FeedbackReason>? get() = reasonsValue
 
-    fun getTitle(): String? = mTitle?.toString()
+    val titleProp: String? get() = titleValue?.toString()
 
     @Serializable
     internal data class JsonWire(
@@ -55,11 +54,11 @@ class FeedbackResponse {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.feedbackResponses }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.isProcessed }.firstOrNull()
-        value0?.let { mIsProcessed = it }
+        value0?.let { isProcessedValue = it }
         val value1 = listOf(wire).mapNotNull { it?.feedbackResponses }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.followUpDialog }.mapNotNull { it?.dismissalFollowUpRenderer }.mapNotNull { it?.reasons }.firstOrNull()
         val value2 = value1?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value2?.let { mReasons = it }
+        value2?.let { reasonsValue = it }
         val value3 = listOf(wire).mapNotNull { it?.feedbackResponses }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.followUpDialog }.mapNotNull { it?.dismissalFollowUpRenderer }.mapNotNull { it?.dismissalReasonsPrompt }.firstOrNull()
-        value3?.let { mTitle = it }
+        value3?.let { titleValue = it }
     }
 }

@@ -117,7 +117,7 @@ internal fun parseDescrambledChallengeData(rawChallengeData: String, download: (
 /**
  * The BotGuard interpreter's script, null for no body (see parseDescrambledChallengeData)
  */
-internal fun downloadInterpreter(url: String): String? = OkHttpManager.instance().doGetRequest(url).body?.string()
+internal fun downloadInterpreter(url: String): String? = OkHttpManager.instance.doGetRequest(url).body?.string()
 
 /**
  * ```text
@@ -134,7 +134,7 @@ internal fun parseLooseJSON(looseJson: String): Map<String, String> {
 
         for (match in hexPattern.findAll(looseJson)) {
             append(looseJson, lastEnd, match.range.first)
-            append(match.groups[1]!!.value.toInt(16).toChar())
+            append(requireNotNull(match.groups[1]).value.toInt(16).toChar())
             lastEnd = match.range.last + 1
         }
 
@@ -152,7 +152,7 @@ internal fun parseLooseJSON(looseJson: String): Map<String, String> {
         for (match in singleQuotePattern.findAll(jsonStr)) {
             append(jsonStr, lastEnd, match.range.first)
 
-            val innerStr = match.groups[1]!!.value
+            val innerStr = requireNotNull(match.groups[1]).value
                 .replace("""\'""", "'")
 
             append(quoteJson(innerStr))

@@ -19,5 +19,5 @@ class ContextMenuManager(context: Context) {
         providers.add(RenameGroupMenuProvider(context, 2, channelGroupService))
     }
 
-    fun getProviders(): List<ContextMenuProvider> = providers.toList()
+    val providersValue: List<ContextMenuProvider> get() = providers.toList()
 }

@@ -3,10 +3,10 @@ package com.campsite1191.cove.media.youtubeapi.innertube.impl
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.innertube.models.CaptionTrack
-import com.campsite1191.cove.media.youtubeapi.innertube.utils.getBaseUrl
-import com.campsite1191.cove.media.youtubeapi.innertube.utils.getCodecs
-import com.campsite1191.cove.media.youtubeapi.innertube.utils.getMimeType
-import com.campsite1191.cove.media.youtubeapi.innertube.utils.getName
+import com.campsite1191.cove.media.youtubeapi.innertube.utils.baseUrlProp
+import com.campsite1191.cove.media.youtubeapi.innertube.utils.codecsValue
+import com.campsite1191.cove.media.youtubeapi.innertube.utils.mimeTypeValue
+import com.campsite1191.cove.media.youtubeapi.innertube.utils.nameProp
 
 /**
  * @param original in the language the video was made in (see getOriginalCaptionTracks)
@@ -21,13 +21,13 @@ internal data class MediaSubtitleImpl(
     private val originalAuto: Boolean = false,
     private val autoDub: Boolean = false
 ) : MediaSubtitle {
-    private val _baseUrl by lazy { captionTrack.getBaseUrl()?.let { if (poToken != null) "$it&pot=$poToken&c=${client.name}" else it } }
+    private val _baseUrl by lazy { captionTrack.baseUrlProp?.let { if (poToken != null) "$it&pot=$poToken&c=${client.name}" else it } }
     private val _isTranslatable by lazy { captionTrack.isTranslatable ?: false }
     private val _languageCode by lazy { captionTrack.languageCode }
     private val _vssId by lazy { captionTrack.vssId }
-    private val _name by lazy { captionTrack.getName() }
-    private val _mimeType by lazy { captionTrack.getMimeType() }
-    private val _codecs by lazy { captionTrack.getCodecs() }
+    private val _name by lazy { captionTrack.nameProp }
+    private val _mimeType by lazy { captionTrack.mimeTypeValue }
+    private val _codecs by lazy { captionTrack.codecsValue }
     private val _type by lazy { captionTrack.kind }
 
     override val baseUrl: String? get() = _baseUrl

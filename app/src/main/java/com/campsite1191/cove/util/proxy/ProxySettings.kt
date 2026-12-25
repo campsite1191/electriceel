@@ -11,7 +11,7 @@ import com.campsite1191.cove.util.okhttp.ProxyAuthenticator
  * The proxy in use, as the settings have it: read once at start and again each time they change. The OkHttp stack
  * (OkHttpCommons), the WebViews (WebViewProxy) and the player (PlayerMediaSourceFactory) read it.
  */
-object ProxySettings {
+internal object ProxySettings {
     /**
      * The settings of the time, [ProxyConfig.NONE] before [init] and when the proxy is off.
      */
@@ -42,7 +42,7 @@ object ProxySettings {
 
     private fun update(context: Context) {
         config = NetworkDataEntryPoint.from(context).proxyConfig
-        WebViewProxy.apply()
+        WebViewProxy.apply(context)
         // The clients already made keep their proxy: the next ones are made with this
         OkHttpManager.unhold()
     }

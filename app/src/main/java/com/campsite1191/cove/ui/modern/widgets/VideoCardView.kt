@@ -1,5 +1,4 @@
 package com.campsite1191.cove.ui.modern.widgets
-
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
@@ -42,6 +41,8 @@ import com.campsite1191.cove.util.ViewUtil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.properties.Delegates
+
 
 /**
  * Tile of a video, a playlist, a channel or a tab of a channel's page.<br></br>
@@ -70,22 +71,22 @@ class VideoCardView(
     private var thumbRadius = 0f
     private var ringAlpha = 0f
     private var ringAnimator: ValueAnimator? = null
-    private lateinit var thumbFrame: FrameLayout
-    private lateinit var thumb: ImageView
-    private lateinit var durationBox: View
-    private lateinit var durationIcon: ImageView
-    private lateinit var duration: TextView
-    private lateinit var resume: View
-    private lateinit var resumeProgress: View
+    private var thumbFrame: FrameLayout by Delegates.notNull()
+    private var thumb: ImageView by Delegates.notNull()
+    private var durationBox: View by Delegates.notNull()
+    private var durationIcon: ImageView by Delegates.notNull()
+    private var duration: TextView by Delegates.notNull()
+    private var resume: View by Delegates.notNull()
+    private var resumeProgress: View by Delegates.notNull()
     private val titleClip = Rect()
-    private lateinit var titleView: TextView
-    private lateinit var line1: TextView
-    private lateinit var line2Container: LinearLayout
-    private lateinit var label: TextView
-    private lateinit var line2: TextView
-    private lateinit var tab: View
-    private lateinit var tabIcon: ImageView
-    private lateinit var tabTitle: TextView
+    private var titleView: TextView by Delegates.notNull()
+    private var line1: TextView by Delegates.notNull()
+    private var line2Container: LinearLayout by Delegates.notNull()
+    private var label: TextView by Delegates.notNull()
+    private var line2: TextView by Delegates.notNull()
+    private var tab: View by Delegates.notNull()
+    private var tabIcon: ImageView by Delegates.notNull()
+    private var tabTitle: TextView by Delegates.notNull()
     private var primaryColor = 0
     private var secondaryColor = 0
     private var titleBottom = 0
@@ -100,8 +101,8 @@ class VideoCardView(
     private var multilineTitle = true
     private var titleAutoScroll = false
     private var previewPlayer: EmbedPlayerView? = null
-    private val startPreview = Runnable { startPreview() }
-    private val prefetch = Runnable { prefetch() }
+    private val startPreview: Runnable = { startPreview() }
+    private val prefetch: Runnable = { prefetch() }
     private var thumbSizeListener: OnThumbSizeChangedListener? = null
 
     /**
@@ -168,7 +169,7 @@ class VideoCardView(
     /**
      * Inline preview of the focused video (SmartTube "card preview" setting).
      */
-    fun setPreviewType(previewType: Int) {
+    fun updatePreviewType(previewType: Int) {
         this.previewType = previewType
     }
 
@@ -179,13 +180,13 @@ class VideoCardView(
     fun setTitleOptions(multiline: Boolean, autoScroll: Boolean, scrollSpeed: Float) {
         multilineTitle = multiline
         titleAutoScroll = autoScroll
-        ViewUtil.setTextScrollSpeed(titleView, scrollSpeed) // card text scroll speed setting
+        ViewUtil.updateTextScrollSpeed(titleView, scrollSpeed) // card text scroll speed setting
     }
 
     /**
      * UI tweak setting: square thumbnails (and focus ring) when rounded corners are off.
      */
-    fun setRoundedCorners(rounded: Boolean) {
+    fun updateRoundedCorners(rounded: Boolean) {
         val thumbRadius = if (rounded) resources.getDimension(R.dimen.tile_thumb_radius) else 0f
         val ringRadius = if (rounded) resources.getDimension(R.dimen.focus_ring_radius) else resources.getDimension(R.dimen.focus_ring_width)
 
@@ -252,7 +253,7 @@ class VideoCardView(
         val alignment = if (cardKind == KIND_CHANNEL) View.TEXT_ALIGNMENT_CENTER else View.TEXT_ALIGNMENT_VIEW_START
         titleView.textAlignment = alignment
         line1.textAlignment = alignment
-        setTitleScrolling(false)
+        updateTitleScrolling(false)
         bindTab(video)
 
         stackPaint.color = ColorScheme.surface20(context)
@@ -282,7 +283,7 @@ class VideoCardView(
     /**
      * Playlist stack color (derived from the thumbnail).
      */
-    fun setStackColor(color: Int) {
+    fun updateStackColor(color: Int) {
         stackPaint.color = color
         invalidate()
     }
@@ -315,7 +316,7 @@ class VideoCardView(
         }
     }
 
-    fun setOnThumbSizeChangedListener(listener: OnThumbSizeChangedListener?) {
+    fun updateOnThumbSizeChangedListener(listener: OnThumbSizeChangedListener?) {
         thumbSizeListener = listener
     }
 
@@ -328,7 +329,7 @@ class VideoCardView(
      * A one line title scrolls while the card has the focus (card text auto scroll setting).
      * Not under the dim of an idle screen (see onDimChanged).
      */
-    private fun setTitleScrolling(scroll: Boolean) {
+    private fun updateTitleScrolling(scroll: Boolean) {
         val marquee = scroll && titleAutoScroll && titleLines() == 1
 
         if (marquee) {
@@ -359,7 +360,7 @@ class VideoCardView(
         invalidate() // the text area
         animateRing(if (gainFocus) 1f else 0f)
         // A tab has its name in the tile, the title below is hidden
-        setTitleScrolling(gainFocus && cardKind != KIND_TAB)
+        updateTitleScrolling(gainFocus && cardKind != KIND_TAB)
 
         if (gainFocus) {
             val video = videoItem
@@ -424,9 +425,9 @@ class VideoCardView(
         var previewPlayer = previewPlayer
         if (previewPlayer == null) {
             previewPlayer = EmbedPlayerView(context)
-            previewPlayer.setQuality(EmbedPlayerView.QUALITY_NORMAL)
+            previewPlayer.updateQuality(EmbedPlayerView.QUALITY_NORMAL)
             previewPlayer.setUseController(false)
-            previewPlayer.setMute(previewType == MainUIData.CARD_PREVIEW_MUTED)
+            previewPlayer.updateMute(previewType == MainUIData.CARD_PREVIEW_MUTED)
             previewPlayer.setBackgroundColor(Color.BLACK)
             // Fades in once its video shows, over the thumbnail till then
             previewPlayer.setFadeIn(Theme.ANIM_PREVIEW_FADE_MS.toLong(), Theme.previewFadeInterpolator())
@@ -447,7 +448,7 @@ class VideoCardView(
             player.finish()
             thumbFrame.removeView(player)
         } else {
-            player.setMute(true)
+            player.updateMute(true)
             player.fadeOut(Theme.ANIM_FAST_MS.toLong())
             Utils.postDelayed({
                 player.finish()

@@ -7,16 +7,15 @@ import okio.Buffer
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.util.helpers.DateHelper
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getContinuationToken
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getThumbnails
+import com.campsite1191.cove.media.youtubeapi.browse.gen.continuationToken
+import com.campsite1191.cove.media.youtubeapi.browse.gen.thumbnailsProp
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getFeedbackToken
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getFeedbackTokens
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.browse.gen.feedbackTokenProp
+import com.campsite1191.cove.media.youtubeapi.browse.gen.feedbackTokens
+import com.campsite1191.cove.media.youtubeapi.browse.gen.items
 import com.campsite1191.cove.media.youtubeapi.common.models.MetadataBadge
-import com.campsite1191.cove.media.youtubeapi.next.gen.getContinuationToken
-import androidx.core.view.isNotEmpty
+import com.campsite1191.cove.media.youtubeapi.next.gen.continuationToken
 
 // A badge before the image
 private const val BADGE_STYLE_LIVE = "LIVE"
@@ -34,8 +33,8 @@ private const val LOCKUP_BADGE_STYLE_MEMBERS = "BADGE_MEMBERS_ONLY"
 
 ///////////
 
-internal fun TextItem.getText() = runs?.joinToString("") { it?.text ?: it?.emoji?.getText() ?: "" } ?: simpleText ?: content
-internal fun TextItem.getAccessibilityLabel() = accessibility?.accessibilityData?.label
+internal val TextItem.textValue get() = runs?.joinToString("") { it?.text ?: it?.emoji?.textValue ?: "" } ?: simpleText ?: content
+internal val TextItem.accessibilityLabel get() = accessibility?.accessibilityData?.label
 
 /**
  * Use shortcut name as workaround to display custom emoji. Custom emoji are images.
@@ -44,13 +43,13 @@ internal fun TextItem.getAccessibilityLabel() = accessibility?.accessibilityData
 /**
  * Use empty string as workaround to display custom emoji. Custom emoji are images.
  */
-internal fun LiveChatEmoji.getText() = if (isCustomEmoji == true) "" else emojiId
+internal val LiveChatEmoji.textValue get() = if (isCustomEmoji == true) "" else emojiId
 
 /**
  * Find optimal thumbnail for tv screen
  */
-internal fun ThumbnailItem.getOptimalResThumbnailUrl() = (thumbnails ?: sources)?.lastOrNull()?.getUrl()
-internal fun ThumbnailItem.getHighResThumbnailUrl() = (thumbnails ?: sources)?.lastOrNull()?.getUrl()
+internal val ThumbnailItem.optimalResThumbnailUrl get() = (thumbnails ?: sources)?.lastOrNull()?.urlProp
+internal val ThumbnailItem.highResThumbnailUrl get() = (thumbnails ?: sources)?.lastOrNull()?.urlProp
 /**
  * Taller than wide, as the thumbnails of shorts are (e.g. 405x720): the first thumbnail with its size. Null when none has it.<br/>
  * For Java counterpart see: YouTubeHelper.isPortrait
@@ -61,7 +60,7 @@ internal fun ThumbnailItem.isPortrait(): Boolean? = (thumbnails ?: sources)?.fir
 
     if (width > 0 && height > 0) height > width else null
 }
-internal fun ThumbnailItem.Thumbnail.getUrl(): String? {
+internal val ThumbnailItem.Thumbnail.urlProp: String? get() {
     var newUrl = if (url?.startsWith("//") == true) "https:$url" else url
 
     newUrl = YouTubeHelper.avatarBlockFix(newUrl)
@@ -81,133 +80,133 @@ private const val PLAYLIST_BROWSE_PREFIX = "VL"
 
 internal fun BrowseEndpoint.isShowPage() = pageAnimation?.preloadPageConfig?.ghostState == GHOST_STATE_SHOW_PAGE
 
-internal fun NavigationEndpointItem.getBrowseId() = browseEndpoint?.browseId
-internal fun NavigationEndpointItem.getChannelHandle() = browseEndpoint?.canonicalBaseUrl?.let { ServiceHelper.extractChannelHandle(it) }
-internal fun NavigationEndpointItem.getParams() = browseEndpoint?.getParams() ?: watchEndpoint?.params
+internal val NavigationEndpointItem.browseId get() = browseEndpoint?.browseId
+internal val NavigationEndpointItem.channelHandle get() = browseEndpoint?.canonicalBaseUrl?.let { ServiceHelper.extractChannelHandle(it) }
+internal val NavigationEndpointItem.paramsProp get() = browseEndpoint?.paramsProp ?: watchEndpoint?.params
 /**
  * Without them for a playlist shown as a show (e.g. one its channel orders from the oldest, or a podcast): opened with them, its page
  * has only the "Top episodes for you" shelf, not the playlist's videos
  */
-private fun BrowseEndpoint.getParams() = if (browseId?.startsWith(PLAYLIST_BROWSE_PREFIX) == true && isShowPage()) null else params
-internal fun NavigationEndpointItem.getOverlayToggleButton() = getOverlayItems()?.firstNotNullOfOrNull { it?.toggleButtonRenderer }
-internal fun NavigationEndpointItem.getOverlaySubscribeButton() = getOverlayItems()?.firstNotNullOfOrNull { it?.subscribeButtonRenderer }
-internal fun NavigationEndpointItem.isSubscribed() = getOverlaySubscribeButton()?.subscribed
-internal fun NavigationEndpointItem.getContinuations() = getOverlayContent()?.itemSectionRenderer?.continuations
-    ?: getEngagementContents()?.firstOrNull()?.itemSectionRenderer?.continuations
-internal fun NavigationEndpointItem.getTitle() = getOverlayHeader()?.title?.getText()
-internal fun NavigationEndpointItem.getSubtitle() = getOverlayHeader()?.subtitle?.getText()
-internal fun NavigationEndpointItem.getStartTimeSeconds() = watchEndpoint?.startTimeSeconds
-internal fun NavigationEndpointItem.getVideoId() = watchEndpoint?.videoId ?: reelWatchEndpoint?.videoId
-internal fun NavigationEndpointItem.getPlaylistId() = watchEndpoint?.playlistId ?: watchPlaylistEndpoint?.playlistId
-internal fun NavigationEndpointItem.getIndex() = watchEndpoint?.index
-internal fun NavigationEndpointItem.getFeedbackToken() =
-    getOverlayItems()?.firstNotNullOfOrNull {
-        it?.compactLinkRenderer?.serviceEndpoint?.commandExecutorCommand?.getFeedbackToken()
+private val BrowseEndpoint.paramsProp get() = if (browseId?.startsWith(PLAYLIST_BROWSE_PREFIX) == true && isShowPage()) null else params
+internal val NavigationEndpointItem.overlayToggleButton get() = overlayItems?.firstNotNullOfOrNull { it?.toggleButtonRenderer }
+internal val NavigationEndpointItem.overlaySubscribeButton get() = overlayItems?.firstNotNullOfOrNull { it?.subscribeButtonRenderer }
+internal fun NavigationEndpointItem.isSubscribed() = overlaySubscribeButton?.subscribed
+internal val NavigationEndpointItem.continuations get() = overlayContent?.itemSectionRenderer?.continuations
+    ?: engagementContents?.firstOrNull()?.itemSectionRenderer?.continuations
+internal val NavigationEndpointItem.titleProp get() = overlayHeader?.title?.textValue
+internal val NavigationEndpointItem.subtitle get() = overlayHeader?.subtitle?.textValue
+internal val NavigationEndpointItem.startTimeSecondsProp get() = watchEndpoint?.startTimeSeconds
+internal val NavigationEndpointItem.videoIdProp get() = watchEndpoint?.videoId ?: reelWatchEndpoint?.videoId
+internal val NavigationEndpointItem.playlistIdProp get() = watchEndpoint?.playlistId ?: watchPlaylistEndpoint?.playlistId
+internal val NavigationEndpointItem.indexProp get() = watchEndpoint?.index
+internal val NavigationEndpointItem.feedbackTokenProp get() = 
+    overlayItems?.firstNotNullOfOrNull {
+        it?.compactLinkRenderer?.serviceEndpoint?.commandExecutorCommand?.feedbackTokenProp
     }
-private fun NavigationEndpointItem.getOverlayPanel() = openPopupAction?.popup?.overlaySectionRenderer?.overlay
+private val NavigationEndpointItem.overlayPanel get() = openPopupAction?.popup?.overlaySectionRenderer?.overlay
     ?.overlayTwoPanelRenderer?.actionPanel?.overlayPanelRenderer
-private fun NavigationEndpointItem.getEngagementPanel() = showEngagementPanelEndpoint?.engagementPanel?.engagementPanelSectionListRenderer
-private fun NavigationEndpointItem.getOverlayContent() = getOverlayPanel()?.content
-private fun NavigationEndpointItem.getOverlayHeader() = getOverlayPanel()?.header?.overlayPanelHeaderRenderer
-private fun NavigationEndpointItem.getOverlayItems() = getOverlayContent()?.overlayPanelItemListRenderer?.items
-private fun NavigationEndpointItem.getEngagementContents() = getEngagementPanel()?.content?.sectionListRenderer?.contents
-private fun NavigationEndpointItem.getQuery() = searchEndpoint?.query
+private val NavigationEndpointItem.engagementPanel get() = showEngagementPanelEndpoint?.engagementPanel?.engagementPanelSectionListRenderer
+private val NavigationEndpointItem.overlayContent get() = overlayPanel?.content
+private val NavigationEndpointItem.overlayHeader get() = overlayPanel?.header?.overlayPanelHeaderRenderer
+private val NavigationEndpointItem.overlayItems get() = overlayContent?.overlayPanelItemListRenderer?.items
+private val NavigationEndpointItem.engagementContents get() = engagementPanel?.content?.sectionListRenderer?.contents
+private val NavigationEndpointItem.query get() = searchEndpoint?.query
 
 ////////
 
 private const val MENU_ICON_TYPE_NOT_INTERESTED = "NOT_INTERESTED"
 private const val MENU_ICON_TYPE_REMOVE = "REMOVE"
 
-internal fun MenuWrapper.getBrowseId() = menuRenderer?.items?.firstNotNullOfOrNull { it?.getBrowseId() }
-internal fun MenuWrapper.getPlaylistId() = menuRenderer?.items?.firstNotNullOfOrNull { it?.getPlaylistId() }
-internal fun MenuWrapper.getVideoId() = menuRenderer?.items?.firstNotNullOfOrNull { it?.getVideoId() }
-internal fun MenuWrapper.getNotificationToken() = menuRenderer?.items?.firstNotNullOfOrNull { it?.getNotificationToken() }
-internal fun MenuWrapper.getFeedbackTokens(): List<String?>? = menuRenderer?.items?.mapNotNull { it?.getFeedbackToken() }
+internal val MenuWrapper.browseId get() = menuRenderer?.items?.firstNotNullOfOrNull { it?.browseId }
+internal val MenuWrapper.playlistIdProp get() = menuRenderer?.items?.firstNotNullOfOrNull { it?.playlistIdProp }
+internal val MenuWrapper.videoIdProp get() = menuRenderer?.items?.firstNotNullOfOrNull { it?.videoIdProp }
+internal val MenuWrapper.notificationToken get() = menuRenderer?.items?.firstNotNullOfOrNull { it?.notificationToken }
+internal val MenuWrapper.feedbackTokens: List<String?>? get() = menuRenderer?.items?.mapNotNull { it?.feedbackTokenProp }
 // Filter by icon not robust. Icon item not always present.
-internal fun MenuWrapper.getVideoToken() = menuRenderer?.items?.firstOrNull {
-        it?.getIconType() == MENU_ICON_TYPE_NOT_INTERESTED
-    }?.getFeedbackToken()
+internal val MenuWrapper.videoToken get() = menuRenderer?.items?.firstOrNull {
+        it?.iconType == MENU_ICON_TYPE_NOT_INTERESTED
+    }?.feedbackTokenProp
 // Filter by icon not robust. Icon item not always present.
-internal fun MenuWrapper.getChannelToken() = menuRenderer?.items?.firstOrNull {
-        it?.getIconType() == MENU_ICON_TYPE_REMOVE
-    }?.getFeedbackToken()
+internal val MenuWrapper.channelToken get() = menuRenderer?.items?.firstOrNull {
+        it?.iconType == MENU_ICON_TYPE_REMOVE
+    }?.feedbackTokenProp
 
 //////////
 
 // gridVideoRenderer
-internal fun VideoItem.getTitle() = title?.getText() ?: headline?.getText()
-internal fun VideoItem.getVideoId() = videoId
-internal fun VideoItem.getThumbnails() = thumbnail
-internal fun VideoItem.getMovingThumbnails() = richThumbnail?.movingThumbnailRenderer?.movingThumbnailDetails
+internal val VideoItem.titleProp get() = title?.textValue ?: headline?.textValue
+internal val VideoItem.videoIdProp get() = videoId
+internal val VideoItem.thumbnailsProp get() = thumbnail
+internal val VideoItem.movingThumbnails get() = richThumbnail?.movingThumbnailRenderer?.movingThumbnailDetails
 // Not the members' badge: the card has its own label for it (see getMembersLabel)
-internal fun VideoItem.getSubTitle() = badges?.firstOrNull { it?.metadataBadgeRenderer?.style != STATUS_STYLE_MEMBERS }?.metadataBadgeRenderer?.label
-internal fun VideoItem.getMembersLabel() = badges?.firstNotNullOfOrNull { it?.metadataBadgeRenderer?.getMembersLabel() }
-internal fun VideoItem.getLengthText() = lengthText?.getText()
-internal fun VideoItem.getPercentWatched() = thumbnailOverlays?.firstNotNullOfOrNull { it?.thumbnailOverlayResumePlaybackRenderer?.percentDurationWatched }
-internal fun VideoItem.getStartTimeSeconds() = navigationEndpoint?.getStartTimeSeconds()
-internal fun VideoItem.getBadgeText() = thumbnailOverlays?.firstNotNullOfOrNull { it?.thumbnailOverlayTimeStatusRenderer?.text?.getText() } ?:
-    badges?.firstNotNullOfOrNull { it?.liveBadge?.label?.getText() ?: it?.upcomingEventBadge?.label?.getText() }
-internal fun VideoItem.getUserName() = shortBylineText?.getText() ?: longBylineText?.getText()
-internal fun VideoItem.getPublishedTimeText() = publishedTimeText?.getText()
-internal fun VideoItem.getViewCount() = shortViewCountText?.getText() ?: viewCountText?.getText() ?: videoInfo?.getText()
+internal val VideoItem.subTitle get() = badges?.firstOrNull { it?.metadataBadgeRenderer?.style != STATUS_STYLE_MEMBERS }?.metadataBadgeRenderer?.label
+internal val VideoItem.membersLabelValue get() = badges?.firstNotNullOfOrNull { it?.metadataBadgeRenderer?.membersLabelValue }
+internal val VideoItem.lengthTextProp get() = lengthText?.textValue
+internal val VideoItem.percentWatched get() = thumbnailOverlays?.firstNotNullOfOrNull { it?.thumbnailOverlayResumePlaybackRenderer?.percentDurationWatched }
+internal val VideoItem.startTimeSecondsProp get() = navigationEndpoint?.startTimeSecondsProp
+internal val VideoItem.badgeText get() = thumbnailOverlays?.firstNotNullOfOrNull { it?.thumbnailOverlayTimeStatusRenderer?.text?.textValue } ?:
+    badges?.firstNotNullOfOrNull { it?.liveBadge?.label?.textValue ?: it?.upcomingEventBadge?.label?.textValue }
+internal val VideoItem.userName get() = shortBylineText?.textValue ?: longBylineText?.textValue
+internal val VideoItem.publishedTimeTextProp get() = publishedTimeText?.textValue
+internal val VideoItem.viewCountProp get() = shortViewCountText?.textValue ?: viewCountText?.textValue ?: videoInfo?.textValue
 // No real date, just placeholder. We should do this themselves.
-internal fun VideoItem.getUpcomingEventText() = upcomingEventData?.upcomingEventText?.getText()
-    ?.replace("DATE_PLACEHOLDER", DateHelper.toShortDate(upcomingEventData.getStartTimeMs(), true, true, true))
-internal fun VideoItem.getChannelId() =
-    shortBylineText?.runs?.firstNotNullOfOrNull { it?.navigationEndpoint?.getBrowseId() } ?:
-    longBylineText?.runs?.firstNotNullOfOrNull { it?.navigationEndpoint?.getBrowseId() } ?:
-    menu?.getBrowseId()
-internal fun VideoItem.getChannelHandle() =
-    shortBylineText?.runs?.firstNotNullOfOrNull { it?.navigationEndpoint?.getChannelHandle() } ?:
-    longBylineText?.runs?.firstNotNullOfOrNull { it?.navigationEndpoint?.getChannelHandle() }
-internal fun VideoItem.getPlaylistId() = navigationEndpoint?.getPlaylistId()
-internal fun VideoItem.getPlaylistIndex() = navigationEndpoint?.getIndex()
-internal fun VideoItem.isLive(): Boolean = STATUS_STYLE_LIVE == getStatusStyle() || BADGE_STYLE_LIVE == getBadgeStyle()
-internal fun VideoItem.isUpcoming() = BADGE_STYLE_UPCOMING == getBadgeStyle()
-internal fun VideoItem.isShorts() = BADGE_STYLE_SHORTS == getBadgeStyle()
-internal fun VideoItem.isMovie() = STATUS_STYLE_MOVIE == getStatusStyle() && getVideoId() == null
-internal fun VideoItem.getFeedbackTokens() = menu?.getFeedbackTokens()
-private fun VideoItem.getStatusStyle() = badges?.firstNotNullOfOrNull { it?.metadataBadgeRenderer?.style }
+internal val VideoItem.upcomingEventTextProp get() = upcomingEventData?.upcomingEventText?.textValue
+    ?.replace("DATE_PLACEHOLDER", DateHelper.toShortDate(upcomingEventData.startTimeMsValue, true, true, true))
+internal val VideoItem.channelIdProp get() = 
+    shortBylineText?.runs?.firstNotNullOfOrNull { it?.navigationEndpoint?.browseId } ?:
+    longBylineText?.runs?.firstNotNullOfOrNull { it?.navigationEndpoint?.browseId } ?:
+    menu?.browseId
+internal val VideoItem.channelHandle get() = 
+    shortBylineText?.runs?.firstNotNullOfOrNull { it?.navigationEndpoint?.channelHandle } ?:
+    longBylineText?.runs?.firstNotNullOfOrNull { it?.navigationEndpoint?.channelHandle }
+internal val VideoItem.playlistIdProp get() = navigationEndpoint?.playlistIdProp
+internal val VideoItem.playlistIndex get() = navigationEndpoint?.indexProp
+internal fun VideoItem.isLive(): Boolean = STATUS_STYLE_LIVE == statusStyle || BADGE_STYLE_LIVE == badgeStyle
+internal fun VideoItem.isUpcoming() = BADGE_STYLE_UPCOMING == badgeStyle
+internal fun VideoItem.isShorts() = BADGE_STYLE_SHORTS == badgeStyle
+internal fun VideoItem.isMovie() = STATUS_STYLE_MOVIE == statusStyle && videoIdProp == null
+internal val VideoItem.feedbackTokens get() = menu?.feedbackTokens
+private val VideoItem.statusStyle get() = badges?.firstNotNullOfOrNull { it?.metadataBadgeRenderer?.style }
 // Empty when the members' badge has no label, null for another badge (see MediaItem#getMembersLabel)
-private fun VideoItem.BadgeItem.MetadataBadgeRenderer.getMembersLabel() = takeIf { it.style == STATUS_STYLE_MEMBERS }?.let { it.label ?: "" }
-private fun TileMetadataRenderer.Line.LineRenderer.Item.LineItemRenderer.Badge.MetadataBadgeRenderer.getMembersLabel() =
+private val VideoItem.BadgeItem.MetadataBadgeRenderer.membersLabelValue get() = takeIf { it.style == STATUS_STYLE_MEMBERS }?.let { it.label ?: "" }
+private val TileMetadataRenderer.Line.LineRenderer.Item.LineItemRenderer.Badge.MetadataBadgeRenderer.membersLabelValue get() = 
     takeIf { it.style == STATUS_STYLE_MEMBERS }?.let { it.label ?: "" }
-private fun VideoItem.getBadgeStyle() = thumbnailOverlays?.firstNotNullOfOrNull { it?.thumbnailOverlayTimeStatusRenderer?.style }
+private val VideoItem.badgeStyle get() = thumbnailOverlays?.firstNotNullOfOrNull { it?.thumbnailOverlayTimeStatusRenderer?.style }
 
 ////////////
 
-internal fun MusicItem.getTitle() = primaryText?.getText()
-internal fun MusicItem.getUserName() = secondaryText?.getText()
-internal fun MusicItem.getThumbnails() = thumbnail
-internal fun MusicItem.getVideoId() = navigationEndpoint?.getVideoId()
-internal fun MusicItem.getPlaylistId() = navigationEndpoint?.getPlaylistId()
-internal fun MusicItem.getBadgeText() = lengthText?.getText()
-internal fun MusicItem.getLengthText() = lengthText?.getText()
-internal fun MusicItem.getViewsAndPublished() = tertiaryText?.getText()
-internal fun MusicItem.getChannelId() = menu?.getBrowseId()
-internal fun MusicItem.getPlaylistIndex() = navigationEndpoint?.getIndex()
-internal fun MusicItem.getSubTitle() = null
-internal fun MusicItem.getViewsCountText() = null
-internal fun MusicItem.getUpcomingEventText() = null
+internal val MusicItem.titleProp get() = primaryText?.textValue
+internal val MusicItem.userName get() = secondaryText?.textValue
+internal val MusicItem.thumbnailsProp get() = thumbnail
+internal val MusicItem.videoIdProp get() = navigationEndpoint?.videoIdProp
+internal val MusicItem.playlistIdProp get() = navigationEndpoint?.playlistIdProp
+internal val MusicItem.badgeText get() = lengthText?.textValue
+internal val MusicItem.lengthTextProp get() = lengthText?.textValue
+internal val MusicItem.viewsAndPublishedProp get() = tertiaryText?.textValue
+internal val MusicItem.channelIdProp get() = menu?.browseId
+internal val MusicItem.playlistIndex get() = navigationEndpoint?.indexProp
+internal val MusicItem.subTitle get() = null
+internal val MusicItem.viewsCountText get() = null
+internal val MusicItem.upcomingEventTextProp get() = null
 internal fun MusicItem.isLive() = false
 internal fun MusicItem.isUpcoming() = false
 
 ////////////
 
-internal fun RadioItem.getTitle() = title?.getText()
-internal fun RadioItem.getUserName() = subtitle?.getText()
-internal fun RadioItem.getThumbnails() = thumbnail ?: thumbnailRenderer?.musicThumbnailRenderer?.thumbnail
-internal fun RadioItem.getVideoId() = navigationEndpoint?.getVideoId() ?: menu?.getVideoId()
-internal fun RadioItem.getPlaylistId() = navigationEndpoint?.getPlaylistId() ?: menu?.getPlaylistId()
-internal fun RadioItem.getBadgeText() = null
-internal fun RadioItem.getLengthText() = null
-internal fun RadioItem.getViewsAndPublished() = null
+internal val RadioItem.titleProp get() = title?.textValue
+internal val RadioItem.userName get() = subtitle?.textValue
+internal val RadioItem.thumbnailsProp get() = thumbnail ?: thumbnailRenderer?.musicThumbnailRenderer?.thumbnail
+internal val RadioItem.videoIdProp get() = navigationEndpoint?.videoIdProp ?: menu?.videoIdProp
+internal val RadioItem.playlistIdProp get() = navigationEndpoint?.playlistIdProp ?: menu?.playlistIdProp
+internal val RadioItem.badgeText get() = null
+internal val RadioItem.lengthTextProp get() = null
+internal val RadioItem.viewsAndPublishedProp get() = null
 //internal fun RadioItem.getChannelId() = navigationEndpoint?.getBrowseId() ?: menu?.getBrowseId()
-internal fun RadioItem.getChannelId() = menu?.getBrowseId()
-internal fun RadioItem.getPlaylistIndex() = navigationEndpoint?.getIndex()
-internal fun RadioItem.getSubTitle() = null
-internal fun RadioItem.getViewsCountText() = null
-internal fun RadioItem.getUpcomingEventText() = null
+internal val RadioItem.channelIdProp get() = menu?.browseId
+internal val RadioItem.playlistIndex get() = navigationEndpoint?.indexProp
+internal val RadioItem.subTitle get() = null
+internal val RadioItem.viewsCountText get() = null
+internal val RadioItem.upcomingEventTextProp get() = null
 internal fun RadioItem.isLive() = false
 internal fun RadioItem.isUpcoming() = false
 
@@ -246,30 +245,30 @@ private const val ICON_VIEWS = "PLAY_ARROW_OUTLINED"
 private const val LINE_BULLET = "•"
 private val WHITESPACE = Regex("[\\s\\u00A0]+")
 
-internal fun TileItem.getTitle() = metadata?.tileMetadataRenderer?.title?.getText()
-    ?: header?.tileHeaderRenderer?.thumbnailOverlays?.firstNotNullOfOrNull { it?.tileMetadataRenderer?.title?.getText() }
-    ?: header?.trackTileHeaderRenderer?.title?.getText()
-    ?: getShowMenuCommand()?.title?.getText()
-internal fun TileItem.getSubTitle() = metadata?.tileMetadataRenderer?.lines
+internal val TileItem.titleProp get() = metadata?.tileMetadataRenderer?.title?.textValue
+    ?: header?.tileHeaderRenderer?.thumbnailOverlays?.firstNotNullOfOrNull { it?.tileMetadataRenderer?.title?.textValue }
+    ?: header?.trackTileHeaderRenderer?.title?.textValue
+    ?: showMenuCommand?.title?.textValue
+internal val TileItem.subTitle get() = metadata?.tileMetadataRenderer?.lines
     ?.map { it?.lineRenderer?.items?.getOrNull(0)?.lineItemRenderer?.badge?.metadataBadgeRenderer?.takeIf { it.style != STATUS_STYLE_MEMBERS }?.label }
     ?.firstOrNull()
-    ?: getShowMenuCommand()?.subtitle?.getText()
-internal fun TileItem.getBadgeText() = header?.tileHeaderRenderer?.thumbnailOverlays
-    ?.firstNotNullOfOrNull { it?.thumbnailOverlayTimeStatusRenderer?.text?.getText() }
-    ?: header?.trackTileHeaderRenderer?.duration?.getText()
+    ?: showMenuCommand?.subtitle?.textValue
+internal val TileItem.badgeText get() = header?.tileHeaderRenderer?.thumbnailOverlays
+    ?.firstNotNullOfOrNull { it?.thumbnailOverlayTimeStatusRenderer?.text?.textValue }
+    ?: header?.trackTileHeaderRenderer?.duration?.textValue
 /**
  * Of any item of any line: the members' badge may follow another (e.g. "New")
  */
-internal fun TileItem.getMembersLabel() = metadata?.tileMetadataRenderer?.lines?.firstNotNullOfOrNull { line ->
-    line?.lineRenderer?.items?.firstNotNullOfOrNull { it?.lineItemRenderer?.badge?.metadataBadgeRenderer?.getMembersLabel() }
+internal val TileItem.membersLabelValue get() = metadata?.tileMetadataRenderer?.lines?.firstNotNullOfOrNull { line ->
+    line?.lineRenderer?.items?.firstNotNullOfOrNull { it?.lineItemRenderer?.badge?.metadataBadgeRenderer?.membersLabelValue }
 }
-internal fun TileItem.getVideoId() = onSelectCommand?.getVideoId()
-internal fun TileItem.getPlaylistId() = onSelectCommand?.getPlaylistId() ?: getMenu()?.getPlaylistId()
-internal fun TileItem.getPlaylistIndex() = 0
-internal fun TileItem.getPercentWatched() = header?.tileHeaderRenderer?.thumbnailOverlays?.firstNotNullOfOrNull { it?.thumbnailOverlayResumePlaybackRenderer?.percentDurationWatched }
-internal fun TileItem.getStartTimeSeconds() = onSelectCommand?.getStartTimeSeconds()
-internal fun TileItem.getUserName() = null
-internal fun TileItem.getPublishedTime() = null
+internal val TileItem.videoIdProp get() = onSelectCommand?.videoIdProp
+internal val TileItem.playlistIdProp get() = onSelectCommand?.playlistIdProp ?: menuValue?.playlistIdProp
+internal val TileItem.playlistIndex get() = 0
+internal val TileItem.percentWatched get() = header?.tileHeaderRenderer?.thumbnailOverlays?.firstNotNullOfOrNull { it?.thumbnailOverlayResumePlaybackRenderer?.percentDurationWatched }
+internal val TileItem.startTimeSecondsProp get() = onSelectCommand?.startTimeSecondsProp
+internal val TileItem.userName get() = null
+internal val TileItem.publishedTime get() = null
 /**
  * The parts of the card's lines between bullets, as YouTube had them until Dec 2026: "FORMULA 1 • 182K views • 6 hours ago".<br/>
  * Now a card has one line, its parts between blank items, and the words are only in the labels: "FORMULA 1", the views' icon,
@@ -277,13 +276,13 @@ internal fun TileItem.getPublishedTime() = null
  * channel before the first bullet, the age for the Hide content setting, "Streamed"), so the words come back from the labels.
  * The lines before it (the channel, then "286K views", "•", "6 months ago") stay as they are.
  */
-internal fun TileItem.getViewCountText() =
-    YouTubeHelper.createInfo(*metadata?.tileMetadataRenderer?.lines?.flatMap { it?.getParts().orEmpty() }?.toTypedArray() ?: emptyArray())
+internal val TileItem.viewCountTextProp get() = 
+    YouTubeHelper.createInfo(*metadata?.tileMetadataRenderer?.lines?.flatMap { it?.partsValue.orEmpty() }?.toTypedArray() ?: emptyArray())
 
-private fun TileMetadataRenderer.Line.getParts(): List<CharSequence> {
+private val TileMetadataRenderer.Line.partsValue: List<CharSequence> get() {
     val items = lineRenderer?.items?.mapNotNull { it?.lineItemRenderer } ?: return emptyList()
     // Blank items between the parts: the texts are short, the labels have the words
-    val isCompact = items.any { it.text?.getText()?.let { text -> text.isNotEmpty() && text.isBlank() } == true }
+    val isCompact = items.any { it.text?.textValue?.let { text -> text.isNotEmpty() && text.isBlank() } == true }
     val parts = mutableListOf<CharSequence>()
     val words = mutableListOf<CharSequence>()
     var isViews = false
@@ -296,7 +295,7 @@ private fun TileMetadataRenderer.Line.getParts(): List<CharSequence> {
     for (item in items) {
         item.icon?.let { isViews = it.iconType == ICON_VIEWS }
         val text = item.text ?: continue // a badge (e.g. "New") or an icon alone
-        val value = text.getText()?.takeIf { it.isNotEmpty() } ?: continue // e.g. no runs
+        val value = text.textValue?.takeIf { it.isNotEmpty() } ?: continue // e.g. no runs
 
         if (value.isBlank() || value.trim() == LINE_BULLET) {
             endPart()
@@ -316,8 +315,8 @@ private fun TileMetadataRenderer.Line.getParts(): List<CharSequence> {
  * line the other texts are their labels ("6h ago" is "6 hours ago").
  */
 private fun TextItem.getFullText(isViews: Boolean, isCompact: Boolean): CharSequence {
-    val text = getText() ?: ""
-    val label = getAccessibilityLabel()?.trim()?.takeIf { it.isNotEmpty() && it != text } ?: return text
+    val text = textValue ?: ""
+    val label = accessibilityLabel?.trim()?.takeIf { it.isNotEmpty() && it != text } ?: return text
 
     if (!isViews) {
         return if (isCompact) label else text
@@ -332,42 +331,42 @@ private fun TextItem.getFullText(isViews: Boolean, isCompact: Boolean): CharSequ
     }
 }
 
-internal fun TileItem.getUpcomingEventText() = null
-internal fun TileItem.getThumbnails() = header?.tileHeaderRenderer?.thumbnail ?: header?.trackTileHeaderRenderer?.thumbnail
-internal fun TileItem.getMovingThumbnails() = header?.tileHeaderRenderer?.let { it.movingThumbnail ?: it.onFocusThumbnail }
-internal fun TileItem.getMovingThumbnailUrl() = header?.tileHeaderRenderer?.movingThumbnail?.thumbnails?.getOrNull(0)?.url
+internal val TileItem.upcomingEventTextProp get() = null
+internal val TileItem.thumbnailsProp get() = header?.tileHeaderRenderer?.thumbnail ?: header?.trackTileHeaderRenderer?.thumbnail
+internal val TileItem.movingThumbnails get() = header?.tileHeaderRenderer?.let { it.movingThumbnail ?: it.onFocusThumbnail }
+internal val TileItem.movingThumbnailUrl get() = header?.tileHeaderRenderer?.movingThumbnail?.thumbnails?.getOrNull(0)?.url
 // A suggestion under the player has no menu to take it from, only the channel link of its byline
-internal fun TileItem.getChannelId() = onSelectCommand?.getBrowseId() ?: getMenu()?.getBrowseId() ?: metadata?.getBrowseId()
+internal val TileItem.channelIdProp get() = onSelectCommand?.browseId ?: menuValue?.browseId ?: metadata?.browseId
 // The long-press menu subtitle has the form "Channel Name • @handle". Suggestions have a channel link in the metadata lines instead.
-internal fun TileItem.getChannelHandle() = getShowMenuCommand()?.subtitle?.getText()?.let { ServiceHelper.extractChannelHandle(it) }
+internal val TileItem.channelHandle get() = showMenuCommand?.subtitle?.textValue?.let { ServiceHelper.extractChannelHandle(it) }
     ?: metadata?.tileMetadataRenderer?.lines?.firstNotNullOfOrNull { it?.lineRenderer?.items?.firstNotNullOfOrNull {
-        it?.lineItemRenderer?.text?.runs?.firstNotNullOfOrNull { it?.navigationEndpoint?.getChannelHandle() } } }
-internal fun TileItem.getChannelParams() = onSelectCommand?.getParams()
-internal fun TileItem.getFeedbackTokens() = getMenu()?.getFeedbackTokens()
-internal fun TileItem.getEngagementPanelEndpoint() = onLongPressCommand?.showEngagementPanelEndpoint
-internal fun TileItem.isLive() = BADGE_STYLE_LIVE == getBadgeStyle()
-internal fun TileItem.getContentType() = contentType
-internal fun TileItem.getRichTextTileText() = header?.richTextTileHeaderRenderer?.textContent?.get(0)?.getText()
-internal fun TileItem.getContinuationToken() = onSelectCommand?.getContinuations()?.getContinuationToken()
-internal fun TileItem.isUpcoming() = BADGE_STYLE_UPCOMING == getBadgeStyle()
-internal fun TileItem.isMovie() = STATUS_STYLE_MOVIE == getStatusStyle() && getVideoId() == null // a movie has browseId instead of videoId
+        it?.lineItemRenderer?.text?.runs?.firstNotNullOfOrNull { it?.navigationEndpoint?.channelHandle } } }
+internal val TileItem.channelParams get() = onSelectCommand?.paramsProp
+internal val TileItem.feedbackTokens get() = menuValue?.feedbackTokens
+internal val TileItem.engagementPanelEndpoint get() = onLongPressCommand?.showEngagementPanelEndpoint
+internal fun TileItem.isLive() = BADGE_STYLE_LIVE == badgeStyle
+internal val TileItem.contentTypeProp get() = contentType
+internal val TileItem.richTextTileText get() = header?.richTextTileHeaderRenderer?.textContent?.get(0)?.textValue
+internal val TileItem.continuationToken get() = onSelectCommand?.continuations?.continuationToken
+internal fun TileItem.isUpcoming() = BADGE_STYLE_UPCOMING == badgeStyle
+internal fun TileItem.isMovie() = STATUS_STYLE_MOVIE == statusStyle && videoIdProp == null // a movie has browseId instead of videoId
 // A short opens in the shorts player, whatever its style and badge
-internal fun TileItem.isShorts() = BADGE_STYLE_SHORTS == getBadgeStyle() || TILE_STYLE_SHORTS == getTileStyle() || onSelectCommand?.reelWatchEndpoint != null
+internal fun TileItem.isShorts() = BADGE_STYLE_SHORTS == badgeStyle || TILE_STYLE_SHORTS == tileStyle || onSelectCommand?.reelWatchEndpoint != null
 // On Home a show is a video tile (its latest episode) that opens the show page
-internal fun TileItem.isShow() = onSelectCommand?.browseEndpoint?.isShowPage() == true || BADGE_ICON_SHOW == getBadgeIconType()
-internal fun TileItem.isMix() = BADGE_ICON_MIX == getBadgeIconType()
+internal fun TileItem.isShow() = onSelectCommand?.browseEndpoint?.isShowPage() == true || BADGE_ICON_SHOW == badgeIconType
+internal fun TileItem.isMix() = BADGE_ICON_MIX == badgeIconType
 /**
  * A station: a live stream that plays one video after another without end (e.g. "Station SC", an artist's, or a "24/7" radio), whose
  * badge is the translated "STATION". A live badge on a stack of thumbnails: a live stream has no stack, and a mix, a playlist or
  * a show has one without the live badge.
  */
-internal fun TileItem.isStation() = BADGE_STYLE_LIVE == getBadgeStyle()
+internal fun TileItem.isStation() = BADGE_STYLE_LIVE == badgeStyle
         && header?.tileHeaderRenderer?.thumbnailOverlays?.any { it?.thumbnailOverlayStackingEffectRenderer != null } == true
 /**
  * Where YouTube took the tile from: the same for each tile of a row of Home TV that's on every load (e.g. 198 for "Recently uploaded"),
  * in every language. Field 19, then 3 of the protobuf of its click tracking params.
  */
-internal fun TileItem.getSourceId(): Int? = onSelectCommand?.clickTrackingParams?.let { readTrackingSourceId(it) }
+internal val TileItem.sourceId: Int? get() = onSelectCommand?.clickTrackingParams?.let { readTrackingSourceId(it) }
 
 private fun readTrackingSourceId(params: String): Int? {
     val base64 = Uri.decode(params).replace('-', '+').replace('_', '/')
@@ -411,41 +410,41 @@ private fun readTrackingSourceId(params: String): Int? {
         null
     }
 }
-internal fun TileItem.getQuery() = onSelectCommand?.getQuery()
-private fun TileItem.Header.getBadgeStyle() = tileHeaderRenderer?.thumbnailOverlays?.firstNotNullOfOrNull { it?.thumbnailOverlayTimeStatusRenderer?.style }
-private fun TileItem.getBadgeIconType() = header?.tileHeaderRenderer?.thumbnailOverlays
+internal val TileItem.query get() = onSelectCommand?.query
+private val TileItem.Header.badgeStyle get() = tileHeaderRenderer?.thumbnailOverlays?.firstNotNullOfOrNull { it?.thumbnailOverlayTimeStatusRenderer?.style }
+private val TileItem.badgeIconType get() = header?.tileHeaderRenderer?.thumbnailOverlays
     ?.firstNotNullOfOrNull { it?.thumbnailOverlayTimeStatusRenderer?.icon?.iconType }
-private fun TileItem.Metadata.getStatusStyle() = tileMetadataRenderer?.lines?.firstNotNullOfOrNull { it?.lineRenderer?.items?.firstNotNullOfOrNull { it?.lineItemRenderer?.badge?.metadataBadgeRenderer?.style } }
+private val TileItem.Metadata.statusStyle get() = tileMetadataRenderer?.lines?.firstNotNullOfOrNull { it?.lineRenderer?.items?.firstNotNullOfOrNull { it?.lineItemRenderer?.badge?.metadataBadgeRenderer?.style } }
 // The byline's channel link. A collaboration's opens the list of its channels instead, so it has none.
-private fun TileItem.Metadata.getBrowseId() = tileMetadataRenderer?.lines?.firstNotNullOfOrNull { it?.lineRenderer?.items?.firstNotNullOfOrNull {
-    it?.lineItemRenderer?.text?.runs?.firstNotNullOfOrNull { it?.navigationEndpoint?.getBrowseId() } } }
-private fun TileItem.getMenu() = menu ?: getShowMenuCommand()?.menu
-private fun TileItem.getTileStyle() = style
-private fun TileItem.getBadgeStyle() = header?.getBadgeStyle()
-private fun TileItem.getStatusStyle() = metadata?.getStatusStyle()
-private fun TileItem.getShowMenuCommand() = onLongPressCommand?.showMenuCommand
+private val TileItem.Metadata.browseId get() = tileMetadataRenderer?.lines?.firstNotNullOfOrNull { it?.lineRenderer?.items?.firstNotNullOfOrNull {
+    it?.lineItemRenderer?.text?.runs?.firstNotNullOfOrNull { it?.navigationEndpoint?.browseId } } }
+private val TileItem.menuValue get() = menu ?: showMenuCommand?.menu
+private val TileItem.tileStyle get() = style
+private val TileItem.badgeStyle get() = header?.badgeStyle
+private val TileItem.statusStyle get() = metadata?.statusStyle
+private val TileItem.showMenuCommand get() = onLongPressCommand?.showMenuCommand
 
 ////////////
 
-internal fun PlaylistItem.getTitle() = title?.getText()
-internal fun PlaylistItem.getPlaylistId() = playlistId
-internal fun PlaylistItem.getThumbnails() = thumbnail ?: thumbnails?.getOrNull(0)
-internal fun PlaylistItem.getBadgeText() = videoCountText?.getText()
+internal val PlaylistItem.titleProp get() = title?.textValue
+internal val PlaylistItem.playlistIdProp get() = playlistId
+internal val PlaylistItem.thumbnailsProp get() = thumbnail ?: thumbnails?.getOrNull(0)
+internal val PlaylistItem.badgeText get() = videoCountText?.textValue
 
 ////////////
 
-internal fun ChannelItem.getTitle() = title?.getText()
-internal fun ChannelItem.getThumbnails() = thumbnail
-internal fun ChannelItem.getChannelId() = channelId
-internal fun ChannelItem.getBadgeText() = videoCountText?.getText()
-internal fun ChannelItem.getSubTitle() = subscriberCountText?.getText()
+internal val ChannelItem.titleProp get() = title?.textValue
+internal val ChannelItem.thumbnailsProp get() = thumbnail
+internal val ChannelItem.channelIdProp get() = channelId
+internal val ChannelItem.badgeText get() = videoCountText?.textValue
+internal val ChannelItem.subTitle get() = subscriberCountText?.textValue
 
 ////////////
 
-internal fun ShortsItem.getTitle() = overlayMetadata?.primaryText?.getText()
-internal fun ShortsItem.getSubTitle() = overlayMetadata?.secondaryText?.getText()
-internal fun ShortsItem.getVideoId() = onTap?.innertubeCommand?.getVideoId()
-internal fun ShortsItem.getThumbnails() = onTap?.innertubeCommand?.getThumbnails()
+internal val ShortsItem.titleProp get() = overlayMetadata?.primaryText?.textValue
+internal val ShortsItem.subTitle get() = overlayMetadata?.secondaryText?.textValue
+internal val ShortsItem.videoIdProp get() = onTap?.innertubeCommand?.videoIdProp
+internal val ShortsItem.thumbnailsProp get() = onTap?.innertubeCommand?.thumbnailsProp
 
 ////////////
 
@@ -455,76 +454,76 @@ private const val LOCKUP_CONTENT_TYPE_PODCAST = "LOCKUP_CONTENT_TYPE_PODCAST"
 private const val LOCKUP_CONTENT_TYPE_SHORT = "LOCKUP_CONTENT_TYPE_SHORT"
 private const val LOCKUP_CONTENT_TYPE_STATION = "LOCKUP_CONTENT_TYPE_STATION"
 
-internal fun LockupItem.getTitle() = metadata?.lockupMetadataViewModel?.title?.getText()
-internal fun LockupItem.getSubTitle() = YouTubeHelper.createInfo(
-    *getMetadataRows()?.mapNotNull {
-        it?.metadataParts?.mapNotNull { it?.text?.getText() } }?.flatten()?.toTypedArray() ?: emptyArray<String>()
+internal val LockupItem.titleProp get() = metadata?.lockupMetadataViewModel?.title?.textValue
+internal val LockupItem.subTitle get() = YouTubeHelper.createInfo(
+    *metadataRows?.mapNotNull {
+        it?.metadataParts?.mapNotNull { it?.text?.textValue } }?.flatten()?.toTypedArray() ?: emptyArray<String>()
 )
-internal fun LockupItem.getVideoId() = rendererContext?.getVideoId()
-internal fun LockupItem.getPlaylistId() = rendererContext?.getPlaylistId()
-internal fun LockupItem.getThumbnails() = getThumbnailView()?.image
-internal fun LockupItem.getBadgeText() = getBadge()?.text
-internal fun LockupItem.isLive() = Helpers.equalsAny(getBadge()?.badgeStyle, BADGE_STYLE_LIVE, LOCKUP_BADGE_STYLE_LIVE)
-internal fun LockupItem.getPercentWatched() = getOverlays()?.firstNotNullOfOrNull {
+internal val LockupItem.videoIdProp get() = rendererContext?.videoIdProp
+internal val LockupItem.playlistIdProp get() = rendererContext?.playlistIdProp
+internal val LockupItem.thumbnailsProp get() = thumbnailView?.image
+internal val LockupItem.badgeText get() = badge?.text
+internal fun LockupItem.isLive() = Helpers.equalsAny(badge?.badgeStyle, BADGE_STYLE_LIVE, LOCKUP_BADGE_STYLE_LIVE)
+internal val LockupItem.percentWatched get() = overlays?.firstNotNullOfOrNull {
     it?.thumbnailBottomOverlayViewModel?.progressBar?.thumbnailOverlayProgressBarViewModel?.startPercent }
 // The video without a badge, probably Watch again
-internal fun LockupItem.isEmpty() = getPercentWatched() == 100 && getBadgeText() == null
-internal fun LockupItem.getFeedbackTokens() =
-    metadata?.lockupMetadataViewModel?.menuButton?.buttonViewModel?.onTap?.innertubeCommand?.getFeedbackTokens()
+internal fun LockupItem.isEmpty() = percentWatched == 100 && badgeText == null
+internal val LockupItem.feedbackTokens get() = 
+    metadata?.lockupMetadataViewModel?.menuButton?.buttonViewModel?.onTap?.innertubeCommand?.feedbackTokens
 /**
  * A channel's opens it. A video's (e.g. of TV search) is only in "Go to channel" of its long-press menu.
  */
-internal fun LockupItem.getChannelId() = rendererContext?.getBrowseId() ?: rendererContext?.getShowMenuCommand()?.menu?.getBrowseId()
+internal val LockupItem.channelIdProp get() = rendererContext?.browseId ?: rendererContext?.showMenuCommand?.menu?.browseId
 internal fun LockupItem.isChannel() = contentType == LOCKUP_CONTENT_TYPE_CHANNEL
 /**
  * A channel's handle, from its long-press menu subtitle "@handle". A video's has only the channel name.
  */
-internal fun LockupItem.getChannelHandle() = takeIf { it.isChannel() }?.rendererContext?.getShowMenuCommand()
-    ?.subtitle?.getText()?.let { ServiceHelper.extractChannelHandle(it) }
+internal val LockupItem.channelHandle get() = takeIf { it.isChannel() }?.rendererContext?.showMenuCommand
+    ?.subtitle?.textValue?.let { ServiceHelper.extractChannelHandle(it) }
 /**
  * A short of a row of videos (e.g. on Home TV) has a landscape thumbnail and no duration, so only its type or the shorts player it opens tells.
  */
-internal fun LockupItem.isShorts() = contentType == LOCKUP_CONTENT_TYPE_SHORT || rendererContext?.getOnTapCommand()?.reelWatchEndpoint != null
-internal fun LockupItem.isDateMissing() = getMetadataRows().isNullOrEmpty()
-internal fun LockupItem.getMembersLabel() = getMetadataRows()?.firstNotNullOfOrNull { row ->
+internal fun LockupItem.isShorts() = contentType == LOCKUP_CONTENT_TYPE_SHORT || rendererContext?.onTapCommand?.reelWatchEndpoint != null
+internal fun LockupItem.isDateMissing() = metadataRows.isNullOrEmpty()
+internal val LockupItem.membersLabelValue get() = metadataRows?.firstNotNullOfOrNull { row ->
     row?.badges?.firstNotNullOfOrNull { it?.badgeViewModel?.takeIf { it.badgeStyle == LOCKUP_BADGE_STYLE_MEMBERS }?.let { it.badgeText ?: "" } }
 }
-internal fun LockupItem.isShow() = contentType == LOCKUP_CONTENT_TYPE_PODCAST || rendererContext?.getOnTapCommand()?.browseEndpoint?.isShowPage() == true
+internal fun LockupItem.isShow() = contentType == LOCKUP_CONTENT_TYPE_PODCAST || rendererContext?.onTapCommand?.browseEndpoint?.isShowPage() == true
 // TV search gives mixes as lockups, with the same icon as the tiles of Home
-internal fun LockupItem.isMix() = BADGE_ICON_MIX == getBadge()?.icon?.sources?.firstNotNullOfOrNull { it?.clientResource?.imageName }
+internal fun LockupItem.isMix() = BADGE_ICON_MIX == badge?.icon?.sources?.firstNotNullOfOrNull { it?.clientResource?.imageName }
 // TV search gives stations as lockups of a type of their own (see TileItem.isStation)
 internal fun LockupItem.isStation() = contentType == LOCKUP_CONTENT_TYPE_STATION
-private fun LockupItem.getBadge() = getOverlays()?.firstNotNullOfOrNull { it?.thumbnailOverlayBadgeViewModel?.thumbnailBadges
+private val LockupItem.badge get() = overlays?.firstNotNullOfOrNull { it?.thumbnailOverlayBadgeViewModel?.thumbnailBadges
     ?: it?.thumbnailBottomOverlayViewModel?.badges }?.firstNotNullOfOrNull { it?.thumbnailBadgeViewModel }
-private fun LockupItem.getOverlays() = getThumbnailView()?.overlays
-private fun LockupItem.getMetadataRows() = metadata?.lockupMetadataViewModel?.metadata?.contentMetadataViewModel?.metadataRows
-private fun LockupItem.getThumbnailView() = contentImage?.thumbnailViewModel ?: contentImage?.collectionThumbnailViewModel?.primaryThumbnail?.thumbnailViewModel
+private val LockupItem.overlays get() = thumbnailView?.overlays
+private val LockupItem.metadataRows get() = metadata?.lockupMetadataViewModel?.metadata?.contentMetadataViewModel?.metadataRows
+private val LockupItem.thumbnailView get() = contentImage?.thumbnailViewModel ?: contentImage?.collectionThumbnailViewModel?.primaryThumbnail?.thumbnailViewModel
 
 ////////////
 
-private fun ItemWrapper.getVideoItem() = gridVideoRenderer ?: videoRenderer ?: pivotVideoRenderer ?: compactVideoRenderer ?: reelItemRenderer ?: playlistVideoRenderer
-private fun ItemWrapper.getMusicItem() = tvMusicVideoRenderer
-private fun ItemWrapper.getChannelItem() = gridChannelRenderer ?: pivotChannelRenderer ?: compactChannelRenderer
-private fun ItemWrapper.getPlaylistItem() = gridPlaylistRenderer ?: pivotPlaylistRenderer ?: compactPlaylistRenderer ?: playlistRenderer
-private fun ItemWrapper.getRadioItem() = gridRadioRenderer ?: pivotRadioRenderer ?: compactRadioRenderer ?: musicTwoRowItemRenderer
-private fun ItemWrapper.getTileItem() = tileRenderer
-private fun ItemWrapper.getContinuationItem() = continuationItemRenderer
-private fun ItemWrapper.getShortsItem() = shortsLockupViewModel
-private fun ItemWrapper.getLockupItem() = lockupViewModel
+private val ItemWrapper.videoItem get() = gridVideoRenderer ?: videoRenderer ?: pivotVideoRenderer ?: compactVideoRenderer ?: reelItemRenderer ?: playlistVideoRenderer
+private val ItemWrapper.musicItem get() = tvMusicVideoRenderer
+private val ItemWrapper.channelItem get() = gridChannelRenderer ?: pivotChannelRenderer ?: compactChannelRenderer
+private val ItemWrapper.playlistItem get() = gridPlaylistRenderer ?: pivotPlaylistRenderer ?: compactPlaylistRenderer ?: playlistRenderer
+private val ItemWrapper.radioItem get() = gridRadioRenderer ?: pivotRadioRenderer ?: compactRadioRenderer ?: musicTwoRowItemRenderer
+private val ItemWrapper.tileItem get() = tileRenderer
+private val ItemWrapper.continuationItem get() = continuationItemRenderer
+private val ItemWrapper.shortsItem get() = shortsLockupViewModel
+private val ItemWrapper.lockupItem get() = lockupViewModel
 
-internal fun ItemWrapper.getType(): Int {
-    if (getChannelItem() != null)
+internal val ItemWrapper.typeValue: Int get() {
+    if (channelItem != null)
         return MediaItem.TYPE_CHANNEL
-    if (getPlaylistItem() != null)
+    if (playlistItem != null)
         return MediaItem.TYPE_PLAYLIST
-    if (getRadioItem() != null)
+    if (radioItem != null)
         return MediaItem.TYPE_PLAYLIST
-    if (getVideoItem() != null)
+    if (videoItem != null)
         return MediaItem.TYPE_VIDEO
-    if (getMusicItem() != null)
+    if (musicItem != null)
         return MediaItem.TYPE_MUSIC
-    if (getTileItem() != null)
-        return when (getTileItem()?.getContentType()) {
+    if (tileItem != null)
+        return when (tileItem?.contentTypeProp) {
             TILE_CONTENT_TYPE_CHANNEL -> MediaItem.TYPE_CHANNEL
             TILE_CONTENT_TYPE_PLAYLIST -> MediaItem.TYPE_PLAYLIST
             TILE_CONTENT_TYPE_VIDEO -> MediaItem.TYPE_VIDEO
@@ -537,23 +536,23 @@ internal fun ItemWrapper.getType(): Int {
 /**
  * The name of a channel item (e.g. a result of a channel search) or null for the other items
  */
-internal fun ItemWrapper.getChannelName() = getChannelItem()?.getTitle()
-    ?: getTileItem()?.takeIf { it.getContentType() == TILE_CONTENT_TYPE_CHANNEL }?.getTitle()
-    ?: getLockupItem()?.takeIf { it.isChannel() }?.getTitle()
+internal val ItemWrapper.channelNameValue get() = channelItem?.titleProp
+    ?: tileItem?.takeIf { it.contentTypeProp == TILE_CONTENT_TYPE_CHANNEL }?.titleProp
+    ?: lockupItem?.takeIf { it.isChannel() }?.titleProp
 
 /**
  * A channel shown as its avatar, e.g. in "Top channels you watch". Not a game of "Top live games", whose tile is a channel too.
  */
-internal fun ItemWrapper.isChannelAvatar() = getTileItem()?.let { it.getContentType() == TILE_CONTENT_TYPE_CHANNEL && it.style == TILE_STYLE_ROUND } ?: false
+internal fun ItemWrapper.isChannelAvatar() = tileItem?.let { it.contentTypeProp == TILE_CONTENT_TYPE_CHANNEL && it.style == TILE_STYLE_ROUND } ?: false
 
 /**
  * The tab of a channel's page a tile opens (the row of Videos, Shorts, Live, Podcasts, Courses, Releases and Playlists at the end of
  * the page), one of MediaItem.CHANNEL_TAB_*: its icon, which isn't translated, unlike its name
  */
-internal fun ItemWrapper.getChannelTab(): Int = getTileItem()
-    ?.takeIf { it.getContentType() == TILE_CONTENT_TYPE_CHANNEL && it.style == TILE_STYLE_WORMHOLE }
+internal val ItemWrapper.channelTab: Int get() = tileItem
+    ?.takeIf { it.contentTypeProp == TILE_CONTENT_TYPE_CHANNEL && it.style == TILE_STYLE_WORMHOLE }
     ?.let {
-        when (it.getIconType()) {
+        when (it.iconType) {
             TAB_ICON_VIDEOS -> MediaItem.CHANNEL_TAB_VIDEOS
             TAB_ICON_SHORTS -> MediaItem.CHANNEL_TAB_SHORTS
             TAB_ICON_LIVE -> MediaItem.CHANNEL_TAB_LIVE
@@ -566,120 +565,120 @@ internal fun ItemWrapper.getChannelTab(): Int = getTileItem()
     } ?: MediaItem.CHANNEL_TAB_NONE
 
 // The icon in the lines of a tile without an image (see getChannelTab)
-private fun TileItem.getIconType() = header?.tileHeaderRenderer?.thumbnailOverlays?.firstNotNullOfOrNull { it?.tileMetadataRenderer }
+private val TileItem.iconType get() = header?.tileHeaderRenderer?.thumbnailOverlays?.firstNotNullOfOrNull { it?.tileMetadataRenderer }
     ?.lines?.firstNotNullOfOrNull { line -> line?.lineRenderer?.items?.firstNotNullOfOrNull { it?.lineItemRenderer?.icon?.iconType } }
 
 /**
  * A topic that opens a search, e.g. in "Explore more topics". It has a thumbnail and the topic, no video.
  */
-internal fun ItemWrapper.isSearchTopic() = getTileItem()?.getContentType() == TILE_CONTENT_TYPE_EDU
+internal fun ItemWrapper.isSearchTopic() = tileItem?.contentTypeProp == TILE_CONTENT_TYPE_EDU
 
-internal fun ItemWrapper.getVideoId() = getVideoItem()?.getVideoId() ?: getMusicItem()?.getVideoId() ?: getTileItem()?.getVideoId() ?: getRadioItem()?.getVideoId()
-    ?: getShortsItem()?.getVideoId() ?: getLockupItem()?.getVideoId()
-internal fun ItemWrapper.getTitle() = getVideoItem()?.getTitle() ?: getMusicItem()?.getTitle() ?: getTileItem()?.getTitle() ?: getPlaylistItem()?.getTitle()
-    ?: getChannelItem()?.getTitle() ?: getRadioItem()?.getTitle() ?: getShortsItem()?.getTitle() ?: getLockupItem()?.getTitle()
-internal fun ItemWrapper.getSubTitle() = getVideoItem()?.getSubTitle() ?: getMusicItem()?.getSubTitle() ?: getTileItem()?.getSubTitle()
-    ?: getChannelItem()?.getSubTitle() ?: getShortsItem()?.getSubTitle() ?: getLockupItem()?.getSubTitle()
-internal fun ItemWrapper.getThumbnails() = getVideoItem()?.getThumbnails() ?: getMusicItem()?.getThumbnails() ?: getTileItem()?.getThumbnails()
-    ?: getPlaylistItem()?.getThumbnails() ?: getChannelItem()?.getThumbnails() ?: getRadioItem()?.getThumbnails() ?: getShortsItem()?.getThumbnails() ?: getLockupItem()?.getThumbnails()
-internal fun ItemWrapper.getMovingThumbnails() = getVideoItem()?.getMovingThumbnails() ?: getTileItem()?.getMovingThumbnails()
-internal fun ItemWrapper.getLengthText() = getVideoItem()?.getLengthText() ?: getMusicItem()?.getLengthText() ?: getTileItem()?.getBadgeText()
-internal fun ItemWrapper.getBadgeText() = getVideoItem()?.getBadgeText() ?: getMusicItem()?.getBadgeText() ?: getTileItem()?.getBadgeText()
-?: getPlaylistItem()?.getBadgeText() ?: getChannelItem()?.getBadgeText() ?: getLockupItem()?.getBadgeText()
-internal fun ItemWrapper.getPercentWatched() = getVideoItem()?.getPercentWatched() ?: getTileItem()?.getPercentWatched() ?: getLockupItem()?.getPercentWatched()
-internal fun ItemWrapper.getStartTimeSeconds() = getVideoItem()?.getStartTimeSeconds() ?: getTileItem()?.getStartTimeSeconds()
-internal fun ItemWrapper.getUserName() = getVideoItem()?.getUserName() ?: getMusicItem()?.getUserName() ?: getTileItem()?.getUserName()
-    ?: getRadioItem()?.getUserName()
-internal fun ItemWrapper.getPublishedTime() = getVideoItem()?.getPublishedTimeText() ?: getMusicItem()?.getViewsAndPublished() ?: getTileItem()?.getPublishedTime()
-internal fun ItemWrapper.getViewCountText() = getVideoItem()?.getViewCount() ?: getMusicItem()?.getViewsCountText() ?: getTileItem()?.getViewCountText()
-internal fun ItemWrapper.getUpcomingEventText() = getVideoItem()?.getUpcomingEventText() ?: getMusicItem()?.getUpcomingEventText()
-    ?: getTileItem()?.getUpcomingEventText()
-internal fun ItemWrapper.getPlaylistId() = getVideoItem()?.getPlaylistId() ?: getMusicItem()?.getPlaylistId() ?: getTileItem()?.getPlaylistId() ?: getLockupItem()?.getPlaylistId()
-    ?: getPlaylistItem()?.getPlaylistId() ?: getRadioItem()?.getPlaylistId()
-internal fun ItemWrapper.getChannelId() = getVideoItem()?.getChannelId() ?: getMusicItem()?.getChannelId() ?: getTileItem()?.getChannelId()
-    ?: getChannelItem()?.getChannelId() ?: getRadioItem()?.getChannelId() ?: getLockupItem()?.getChannelId()
-internal fun ItemWrapper.getChannelHandle() = getVideoItem()?.getChannelHandle() ?: getTileItem()?.getChannelHandle() ?: getLockupItem()?.getChannelHandle()
-internal fun ItemWrapper.getChannelParams() = getTileItem()?.getChannelParams()
-internal fun ItemWrapper.getPlaylistIndex() = getVideoItem()?.getPlaylistIndex() ?: getMusicItem()?.getPlaylistIndex() ?: getTileItem()?.getPlaylistIndex()
-internal fun ItemWrapper.isLive() = getVideoItem()?.isLive() ?: getMusicItem()?.isLive() ?: getTileItem()?.isLive() ?: getLockupItem()?.isLive() ?: false
-internal fun ItemWrapper.isUpcoming() = getVideoItem()?.isUpcoming() ?: getMusicItem()?.isUpcoming() ?: getTileItem()?.isUpcoming() ?: false
-internal fun ItemWrapper.isMovie() = getVideoItem()?.isMovie() ?: getTileItem()?.isMovie() ?: false
-internal fun ItemWrapper.isShow() = getTileItem()?.isShow() ?: getLockupItem()?.isShow() ?: false
-internal fun ItemWrapper.getMembersLabel() = getVideoItem()?.getMembersLabel() ?: getTileItem()?.getMembersLabel() ?: getLockupItem()?.getMembersLabel()
-internal fun ItemWrapper.isMix() = getTileItem()?.isMix() ?: getLockupItem()?.isMix() ?: false
-internal fun ItemWrapper.isStation() = getTileItem()?.isStation() ?: getLockupItem()?.isStation() ?: false
-internal fun ItemWrapper.getSourceId() = getTileItem()?.getSourceId()
-internal fun ItemWrapper.isShorts() = reelItemRenderer != null || shortsLockupViewModel != null || getVideoItem()?.isShorts() ?: getTileItem()?.isShorts()
-    ?: getLockupItem()?.isShorts() ?: false
+internal val ItemWrapper.videoIdProp get() = videoItem?.videoIdProp ?: musicItem?.videoIdProp ?: tileItem?.videoIdProp ?: radioItem?.videoIdProp
+    ?: shortsItem?.videoIdProp ?: lockupItem?.videoIdProp
+internal val ItemWrapper.titleProp get() = videoItem?.titleProp ?: musicItem?.titleProp ?: tileItem?.titleProp ?: playlistItem?.titleProp
+    ?: channelItem?.titleProp ?: radioItem?.titleProp ?: shortsItem?.titleProp ?: lockupItem?.titleProp
+internal val ItemWrapper.subTitle get() = videoItem?.subTitle ?: musicItem?.subTitle ?: tileItem?.subTitle
+    ?: channelItem?.subTitle ?: shortsItem?.subTitle ?: lockupItem?.subTitle
+internal val ItemWrapper.thumbnailsProp get() = videoItem?.thumbnailsProp ?: musicItem?.thumbnailsProp ?: tileItem?.thumbnailsProp
+    ?: playlistItem?.thumbnailsProp ?: channelItem?.thumbnailsProp ?: radioItem?.thumbnailsProp ?: shortsItem?.thumbnailsProp ?: lockupItem?.thumbnailsProp
+internal val ItemWrapper.movingThumbnails get() = videoItem?.movingThumbnails ?: tileItem?.movingThumbnails
+internal val ItemWrapper.lengthTextProp get() = videoItem?.lengthTextProp ?: musicItem?.lengthTextProp ?: tileItem?.badgeText
+internal val ItemWrapper.badgeText get() = videoItem?.badgeText ?: musicItem?.badgeText ?: tileItem?.badgeText
+?: playlistItem?.badgeText ?: channelItem?.badgeText ?: lockupItem?.badgeText
+internal val ItemWrapper.percentWatched get() = videoItem?.percentWatched ?: tileItem?.percentWatched ?: lockupItem?.percentWatched
+internal val ItemWrapper.startTimeSecondsProp get() = videoItem?.startTimeSecondsProp ?: tileItem?.startTimeSecondsProp
+internal val ItemWrapper.userName get() = videoItem?.userName ?: musicItem?.userName ?: tileItem?.userName
+    ?: radioItem?.userName
+internal val ItemWrapper.publishedTime get() = videoItem?.publishedTimeTextProp ?: musicItem?.viewsAndPublishedProp ?: tileItem?.publishedTime
+internal val ItemWrapper.viewCountTextProp get() = videoItem?.viewCountProp ?: musicItem?.viewsCountText ?: tileItem?.viewCountTextProp
+internal val ItemWrapper.upcomingEventTextProp get() = videoItem?.upcomingEventTextProp ?: musicItem?.upcomingEventTextProp
+    ?: tileItem?.upcomingEventTextProp
+internal val ItemWrapper.playlistIdProp get() = videoItem?.playlistIdProp ?: musicItem?.playlistIdProp ?: tileItem?.playlistIdProp ?: lockupItem?.playlistIdProp
+    ?: playlistItem?.playlistIdProp ?: radioItem?.playlistIdProp
+internal val ItemWrapper.channelIdProp get() = videoItem?.channelIdProp ?: musicItem?.channelIdProp ?: tileItem?.channelIdProp
+    ?: channelItem?.channelIdProp ?: radioItem?.channelIdProp ?: lockupItem?.channelIdProp
+internal val ItemWrapper.channelHandle get() = videoItem?.channelHandle ?: tileItem?.channelHandle ?: lockupItem?.channelHandle
+internal val ItemWrapper.channelParams get() = tileItem?.channelParams
+internal val ItemWrapper.playlistIndex get() = videoItem?.playlistIndex ?: musicItem?.playlistIndex ?: tileItem?.playlistIndex
+internal fun ItemWrapper.isLive() = videoItem?.isLive() ?: musicItem?.isLive() ?: tileItem?.isLive() ?: lockupItem?.isLive() ?: false
+internal fun ItemWrapper.isUpcoming() = videoItem?.isUpcoming() ?: musicItem?.isUpcoming() ?: tileItem?.isUpcoming() ?: false
+internal fun ItemWrapper.isMovie() = videoItem?.isMovie() ?: tileItem?.isMovie() ?: false
+internal fun ItemWrapper.isShow() = tileItem?.isShow() ?: lockupItem?.isShow() ?: false
+internal val ItemWrapper.membersLabelValue get() = videoItem?.membersLabelValue ?: tileItem?.membersLabelValue ?: lockupItem?.membersLabelValue
+internal fun ItemWrapper.isMix() = tileItem?.isMix() ?: lockupItem?.isMix() ?: false
+internal fun ItemWrapper.isStation() = tileItem?.isStation() ?: lockupItem?.isStation() ?: false
+internal val ItemWrapper.sourceId get() = tileItem?.sourceId
+internal fun ItemWrapper.isShorts() = reelItemRenderer != null || shortsLockupViewModel != null || videoItem?.isShorts() ?: tileItem?.isShorts()
+    ?: lockupItem?.isShorts() ?: false
 /**
  * No date comes with the item: a shelf of shorts gives the channel (TV tile without lines) or the views (web lockup) only,
  * or nothing at all (TV lockup without rows).
  * A short of a playlist or of a row of videos has the views and the date in its lines (TV) or its video info (web).
  */
-internal fun ItemWrapper.isDateMissing() = shortsLockupViewModel != null || getVideoItem()?.let { it.getPublishedTimeText() == null && it.videoInfo == null }
-    ?: getTileItem()?.let { it.metadata?.tileMetadataRenderer?.lines.isNullOrEmpty() } ?: getLockupItem()?.isDateMissing() ?: false
-internal fun ItemWrapper.getDescriptionText() = getTileItem()?.getRichTextTileText()
-internal fun ItemWrapper.getContinuationToken() = getTileItem()?.getContinuationToken() ?: getContinuationItem()?.getContinuationToken()
-internal fun ItemWrapper.getFeedbackToken() = getFeedbackTokens()?.getOrNull(0)
-internal fun ItemWrapper.getFeedbackToken2() = getFeedbackTokens()?.getOrNull(1)
-internal fun ItemWrapper.getFeedbackEndpoint() = getTileItem()?.getEngagementPanelEndpoint()?.let {
+internal fun ItemWrapper.isDateMissing() = shortsLockupViewModel != null || videoItem?.let { it.publishedTimeTextProp == null && it.videoInfo == null }
+    ?: tileItem?.let { it.metadata?.tileMetadataRenderer?.lines.isNullOrEmpty() } ?: lockupItem?.isDateMissing() ?: false
+internal val ItemWrapper.descriptionText get() = tileItem?.richTextTileText
+internal val ItemWrapper.continuationToken get() = tileItem?.continuationToken ?: continuationItem?.continuationToken
+internal val ItemWrapper.feedbackTokenProp get() = feedbackTokens?.getOrNull(0)
+internal val ItemWrapper.feedbackToken2 get() = feedbackTokens?.getOrNull(1)
+internal val ItemWrapper.feedbackEndpointValue get() = tileItem?.engagementPanelEndpoint?.let {
     if (it.identifier?.tag != null && it.globalConfiguration?.params != null)
         it.identifier.tag to it.globalConfiguration.params
     else null
 }
-internal fun ItemWrapper.isEmpty() = getLockupItem()?.isEmpty() ?: false
-internal fun ItemWrapper.getQuery() = getTileItem()?.getQuery()
-private fun ItemWrapper.getFeedbackTokens() = getVideoItem()?.getFeedbackTokens() ?: getTileItem()?.getFeedbackTokens() ?: getLockupItem()?.getFeedbackTokens()
+internal fun ItemWrapper.isEmpty() = lockupItem?.isEmpty() ?: false
+internal val ItemWrapper.query get() = tileItem?.query
+private val ItemWrapper.feedbackTokens get() = videoItem?.feedbackTokens ?: tileItem?.feedbackTokens ?: lockupItem?.feedbackTokens
 
 /////
 
-internal fun DefaultServiceEndpoint.getChannelIds() = getSubscribeEndpoint()?.channelIds
-internal fun DefaultServiceEndpoint.getParams() = getSubscribeEndpoint()?.params
-private fun DefaultServiceEndpoint.getSubscribeEndpoint() = authDeterminedCommand?.authenticatedCommand?.subscribeEndpoint
+internal val DefaultServiceEndpoint.channelIdsValue get() = subscribeEndpoint?.channelIds
+internal val DefaultServiceEndpoint.paramsProp get() = subscribeEndpoint?.params
+private val DefaultServiceEndpoint.subscribeEndpoint get() = authDeterminedCommand?.authenticatedCommand?.subscribeEndpoint
 
 /////
 
-internal fun ToggledServiceEndpoint.getParams() = subscribeEndpoint?.params ?: unsubscribeEndpoint?.params ?: performCommentActionEndpoint?.action
+internal val ToggledServiceEndpoint.paramsProp get() = subscribeEndpoint?.params ?: unsubscribeEndpoint?.params ?: performCommentActionEndpoint?.action
 
 /////
 
-internal fun ToggleButtonRenderer.getParams() = defaultServiceEndpoint?.getParams() ?: toggledServiceEndpoint?.getParams()
-internal fun ToggleButtonRenderer.getDefaultParams() = defaultServiceEndpoint?.getParams()
-internal fun ToggleButtonRenderer.getToggleParams() = toggledServiceEndpoint?.getParams()
+internal val ToggleButtonRenderer.paramsProp get() = defaultServiceEndpoint?.paramsProp ?: toggledServiceEndpoint?.paramsProp
+internal val ToggleButtonRenderer.defaultParams get() = defaultServiceEndpoint?.paramsProp
+internal val ToggleButtonRenderer.toggleParams get() = toggledServiceEndpoint?.paramsProp
 
 //////
 
-internal fun SubscribeButtonRenderer.getParams() = serviceEndpoints?.firstNotNullOfOrNull { it?.getParams() } ?: onSubscribeEndpoints?.firstNotNullOfOrNull { it?.getParams() }
+internal val SubscribeButtonRenderer.paramsProp get() = serviceEndpoints?.firstNotNullOfOrNull { it?.paramsProp } ?: onSubscribeEndpoints?.firstNotNullOfOrNull { it?.paramsProp }
 
 //////
 
-internal fun VideoItem.UpcomingEvent.getStartTimeMs() = startTime?.toLong()?.let { it * 1_000 } ?: -1
+internal val VideoItem.UpcomingEvent.startTimeMsValue get() = startTime?.toLong()?.let { it * 1_000 } ?: -1
 
 //////
 
-internal fun IconItem.getType() = iconType
+internal val IconItem.typeValue get() = iconType
 
 //////
 
-internal fun MenuItem.getIconType() = menuServiceItemRenderer?.icon?.getType()
-internal fun MenuItem.getFeedbackToken() = menuServiceItemRenderer?.serviceEndpoint?.feedbackEndpoint?.feedbackToken
-    ?: menuServiceItemRenderer?.command?.getFeedbackToken()
-internal fun MenuItem.getNotificationToken() = menuServiceItemRenderer?.serviceEndpoint?.recordNotificationInteractionsEndpoint?.serializedInteractionsRequest
-internal fun MenuItem.getBrowseId() = menuNavigationItemRenderer?.navigationEndpoint?.getBrowseId()
-internal fun MenuItem.getPlaylistId() = menuNavigationItemRenderer?.navigationEndpoint?.getPlaylistId()
-internal fun MenuItem.getVideoId() = menuNavigationItemRenderer?.navigationEndpoint?.getVideoId()
+internal val MenuItem.iconType get() = menuServiceItemRenderer?.icon?.typeValue
+internal val MenuItem.feedbackTokenProp get() = menuServiceItemRenderer?.serviceEndpoint?.feedbackEndpoint?.feedbackToken
+    ?: menuServiceItemRenderer?.command?.feedbackTokenProp
+internal val MenuItem.notificationToken get() = menuServiceItemRenderer?.serviceEndpoint?.recordNotificationInteractionsEndpoint?.serializedInteractionsRequest
+internal val MenuItem.browseId get() = menuNavigationItemRenderer?.navigationEndpoint?.browseId
+internal val MenuItem.playlistIdProp get() = menuNavigationItemRenderer?.navigationEndpoint?.playlistIdProp
+internal val MenuItem.videoIdProp get() = menuNavigationItemRenderer?.navigationEndpoint?.videoIdProp
 
 //////
 
-internal fun NotificationPreferenceButton.getItems() = subscriptionNotificationToggleButtonRenderer?.states?.filter { it?.getStateParams() != null }
-internal fun NotificationPreferenceButton.getCurrentStateId() = subscriptionNotificationToggleButtonRenderer?.currentStateId ?: -1
+internal val NotificationPreferenceButton.items get() = subscriptionNotificationToggleButtonRenderer?.states?.filter { it?.stateParams != null }
+internal val NotificationPreferenceButton.currentStateId get() = subscriptionNotificationToggleButtonRenderer?.currentStateId ?: -1
 /**
  * Among the states of [getItems]: All, Personalized and None
  */
-internal fun NotificationPreferenceButton.getCurrentStateIndex() = getItems()?.indexOfFirst { it?.getStateId() == getCurrentStateId() }?.takeIf { it != -1 }
-internal fun NotificationStateItem.getTitle() = inlineMenuButton?.buttonRenderer?.text?.getText()
-internal fun NotificationStateItem.getStateId() = stateId
-internal fun NotificationStateItem.getStateParams() = inlineMenuButton?.buttonRenderer?.serviceEndpoint?.modifyChannelNotificationPreferenceEndpoint?.params
+internal val NotificationPreferenceButton.currentStateIndex get() = items?.indexOfFirst { it?.stateId == currentStateId }?.takeIf { it != -1 }
+internal val NotificationStateItem.titleProp get() = inlineMenuButton?.buttonRenderer?.text?.textValue
+internal val NotificationStateItem.stateId get() = stateId
+internal val NotificationStateItem.stateParams get() = inlineMenuButton?.buttonRenderer?.serviceEndpoint?.modifyChannelNotificationPreferenceEndpoint?.params
 
 //////
 
@@ -691,7 +690,7 @@ private const val KEY_LOGGED_IN = "logged_in"
 private const val KEY_SUGGESTXP = "sugexp"
 private const val KEY_SUGGEST_TOKEN = "suggest_token"
 
-internal fun ResponseContext.getSuggestToken(): String? = serviceTrackingParams?.firstNotNullOfOrNull {
+internal val ResponseContext.suggestToken: String? get() = serviceTrackingParams?.firstNotNullOfOrNull {
     if (it?.service == SERVICE_SUGGEST) {
         it.params?.firstOrNull { it?.key == KEY_SUGGEST_TOKEN }?.value
     } else null
@@ -706,31 +705,31 @@ internal fun ResponseContext.isLoggedIn(): Boolean = serviceTrackingParams?.any 
 
 //////
 
-internal fun RendererContext.getVideoId() = getOnTapCommand()?.getVideoId()
-internal fun RendererContext.getPlaylistId() = getOnTapCommand()?.getPlaylistId()
-internal fun RendererContext.getBrowseId() = getOnTapCommand()?.getBrowseId()
-internal fun RendererContext.getContinuationToken() = getOnTapCommand()?.getContinuationToken()
-internal fun RendererContext.getFeedbackToken() = getOnTapCommand()?.getFeedbackToken()
-private fun RendererContext.getOnTapCommand() = commandContext?.onTap?.innertubeCommand
-private fun RendererContext.getShowMenuCommand() = commandContext?.onLongPress?.innertubeCommand?.showMenuCommand
+internal val RendererContext.videoIdProp get() = onTapCommand?.videoIdProp
+internal val RendererContext.playlistIdProp get() = onTapCommand?.playlistIdProp
+internal val RendererContext.browseId get() = onTapCommand?.browseId
+internal val RendererContext.continuationToken get() = onTapCommand?.continuationToken
+internal val RendererContext.feedbackTokenProp get() = onTapCommand?.feedbackTokenProp
+private val RendererContext.onTapCommand get() = commandContext?.onTap?.innertubeCommand
+private val RendererContext.showMenuCommand get() = commandContext?.onLongPress?.innertubeCommand?.showMenuCommand
 
 ///////
 
-internal fun InnertubeCommand.getVideoId() = watchEndpoint?.videoId ?: reelWatchEndpoint?.videoId
-internal fun InnertubeCommand.getPlaylistId() = watchEndpoint?.playlistId
-internal fun InnertubeCommand.getBrowseId() = browseEndpoint?.browseId
-internal fun InnertubeCommand.getContinuationToken() = continuationCommand?.token ?: commandExecutorCommand?.getContinuationToken()
-internal fun InnertubeCommand.getThumbnails() = reelWatchEndpoint?.getThumbnails()
-internal fun InnertubeCommand.getFeedbackToken() = feedbackEndpoint?.feedbackToken
-    ?: openPopupAction?.getOverlayPanelRenderer()?.getCommandExecutorCommand()?.getFeedbackToken()
-internal fun InnertubeCommand.getFeedbackTokens() = showSheetCommand?.getFeedbackTokens()
-internal fun InnertubeCommand.getItems() = showSheetCommand?.getItems()
+internal val InnertubeCommand.videoIdProp get() = watchEndpoint?.videoId ?: reelWatchEndpoint?.videoId
+internal val InnertubeCommand.playlistIdProp get() = watchEndpoint?.playlistId
+internal val InnertubeCommand.browseId get() = browseEndpoint?.browseId
+internal val InnertubeCommand.continuationToken get() = continuationCommand?.token ?: commandExecutorCommand?.continuationToken
+internal val InnertubeCommand.thumbnailsProp get() = reelWatchEndpoint?.thumbnailsProp
+internal val InnertubeCommand.feedbackTokenProp get() = feedbackEndpoint?.feedbackToken
+    ?: openPopupAction?.overlayPanelRenderer?.commandExecutorCommand?.feedbackTokenProp
+internal val InnertubeCommand.feedbackTokens get() = showSheetCommand?.feedbackTokens
+internal val InnertubeCommand.items get() = showSheetCommand?.items
 
 ///////
 
-internal fun PopupActionItem.getOverlayPanelRenderer() = popup?.overlaySectionRenderer?.overlay?.overlayTwoPanelRenderer?.actionPanel?.overlayPanelRenderer
+internal val PopupActionItem.overlayPanelRenderer get() = popup?.overlaySectionRenderer?.overlay?.overlayTwoPanelRenderer?.actionPanel?.overlayPanelRenderer
 
 ///////
 
-internal fun OverlayPanelRenderer.getCommandExecutorCommand() =
+internal val OverlayPanelRenderer.commandExecutorCommand get() = 
     content?.overlayPanelItemListRenderer?.items?.firstNotNullOfOrNull { it?.compactLinkRenderer?.serviceEndpoint?.commandExecutorCommand }

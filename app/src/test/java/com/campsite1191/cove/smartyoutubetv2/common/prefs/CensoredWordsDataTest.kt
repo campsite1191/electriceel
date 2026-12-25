@@ -25,36 +25,36 @@ class CensoredWordsDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
     }
 
     @Test
     fun offByDefault() {
-        assertFalse(getData().isMuteEnabled)
+        assertFalse(dataProp.isMuteEnabled)
     }
 
     @Test
     fun valueSurvivesRestart() {
-        getData().isMuteEnabled = true
-        getData().persistNow()
+        dataProp.isMuteEnabled = true
+        dataProp.persistNow()
         ShadowLooper.shadowMainLooper().idle()
-        getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
+        prefsValue.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        assertTrue(getData().isMuteEnabled)
+        assertTrue(dataProp.isMuteEnabled)
     }
 
     @Test
     fun eachAccountHasItsOwnValue() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
 
         prefs.onAccountChanged(FIRST_ACCOUNT)
         data.isMuteEnabled = true
@@ -75,8 +75,8 @@ class CensoredWordsDataTest {
      */
     @Test
     fun listenersHearChangesAndAccountSwitches() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
         val changes = intArrayOf(0)
         val listener = DataChangeBase.OnDataChange { changes[0]++ }
         data.registerOnChange(listener)
@@ -90,13 +90,13 @@ class CensoredWordsDataTest {
     }
 
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), CensoredWordsData::class.java.simpleName)
-        getPrefs().onAccountChanged(null) // reads the cleared values again: what the next start does
+        TestAccounts.clearSaved(prefsValue, CensoredWordsData::class.java.simpleName)
+        prefsValue.onAccountChanged(null) // reads the cleared values again: what the next start does
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): CensoredWordsData = CensoredWordsDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: CensoredWordsData get() = CensoredWordsDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private companion object {
         val FIRST_ACCOUNT: Account = TestAccounts.FIRST

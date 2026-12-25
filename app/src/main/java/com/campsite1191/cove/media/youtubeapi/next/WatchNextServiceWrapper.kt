@@ -13,7 +13,7 @@ import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItemMetad
 internal object WatchNextServiceWrapper : WatchNextService() {
     override fun getMetadata(videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): MediaItemMetadata? {
         // The playlists kept on the device are the selected account's: not another's (see YouTubeSignInService.callAs)
-        if (!YouTubeSignInService.instance().isSelectedAccountCall) {
+        if (!YouTubeSignInService.instance.isSelectedAccountCall) {
             return super.getMetadata(videoId, playlistId, playlistIndex, playlistParams)
         }
 
@@ -46,15 +46,15 @@ internal object WatchNextServiceWrapper : WatchNextService() {
         val currentIdx = cached.mediaItems?.indexOfFirst { it?.videoId == videoId }.takeIf { it != -1 } ?: playlistIndex
         val currentItem = cached.mediaItems?.getOrNull(currentIdx)
         YouTubeMediaItemMetadata().apply {
-            setVideoId(currentItem?.videoId)
-            setTitle(currentItem?.title)
-            setSecondTitle(currentItem?.secondTitle)
+            updateVideoId(currentItem?.videoId)
+            updateTitle(currentItem?.title)
+            updateSecondTitle(currentItem?.secondTitle)
             val suggestionList = mutableListOf<MediaGroup>()
             suggestionList.add(cached)
             metadata?.suggestions?.let { suggestionList.addAll(it.filterNotNull()) }
-            setSuggestions(suggestionList)
-            setNextVideo(cached.mediaItems?.getOrNull(currentIdx + 1))
-            setPlaylistInfo(object : PlaylistInfo {
+            applySuggestions(suggestionList)
+            updateNextVideo(cached.mediaItems?.getOrNull(currentIdx + 1))
+            updatePlaylistInfo(object : PlaylistInfo {
                 override val title: String? get() = cached.title
                 override val playlistId: String? get() = playlistId
                 override val isSelected: Boolean get() = false
@@ -71,17 +71,17 @@ internal object WatchNextServiceWrapper : WatchNextService() {
             val nowMs = System.currentTimeMillis()
 
             return YouTubeMediaGroup(MediaGroup.TYPE_SUGGESTIONS).apply {
-                setTitle(group.title)
-                setMediaItems(
+                updateTitle(group.title)
+                updateMediaItems(
                     group.items?.map {
                         YouTubeMediaItem().apply {
-                            setTitle(it.title)
-                            setSecondTitle(PlaylistItemInfo.getSecondTitle(it, null, nowMs))
-                            setCardImageUrl(it.iconUrl)
-                            setVideoId(it.videoId)
-                            setChannelId(it.channelId)
-                            setPlaylistId(playlistId)
-                            setBadgeText(it.badge)
+                            updateTitle(it.title)
+                            updateSecondTitle(PlaylistItemInfo.getSecondTitle(it, null, nowMs))
+                            updateCardImageUrl(it.iconUrl)
+                            updateVideoId(it.videoId)
+                            updateChannelId(it.channelId)
+                            updatePlaylistId(playlistId)
+                            updateBadgeText(it.badge)
                         }
                     }
                 )

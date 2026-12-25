@@ -14,12 +14,12 @@ class SurfacePlaybackFragmentGlueHost(
     /**
      * The view the video is shown on, live (the surface view may be replaced, e.g. for a texture view).
      */
-    fun getSurfaceView(): View? = surfaceFragment.getSurfaceView()
+    val surfaceView: View? get() = surfaceFragment.surfaceView
 
     /**
      * HDR and Dolby Vision formats play on the direct SurfaceView path (see SurfacePlaybackFragment#setHdrPlayback).
      */
-    fun setHdrPlayback(hdr: Boolean) {
-        surfaceFragment.setHdrPlayback(hdr)
+    fun updateHdrPlayback(hdr: Boolean) {
+        surfaceFragment.updateHdrPlayback(hdr)
     }
 }

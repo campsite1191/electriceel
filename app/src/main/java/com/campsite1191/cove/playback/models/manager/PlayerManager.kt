@@ -7,8 +7,8 @@ import com.campsite1191.cove.model.Video
 interface PlayerManager :
     PlayerEngine,
     PlayerUI {
-    fun setVideo(item: Video?)
-    fun getVideo(): Video?
+    fun updateVideo(item: Video?)
+    val videoProp: Video?
     fun finish()
     fun finishReally()
     fun showBackground(url: String?)

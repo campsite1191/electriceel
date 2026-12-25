@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.playlistgroups
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl

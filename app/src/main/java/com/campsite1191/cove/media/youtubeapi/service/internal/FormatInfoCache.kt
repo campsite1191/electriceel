@@ -1,6 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * The formats fetched last, and the next video's fetched ahead (see FormatInfoWrapper#prefetchFormatInfo), one of each: the ones fetched
@@ -10,18 +12,19 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatIn
  * ahead running or not. Whether formats are still usable is asked outside its own lock: that asks the app's and the poToken's state.
  */
 internal class FormatInfoCache {
-    private var mCached: MediaItemFormatInfo? = null
-    private var mPrefetched: MediaItemFormatInfo? = null
+    private val stateLock = ReentrantLock()
+    private var cachedValue: MediaItemFormatInfo? = null
+    private var prefetchedValue: MediaItemFormatInfo? = null
 
     /**
      * Of the clears: a fetch ahead that ends after one keeps nothing, nor puts back what was cached
      */
-    private var mClears = 0
+    private var clearsValue = 0
 
     /**
      * The ones fetched last, when they're the video's
      */
-    fun get(videoId: String?): MediaItemFormatInfo? = synchronized(this) { mCached }?.takeIf { isUsableFor(it, videoId) }
+    fun get(videoId: String?): MediaItemFormatInfo? = (stateLock).withLock { cachedValue }?.takeIf { isUsableFor(it, videoId) }
 
     /**
      * Fetched for the video: they're the cached ones. Unplayable ones aren't kept, the next fetch asks again.
@@ -32,9 +35,9 @@ internal class FormatInfoCache {
     fun put(formatInfo: MediaItemFormatInfo?, clears: Int? = null) {
         val kept = formatInfo?.takeUnless { it.isUnplayable }
 
-        synchronized(this) {
-            if (clears == null || clears == mClears) {
-                mCached = kept
+        (stateLock).withLock {
+            if (clears == null || clears == clearsValue) {
+                cachedValue = kept
             }
         }
     }
@@ -43,32 +46,32 @@ internal class FormatInfoCache {
      * Of the clears so far (see put)
      */
     val clears: Int
-        get() = synchronized(this) { mClears }
+        get() = (stateLock).withLock { clearsValue }
 
     /**
      * Cached or fetched ahead
      */
-    fun contains(videoId: String?): Boolean = get(videoId) != null || synchronized(this) { mPrefetched }?.takeIf { isUsableFor(it, videoId) } != null
+    fun contains(videoId: String?): Boolean = get(videoId) != null || (stateLock).withLock { prefetchedValue }?.takeIf { isUsableFor(it, videoId) } != null
 
     /**
      * The ones fetched ahead for the video, left there (see takePrefetched)
      */
-    fun peekPrefetched(videoId: String?): MediaItemFormatInfo? = synchronized(this) { mPrefetched }?.takeIf { isUsableFor(it, videoId) }
+    fun peekPrefetched(videoId: String?): MediaItemFormatInfo? = (stateLock).withLock { prefetchedValue }?.takeIf { isUsableFor(it, videoId) }
 
     /**
      * The ones fetched ahead for the video become the cached ones, in place of the ones before: the video plays now
      */
     fun takePrefetched(videoId: String?): MediaItemFormatInfo? {
-        val prefetched = synchronized(this) { mPrefetched }?.takeIf { isUsableFor(it, videoId) } ?: return null
+        val prefetched = (stateLock).withLock { prefetchedValue }?.takeIf { isUsableFor(it, videoId) } ?: return null
 
-        synchronized(this) {
+        (stateLock).withLock {
             // Cleared meanwhile
-            if (mPrefetched !== prefetched) {
+            if (prefetchedValue !== prefetched) {
                 return null
             }
 
-            mPrefetched = null
-            mCached = prefetched
+            prefetchedValue = null
+            cachedValue = prefetched
         }
 
         return prefetched
@@ -82,10 +85,10 @@ internal class FormatInfoCache {
         val cached: MediaItemFormatInfo?
         val clears: Int
 
-        synchronized(this) {
-            cached = mCached
-            clears = mClears
-            mPrefetched = null
+        (stateLock).withLock {
+            cached = cachedValue
+            clears = clearsValue
+            prefetchedValue = null
         }
 
         var isFetched = false
@@ -94,14 +97,14 @@ internal class FormatInfoCache {
             fetch()
             isFetched = true
         } finally {
-            synchronized(this) {
-                if (mClears == clears) {
-                    mPrefetched = if (isFetched) mCached?.takeIf { it.videoId == videoId } else null
-                    mCached = cached
+            (stateLock).withLock {
+                if (clearsValue == clears) {
+                    prefetchedValue = if (isFetched) cachedValue?.takeIf { it.videoId == videoId } else null
+                    cachedValue = cached
                 } else {
                     // Cleared meanwhile (e.g. another account): neither is used
-                    mPrefetched = null
-                    mCached = null
+                    prefetchedValue = null
+                    cachedValue = null
                 }
             }
         }
@@ -109,9 +112,9 @@ internal class FormatInfoCache {
 
     @Synchronized
     fun clear() {
-        mCached = null
-        mPrefetched = null
-        mClears++
+        cachedValue = null
+        prefetchedValue = null
+        clearsValue++
     }
 
     private fun isUsableFor(formatInfo: MediaItemFormatInfo, videoId: String?): Boolean = videoId != null && formatInfo.videoId == videoId && formatInfo.isCacheActual

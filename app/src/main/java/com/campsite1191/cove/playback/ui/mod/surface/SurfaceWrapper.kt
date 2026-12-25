@@ -6,5 +6,5 @@ interface SurfaceWrapper {
     /**
      * The view the video is shown on. The player takes it as its surface (see PlaybackFragment#createPlayer).
      */
-    fun getSurfaceView(): View
+    val surfaceView: View
 }

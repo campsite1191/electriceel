@@ -751,7 +751,7 @@ class VideoGroup {
     }
 
     /**
-     * Also marks the video when the marking is enabled instead of hiding. A channel card is only marked.
+     * Marks a listed video in this section. A channel card is marked too.
      */
     private fun isAiListed(video: Video): Boolean {
         val isChannel = isChannelCard(video)
@@ -775,16 +775,6 @@ class VideoGroup {
         }
 
         val channelHandle = video.channelHandle ?: return false
-
-        if (isChannel) {
-            video.aiMarkList = manager.getChannelMarkedList(channelHandle, section)
-            return false
-        }
-
-        if (manager.isHidden(channelHandle, section)) {
-            manager.onHidden(video)
-            return true
-        }
 
         video.aiMarkList = manager.getMarkedList(channelHandle, section)
 
@@ -908,7 +898,7 @@ class VideoGroup {
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || video.isLive || !isChannelGroup() || context == null ||
             !ChannelGroupFilterDataEntryPoint.from(context).isWatchedHidden() ||
-            MediaServiceData.instance().isWatchedQuickToggleShowing()
+            MediaServiceData.instance.isWatchedQuickToggleShowing()
         ) {
             return false
         }
@@ -935,8 +925,8 @@ class VideoGroup {
      * (see MediaServiceData.isContentHidden).
      */
     private fun isWatchedHidden(): Boolean = when (type) {
-        MediaGroup.TYPE_HOME -> MediaServiceData.instance().isContentHidden(MediaServiceData.CONTENT_WATCHED_HOME)
-        MediaGroup.TYPE_SUBSCRIPTIONS -> MediaServiceData.instance().isContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS)
+        MediaGroup.TYPE_HOME -> MediaServiceData.instance.isContentHidden(MediaServiceData.CONTENT_WATCHED_HOME)
+        MediaGroup.TYPE_SUBSCRIPTIONS -> MediaServiceData.instance.isContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS)
         else -> false
     }
 
@@ -950,7 +940,7 @@ class VideoGroup {
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || video.isLive || context == null ||
             !OpenedVideosDataEntryPoint.from(context).isHidden || !isOpenedVideoSection() ||
-            MediaServiceData.instance().isWatchedQuickToggleShowing()
+            MediaServiceData.instance.isWatchedQuickToggleShowing()
         ) {
             return false
         }

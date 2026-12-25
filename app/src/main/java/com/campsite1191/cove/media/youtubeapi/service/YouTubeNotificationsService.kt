@@ -10,34 +10,34 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import kotlinx.coroutines.flow.Flow
 
 internal object YouTubeNotificationsService : NotificationsService {
-    override fun getNotificationItems(): MediaGroup? {
+    override val notificationItems: MediaGroup? get() {
         checkSigned()
 
-        return getNotificationServiceInt().getItems()
+        return notificationServiceInt.items
     }
 
     override fun hideNotification(item: MediaItem?) {
         checkSigned()
 
-        getNotificationServiceInt().hideNotification(item)
+        notificationServiceInt.hideNotification(item)
     }
 
-    override fun setNotificationState(state: NotificationState?) {
+    override fun updateNotificationState(state: NotificationState?) {
         checkSigned()
 
-        getNotificationServiceInt().modifyNotification(state)
+        notificationServiceInt.modifyNotification(state)
     }
 
-    override fun getNotificationItemsObserve(): Flow<MediaGroup> = Coroutines.fromCallable { getNotificationItems() }
+    override val notificationItemsObserve: Flow<MediaGroup> get() = Coroutines.fromCallable { notificationItems }
 
     override fun hideNotificationObserve(item: MediaItem?): Flow<Unit> = Coroutines.fromRunnable { hideNotification(item) }
 
-    override fun setNotificationStateObserve(state: NotificationState?): Flow<Unit> = Coroutines.fromRunnable { setNotificationState(state) }
+    override fun updateNotificationStateObserve(state: NotificationState?): Flow<Unit> = Coroutines.fromRunnable { updateNotificationState(state) }
 
     private fun checkSigned() {
-        getYouTubeSignInService().checkAuth()
+        youTubeSignInService.checkAuth()
     }
 
-    private fun getYouTubeSignInService(): YouTubeSignInService = YouTubeSignInService.instance()
-    private fun getNotificationServiceInt(): NotificationsServiceInt = NotificationsServiceIntWrapper
+    private val youTubeSignInService: YouTubeSignInService get() = YouTubeSignInService.instance
+    private val notificationServiceInt: NotificationsServiceInt get() = NotificationsServiceIntWrapper
 }

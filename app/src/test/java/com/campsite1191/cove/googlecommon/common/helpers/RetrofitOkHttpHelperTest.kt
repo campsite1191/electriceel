@@ -27,15 +27,15 @@ class RetrofitOkHttpHelperTest {
 
     @Test
     fun selectedAccountsByDefault() {
-        assertEquals(selected, RetrofitOkHttpHelper.getRequestAuthHeaders())
+        assertEquals(selected, RetrofitOkHttpHelper.requestAuthHeadersValue)
     }
 
     @Test
     fun anotherAccountsOnlyInTheCall() {
-        val inCall = RetrofitOkHttpHelper.callWithAuthHeaders(other, Callable { RetrofitOkHttpHelper.getRequestAuthHeaders() })
+        val inCall = RetrofitOkHttpHelper.callWithAuthHeaders(other, Callable { RetrofitOkHttpHelper.requestAuthHeadersValue })
 
         assertEquals(other, inCall)
-        assertEquals(selected, RetrofitOkHttpHelper.getRequestAuthHeaders())
+        assertEquals(selected, RetrofitOkHttpHelper.requestAuthHeadersValue)
     }
 
     /**
@@ -43,7 +43,7 @@ class RetrofitOkHttpHelperTest {
      */
     @Test
     fun noneInASignedOutCall() {
-        val inCall = RetrofitOkHttpHelper.callWithAuthHeaders(emptyMap(), Callable { RetrofitOkHttpHelper.getRequestAuthHeaders() })
+        val inCall = RetrofitOkHttpHelper.callWithAuthHeaders(emptyMap(), Callable { RetrofitOkHttpHelper.requestAuthHeadersValue })
 
         assertTrue(inCall.isEmpty())
     }
@@ -58,7 +58,7 @@ class RetrofitOkHttpHelperTest {
         RetrofitOkHttpHelper.callWithAuthHeaders(
             other,
             Callable {
-                val thread = Thread { onOtherThread = RetrofitOkHttpHelper.getRequestAuthHeaders() }
+                val thread = Thread { onOtherThread = RetrofitOkHttpHelper.requestAuthHeadersValue }
                 thread.start()
                 thread.join()
             }
@@ -75,7 +75,7 @@ class RetrofitOkHttpHelperTest {
             // expected
         }
 
-        assertEquals(selected, RetrofitOkHttpHelper.getRequestAuthHeaders())
+        assertEquals(selected, RetrofitOkHttpHelper.requestAuthHeadersValue)
     }
 
     @Test
@@ -84,7 +84,7 @@ class RetrofitOkHttpHelperTest {
             other,
             Callable {
                 RetrofitOkHttpHelper.callWithAuthHeaders(emptyMap(), Callable { })
-                RetrofitOkHttpHelper.getRequestAuthHeaders()
+                RetrofitOkHttpHelper.requestAuthHeadersValue
             }
         )
 

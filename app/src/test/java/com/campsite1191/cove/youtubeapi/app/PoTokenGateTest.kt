@@ -41,10 +41,10 @@ class PoTokenGateTest {
     fun tearDown() {
         FetchStages.close()
         setTvPotRejected(false)
-        gateField("mTvPoToken").set(null, null)
-        gateField("mTvPotMissingReason").set(null, null)
-        gateField("mTvPotFailedVideoId").set(null, null)
-        gateField("mTvCacheResetTimeMs").setLong(null, -1)
+        gateField("tvPoToken").set(null, null)
+        gateField("tvPotMissingReason").set(null, null)
+        gateField("tvPotFailedVideoId").set(null, null)
+        gateField("tvCacheResetTimeMs").setLong(null, -1)
         providerField("result").set(null, null)
         providerField("refreshedResult").set(null, null)
         providerField("expirationMs").setLong(null, -1)
@@ -52,8 +52,8 @@ class PoTokenGateTest {
         providerField("cooldownRetryAtMs").setLong(null, -1)
         providerField("cooldownCause").set(null, null)
         (providerField("isCooldownRetrying").get(null) as AtomicBoolean).set(false)
-        backoff("mTvBackoff").onMade()
-        backoff("mWebBackoff").onMade()
+        backoff("tvBackoff").onMade()
+        backoff("webBackoff").onMade()
         PoTokenGate.takeNetworkFailure()
     }
 
@@ -63,7 +63,7 @@ class PoTokenGateTest {
      */
     @Test
     fun aTvPoTokenThatCouldNotConnectIsNotMadeAgainForAWhile() {
-        PoTokenGate.onMakeFailed(backoff("mTvBackoff"), interpreterTlsFailure())
+        PoTokenGate.onMakeFailed(backoff("tvBackoff"), interpreterTlsFailure())
 
         assertNull(fetchPoToken())
         assertEquals(
@@ -83,7 +83,7 @@ class PoTokenGateTest {
     @Test
     fun aWebPoTokenThatCouldNotConnectIsNotMadeAgainForAWhile() {
         val failure = interpreterTlsFailure()
-        PoTokenGate.onMakeFailed(backoff("mWebBackoff"), failure)
+        PoTokenGate.onMakeFailed(backoff("webBackoff"), failure)
         FetchStages.open(VIDEO_ID)
 
         try {
@@ -104,16 +104,16 @@ class PoTokenGateTest {
      */
     @Test
     fun onlyANetworkFailureBacksOff() {
-        PoTokenGate.onMakeFailed(backoff("mTvBackoff"), PoTokenException("TvPoTokenWebView4: failed to initialize within the specified time"))
+        PoTokenGate.onMakeFailed(backoff("tvBackoff"), PoTokenException("TvPoTokenWebView4: failed to initialize within the specified time"))
 
-        assertTrue(backoff("mTvBackoff").isOn())
+        assertTrue(backoff("tvBackoff").isOn())
         assertNull(PoTokenGate.takeNetworkFailure())
 
-        backoff("mTvBackoff").onMade()
-        PoTokenGate.onMakeFailed(backoff("mTvBackoff"), BadWebViewException("SyntaxError"))
-        PoTokenGate.onMakeFailed(backoff("mTvBackoff"), PoTokenException("Invalid response code: 429"))
+        backoff("tvBackoff").onMade()
+        PoTokenGate.onMakeFailed(backoff("tvBackoff"), BadWebViewException("SyntaxError"))
+        PoTokenGate.onMakeFailed(backoff("tvBackoff"), PoTokenException("Invalid response code: 429"))
 
-        assertFalse(backoff("mTvBackoff").isOn())
+        assertFalse(backoff("tvBackoff").isOn())
     }
 
     private fun interpreterTlsFailure() = IllegalStateException(
@@ -129,7 +129,7 @@ class PoTokenGateTest {
     @Test
     fun theTvPoTokenInUseIsNotTimed() {
         val token = PoTokenResult("", "visitor", "token", "token")
-        gateField("mTvPoToken").set(null, token)
+        gateField("tvPoToken").set(null, token)
         providerField("result").set(null, token)
         providerField("expirationMs").setLong(null, System.currentTimeMillis() + 60_000)
 
@@ -151,7 +151,7 @@ class PoTokenGateTest {
     @Test
     fun aTvPoTokenMadeAgainInTheBackgroundIsTakenAsRefreshed() {
         val madeAgain = PoTokenResult("", "visitor", "new", "new")
-        gateField("mTvPoToken").set(null, PoTokenResult("", "visitor", "old", "old"))
+        gateField("tvPoToken").set(null, PoTokenResult("", "visitor", "old", "old"))
         providerField("result").set(null, madeAgain)
         providerField("refreshedResult").set(null, madeAgain)
         providerField("expirationMs").setLong(null, System.currentTimeMillis() + 60_000)
@@ -165,8 +165,8 @@ class PoTokenGateTest {
      */
     @Test
     fun aVideoWhoseTvPoTokenFailedIsNotTriedAgain() {
-        gateField("mTvPotFailedVideoId").set(null, VIDEO_ID)
-        gateField("mTvPotMissingReason").set(null, PoTokenGate.MADE_FAILED_BEFORE)
+        gateField("tvPotFailedVideoId").set(null, VIDEO_ID)
+        gateField("tvPotMissingReason").set(null, PoTokenGate.MADE_FAILED_BEFORE)
 
         assertNull(fetchPoToken())
         assertEquals("TV, ${PoTokenGate.MADE_FAILED_BEFORE}, none: ${PoTokenGate.CAUSE_FAILED_FOR_VIDEO}", poTokenStage().detail)
@@ -308,7 +308,7 @@ class PoTokenGateTest {
     fun theTvPoTokenMadeAgainIsTaken() {
         val inUse = PoTokenResult("", "visitor", "old", "old")
         val madeAgain = PoTokenResult("", "visitor", "new", "new")
-        gateField("mTvPoToken").set(null, inUse)
+        gateField("tvPoToken").set(null, inUse)
         providerField("expirationMs").setLong(null, System.currentTimeMillis() + 60_000)
         providerField("result").set(null, inUse)
 
@@ -332,7 +332,7 @@ class PoTokenGateTest {
             assertTrue(PoTokenGate.isPoTokenToWaitFor(AppClient.TV))
 
             val token = PoTokenResult("", "visitor", "token", "token")
-            gateField("mTvPoToken").set(null, token)
+            gateField("tvPoToken").set(null, token)
             providerField("result").set(null, token)
             providerField("expirationMs").setLong(null, System.currentTimeMillis() + 60_000)
             assertFalse(PoTokenGate.isPoTokenToWaitFor(AppClient.TV))
@@ -374,29 +374,29 @@ class PoTokenGateTest {
      */
     @Test
     fun whyTheTvPoTokenIsMadeIsTold() {
-        assertEquals(PoTokenGate.MADE_NONE_YET, PoTokenGate.getTvPotMakeReason())
+        assertEquals(PoTokenGate.MADE_NONE_YET, PoTokenGate.tvPotMakeReason)
 
         val token = PoTokenResult("", "visitor", "token", "token")
-        gateField("mTvPoToken").set(null, token)
+        gateField("tvPoToken").set(null, token)
         providerField("result").set(null, token)
         providerField("expirationMs").setLong(null, System.currentTimeMillis() + 60_000)
-        assertNull(PoTokenGate.getTvPotMakeReason())
+        assertNull(PoTokenGate.tvPotMakeReason)
 
         providerField("expirationMs").setLong(null, System.currentTimeMillis() - 1)
-        assertEquals(PoTokenGate.MADE_EXPIRED, PoTokenGate.getTvPotMakeReason())
+        assertEquals(PoTokenGate.MADE_EXPIRED, PoTokenGate.tvPotMakeReason)
 
         PoTokenGate.resetCache(PoTokenGate.MADE_ACCOUNT_SWITCH)
-        assertEquals(PoTokenGate.MADE_ACCOUNT_SWITCH, PoTokenGate.getTvPotMakeReason())
+        assertEquals(PoTokenGate.MADE_ACCOUNT_SWITCH, PoTokenGate.tvPotMakeReason)
 
         // A reset too soon after the last one keeps what's there, and the reason of that one
         PoTokenGate.resetCache(PoTokenGate.MADE_RESET)
-        assertEquals(PoTokenGate.MADE_ACCOUNT_SWITCH, PoTokenGate.getTvPotMakeReason())
+        assertEquals(PoTokenGate.MADE_ACCOUNT_SWITCH, PoTokenGate.tvPotMakeReason)
     }
 
     @Test
     fun aVideoThatFailedIsWhyTheTvPoTokenIsMade() {
         assertTrue(PoTokenGate.resetCache(AppClient.TV))
-        assertEquals(PoTokenGate.MADE_VIDEO_FAILED, PoTokenGate.getTvPotMakeReason())
+        assertEquals(PoTokenGate.MADE_VIDEO_FAILED, PoTokenGate.tvPotMakeReason)
     }
 
     /**
@@ -404,11 +404,11 @@ class PoTokenGateTest {
      */
     @Test
     fun aTvPoTokenMadeAgainIsNoReasonToMakeOne() {
-        gateField("mTvPoToken").set(null, PoTokenResult("", "visitor", "old", "old"))
+        gateField("tvPoToken").set(null, PoTokenResult("", "visitor", "old", "old"))
         providerField("result").set(null, PoTokenResult("", "visitor", "new", "new"))
         providerField("expirationMs").setLong(null, System.currentTimeMillis() + 60_000)
 
-        assertNull(PoTokenGate.getTvPotMakeReason())
+        assertNull(PoTokenGate.tvPotMakeReason)
     }
 
     /**
@@ -670,5 +670,5 @@ class PoTokenGateTest {
 
     private fun providerField(name: String) = TvPoTokenProvider::class.java.getDeclaredField(name).apply { isAccessible = true }
 
-    private fun tvPotRejectedField() = PoTokenGate::class.java.getDeclaredField("mTvPotRejected").apply { isAccessible = true }
+    private fun tvPotRejectedField() = PoTokenGate::class.java.getDeclaredField("tvPotRejected").apply { isAccessible = true }
 }

@@ -5,19 +5,19 @@ package com.campsite1191.cove.media.sabr
  * request that can't connect says nothing about its host: no other host is tried and none is marked failed, or one Wi-Fi drop
  * would keep the player off its media network for half an hour (see GoogleVideoHosts#markNetworkFailed).
  */
-object ValidatedNetwork {
+internal object ValidatedNetwork {
     @Volatile
-    private var sSupplier: (() -> Boolean)? = null
+    private var networkAvailabilitySupplier: (() -> Boolean)? = null
 
-    fun setSupplier(supplier: (() -> Boolean)?) {
-        sSupplier = supplier
+    fun updateSupplier(supplier: (() -> Boolean)?) {
+        networkAvailabilitySupplier = supplier
     }
 
     /**
      * True when the app didn't say (e.g. in tests): today's behaviour
      */
     fun isAvailable(): Boolean {
-        val supplier = sSupplier
+        val supplier = networkAvailabilitySupplier
 
         return supplier == null || supplier()
     }

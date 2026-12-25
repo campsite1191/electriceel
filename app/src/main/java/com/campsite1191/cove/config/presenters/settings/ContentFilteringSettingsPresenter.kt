@@ -27,7 +27,7 @@ class ContentFilteringSettingsPresenter @Inject constructor(
     SettingsCardsPresenter.Cards {
 
     fun show() {
-        SettingsCardsEntryPoint.from(context!!).show(this)
+        SettingsCardsEntryPoint.from(requireNotNull(context)).show(this)
     }
 
     override fun getTitle(context: Context): String = context.getString(R.string.settings_content_filtering)

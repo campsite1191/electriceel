@@ -1,7 +1,6 @@
 package com.campsite1191.cove.manager
 
 import android.text.TextUtils
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
@@ -68,7 +67,7 @@ class PlaylistSearch private constructor() {
         /**
          * The whole playlist, the group of its videos
          */
-        fun getGroup(): VideoGroup = group
+        val groupValue: VideoGroup get() = group
 
         /**
          * The video was taken out of the playlist (e.g. Remove from playlist): it's found no more, and doesn't play next
@@ -187,7 +186,7 @@ class PlaylistSearch private constructor() {
                 }
             }
 
-            group.setMediaItems(items)
+            group.updateMediaItems(items)
 
             return group
         }

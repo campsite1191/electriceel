@@ -6,14 +6,16 @@ import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken2
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.feedbackTokenProp
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.feedbackToken2
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.videoIdProp
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * The shorts of History, its row of Shorts History (see BrowseService.getHistoryRows), kept between the runs for the selected
@@ -48,7 +50,7 @@ internal object HistoryShortsCache {
     )
 
     // One for all the functions, the static ones of Java's calls too
-    private val lock = Any()
+    private val lock = ReentrantLock()
     private var entry: Entry? = null
 
     // The account of the entry. Null: none read yet.
@@ -58,8 +60,8 @@ internal object HistoryShortsCache {
      * The shorts kept for the selected account, null when there are none (e.g. signed out, the first load)
      */
     fun get(): Entry? {
-        return synchronized(lock) {
-            val current = getProfile() ?: return null
+        return (lock).withLock {
+            val current = profileValue ?: return null
 
             if (profile != current) {
                 entry = load(current)
@@ -71,8 +73,8 @@ internal object HistoryShortsCache {
     }
 
     fun put(newEntry: Entry) {
-        synchronized(lock) {
-            val current = getProfile() ?: return
+        (lock).withLock {
+            val current = profileValue ?: return
 
             entry = newEntry
             profile = current
@@ -86,7 +88,7 @@ internal object HistoryShortsCache {
      * @param fromKey the key the page was read with
      */
     fun append(fromKey: String?, shorts: List<ItemWrapper?>, nextKey: String?) {
-        synchronized(lock) {
+        (lock).withLock {
             val current = get() ?: return
 
             if (fromKey == null || fromKey != current.nextKey || current.shorts.size >= MAX_SHORTS) {
@@ -103,14 +105,14 @@ internal object HistoryShortsCache {
      * videos from the top of History, which has grown since.
      */
     fun getKeptIds(fromKey: String?): Set<String>? {
-        synchronized(lock) {
+        (lock).withLock {
             val current = get() ?: return null
 
             if (fromKey == null || fromKey != current.nextKey) {
                 return null
             }
 
-            return current.shorts.mapNotNull { it?.getVideoId() }.toSet()
+            return current.shorts.mapNotNull { it?.videoIdProp }.toSet()
         }
     }
 
@@ -118,7 +120,7 @@ internal object HistoryShortsCache {
      * The page after the kept shorts can't be read (e.g. its key expired): they're looked for again on the next load
      */
     fun onNextPageFailed(fromKey: String?) {
-        synchronized(lock) {
+        (lock).withLock {
             if (fromKey != null && fromKey == get()?.nextKey) {
                 clear()
             }
@@ -129,14 +131,14 @@ internal object HistoryShortsCache {
      * The short removed from History (see YouTubeMediaItemService.markAsNotInterested)
      */
     fun remove(feedbackToken: String?) {
-        synchronized(lock) {
+        (lock).withLock {
             val current = get() ?: return
 
             if (feedbackToken == null) {
                 return
             }
 
-            val left = current.shorts.filter { it == null || (it.getFeedbackToken() != feedbackToken && it.getFeedbackToken2() != feedbackToken) }
+            val left = current.shorts.filter { it == null || (it.feedbackTokenProp != feedbackToken && it.feedbackToken2 != feedbackToken) }
 
             if (left.size != current.shorts.size) {
                 put(current.copy(shorts = left))
@@ -148,8 +150,8 @@ internal object HistoryShortsCache {
      * History is cleared, or the shorts are to be looked for again
      */
     fun clear() {
-        synchronized(lock) {
-            val current = getProfile() ?: return
+        (lock).withLock {
+            val current = profileValue ?: return
 
             entry = null
             profile = current
@@ -162,12 +164,12 @@ internal object HistoryShortsCache {
         }
     }
 
-    private fun getProfile(): String? {
+    private val profileValue: String? get() {
         if (!GlobalPreferencesEntryPoint.isInitialized()) {
             return null
         }
 
-        return YouTubeSignInService.instance().getSelectedAccount()?.profileName
+        return YouTubeSignInService.instance.selectedAccountValue?.profileName
     }
 
     private fun load(profile: String): Entry? {

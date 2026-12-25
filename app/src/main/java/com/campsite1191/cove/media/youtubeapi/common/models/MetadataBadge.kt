@@ -11,13 +11,13 @@ import kotlinx.serialization.encoding.Encoder
  */
 @Serializable(with = MetadataBadge.JsonSerializer2::class)
 class MetadataBadge {
-    private var mStyle: String? = null
+    private var styleValue: String? = null
 
-    private var mLabel: String? = null
+    private var labelValue: String? = null
 
-    fun getStyle(): String? = mStyle
+    val styleProp: String? get() = styleValue
 
-    fun getLabel(): String? = mLabel
+    val labelProp: String? get() = labelValue
 
     companion object {
         /**
@@ -35,8 +35,8 @@ class MetadataBadge {
             }
 
             for (badge in badges) {
-                if (badge != null && STYLE_MEMBERS == badge.mStyle) {
-                    return badge.mLabel ?: ""
+                if (badge != null && STYLE_MEMBERS == badge.styleValue) {
+                    return badge.labelValue ?: ""
                 }
             }
 
@@ -60,8 +60,8 @@ class MetadataBadge {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.style }.firstOrNull()
-        value0?.let { mStyle = it }
+        value0?.let { styleValue = it }
         val value1 = listOf(wire).mapNotNull { it?.label }.firstOrNull()
-        value1?.let { mLabel = it }
+        value1?.let { labelValue = it }
     }
 }

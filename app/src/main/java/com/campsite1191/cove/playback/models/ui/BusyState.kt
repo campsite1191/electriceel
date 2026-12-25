@@ -2,6 +2,8 @@ package com.campsite1191.cove.playback.models.ui
 
 import java.util.Collections
 import java.util.WeakHashMap
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * Whether the work a button starts is running (e.g. Check for updates, the waits of its retries included): the rows of the
@@ -9,18 +11,19 @@ import java.util.WeakHashMap
  * thread.
  */
 class BusyState {
-    private val mListeners: MutableSet<Runnable> = Collections.newSetFromMap(WeakHashMap())
-    private var mIsBusy = false
+    private val listeners: MutableSet<Runnable> = Collections.newSetFromMap(WeakHashMap())
+    private val listenersLock = ReentrantLock()
+    private var isBusyValue = false
 
-    fun isBusy(): Boolean = mIsBusy
+    fun isBusy(): Boolean = isBusyValue
 
-    fun setBusy(isBusy: Boolean) {
-        if (mIsBusy == isBusy) {
+    fun updateBusy(isBusy: Boolean) {
+        if (isBusyValue == isBusy) {
             return
         }
 
-        mIsBusy = isBusy
-        val listeners = synchronized(mListeners) { mListeners.toList() }
+        isBusyValue = isBusy
+        val listeners = (listenersLock).withLock { listeners.toList() }
         listeners.forEach { it.run() }
     }
 
@@ -29,6 +32,6 @@ class BusyState {
      * and nothing here keeps the row.
      */
     fun addListener(onChange: Runnable) {
-        synchronized(mListeners) { mListeners.add(onChange) }
+        (listenersLock).withLock { listeners.add(onChange) }
     }
 }

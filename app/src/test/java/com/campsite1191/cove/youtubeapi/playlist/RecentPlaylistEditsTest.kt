@@ -87,7 +87,7 @@ class RecentPlaylistEditsTest {
         edits.put("PL1", "video1", true)
         edits.put("PL2", "video1", true)
         edits.put("PL1", "video2", true)
-        val lastAdded = edits.getLastAdded()
+        val lastAdded = edits.lastAdded
 
         assertEquals(setOf("PL1", "PL2"), lastAdded.keys)
         assertTrue(lastAdded.getValue("PL1") > lastAdded.getValue("PL2"))
@@ -102,7 +102,7 @@ class RecentPlaylistEditsTest {
         edits.put("PL1", "video1", false)
         edits.put("PL2", "video1", false)
 
-        assertTrue(edits.getLastAdded().isEmpty())
+        assertTrue(edits.lastAdded.isEmpty())
     }
 
     /**
@@ -115,7 +115,7 @@ class RecentPlaylistEditsTest {
         edits.put("WL", "video1", true)
         edits.forgetAdded("WL")
 
-        assertTrue(edits.getLastAdded().isEmpty())
+        assertTrue(edits.lastAdded.isEmpty())
     }
 
     @Test

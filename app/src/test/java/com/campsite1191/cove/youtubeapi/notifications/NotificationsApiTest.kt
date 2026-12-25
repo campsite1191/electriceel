@@ -4,7 +4,7 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.notifications.gen.NotificationsResult
-import com.campsite1191.cove.media.youtubeapi.notifications.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.notifications.gen.items
 import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Ignore
@@ -28,7 +28,7 @@ class NotificationsApiTest {
         System.setProperty("javax.net.ssl.trustStoreType", "JKS")
         ShadowLog.stream = System.out // catch Log class output
         mService = RetrofitHelper.create(NotificationsApi::class.java)
-        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
+        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
         RetrofitOkHttpHelper.disableCompression = true
     }
 
@@ -36,11 +36,11 @@ class NotificationsApiTest {
     fun testThatNotificationsContainNeededItems() {
         val notifications: NotificationsResult? = getNotifications()
 
-        assertNotNull("Contains content", notifications?.getItems())
+        assertNotNull("Contains content", notifications?.items)
     }
 
     private fun getNotifications(): NotificationsResult? {
-        val result = mService?.getNotifications(NotificationsApiHelper.getNotificationsQuery())
+        val result = mService?.getNotifications(NotificationsApiHelper.notificationsQuery)
 
         return RetrofitHelper.get(result)
     }

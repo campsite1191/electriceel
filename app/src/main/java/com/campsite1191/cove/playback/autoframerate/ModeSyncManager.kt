@@ -96,10 +96,10 @@ class ModeSyncManager private constructor() {
 
     fun isKeepingMode(): Boolean = keptMode != null
 
-    fun getKeptMode(): Mode? = keptMode
+    val keptModeValue: Mode? get() = keptMode
 
     private fun applyToAll(mode: Mode?) {
-        for (activity in getActivities()) {
+        for (activity in activitiesValue) {
             applyMode(activity, mode)
         }
     }
@@ -110,7 +110,7 @@ class ModeSyncManager private constructor() {
         UhdHelper.setWindowMode(activity.getWindow(), modeId)
     }
 
-    private fun getActivities(): List<Activity> {
+    private val activitiesValue: List<Activity> get() {
         val result = ArrayList<Activity>()
         val iterator = activities.iterator()
 
@@ -140,9 +140,9 @@ class ModeSyncManager private constructor() {
     }
 
     companion object {
-        private var instance: ModeSyncManager? = null
+        private var singleton: ModeSyncManager? = null
 
-        fun instance(): ModeSyncManager = instance ?: ModeSyncManager().also { instance = it }
+        val instance: ModeSyncManager get() = singleton ?: ModeSyncManager().also { singleton = it }
 
         /**
          * The refresh rate is the lowest kept or above (see PlayerData#getAfrKeepModeMinRate): the NTSC rate of a minimum counts as it

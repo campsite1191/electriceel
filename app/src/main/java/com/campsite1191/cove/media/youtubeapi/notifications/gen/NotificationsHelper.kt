@@ -1,15 +1,15 @@
 package com.campsite1191.cove.media.youtubeapi.notifications.gen
 
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getNotificationToken
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getText
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.notificationToken
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.textValue
 
-internal fun NotificationsResult.getItems(): List<NotificationItem?>? =
+internal val NotificationsResult.items: List<NotificationItem?>? get() = 
     actions?.firstOrNull()?.openPopupAction?.popup?.multiPageMenuRenderer?.sections?.firstOrNull()?.multiPageMenuNotificationSectionRenderer?.items
 
-internal fun NotificationItem.getVideoId() = notificationRenderer?.navigationEndpoint?.watchEndpoint?.videoId
-internal fun NotificationItem.getThumbnails() = notificationRenderer?.videoThumbnail
-internal fun NotificationItem.getMessage() = notificationRenderer?.shortMessage?.getText()
-internal fun NotificationItem.getPublishedTime() = notificationRenderer?.sentTimeText?.getText()
-internal fun NotificationItem.getNotificationToken() = notificationRenderer?.contextualMenu?.getNotificationToken()
-internal fun NotificationItem.getTitle() = getMessage()?.split(":", limit = 2)?.getOrNull(1)?.trim() ?: getMessage()
-internal fun NotificationItem.getUserName() = getMessage()?.split(":", limit = 2)?.getOrNull(0)
+internal val NotificationItem.videoIdProp get() = notificationRenderer?.navigationEndpoint?.watchEndpoint?.videoId
+internal val NotificationItem.thumbnailsProp get() = notificationRenderer?.videoThumbnail
+internal val NotificationItem.messageProp get() = notificationRenderer?.shortMessage?.textValue
+internal val NotificationItem.publishedTime get() = notificationRenderer?.sentTimeText?.textValue
+internal val NotificationItem.notificationToken get() = notificationRenderer?.contextualMenu?.notificationToken
+internal val NotificationItem.titleProp get() = messageProp?.split(":", limit = 2)?.getOrNull(1)?.trim() ?: messageProp
+internal val NotificationItem.userName get() = messageProp?.split(":", limit = 2)?.getOrNull(0)

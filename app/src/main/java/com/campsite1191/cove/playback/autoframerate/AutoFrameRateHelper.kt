@@ -30,7 +30,7 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
     /**
      * Whether apply would switch the display to the mode (see getTargetMode)
      */
-    fun isModeSwitchNeeded(targetMode: Mode?): Boolean = targetMode != null && !targetMode.equals(syncHelper.getCurrentMode())
+    fun isModeSwitchNeeded(targetMode: Mode?): Boolean = targetMode != null && !targetMode.equals(syncHelper.currentModeValue)
 
     /**
      * The mode apply would ask for the video, null if none or not known
@@ -81,15 +81,15 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
     /**
      * The refresh rates the user skips (see DisplaySyncHelper#setSkippedRefreshRates), in thousandths of Hz. No call to the system.
      */
-    fun setSkippedRefreshRates(ratesMilli: List<Int>?) {
-        syncHelper.setSkippedRefreshRates(ratesMilli)
+    fun updateSkippedRefreshRates(ratesMilli: List<Int>?) {
+        syncHelper.updateSkippedRefreshRates(ratesMilli)
     }
 
     /**
      * The refresh rate of the mode apply would ask for (see getTargetMode), or the one the display is in if none. 0 if not known.
      */
     fun getRefreshRate(targetMode: Mode?): Float {
-        val mode = targetMode ?: syncHelper.getCurrentMode()
+        val mode = targetMode ?: syncHelper.currentModeValue
 
         return mode?.refreshRate ?: 0f
     }
@@ -97,7 +97,7 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
     /**
      * The mode the display is in, null if not known
      */
-    fun getCurrentMode(): Mode? = syncHelper.getCurrentMode()
+    val currentModeValue: Mode? get() = syncHelper.currentModeValue
 
     /**
      * Reads the display's modes again (e.g. after the HDMI link was made again)
@@ -115,36 +115,36 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
 
     fun isResolutionSwitchEnabled(): Boolean = syncHelper.isResolutionSwitchEnabled()
 
-    fun setResolutionSwitchEnabled(enabled: Boolean, force: Boolean) {
+    fun updateResolutionSwitchEnabled(enabled: Boolean, force: Boolean) {
         if (force) {
             val originalMode = syncHelper.originalMode
             val newMode = syncHelper.newMode
 
             if (originalMode != null && newMode != null) {
                 if (enabled) {
-                    syncHelper.setResolutionSwitchEnabled(true)
+                    syncHelper.updateResolutionSwitchEnabled(true)
                     // syncMode(mCurrentFormat.first, mCurrentFormat.second);
                 } else {
                     // syncMode(originalMode.getPhysicalWidth(), newMode.refreshRate);
-                    syncHelper.setResolutionSwitchEnabled(false)
+                    syncHelper.updateResolutionSwitchEnabled(false)
                 }
             }
         } else {
-            syncHelper.setResolutionSwitchEnabled(enabled)
+            syncHelper.updateResolutionSwitchEnabled(enabled)
         }
     }
 
     /**
      * How long the switch asked for waits before it starts, in ms (see UhdHelper#getSwitchStartDelayMs)
      */
-    fun getSwitchStartDelayMs(): Long = syncHelper.getSwitchStartDelayMs()
+    val switchStartDelayMs: Long get() = syncHelper.switchStartDelayMs
 
     /**
      * The display's mode shows the format's frames evenly (see DisplaySyncHelper#MATCH_TOLERANCE), e.g. 30 fps on 60 Hz: false if not
      * known
      */
     fun isPlayedEvenly(format: FormatItem?): Boolean {
-        val currentMode = syncHelper.getCurrentMode()
+        val currentMode = syncHelper.currentModeValue
 
         if (format == null || currentMode == null) {
             return false
@@ -157,7 +157,7 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
     /**
      * The display's modes, as last read (see isSupported): one string each set of them, null if not read
      */
-    fun getModesSignature(): String? = syncHelper.getModesSignature()
+    val modesSignatureValue: String? get() = syncHelper.modesSignatureValue
 
     /**
      * Stops waiting for the switch in progress, without a callback (see DisplaySyncHelper#cancelPendingSwitch)
@@ -169,10 +169,10 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
     /**
      * The display's mode before the app's switches (see saveOriginalState), null if not known
      */
-    fun getOriginalMode(): Mode? = syncHelper.originalMode
+    val originalModeValue: Mode? get() = syncHelper.originalMode
 
     fun saveOriginalState(activity: Activity?) {
-        setContext(activity)
+        updateContext(activity)
 
         if (activity == null) {
             Log.e(TAG, "Activity in null. exiting...")
@@ -191,7 +191,7 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
     }
 
     fun apply(activity: Activity?, format: FormatItem?, force: Boolean) {
-        setContext(activity)
+        updateContext(activity)
 
         if (activity == null) {
             Log.e(TAG, "Activity in null. exiting...")
@@ -269,7 +269,7 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
         }
 
         val window = activity.getWindow()
-        val keptMode = ModeSyncManager.instance().getKeptMode()
+        val keptMode = ModeSyncManager.instance.keptModeValue
         val keptModeId = if (keptMode != null) UhdHelper.findListedModeId(activity, keptMode) else 0
         val released = if (keptModeId != 0) {
             UhdHelper.setWindowMode(window, keptModeId)
@@ -289,23 +289,23 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
         return true
     }
 
-    fun setListener(listener: AutoFrameRateListener?) {
+    fun updateListener(listener: AutoFrameRateListener?) {
         this.listener = listener
-        syncHelper.setListener(listener)
+        syncHelper.updateListener(listener)
     }
 
     fun isFpsCorrectionEnabled(): Boolean = isFpsCorrectionEnabled
 
-    fun setFpsCorrectionEnabled(enabled: Boolean) {
+    fun updateFpsCorrectionEnabled(enabled: Boolean) {
         isFpsCorrectionEnabled = enabled
     }
 
-    fun setDoubleRefreshRateEnabled(enabled: Boolean) {
-        syncHelper.setDoubleRefreshRateEnabled(enabled)
+    fun updateDoubleRefreshRateEnabled(enabled: Boolean) {
+        syncHelper.updateDoubleRefreshRateEnabled(enabled)
     }
 
-    fun setSkip24RateEnabled(enabled: Boolean) {
-        syncHelper.setSkip24RateEnabled(enabled)
+    fun updateSkip24RateEnabled(enabled: Boolean) {
+        syncHelper.updateSkip24RateEnabled(enabled)
     }
 
     private fun resetStats() {
@@ -314,8 +314,8 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
 
     private fun correctFrameRate(format: FormatItem): Float = getPlayFrameRate(format.frameRate, format.measuredFrameRate, isFpsCorrectionEnabled)
 
-    private fun setContext(context: Context?) {
-        syncHelper.setContext(context)
+    private fun updateContext(context: Context?) {
+        syncHelper.updateContext(context)
     }
 
     /**

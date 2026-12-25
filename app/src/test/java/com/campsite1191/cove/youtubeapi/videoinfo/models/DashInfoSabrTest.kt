@@ -24,11 +24,11 @@ class DashInfoSabrTest {
         val sabr: DashInfo = DashInfoSabr(SabrLiveHead(HEAD_SEGMENT, HEAD_TIME_MS, WALL_TIME_MS))
         val headers: DashInfo = Headers()
 
-        assertEquals(headers.getSegmentDurationUs(), sabr.getSegmentDurationUs())
-        assertEquals(headers.getStartSegmentNum(), sabr.getStartSegmentNum())
-        assertEquals(headers.getStartSegmentTimeUs(), sabr.getStartSegmentTimeUs())
-        assertEquals(4_999_839, sabr.getSegmentDurationUs())
-        assertEquals(391_522, sabr.getStartSegmentNum())
+        assertEquals(headers.segmentDurationUsProp, sabr.segmentDurationUsProp)
+        assertEquals(headers.startSegmentNumProp, sabr.startSegmentNumProp)
+        assertEquals(headers.startSegmentTimeUs, sabr.startSegmentTimeUs)
+        assertEquals(4_999_839, sabr.segmentDurationUsProp)
+        assertEquals(391_522, sabr.startSegmentNumProp)
     }
 
     /**
@@ -40,10 +40,10 @@ class DashInfoSabrTest {
     }
 
     private class Headers : DashInfoBase() {
-        override fun getLastSegmentNum(): Int = HEAD_SEGMENT
+        override val lastSegmentNum: Int get() = HEAD_SEGMENT
 
-        override fun getLastSegmentTimeMs(): Long = WALL_TIME_MS
+        override val lastSegmentTimeMs: Long get() = WALL_TIME_MS
 
-        override fun getStreamDurationMs(): Long = HEAD_TIME_MS
+        override val streamDurationMs: Long get() = HEAD_TIME_MS
     }
 }

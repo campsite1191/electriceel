@@ -23,7 +23,7 @@ class SearchActivity : LeanbackActivity() {
         if (fragment == null) {
             fragment = SearchFragment()
             supportFragmentManager.beginTransaction()
-                .replace(R.id.browse_container, fragment!!, FRAGMENT_TAG)
+                .replace(R.id.browse_container, requireNotNull(fragment), FRAGMENT_TAG)
                 .commitNow()
         }
     }
@@ -42,6 +42,14 @@ class SearchActivity : LeanbackActivity() {
     }
 
     override fun isSearchScreen(): Boolean = true
+
+    override fun onBackPressed() {
+        if (fragment?.onBackPressed() == true) {
+            return
+        }
+
+        super.onBackPressed()
+    }
 
     override fun finishReally() {
         super.finishReally()

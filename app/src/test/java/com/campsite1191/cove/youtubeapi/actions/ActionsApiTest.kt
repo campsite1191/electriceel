@@ -28,7 +28,7 @@ class ActionsApiTest {
         mActionsManager = RetrofitHelper.create(ActionsApi::class.java)
 
         RetrofitOkHttpHelper.disableCompression = true
-        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
+        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
     }
 
     @Test
@@ -48,7 +48,7 @@ class ActionsApiTest {
 
     private fun testThatLikeIsWorking(videoId: String) {
         val wrapper: Call<ActionResult> =
-            mActionsManager.setLike(ActionsApiHelper.getLikeActionQuery(videoId))
+            mActionsManager.updateLike(ActionsApiHelper.getLikeActionQuery(videoId))
 
         val actionResult: ActionResult? = RetrofitHelper.get(wrapper)
         assertNotNull("Like result not null", actionResult)

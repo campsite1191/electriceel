@@ -36,13 +36,13 @@ class FrameRateHintSendTest {
         val controller = ExoPlayerController(RuntimeEnvironment.getApplication(), listener())
         val player = ExoPlayer.Builder(RuntimeEnvironment.getApplication()).build()
         mPlayer = player
-        controller.setPlayer(player)
+        controller.updatePlayer(player)
         val renderer = CountingRenderer()
-        controller.setVideoRenderer(renderer)
+        controller.updateVideoRenderer(renderer)
 
-        controller.setVideoFrameRateHint(VideoFrameRateHint.ofRate(24f, SEAMLESS))
-        controller.setVideoFrameRateHint(VideoFrameRateHint.ofRate(24f, SEAMLESS))
-        controller.setVideoFrameRateHint(VideoFrameRateHint.ofRate(25f, SEAMLESS))
+        controller.updateVideoFrameRateHint(VideoFrameRateHint.ofRate(24f, SEAMLESS))
+        controller.updateVideoFrameRateHint(VideoFrameRateHint.ofRate(24f, SEAMLESS))
+        controller.updateVideoFrameRateHint(VideoFrameRateHint.ofRate(25f, SEAMLESS))
 
         // Told to the renderer at once now (Media3 has no renderer message for the hint), so no wait is needed
         assertEquals(2, mHints.get())

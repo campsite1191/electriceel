@@ -26,7 +26,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 class PlaylistServiceWrapper private constructor() :
     PlaylistService(),
     MediaServicePrefs.ProfileChangeListener {
-    private val mRecentEdits: RecentPlaylistEdits = RecentPlaylistEdits()
+    private val recentEditsValue: RecentPlaylistEdits = RecentPlaylistEdits()
 
     init {
         MediaServicePrefs.addListener(this)
@@ -34,20 +34,20 @@ class PlaylistServiceWrapper private constructor() :
 
     override fun onProfileChanged() {
         // Watch later and Liked videos have the same id for every account
-        mRecentEdits.clear()
+        recentEditsValue.clear()
     }
 
     /**
      * @return the video was added to the playlist (true) or removed from it (false) in the app, null when it wasn't
      */
-    fun getRecentEdit(playlistId: String?, videoId: String?): Boolean? = mRecentEdits.get(playlistId, videoId)
+    fun getRecentEdit(playlistId: String?, videoId: String?): Boolean? = recentEditsValue.get(playlistId, videoId)
 
     /**
      * The playlists a video was added to in the app, each with its latest add, a later one greater: YouTube tells about it only a
      * while after it's saved (see PlaylistOrder.sortByEdit)
      */
     val lastAdded: Map<String, Long>
-        get() = mRecentEdits.getLastAdded()
+        get() = recentEditsValue.lastAdded
 
     override fun createPlaylist(playlistName: String?, videoId: String?): String? {
         var playlistId: String? = null
@@ -67,7 +67,7 @@ class PlaylistServiceWrapper private constructor() :
         }
 
         // Signed in, the user expects it on YouTube, so the caller has to say it was kept on this device
-        if (error != null && YouTubeSignInService.instance().isSigned()) {
+        if (error != null && YouTubeSignInService.instance.isSigned()) {
             throw LocalPlaylistException(error)
         }
 
@@ -136,10 +136,10 @@ class PlaylistServiceWrapper private constructor() :
         val recentEdits: MutableMap<String, Boolean> = HashMap()
 
         for (item in items) {
-            val edit = if (item.videoId != null) mRecentEdits.get(youTubePlaylistId, item.videoId) else null
+            val edit = if (item.videoId != null) recentEditsValue.get(youTubePlaylistId, item.videoId) else null
 
             if (edit != null) {
-                recentEdits[item.videoId!!] = edit
+                recentEdits[requireNotNull(item.videoId)] = edit
             }
         }
 
@@ -163,7 +163,7 @@ class PlaylistServiceWrapper private constructor() :
         }
 
         if (firstError != null && addedVideoIds.isEmpty()) {
-            throw firstError!!
+            throw requireNotNull(firstError)
         }
 
         return PlaylistMergeResult(addedVideoIds, existingCount, videoIds.size - addedVideoIds.size)
@@ -173,14 +173,14 @@ class PlaylistServiceWrapper private constructor() :
      * The titles of the playlists on YouTube and on this device. A new playlist can't have one: two playlists of one title can't be
      * told apart in the lists, though they're separate playlists.
      */
-    fun getPlaylistTitles(): Set<String> {
+    val playlistTitles: Set<String> get() {
         val result: MutableSet<String?> = HashSet()
 
-        for (playlist in PlaylistGroupServiceImpl.getPlaylistGroups()) {
+        for (playlist in PlaylistGroupServiceImpl.playlistGroups) {
             result.add(playlist.title)
         }
 
-        if (YouTubeSignInService.instance().isSigned()) {
+        if (YouTubeSignInService.instance.isSigned()) {
             val playlistInfos = super.getPlaylistsInfo(null)
 
             if (playlistInfos == null) {
@@ -192,10 +192,10 @@ class PlaylistServiceWrapper private constructor() :
             }
 
             // The saved playlists of other channels are in the Playlists section only
-            val myPlaylists = BrowseServiceWrapper.getMyPlaylists()
+            val myPlaylists = BrowseServiceWrapper.myPlaylists
 
             if (myPlaylists != null && myPlaylists.mediaItems != null) {
-                for (playlist in myPlaylists.mediaItems!!) {
+                for (playlist in requireNotNull(myPlaylists.mediaItems)) {
                     result.add(playlist?.title)
                 }
             }
@@ -245,7 +245,7 @@ class PlaylistServiceWrapper private constructor() :
 
     override fun getPlaylistsInfo(videoId: String?): List<PlaylistInfo>? {
         val playlistInfos = getCachedPlaylistInfo(super.getPlaylistsInfo(videoId), videoId)
-        mRecentEdits.apply(playlistInfos, videoId)
+        recentEditsValue.apply(playlistInfos, videoId)
 
         if (playlistInfos == null) {
             return null
@@ -255,7 +255,7 @@ class PlaylistServiceWrapper private constructor() :
         return PlaylistOrder.sortByEdit(
             playlistInfos,
             PlaylistInfo::playlistId,
-            mRecentEdits.getLastAdded(),
+            recentEditsValue.lastAdded,
             { isWatchLater(it) },
             { isLiked(it) }
         )
@@ -266,7 +266,7 @@ class PlaylistServiceWrapper private constructor() :
      * is added to it), separate playlists also when one of each has one title. Ordered later (see getPlaylistsInfo).
      */
     internal fun getCachedPlaylistInfo(playlistsInfos: List<PlaylistInfo>?, videoId: String?): List<PlaylistInfo>? {
-        val playlistGroups = PlaylistGroupServiceImpl.getPlaylistGroups()
+        val playlistGroups = PlaylistGroupServiceImpl.playlistGroups
 
         if (playlistGroups.isEmpty()) {
             return playlistsInfos
@@ -282,7 +282,7 @@ class PlaylistServiceWrapper private constructor() :
     }
 
     override fun addToPlaylist(playlistId: String?, videoId: String?) {
-        val edit = mRecentEdits.put(playlistId, videoId, true)
+        val edit = recentEditsValue.put(playlistId, videoId, true)
 
         try {
             // Kept on this device only: YouTube doesn't know it
@@ -290,7 +290,7 @@ class PlaylistServiceWrapper private constructor() :
                 super.addToPlaylist(playlistId, videoId)
             }
         } catch (e: RuntimeException) {
-            mRecentEdits.undo(playlistId, videoId, edit)
+            recentEditsValue.undo(playlistId, videoId, edit)
             throw e
         }
 
@@ -312,7 +312,7 @@ class PlaylistServiceWrapper private constructor() :
             playlistGroup.add(PlaylistItemInfo.withPublishDate(ItemImpl.fromMediaItem(cachedVideo)))
             PlaylistGroupServiceImpl.addPlaylistGroup(playlistGroup) // move to the top
         } else { // Google api quota exceeded
-            val ytMetadata = getWatchNextService().getMetadata(videoId!!)
+            val ytMetadata = watchNextService.getMetadata(requireNotNull(videoId))
             val title = ytMetadata?.title
             val subtitle = ytMetadata?.secondTitle
             val badgeText = ytMetadata?.badgeText
@@ -343,7 +343,7 @@ class PlaylistServiceWrapper private constructor() :
         PlaylistGroupServiceImpl.removePlaylistGroup(playlistId)
 
         // NOTE: getPlaylistInfo doesn't contain foreign (imported) playlists. Use browse instead.
-        val myPlaylists = BrowseServiceWrapper.getMyPlaylists()
+        val myPlaylists = BrowseServiceWrapper.myPlaylists
         if (myPlaylists != null &&
             myPlaylists.mediaItems?.any { group -> Helpers.equals(group?.playlistId, playlistId) } == true
         ) {
@@ -352,7 +352,7 @@ class PlaylistServiceWrapper private constructor() :
     }
 
     override fun removeFromPlaylist(playlistId: String?, videoId: String?) {
-        val edit = mRecentEdits.put(playlistId, videoId, false)
+        val edit = recentEditsValue.put(playlistId, videoId, false)
 
         try {
             // Kept on this device only: YouTube doesn't know it
@@ -360,7 +360,7 @@ class PlaylistServiceWrapper private constructor() :
                 super.removeFromPlaylist(playlistId, videoId)
             }
         } catch (e: RuntimeException) {
-            mRecentEdits.undo(playlistId, videoId, edit)
+            recentEditsValue.undo(playlistId, videoId, edit)
             throw e
         }
 
@@ -372,7 +372,7 @@ class PlaylistServiceWrapper private constructor() :
             super.removeWatched(playlistId)
         } finally {
             // YouTube picked the videos: one added in the app might be gone. Also after an error: it might have removed them all the same.
-            mRecentEdits.forgetAdded(playlistId)
+            recentEditsValue.forgetAdded(playlistId)
         }
     }
 
@@ -387,15 +387,17 @@ class PlaylistServiceWrapper private constructor() :
     companion object {
         private val TAG = PlaylistServiceWrapper::class.java.simpleName
         private const val LOCAL_PLAYLIST_ID_MAX_LENGTH = 12 // ItemGroupImpl GROUP_ID_LENGTH
-        private var sInstance: PlaylistServiceWrapper? = null
+        private var singleton: PlaylistServiceWrapper? = null
 
-        fun instance(): PlaylistServiceWrapper {
-            if (sInstance == null) {
-                sInstance = PlaylistServiceWrapper()
-            }
+        val instance: PlaylistServiceWrapper
+            get() {
 
-            return sInstance!!
-        }
+                if (singleton == null) {
+                    singleton = PlaylistServiceWrapper()
+                }
+
+                return requireNotNull(singleton)
+                    }
 
         private fun createCachedPlaylist(playlistName: String?, videoId: String?) {
             val cachedVideo = PlaylistGroupServiceImpl.cachedItem
@@ -411,7 +413,7 @@ class PlaylistServiceWrapper private constructor() :
                 )
                 PlaylistGroupServiceImpl.addPlaylistGroup(playlist)
             } else {
-                val ytMetadata = getWatchNextService().getMetadata(videoId)
+                val ytMetadata = watchNextService.getMetadata(videoId)
                 val title = ytMetadata?.title
                 val subtitle = ytMetadata?.secondTitle
                 val badgeText = ytMetadata?.badgeText
@@ -575,7 +577,7 @@ class PlaylistServiceWrapper private constructor() :
                 var withMetadata: ItemGroup.Item? = if (item.title == null) found[item.videoId] else item
 
                 if (withMetadata == null) { // Google api quota exceeded
-                    val ytMetadata = getWatchNextService().getMetadata(item.videoId!!)
+                    val ytMetadata = watchNextService.getMetadata(requireNotNull(item.videoId))
                     withMetadata = if (ytMetadata == null) {
                         item
                     } else {
@@ -615,10 +617,10 @@ class PlaylistServiceWrapper private constructor() :
             val playlistGroup = PlaylistGroupServiceImpl.findPlaylistGroup(playlistId)
 
             if (playlistGroup != null) {
-                PlaylistGroupServiceImpl.renamePlaylistGroup(playlistGroup, newName!!)
+                PlaylistGroupServiceImpl.renamePlaylistGroup(playlistGroup, requireNotNull(newName))
             }
         }
 
-        private fun getWatchNextService(): WatchNextService = WatchNextServiceWrapper
+        private val watchNextService: WatchNextService get() = WatchNextServiceWrapper
     }
 }

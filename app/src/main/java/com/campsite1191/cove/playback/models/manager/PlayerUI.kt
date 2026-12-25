@@ -37,12 +37,12 @@ interface PlayerUI {
     /**
      * The avatar of the video's channel, the first two of a collaboration's channels as a group. Empty or null: the plain icon.
      */
-    fun setChannelIcons(iconUrls: List<String>?)
-    fun setSeekPreviewTitle(title: String?)
-    fun setNextTitle(nextVideo: Video?)
+    fun updateChannelIcons(iconUrls: List<String>?)
+    fun applySeekPreviewTitle(title: String?)
+    fun updateNextTitle(nextVideo: Video?)
     fun showSubtitles(show: Boolean)
     fun loadStoryboard()
-    fun setTitle(title: String?)
+    fun updateTitle(title: String?)
 
     /**
      * Shows the title in place of the video's, kept when the video's details are set again (e.g. its metadata came, see
@@ -51,22 +51,22 @@ interface PlayerUI {
      */
     fun holdTitle(title: String?) {
         if (title != null) {
-            setTitle(title)
+            updateTitle(title)
         }
     }
 
     fun showProgressBar(show: Boolean)
-    fun setSeekBarSegments(segments: List<SeekBarSegment>?)
+    fun updateSeekBarSegments(segments: List<SeekBarSegment>?)
 
     /**
      * The cards of the end screen on the screen now (see EndScreenController). Null hides them.
      */
-    fun setEndScreen(items: List<EndScreenItem>?)
+    fun updateEndScreen(items: List<EndScreenItem>?)
 
     /**
      * The card whose teaser is on the screen now (see InfoCardController). Null hides it.
      */
-    fun setInfoCard(item: InfoCardItem?)
+    fun updateInfoCard(item: InfoCardItem?)
 
     /**
      * Whether the teaser set (see setInfoCard) can be seen now: not while the controls hide it, or in PIP
@@ -79,8 +79,8 @@ interface PlayerUI {
      * the controls, by the clocks button till the next video (see PlayerUIController). Each video starts with the setting (see
      * PlayerClockData).
      */
-    fun setCornerClocksAutoHide(autoHide: Boolean)
-    fun setChatReceiver(chatReceiver: ChatReceiver?)
+    fun updateCornerClocksAutoHide(autoHide: Boolean)
+    fun updateChatReceiver(chatReceiver: ChatReceiver?)
 
     companion object {
         const val BUTTON_OFF = 0

@@ -59,7 +59,7 @@ class SidebarServiceTest {
     fun orderedItemsFirstOthersAfterThemSettingsLast() {
         val before = getSectionIds()
 
-        getService().setPinnedItemsOrder(listOf(section(MediaGroup.TYPE_SUBSCRIPTIONS), section(MediaGroup.TYPE_HISTORY)))
+        getService().updatePinnedItemsOrder(listOf(section(MediaGroup.TYPE_SUBSCRIPTIONS), section(MediaGroup.TYPE_HISTORY)))
 
         val expected = ArrayList<Int>()
         expected.add(MediaGroup.TYPE_SUBSCRIPTIONS)
@@ -86,7 +86,7 @@ class SidebarServiceTest {
     fun settingsStaysLastAndMissingSectionNotAdded() {
         val before = getSectionIds()
 
-        getService().setPinnedItemsOrder(listOf(section(MediaGroup.TYPE_SETTINGS), section(MediaGroup.TYPE_PLAYBACK_QUEUE)))
+        getService().updatePinnedItemsOrder(listOf(section(MediaGroup.TYPE_SETTINGS), section(MediaGroup.TYPE_PLAYBACK_QUEUE)))
 
         assertEquals(before, getSectionIds())
     }
@@ -96,10 +96,10 @@ class SidebarServiceTest {
      */
     @Test
     fun firstSectionBootKept() {
-        getService().setBootSectionId(SidebarService.BOOT_SECTION_FIRST)
+        getService().updateBootSectionId(SidebarService.BOOT_SECTION_FIRST)
         getService().onProfileChanged() // read again
 
-        assertEquals(SidebarService.BOOT_SECTION_FIRST, getService().getBootSectionId())
+        assertEquals(SidebarService.BOOT_SECTION_FIRST, getService().bootSectionIdValue)
     }
 
     /**
@@ -126,7 +126,7 @@ class SidebarServiceTest {
         getService().addPinnedItem(group("Ab12Cd34Ef56", "Music"))
         getService().addPinnedItem(group("Gh78Ij90Kl12", "Music"))
         getService().addPinnedItem(group("t-1111111111111111", "Climbing"))
-        getService().setBootSectionId(group("Ab12Cd34Ef56", "Music").ensureId())
+        getService().updateBootSectionId(group("Ab12Cd34Ef56", "Music").ensureId())
 
         val oldSectionId = group("Ab12Cd34Ef56", "Music").ensureId()
         val ids = HashMap<String, String>()
@@ -142,7 +142,7 @@ class SidebarServiceTest {
         for (i in 0 until 2) {
             assertEquals(listOf("t-1111111111111111", "t-2222222222222222"), getGroupIds())
             assertFalse(getService().isPinned(group("Ab12Cd34Ef56", "Music")))
-            assertEquals(group("t-2222222222222222", "Music").ensureId(), getService().getBootSectionId())
+            assertEquals(group("t-2222222222222222", "Music").ensureId(), getService().bootSectionIdValue)
 
             getService().onProfileChanged() // read again
         }
@@ -171,7 +171,7 @@ class SidebarServiceTest {
         assertTrue(getService().isPinned(playlist("PLyoutubeplaylist", "Music")))
         assertFalse(getService().isPinned(playlist("Ab12Cd34Ef56", "Climbing")))
 
-        for (item in getService().getPinnedItems()) {
+        for (item in getService().pinnedItemsValue) {
             if ("p-3333333333333333" == item!!.playlistId) {
                 assertEquals("p-3333333333333333", item.channelId)
             }
@@ -223,7 +223,7 @@ class SidebarServiceTest {
         private fun getGroupIds(): List<String> {
             val result = ArrayList<String>()
 
-            for (item in getService().getPinnedItems()) {
+            for (item in getService().pinnedItemsValue) {
                 val channelGroupId = item!!.channelGroupId
                 if (channelGroupId != null) {
                     result.add(channelGroupId)
@@ -244,7 +244,7 @@ class SidebarServiceTest {
         private fun getSectionIds(): List<Int> {
             val result = ArrayList<Int>()
 
-            for (item in getService().getPinnedItems()) {
+            for (item in getService().pinnedItemsValue) {
                 result.add(item!!.sectionId)
             }
 

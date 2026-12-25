@@ -11,7 +11,7 @@ import java.util.Locale
  * Formats to go on with when a decoder keeps failing (see MediaCodecRenderer.DecoderErrorException): the ones most devices decode,
  * AVC for the video and AAC (mp4a) for the audio.
  */
-object DecoderErrorFallback {
+internal object DecoderErrorFallback {
     // Width, height. A size down each step, 1080p is the largest AVC on YouTube.
     private val AVC_SIZES = arrayOf(
         intArrayOf(1920, 1080),

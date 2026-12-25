@@ -4,8 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.text.TextUtils
 import android.util.Log
-import android.util.Pair
-import androidx.core.view.isNotEmpty
+import android.util.*
 import androidx.media3.common.Format
 import androidx.media3.common.TrackGroup
 import androidx.media3.exoplayer.source.TrackGroupArray
@@ -32,27 +31,27 @@ import java.util.TreeSet
  * (see VideoTrack#compareByPolicy, AudioTrack#compareByPolicy) and the tracks' own limits.
  */
 open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
-    private val mContext: Context = context.applicationContext
-    private val mBlacklist = HashMap<String, Int>()
+    private val context: Context = context.applicationContext
+    private val blacklist = HashMap<String, Int>()
 
-    private var mTrackSelector: DefaultTrackSelector? = null
+    private var trackSelectorValue: DefaultTrackSelector? = null
 
-    private val mRenderers = arrayOfNulls<Renderer>(3)
-    private val mSelectedTracks = arrayOfNulls<MediaTrack>(3)
-    private var mIsMergedSource = false
+    private val renderers = arrayOfNulls<Renderer>(3)
+    private val selectedTracks = arrayOfNulls<MediaTrack>(3)
+    private var isMergedSource = false
 
     // Selection modes: nothing persists across videos. The policy ranking applies unless the user picked a
     // track in the dialog for this video, or the track is off (audio only / sound off).
-    private var mVideoMode = SELECTION_MODE_POLICY
-    private var mVideoDialogPick: MediaTrack? = null
-    private var mVideoDialogPickVideoId: String? = null
-    private var mAudioMode = SELECTION_MODE_POLICY
-    private var mAudioDialogPick: MediaTrack? = null
-    private var mAudioDialogPickVideoId: String? = null
-    private var mCurrentVideoId: String? = null
+    private var videoMode = SELECTION_MODE_POLICY
+    private var videoDialogPick: MediaTrack? = null
+    private var videoDialogPickVideoId: String? = null
+    private var audioMode = SELECTION_MODE_POLICY
+    private var audioDialogPick: MediaTrack? = null
+    private var audioDialogPickVideoId: String? = null
+    private var currentVideoId: String? = null
 
     fun invalidate() {
-        mRenderers.fill(null)
+        renderers.fill(null)
     }
 
     /**
@@ -63,18 +62,18 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
     private fun getAvailableTracks(rendererIndex: Int): Set<MediaTrack>? {
         initRenderer(rendererIndex)
 
-        return mRenderers[rendererIndex]?.sortedTracks
+        return renderers[rendererIndex]?.sortedTracks
     }
 
     /**
      * Creates renderer structure.
      */
     private fun initRenderer(rendererIndex: Int) {
-        if (mRenderers[rendererIndex]?.mediaTracks != null) {
+        if (renderers[rendererIndex]?.mediaTracks != null) {
             return
         }
 
-        val trackSelector = mTrackSelector
+        val trackSelector = trackSelectorValue
 
         if (trackSelector == null) {
             Log.e(TAG, String.format("Can't init renderer %s. TrackSelector is null!", rendererIndex))
@@ -91,7 +90,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
      * @param parameters supplied externally from [RestoreTrackSelector]
      */
     private fun initRenderer(rendererIndex: Int, trackInfo: MappedTrackInfo?, parameters: Parameters?) {
-        if (mRenderers[rendererIndex]?.mediaTracks != null) {
+        if (renderers[rendererIndex]?.mediaTracks != null) {
             return
         }
 
@@ -105,7 +104,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
      * @param parameters supplied externally from [RestoreTrackSelector]
      */
     private fun initRenderer(rendererIndex: Int, groups: TrackGroupArray?, parameters: Parameters) {
-        val renderer = mRenderers[rendererIndex]
+        val renderer = renderers[rendererIndex]
 
         // Of other groups, it's of a source before: the main thread can make it again after invalidate() (e.g. the track list asked for
         // with the mapped tracks of the period before) while this one is selected for. Its tracks' indexes aren't these groups'
@@ -134,14 +133,14 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
 
     private fun initTrackGroups(rendererIndex: Int, trackGroups: TrackGroupArray?, parameters: Parameters) {
         val renderer = Renderer()
-        mRenderers[rendererIndex] = renderer
+        renderers[rendererIndex] = renderer
 
         renderer.trackGroups = trackGroups
         renderer.isDisabled = parameters.getRendererDisabled(rendererIndex)
     }
 
     private fun initMediaTracks(rendererIndex: Int) {
-        val renderer = mRenderers[rendererIndex] ?: return
+        val renderer = renderers[rendererIndex] ?: return
         val trackGroups = renderer.trackGroups ?: return
 
         val mediaTracks = arrayOfNulls<TrackRow>(trackGroups.length)
@@ -183,9 +182,9 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
                     continue
                 }
 
-                if (!PlayerTweaksDataEntryPoint.from(mContext).isAllFormatsUnlocked && !Utils.isFormatSupported(mContext, mediaTrack)) {
+                if (!PlayerTweaksDataEntryPoint.from(context).isAllFormatsUnlocked && !Utils.isFormatSupported(context, mediaTrack)) {
                     // The formats dialog says why its HDR ones are missing (see hasHiddenHdrFormats)
-                    renderer.hasHiddenHdr = renderer.hasHiddenHdr || Utils.isHdrUndecodable(mContext, mediaTrack)
+                    renderer.hasHiddenHdr = renderer.hasHiddenHdr || Utils.isHdrUndecodable(context, mediaTrack)
                     continue
                 }
 
@@ -199,7 +198,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         // Late assign to fix ConcurrentModificationException
         renderer.sortedTracks = sortedTracks
 
-        mBlacklist.clear()
+        blacklist.clear()
     }
 
     /**
@@ -208,7 +207,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
     private fun setSelection(rendererIndex: Int, trackGroupIndex: Int, vararg trackIndexes: Int) {
         // Read once: the main thread may rebuild the renderer meanwhile (see #initRenderer), its tracks set one at a time, the sorted ones
         // last. The playback thread's selection (see #createRendererSelection) would read them null.
-        val renderer = mRenderers[rendererIndex] ?: return
+        val renderer = renderers[rendererIndex] ?: return
         val mediaTracks = renderer.mediaTracks ?: return
         val sortedTracks = renderer.sortedTracks ?: return
 
@@ -238,11 +237,11 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         renderer.selectedTrack = renderer.selectedTrack ?: noMediaTrack
     }
 
-    open fun getVideoTracks(): Set<MediaTrack>? = getAvailableTracks(RENDERER_INDEX_VIDEO)
+    open val videoTracks: Set<MediaTrack>? get() = getAvailableTracks(RENDERER_INDEX_VIDEO)
 
-    fun getAudioTracks(): Set<MediaTrack>? = getAvailableTracks(RENDERER_INDEX_AUDIO)
+    val audioTracks: Set<MediaTrack>? get() = getAvailableTracks(RENDERER_INDEX_AUDIO)
 
-    fun getSubtitleTracks(): Set<MediaTrack>? = getAvailableTracks(RENDERER_INDEX_SUBTITLE)
+    val subtitleTracks: Set<MediaTrack>? get() = getAvailableTracks(RENDERER_INDEX_SUBTITLE)
 
     /**
      * The video has formats in HDR that aren't in getVideoTracks, as no hardware decoder plays them in HDR (see
@@ -251,7 +250,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
     fun hasHiddenHdrFormats(): Boolean {
         initRenderer(RENDERER_INDEX_VIDEO)
 
-        val renderer = mRenderers[RENDERER_INDEX_VIDEO]
+        val renderer = renderers[RENDERER_INDEX_VIDEO]
         val sortedTracks = renderer?.sortedTracks
 
         if (renderer == null || !renderer.hasHiddenHdr || sortedTracks == null) {
@@ -273,7 +272,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             return null
         }
 
-        if (mRenderers[selectedTrack.rendererIndex] == null) {
+        if (renderers[selectedTrack.rendererIndex] == null) {
             Log.e(TAG, "Can't create selection. Renderer isn't initialized.")
             return null
         }
@@ -319,7 +318,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             initRenderer(rendererIndex, groups, params)
             val override = params.getSelectionOverride(rendererIndex, groups)
 
-            if (mRenderers[rendererIndex]?.mediaTracks != null) {
+            if (renderers[rendererIndex]?.mediaTracks != null) {
                 setSelection(rendererIndex, override?.groupIndex ?: -1, *(override?.tracks ?: IntArray(0)))
             }
 
@@ -329,18 +328,18 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         // The effective origin (dialog pick of this video, else the policy, else off), not whatever a
         // previous video left in selectedTracks (see getVideoOrigin / getAudioOrigin)
         val origin = when (rendererIndex) {
-            RENDERER_INDEX_VIDEO -> getVideoOrigin()
-            RENDERER_INDEX_AUDIO -> getAudioOrigin()
-            else -> mSelectedTracks[rendererIndex]
+            RENDERER_INDEX_VIDEO -> videoOrigin
+            RENDERER_INDEX_AUDIO -> audioOrigin
+            else -> selectedTracks[rendererIndex]
         } ?: return null
 
         initRenderer(rendererIndex, groups, params)
-        val renderer = mRenderers[rendererIndex]
+        val renderer = renderers[rendererIndex]
         var selection = createSelection(groups, origin)
 
         // The main thread dropped or rebuilt the renderer meanwhile (see #findBestMatch): made again for these groups and matched once
         // more. No selection disables the renderer (see RestoreTrackSelector#selectVideoTrack), and nothing may select again after.
-        if (selection == null && (renderer == null || renderer.mediaTracks == null || mRenderers[rendererIndex] != renderer)) {
+        if (selection == null && (renderer == null || renderer.mediaTracks == null || renderers[rendererIndex] != renderer)) {
             initRenderer(rendererIndex, groups, params)
             selection = createSelection(groups, origin)
         }
@@ -396,7 +395,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
      * Back to the policy ranking for the video (see VideoTrack#compareByPolicy), dropping any dialog pick.
      */
     fun selectVideoByPolicy() {
-        mVideoMode = SELECTION_MODE_POLICY
+        videoMode = SELECTION_MODE_POLICY
         clearVideoDialogPick()
         selectTrackInternal(MediaTrack.forRendererIndex(RENDERER_INDEX_VIDEO), false)
     }
@@ -405,7 +404,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
      * Back to the policy ranking for the audio (see AudioTrack#compareByPolicy), dropping any dialog pick.
      */
     fun selectAudioByPolicy() {
-        mAudioMode = SELECTION_MODE_POLICY
+        audioMode = SELECTION_MODE_POLICY
         clearAudioDialogPick()
         selectTrackInternal(MediaTrack.forRendererIndex(RENDERER_INDEX_AUDIO), false)
     }
@@ -421,22 +420,22 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             // A real track: the dialog's pick for this video only (kept in memory, never persisted).
             // A plain fake track: the video is off (audio only).
             if (track.format != null) {
-                mVideoMode = SELECTION_MODE_PICK
-                mVideoDialogPick = track
-                mVideoDialogPickVideoId = mCurrentVideoId
+                videoMode = SELECTION_MODE_PICK
+                videoDialogPick = track
+                videoDialogPickVideoId = currentVideoId
             } else {
-                mVideoMode = SELECTION_MODE_OFF
+                videoMode = SELECTION_MODE_OFF
                 clearVideoDialogPick()
             }
         }
 
         if (updateMode && rendererIndex == RENDERER_INDEX_AUDIO) {
             if (track.format != null) {
-                mAudioMode = SELECTION_MODE_PICK
-                mAudioDialogPick = track
-                mAudioDialogPickVideoId = mCurrentVideoId
+                audioMode = SELECTION_MODE_PICK
+                audioDialogPick = track
+                audioDialogPickVideoId = currentVideoId
             } else {
-                mAudioMode = SELECTION_MODE_OFF
+                audioMode = SELECTION_MODE_OFF
                 clearAudioDialogPick()
             }
         }
@@ -444,32 +443,32 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         if (updateMode && track.format == null && (rendererIndex == RENDERER_INDEX_VIDEO || rendererIndex == RENDERER_INDEX_AUDIO)) {
             // Off: stock state only, the renderer is disabled and no override freezes the choice
             initRenderer(rendererIndex)
-            mRenderers[rendererIndex]?.let {
+            renderers[rendererIndex]?.let {
                 it.isDisabled = true
                 it.selectedTrack = null
             }
-            mTrackSelector?.let {
+            trackSelectorValue?.let {
                 it.setParameters(
                     it.buildUponParameters()
                         .setRendererDisabled(rendererIndex, true)
                         .clearSelectionOverrides(rendererIndex)
                 )
             }
-            mSelectedTracks[rendererIndex] = track
+            selectedTracks[rendererIndex] = track
             return
         }
 
         initRenderer(rendererIndex)
 
-        mSelectedTracks[rendererIndex] = track
+        selectedTracks[rendererIndex] = track
 
-        if (mRenderers[rendererIndex]?.mediaTracks == null || mRenderers[rendererIndex]?.sortedTracks == null) {
+        if (renderers[rendererIndex]?.mediaTracks == null || renderers[rendererIndex]?.sortedTracks == null) {
             Log.e(TAG, "Renderer isn't initialized. Waiting for later selection...")
             return
         }
 
         // enable renderer
-        mRenderers[rendererIndex]?.let { it.isDisabled = false }
+        renderers[rendererIndex]?.let { it.isDisabled = false }
 
         val matchedTrack = findBestMatch(track)
 
@@ -488,7 +487,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
      * Video/audio tracks should be selected at this point. Reselect if not done yet.
      */
     fun fixTracksSelection() {
-        for (track in mSelectedTracks) {
+        for (track in selectedTracks) {
             if (track == null || track.rendererIndex == RENDERER_INDEX_SUBTITLE) {
                 continue
             }
@@ -497,15 +496,15 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
                 Log.e(TAG, String.format("Oops. Track %s isn't selected before. Fixing...", track.rendererIndex))
 
                 // The effective origin, so a previous video's pick in selectedTracks isn't resurrected
-                if (track.rendererIndex == RENDERER_INDEX_VIDEO && mVideoMode == SELECTION_MODE_POLICY) {
+                if (track.rendererIndex == RENDERER_INDEX_VIDEO && videoMode == SELECTION_MODE_POLICY) {
                     selectVideoByPolicy()
-                } else if (track.rendererIndex == RENDERER_INDEX_AUDIO && mAudioMode == SELECTION_MODE_POLICY) {
+                } else if (track.rendererIndex == RENDERER_INDEX_AUDIO && audioMode == SELECTION_MODE_POLICY) {
                     selectAudioByPolicy()
                 } else {
                     selectTrack(
                         when (track.rendererIndex) {
-                            RENDERER_INDEX_VIDEO -> getVideoOrigin()
-                            RENDERER_INDEX_AUDIO -> getAudioOrigin()
+                            RENDERER_INDEX_VIDEO -> videoOrigin
+                            RENDERER_INDEX_AUDIO -> audioOrigin
                             else -> track
                         }
                     )
@@ -517,44 +516,44 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
     /**
      * The video now playing: a dialog pick of another video is gone (nothing persists across videos)
      */
-    fun setCurrentVideoId(videoId: String?) {
-        mCurrentVideoId = videoId
+    fun updateCurrentVideoId(videoId: String?) {
+        currentVideoId = videoId
 
-        if (mVideoMode == SELECTION_MODE_PICK && !Helpers.equals(mVideoDialogPickVideoId, videoId)) {
+        if (videoMode == SELECTION_MODE_PICK && !Helpers.equals(videoDialogPickVideoId, videoId)) {
             clearVideoDialogPick()
-            mVideoMode = SELECTION_MODE_POLICY
+            videoMode = SELECTION_MODE_POLICY
         }
 
-        if (mAudioMode == SELECTION_MODE_PICK && !Helpers.equals(mAudioDialogPickVideoId, videoId)) {
+        if (audioMode == SELECTION_MODE_PICK && !Helpers.equals(audioDialogPickVideoId, videoId)) {
             clearAudioDialogPick()
-            mAudioMode = SELECTION_MODE_POLICY
+            audioMode = SELECTION_MODE_POLICY
         }
     }
 
     private fun clearVideoDialogPick() {
-        mVideoDialogPick = null
-        mVideoDialogPickVideoId = null
+        videoDialogPick = null
+        videoDialogPickVideoId = null
     }
 
     private fun clearAudioDialogPick() {
-        mAudioDialogPick = null
-        mAudioDialogPickVideoId = null
+        audioDialogPick = null
+        audioDialogPickVideoId = null
     }
 
     /**
      * What a video selection is made from: this video's dialog pick, else a plain fake track (the mode decides
      * what it means: the policy ranking, or nothing when the video is off).
      */
-    private fun getVideoOrigin(): MediaTrack? {
-        if (mVideoMode == SELECTION_MODE_PICK && mVideoDialogPick != null &&
-            Helpers.equals(mVideoDialogPickVideoId, mCurrentVideoId)
+    private val videoOrigin: MediaTrack? get() {
+        if (videoMode == SELECTION_MODE_PICK && videoDialogPick != null &&
+            Helpers.equals(videoDialogPickVideoId, currentVideoId)
         ) {
-            return mVideoDialogPick
+            return videoDialogPick
         }
 
-        if (mVideoMode == SELECTION_MODE_PICK) { // a pick of another video
+        if (videoMode == SELECTION_MODE_PICK) { // a pick of another video
             clearVideoDialogPick()
-            mVideoMode = SELECTION_MODE_POLICY
+            videoMode = SELECTION_MODE_POLICY
         }
 
         return MediaTrack.forRendererIndex(RENDERER_INDEX_VIDEO)
@@ -564,52 +563,52 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
      * What an audio selection is made from: this video's dialog pick, else a plain fake track (the mode decides
      * what it means: the policy ranking, or nothing when the sound is off).
      */
-    private fun getAudioOrigin(): MediaTrack? {
-        if (mAudioMode == SELECTION_MODE_PICK && mAudioDialogPick != null &&
-            Helpers.equals(mAudioDialogPickVideoId, mCurrentVideoId)
+    private val audioOrigin: MediaTrack? get() {
+        if (audioMode == SELECTION_MODE_PICK && audioDialogPick != null &&
+            Helpers.equals(audioDialogPickVideoId, currentVideoId)
         ) {
-            return mAudioDialogPick
+            return audioDialogPick
         }
 
-        if (mAudioMode == SELECTION_MODE_PICK) { // a pick of another video
+        if (audioMode == SELECTION_MODE_PICK) { // a pick of another video
             clearAudioDialogPick()
-            mAudioMode = SELECTION_MODE_POLICY
+            audioMode = SELECTION_MODE_POLICY
         }
 
         return MediaTrack.forRendererIndex(RENDERER_INDEX_AUDIO)
     }
 
-    fun setTrackSelector(selector: DefaultTrackSelector) {
+    fun updateTrackSelector(selector: DefaultTrackSelector) {
         Log.d(TAG, "Initializing TrackSelector...")
-        mTrackSelector = selector
+        trackSelectorValue = selector
 
         if (selector is RestoreTrackSelector) {
-            selector.setOnTrackSelectCallback(this)
+            selector.updateOnTrackSelectCallback(this)
         }
 
         // The stock path's constraints (taken when no callback is set, and for adaptation): the physical
         // display's viewport, so it never picks above what the screen shows
         selector.setParameters(
             selector.buildUponParameters()
-                .setViewportSizeToPhysicalDisplaySize(mContext, true)
+                .setViewportSizeToPhysicalDisplaySize(context, true)
         )
     }
 
     fun release() {
-        mTrackSelector?.let {
+        trackSelectorValue?.let {
             Log.d(TAG, "Destroying TrackSelector...")
             if (it is RestoreTrackSelector) {
-                it.setOnTrackSelectCallback(null)
+                it.updateOnTrackSelectCallback(null)
             }
         }
 
-        mTrackSelector = null
+        trackSelectorValue = null
 
         invalidate()
     }
 
-    fun setMergedSource(mergedSource: Boolean) {
-        mIsMergedSource = mergedSource
+    fun updateMergedSource(mergedSource: Boolean) {
+        isMergedSource = mergedSource
     }
 
     /**
@@ -620,7 +619,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
     private fun findBestVideoMatch(originTrack: MediaTrack, renderer: Renderer): MediaTrack {
         val candidates = ArrayList<MediaTrack>()
 
-        for (trackGroup in renderer.mediaTracks!!) {
+        for (trackGroup in requireNotNull(renderer.mediaTracks)) {
             if (trackGroup == null) {
                 continue
             }
@@ -637,7 +636,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         }
 
         if (originTrack.format == null) {
-            return if (mVideoMode == SELECTION_MODE_POLICY) {
+            return if (videoMode == SELECTION_MODE_POLICY) {
                 bestByVideoPolicy(candidates)
             } else {
                 createAutoSelection(RENDERER_INDEX_VIDEO)
@@ -693,7 +692,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
 
     private fun bestByVideoPolicy(candidates: List<MediaTrack>): MediaTrack {
         // Unlocking all formats adds the device's unsupported ones to the dialog only: the auto pick stays playable
-        val skipUnsupported = PlayerTweaksDataEntryPoint.from(mContext).isAllFormatsUnlocked
+        val skipUnsupported = PlayerTweaksDataEntryPoint.from(context).isAllFormatsUnlocked
         var result: MediaTrack? = null
         var best: MediaTrack? = null
 
@@ -702,7 +701,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
                 best = candidate
             }
 
-            if (skipUnsupported && !Utils.isFormatSupported(mContext, candidate)) {
+            if (skipUnsupported && !Utils.isFormatSupported(context, candidate)) {
                 continue
             }
 
@@ -720,20 +719,20 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
      * (same itag and variant), else the next in policy order at or below the pick.
      */
     private fun findBestAudioMatch(originTrack: MediaTrack, renderer: Renderer): MediaTrack {
-        val candidates = flattenTracks(renderer.mediaTracks!!)
+        val candidates = flattenTracks(requireNotNull(renderer.mediaTracks))
 
         if (candidates.isEmpty()) {
             return createAutoSelection(RENDERER_INDEX_AUDIO)
         }
 
         if (originTrack.format == null) {
-            if (mAudioMode != SELECTION_MODE_POLICY) {
+            if (audioMode != SELECTION_MODE_POLICY) {
                 return createAutoSelection(RENDERER_INDEX_AUDIO)
             }
 
             return bestByAudioPolicy(
                 withoutDrcAndVoiceBoost(
-                    flattenTracks(filterByLanguageForPolicy(renderer.mediaTracks!!)),
+                    flattenTracks(filterByLanguageForPolicy(requireNotNull(renderer.mediaTracks))),
                     candidates
                 )
             )
@@ -969,7 +968,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             return trackGroups
         }
 
-        val preferredLanguage = fixLangCode(PlayerDataEntryPoint.from(mContext).audioLanguage)
+        val preferredLanguage = fixLangCode(PlayerDataEntryPoint.from(context).audioLanguage)
         val hasPreferred = !preferredLanguage.isNullOrEmpty()
 
         val original = ArrayList<TrackRow?>()
@@ -1027,7 +1026,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
     private fun findBestMatch(originTrack: MediaTrack): MediaTrack? {
         Log.d(TAG, "findBestMatch: Starting: " + originTrack.format)
 
-        val renderer = mRenderers[originTrack.rendererIndex]
+        val renderer = renderers[originTrack.rendererIndex]
 
         var result = createAutoSelection(originTrack.rendererIndex)
 
@@ -1054,7 +1053,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             var prevResult: MediaTrack = result
             var tmpResult: MediaTrack? = null
 
-            val mediaTracks = filterByLanguage(renderer.mediaTracks!!, originTrack)
+            val mediaTracks = filterByLanguage(requireNotNull(renderer.mediaTracks), originTrack)
 
             outerLoop@ for (groupIndex in mediaTracks.indices) {
                 prevResult = result
@@ -1126,7 +1125,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
 
             // Fix muted audio/video on stream with higher bitrate than the target
             if ((result is AudioTrack || result is VideoTrack) && result.isEmpty() && tmpResult != null) {
-                result = tmpResult!!
+                result = requireNotNull(tmpResult)
             }
         }
 
@@ -1136,8 +1135,8 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
     }
 
     private fun applyOverride(rendererIndex: Int) {
-        val renderer = mRenderers[rendererIndex] ?: return
-        val trackSelector = mTrackSelector ?: return
+        val renderer = renderers[rendererIndex] ?: return
+        val trackSelector = trackSelectorValue ?: return
 
         trackSelector.setParameters(trackSelector.buildUponParameters().setRendererDisabled(rendererIndex, renderer.isDisabled))
 
@@ -1149,7 +1148,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             trackSelector.setParameters(
                 trackSelector.buildUponParameters().setSelectionOverride(
                     rendererIndex,
-                    renderer.trackGroups!!,
+                    requireNotNull(renderer.trackGroups),
                     SelectionOverride(selectedTrack.groupIndex, selectedTrack.trackIndex)
                 )
             )
@@ -1163,7 +1162,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
     private fun createAutoSelection(rendererIndex: Int): MediaTrack = MediaTrack.forRendererIndex(rendererIndex)
         ?: throw IllegalStateException("No track type for renderer $rendererIndex")
 
-    private fun hasSelection(rendererIndex: Int): Boolean = mRenderers[rendererIndex]?.selectedTrack != null
+    private fun hasSelection(rendererIndex: Int): Boolean = renderers[rendererIndex]?.selectedTrack != null
 
     /**
      * Trying to filter languages preferred by the user
@@ -1173,7 +1172,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             return trackGroupList
         }
 
-        val audioLanguage = fixLangCode(PlayerDataEntryPoint.from(mContext).audioLanguage)
+        val audioLanguage = fixLangCode(PlayerDataEntryPoint.from(context).audioLanguage)
 
         var resultLanguage: String? = null
         var originLanguage: String? = null
@@ -1247,16 +1246,16 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             }
         }
 
-        if (resultTracks != null && resultTracks!!.isNotEmpty()) {
-            return resultTracks!!.toTypedArray()
+        if (resultTracks != null && requireNotNull(resultTracks).isNotEmpty()) {
+            return requireNotNull(resultTracks).toTypedArray()
         }
 
-        if (originTracks != null && originTracks!!.isNotEmpty()) {
-            return originTracks!!.toTypedArray()
+        if (originTracks != null && requireNotNull(originTracks).isNotEmpty()) {
+            return requireNotNull(originTracks).toTypedArray()
         }
 
-        if (resultTracksFallback != null && resultTracksFallback!!.isNotEmpty()) {
-            return resultTracksFallback!!.toTypedArray()
+        if (resultTracksFallback != null && requireNotNull(resultTracksFallback).isNotEmpty()) {
+            return requireNotNull(resultTracksFallback).toTypedArray()
         }
 
         // No track is labelled original. Don't let an unrecognized original lose to a dub or an audio description.
@@ -1306,7 +1305,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
     fun getSelectedTrack(rendererIndex: Int): MediaTrack? {
         initRenderer(rendererIndex)
 
-        return mRenderers[rendererIndex]?.selectedTrack
+        return renderers[rendererIndex]?.selectedTrack
     }
 
     private fun hasPlaybackGlitch(mediaTrack: MediaTrack): Boolean {
@@ -1328,7 +1327,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
     private fun isErrorInAudio(mediaTrack: MediaTrack): Boolean {
         val format = mediaTrack.format ?: return false
 
-        if (!PlayerTweaksDataEntryPoint.from(mContext).isUnsafeAudioFormatsEnabled) {
+        if (!PlayerTweaksDataEntryPoint.from(context).isUnsafeAudioFormatsEnabled) {
             return isUnsafeFormat(mediaTrack)
         }
 
@@ -1342,7 +1341,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
     private fun isUnsafeFormat(mediaTrack: MediaTrack): Boolean = mediaTrack.isMP4ACodec() && (mediaTrack.format?.bitrate ?: 0) >= 195_000
 
     private fun isTrackUnique(mediaTrack: MediaTrack): Boolean {
-        if (!mIsMergedSource) {
+        if (!isMergedSource) {
             return true
         }
 
@@ -1360,13 +1359,13 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         // As Java's concatenation: width + height add up, then the frame rate joins as a number
         val formatId = (format.width + format.height + format.frameRate).toString() + format.sampleMimeType + hdrTag + vbTag + format.language
 
-        val bitrate = mBlacklist[formatId]
+        val bitrate = blacklist[formatId]
 
         return if (bitrate == null || bitrate < format.bitrate ||
             (mediaTrack is AudioTrack && Math.abs(bitrate - format.bitrate) > 10_000)
         ) {
             val diff = if (mediaTrack is AudioTrack) 0 else 500_000 // video bitrate min diff
-            mBlacklist[formatId] = format.bitrate + diff
+            blacklist[formatId] = format.bitrate + diff
             true
         } else {
             false
@@ -1407,7 +1406,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
 
             // sort subtitles/audio tracks by language code
             if (format1.language != null && format2.language != null) {
-                val result = format1.language!!.compareTo(format2.language!!)
+                val result = requireNotNull(format1.language).compareTo(requireNotNull(format2.language))
                 if (result != 0) {
                     return result
                 }

@@ -13,11 +13,14 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.prefs.SharedPreferencesBase
 import java.util.Collections
 import java.util.WeakHashMap
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
+import kotlin.properties.Delegates
 
 internal const val PREF_NAME = "yt_service_prefs"
 
 @SuppressLint("StaticFieldLeak")
-internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance().getContext(), PREF_NAME), OnAccountChange {
+internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance.contextValue, PREF_NAME), OnAccountChange {
     private const val ANONYMOUS_PROFILE_NAME = "anonymous"
 
     /**
@@ -34,23 +37,24 @@ internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance().
         PlaylistGroupServiceImpl.PLAYLIST_GROUP_DATA,
         SearchTagStorage.SEARCH_TAG_DATA
     )
-    private val mListeners: MutableSet<ProfileChangeListener> = Collections.newSetFromMap(WeakHashMap())
-    private lateinit var mProfileName: String
+    private val listeners: MutableSet<ProfileChangeListener> = Collections.newSetFromMap(WeakHashMap())
+    private val listenersLock = ReentrantLock()
+    private var profileNameValue: String by Delegates.notNull()
 
     interface ProfileChangeListener {
         fun onProfileChanged()
     }
 
     init {
-        val signInService = YouTubeSignInService.instance()
-        copySharedProfiles(signInService.getAccounts())
-        setProfileName(signInService.getSelectedAccount())
+        val signInService = YouTubeSignInService.instance
+        copySharedProfiles(signInService.accountsProp)
+        updateProfileName(signInService.selectedAccountValue)
         signInService.addOnAccountChange(this)
     }
 
     override fun onAccountChanged(account: Account?) {
-        copySharedProfiles(YouTubeSignInService.instance().getAccounts())
-        setProfileName(account)
+        copySharedProfiles(YouTubeSignInService.instance.accountsProp)
+        updateProfileName(account)
         notifyListeners()
     }
 
@@ -79,16 +83,16 @@ internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance().
     }
 
     private fun notifyListeners() {
-        val listeners = synchronized(mListeners) { mListeners.toList() }
+        val listeners = (listenersLock).withLock { listeners.toList() }
         listeners.forEach { it.onProfileChanged() }
     }
 
-    private fun setProfileName(account: Account?) {
-        mProfileName = account?.profileName ?: ANONYMOUS_PROFILE_NAME
+    private fun updateProfileName(account: Account?) {
+        profileNameValue = account?.profileName ?: ANONYMOUS_PROFILE_NAME
     }
 
     fun addListener(listener: ProfileChangeListener) {
-        synchronized(mListeners) { mListeners.add(listener) }
+        (listenersLock).withLock { listeners.add(listener) }
     }
 
     // fun getData(key: String): String? {
@@ -105,7 +109,7 @@ internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance().
         setData(getProfileDataKey(key), data)
     }
 
-    private fun getProfileDataKey(dataKey: String) = "${mProfileName}_$dataKey"
+    private fun getProfileDataKey(dataKey: String) = "${profileNameValue}_$dataKey"
 
     override val prefsDir: String get() = PREF_NAME
 }

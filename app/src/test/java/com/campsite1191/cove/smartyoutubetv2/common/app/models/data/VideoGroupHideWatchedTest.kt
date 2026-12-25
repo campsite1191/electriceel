@@ -37,14 +37,14 @@ class VideoGroupHideWatchedTest {
     fun setUp() {
         val context: Context = RuntimeEnvironment.getApplication()
         GlobalPreferencesEntryPoint.from(context)
-        mediaServiceData = MediaServiceData.instance()
+        mediaServiceData = MediaServiceData.instance
         stateService = VideoStateServiceEntryPoint.from(context)
     }
 
     @After
     fun tearDown() {
         // As in the other tests: MediaServiceData doesn't read its saved values in them
-        mediaServiceData.setHiddenContentInSettings(0)
+        mediaServiceData.updateHiddenContentInSettings(0)
 
         for (videoId in playedIds) {
             stateService.removeByVideoId(videoId)
@@ -64,7 +64,7 @@ class VideoGroupHideWatchedTest {
      */
     @Test
     fun videoWatchedInTheAppIsHiddenFromHome() {
-        mediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
+        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
 
         val barelyOnCard = createWatchedInApp()
         barelyOnCard.percentWatched = 5f
@@ -79,13 +79,13 @@ class VideoGroupHideWatchedTest {
 
     @Test
     fun eachSectionGoesByItsOwnOption() {
-        mediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
+        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
 
         assertEquals(0, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).size)
         assertEquals(1, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).size)
 
-        mediaServiceData.setHiddenContentInSettings(0)
-        mediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
+        mediaServiceData.updateHiddenContentInSettings(0)
+        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
 
         assertEquals(1, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).size)
         assertEquals(0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).size)
@@ -96,7 +96,7 @@ class VideoGroupHideWatchedTest {
      */
     @Test
     fun subscriptionsRowOfHomeGoesBySubscriptions() {
-        mediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
+        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
 
         val subscriptionsRow = VideoGroup.from(
             TestMediaGroup(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()),
@@ -111,8 +111,8 @@ class VideoGroupHideWatchedTest {
 
     @Test
     fun otherSectionsAreLeftAlone() {
-        mediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
-        mediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
+        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
+        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
 
         val sections = intArrayOf(
             MediaGroup.TYPE_HISTORY,
@@ -134,7 +134,7 @@ class VideoGroupHideWatchedTest {
      */
     @Test
     fun onlyVideosAreHidden() {
-        mediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
+        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
 
         val live = createWatchedInApp()
         live.isLive = true
@@ -153,7 +153,7 @@ class VideoGroupHideWatchedTest {
      */
     @Test
     fun hiddenWatchedVideosAreCounted() {
-        mediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
+        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
 
         val channel = Video()
         channel.itemType = MediaItem.TYPE_CHANNEL
@@ -206,7 +206,7 @@ class VideoGroupHideWatchedTest {
     }
 
     private class TestMediaGroup(type: Int, vararg videos: Video) : MediaGroup {
-        private val mType = type
+        private val groupType = type
         private val items = ArrayList<MediaItem?>()
 
         init {
@@ -215,7 +215,7 @@ class VideoGroupHideWatchedTest {
             }
         }
 
-        override val type: Int get() = mType
+        override val type: Int get() = groupType
 
         override val mediaItems: List<MediaItem?> get() = items
 

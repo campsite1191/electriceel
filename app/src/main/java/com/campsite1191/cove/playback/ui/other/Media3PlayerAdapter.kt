@@ -101,15 +101,15 @@ class Media3PlayerAdapter constructor(
 
     override fun isPlaying(): Boolean = player.isPlaying
 
-    override fun getDuration(): Long = player.duration
+    override val duration: Long get() = player.duration
 
-    override fun getCurrentPosition(): Long = player.currentPosition
+    override val currentPosition: Long get() = player.currentPosition
 
-    override fun getBufferedPosition(): Long = player.bufferedPosition
+    override val bufferedPosition: Long get() = player.bufferedPosition
 
     override fun isPrepared(): Boolean = player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_ENDED
 
-    override fun setProgressUpdatingEnabled(enable: Boolean) {
+    override fun updateProgressUpdatingEnabled(enable: Boolean) {
         progressUpdatingEnabled = enable
         restartTicker()
     }
@@ -118,12 +118,12 @@ class Media3PlayerAdapter constructor(
      * Media3's scrubbing mode, for the seek gesture (see PlaybackTransportControlGlue): the
      * decoder steps through seeks faster, and not for a live stream, which has no stepping.
      */
-    fun setScrubbingEnabled(enabled: Boolean) {
+    fun updateScrubbingEnabled(enabled: Boolean) {
         if (enabled && player.isCurrentMediaItemLive) {
             return
         }
 
-        ScrubbingMode.setEnabled(player, enabled)
+        ScrubbingMode.updateEnabled(player, enabled)
     }
 
     fun release() {

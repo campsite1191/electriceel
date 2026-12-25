@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.next.infocards
 
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -18,25 +17,25 @@ class InfoCardsResult {
         private val TAG = InfoCardsResult::class.java.simpleName
     }
 
-    private var mTeasers: List<InfoCardTeaser>? = null
+    private var teasersValue: List<InfoCardTeaser>? = null
 
-    private var mTargets: List<InfoCardTarget>? = null
+    private var targetsValue: List<InfoCardTarget>? = null
 
     /**
      * Each teaser that opens a card of the description with the card it opens: the first such teaser opens the first card, and so on.
      * None when they don't add up, rather than cards that open the wrong thing.
      */
-    fun getCards(): List<InfoCard> {
+    val cardsValue: List<InfoCard> get() {
         val result: MutableList<InfoCard> = ArrayList()
         val teasers: MutableList<InfoCardTeaser> = ArrayList()
 
-        mTeasers?.forEach { teaser ->
+        teasersValue?.forEach { teaser ->
             if (teaser.opensInfoCard()) {
                 teasers.add(teaser)
             }
         }
 
-        val targets = mTargets ?: emptyList()
+        val targets = targetsValue ?: emptyList()
         val targetCount = targets.size
 
         if (teasers.size != targetCount) {
@@ -119,9 +118,9 @@ class InfoCardsResult {
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.cards }.mapNotNull { it?.cardCollectionRenderer }.mapNotNull { it?.cards }.flatMap { it ?: emptyList() }.mapNotNull { it?.cardRenderer }.takeIf { it.isNotEmpty() }
         val value1 = value0?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value1?.let { mTeasers = it }
+        value1?.let { teasersValue = it }
         val value2 = listOf(wire).mapNotNull { it?.engagementPanels }.flatMap { it ?: emptyList() }.mapNotNull { it?.engagementPanelSectionListRenderer }.mapNotNull { it?.content }.mapNotNull { it?.structuredDescriptionContentRenderer }.mapNotNull { it?.items }.flatMap { it ?: emptyList() }.mapNotNull { it?.videoDescriptionInfocardsSectionRenderer }.mapNotNull { it?.infocards }.flatMap { it ?: emptyList() }.mapNotNull { it?.compactInfocardRenderer }.takeIf { it.isNotEmpty() }
         val value3 = value2?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value3?.let { mTargets = it }
+        value3?.let { targetsValue = it }
     }
 }

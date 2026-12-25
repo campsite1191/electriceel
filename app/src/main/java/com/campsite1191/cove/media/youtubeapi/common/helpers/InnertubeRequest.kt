@@ -224,10 +224,10 @@ internal class InnertubeRequestBuilder(
     var utcOffsetMinutes: Int? = null
 
     fun build(): InnertubeRequest {
-        val localeManager = LocaleManager.instance()
-        val acceptLanguage = requireNotNull(language ?: localeManager.getLanguage())
-        val acceptRegion = requireNotNull(country ?: localeManager.getCountry())
-        val offset = utcOffsetMinutes ?: localeManager.getUtcOffsetMinutes()
+        val localeManager = LocaleManager.instance
+        val acceptLanguage = requireNotNull(language ?: localeManager.language)
+        val acceptRegion = requireNotNull(country ?: localeManager.country)
+        val offset = utcOffsetMinutes ?: localeManager.utcOffsetMinutes
         val clientDetails = client.clientDetails
         val browseDetails = if (includeBrowseDetails) client.browseDetails else null
 
@@ -249,7 +249,7 @@ internal class InnertubeRequestBuilder(
             acceptLanguage = acceptLanguage,
             acceptRegion = acceptRegion,
             utcOffsetMinutes = offset.toString(),
-            visitorData = if (includeDefaultVisitorData) visitorData ?: AppService.instance().getVisitorData() else visitorData
+            visitorData = if (includeDefaultVisitorData) visitorData ?: AppService.instance.visitorDataProp else visitorData
         )
 
         val context = InnertubeContext(

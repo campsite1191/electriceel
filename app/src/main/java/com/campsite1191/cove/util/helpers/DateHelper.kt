@@ -1,6 +1,5 @@
 package com.campsite1191.cove.util.helpers
 
-import androidx.core.view.isNotEmpty
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime

@@ -45,11 +45,11 @@ import kotlinx.coroutines.flow.toList
 @Singleton
 class KeywordFilterSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mData: KeywordFilterData,
-    private val mAppDialogPresenter: AppDialogPresenter,
-    private val mKeywordWordsPresenter: KeywordWordsPresenter,
+    private val filterData: KeywordFilterData,
+    private val dialogPresenter: AppDialogPresenter,
+    private val keywordWordsPresenter: KeywordWordsPresenter,
     // Lazy: Browse uses the video menu, which uses this presenter (see VideoMenuPresenter.appendHideKeywordsButton)
-    private val mBrowsePresenter: Lazy<BrowsePresenter>
+    private val browsePresenter: Lazy<BrowsePresenter>
 ) : BasePresenter<Void>(context) {
 
     /**
@@ -64,9 +64,9 @@ class KeywordFilterSettingsPresenter @Inject constructor(
 
     fun show() {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
-        mAppDialogPresenter.context = context
-        mAppDialogPresenter.showPanel(
-            context!!.getString(R.string.keyword_filtering),
+        dialogPresenter.context = context
+        dialogPresenter.showPanel(
+            requireNotNull(context).getString(R.string.keyword_filtering),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
                     this@KeywordFilterSettingsPresenter.appendRows(rows)
@@ -87,7 +87,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
         options.add(createMenuItem(R.string.keyword_filter_voice, { startVoiceInput() }))
         options.add(createMenuItem(R.string.keyword_filter_type, { showKeywordEditor() }))
 
-        val title = context!!.getString(R.string.keyword_filtering)
+        val title = requireNotNull(context).getString(R.string.keyword_filtering)
         presenter.appendCheckedCategory(title, options)
     }
 
@@ -98,7 +98,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
      */
     fun showWords(title: CharSequence, words: List<String>, onFinish: Runnable?) {
         // The caller's context localizes the dialog (see BasePresenter.context)
-        mAppDialogPresenter.context = context
+        dialogPresenter.context = context
 
         val options = mutableListOf<OptionItem>()
 
@@ -108,40 +108,40 @@ class KeywordFilterSettingsPresenter @Inject constructor(
                     word,
                     { option ->
                         if (option.isSelected()) {
-                            mData.addKeyword(word)
+                            filterData.addKeyword(word)
                         } else {
-                            mData.removeKeyword(word)
+                            filterData.removeKeyword(word)
                         }
                     },
-                    mData.containsKeyword(word)
+                    filterData.containsKeyword(word)
                 )
             )
         }
 
-        mAppDialogPresenter.appendCheckedCategory(title, options)
-        mAppDialogPresenter.showDialog(title, onFinish)
+        dialogPresenter.appendCheckedCategory(title, options)
+        dialogPresenter.showDialog(title, onFinish)
     }
 
     /**
      * Over the Keyword filtering menu, so Back goes there. The menu opens again when the settings were closed (e.g. for the mic prompt).
      */
     private fun showOverMenu(showList: Runnable) {
-        mAppDialogPresenter.context = context
+        dialogPresenter.context = context
 
-        if (mAppDialogPresenter.isDialogShown()) {
+        if (dialogPresenter.isDialogShown()) {
             showList.run()
             return
         }
 
         // Before the menu is shown: a dialog that's still there shows it right away.
         // Posted: the menu is added to the stack first.
-        mAppDialogPresenter.setOnStart({ Utils.post(showList) })
+        dialogPresenter.updateOnStart({ Utils.post(showList) })
         show()
     }
 
     private fun createMenuItem(titleResId: Int, onSelect: Runnable): OptionItem {
-        val item: OptionItem = UiOptionItem.from(context!!.getString(titleResId)) { onSelect.run() }
-        item.setMenu(true)
+        val item: OptionItem = UiOptionItem.from(requireNotNull(context).getString(titleResId)) { onSelect.run() }
+        item.updateMenu(true)
         return item
     }
 
@@ -149,16 +149,16 @@ class KeywordFilterSettingsPresenter @Inject constructor(
      * Unchecking removes a keyword. It stays in the list until the list is opened again, so it can be checked back.
      */
     private fun showKeywords() {
-        if (mData.isEmpty) {
+        if (filterData.isEmpty) {
             MessageHelpers.showMessage(context, R.string.keyword_filter_no_keywords)
             return
         }
 
-        showWords(context!!.getString(R.string.keyword_filter_keywords), mData.keywords, null)
+        showWords(requireNotNull(context).getString(R.string.keyword_filter_keywords), filterData.keywords, null)
     }
 
     private fun showCommonKeywords() {
-        showWords(context!!.getString(R.string.keyword_filter_common), KeywordFilter.COMMON_KEYWORDS.toList(), null)
+        showWords(requireNotNull(context).getString(R.string.keyword_filter_common), KeywordFilter.COMMON_KEYWORDS.toList(), null)
     }
 
     /**
@@ -167,8 +167,8 @@ class KeywordFilterSettingsPresenter @Inject constructor(
      */
     private fun showKeywordEditor() {
         // The dialog's own activity: the keyboard dialog opens behind the settings otherwise
-        mAppDialogPresenter.context = context
-        val context: Context = mAppDialogPresenter.context!!
+        dialogPresenter.context = context
+        val context: Context = requireNotNull(dialogPresenter.context)
 
         SimpleEditDialog.showList(
             context,
@@ -183,44 +183,44 @@ class KeywordFilterSettingsPresenter @Inject constructor(
                 return@showList false
             }
 
-            mData.addKeywords(keywords)
+            filterData.addKeywords(keywords)
             MessageHelpers.showMessage(context, getHidingMessage(context, keywords))
             true
         }
     }
 
     private fun showFeeds() {
-        val feeds: List<BrowseSection> = mBrowsePresenter.get().also { it.context = context }.getVideoSections()
+        val feeds: List<BrowseSection> = browsePresenter.get().also { it.context = context }.videoSections
 
         if (feeds.isEmpty()) {
             MessageHelpers.showMessage(context, R.string.keyword_filter_no_feeds)
             return
         }
 
-        mAppDialogPresenter.context = context
+        dialogPresenter.context = context
 
         val options = mutableListOf<OptionItem>()
 
         for (feed in feeds) {
             val item: OptionItem = UiOptionItem.from(feed.title) { loadFeedWords(feed) }
-            item.setMenu(true)
+            item.updateMenu(true)
             options.add(item)
         }
 
-        val title = context!!.getString(R.string.keyword_filter_feed_words)
-        mAppDialogPresenter.appendCheckedCategory(title, options)
-        mAppDialogPresenter.showDialog(title)
+        val title = requireNotNull(context).getString(R.string.keyword_filter_feed_words)
+        dialogPresenter.appendCheckedCategory(title, options)
+        dialogPresenter.showDialog(title)
     }
 
     private fun loadFeedWords(feed: BrowseSection) {
-        val content: Flow<List<MediaGroup>>? = mBrowsePresenter.get().also { it.context = context }.getSectionContentObserve(feed.id)
+        val content: Flow<List<MediaGroup>>? = browsePresenter.get().also { it.context = context }.getSectionContentObserve(feed.id)
 
         if (content == null) {
             return
         }
 
-        Coroutines.disposeActions(sFeedAction)
-        MessageHelpers.showMessage(context, context!!.getString(R.string.keyword_filter_feed_loading, feed.title))
+        Coroutines.disposeActions(feedAction)
+        MessageHelpers.showMessage(context, requireNotNull(context).getString(R.string.keyword_filter_feed_loading, feed.title))
         loadFeedPage(feed, content, FeedTitles())
     }
 
@@ -229,11 +229,11 @@ class KeywordFilterSettingsPresenter @Inject constructor(
         feedTitles.pageGroups = 0
 
         // Rows come in parts
-        sFeedAction = Coroutines.execute(
+        feedAction = Coroutines.execute(
             page,
             { groups -> addFeedTitles(groups, feedTitles) },
             { error ->
-                Log.e(TAG, String.format("Can't load the feed %s: %s", feed.title, error!!.message))
+                Log.e(TAG, String.format("Can't load the feed %s: %s", feed.title, requireNotNull(error).message))
 
                 if (feedTitles.titles.isEmpty()) {
                     MessageHelpers.showLongMessage(context, ErrorMessages.describe(error))
@@ -249,7 +249,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
         val grid: MediaGroup? = if (feedTitles.pageGroups == 1) feedTitles.lastGroup else null
 
         if (grid != null && grid.nextPageKey != null && feedTitles.titles.size < FEED_MIN_VIDEOS && feedTitles.pages < FEED_MAX_PAGES) {
-            loadFeedPage(feed, getContentService().continueGroupObserve(grid).map { listOf(it) }, feedTitles)
+            loadFeedPage(feed, contentService.continueGroupObserve(grid).map { listOf(it) }, feedTitles)
             return
         }
 
@@ -258,20 +258,20 @@ class KeywordFilterSettingsPresenter @Inject constructor(
 
     private fun showFeedWords(feed: BrowseSection, titles: List<String>) {
         // Closed while loading
-        if (!mAppDialogPresenter.also { it.context = context }.isDialogShown()) {
+        if (!dialogPresenter.also { it.context = context }.isDialogShown()) {
             return
         }
 
         val words: List<String> = KeywordFilter.getUniqueWords(titles)
 
         if (words.isEmpty()) {
-            MessageHelpers.showMessage(context, context!!.getString(R.string.keyword_filter_feed_empty, feed.title))
+            MessageHelpers.showMessage(context, requireNotNull(context).getString(R.string.keyword_filter_feed_empty, feed.title))
             return
         }
 
         // The whole screen: a feed has too many words for the settings panel
-        mKeywordWordsPresenter.also { it.context = context }.show(
-            context!!.getString(R.string.keyword_filter_feed_words_title, feed.title),
+        keywordWordsPresenter.also { it.context = context }.show(
+            requireNotNull(context).getString(R.string.keyword_filter_feed_words_title, feed.title),
             words,
             { showOverMenu({ showFeeds() }) } // Back to the feeds
         )
@@ -281,7 +281,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
      * The mic is asked for the first time. The settings close for the prompt and open again on the Keyword filtering menu.
      */
     private fun startVoiceInput() {
-        val context = context!!
+        val context = requireNotNull(context)
 
         if (!SpeechRecognizer.isRecognitionAvailable(context)) {
             MessageHelpers.showLongMessage(context, R.string.keyword_filter_voice_unavailable)
@@ -300,7 +300,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
         val activity: MotherActivity = context
 
         // The prompt opens behind the settings otherwise
-        mAppDialogPresenter.also { it.context = context }.closeDialog()
+        dialogPresenter.also { it.context = context }.closeDialog()
 
         activity.addOnPermissions { requestCode, _, grantResults ->
             if (requestCode != PermissionHelpers.REQUEST_MIC) {
@@ -317,12 +317,12 @@ class KeywordFilterSettingsPresenter @Inject constructor(
     }
 
     private fun startListening() {
-        val context = context!!
+        val context = requireNotNull(context)
 
         destroyRecognizer()
 
-        sRecognizer = SpeechRecognizer.createSpeechRecognizer(context.applicationContext)
-        sRecognizer!!.setRecognitionListener(object : RecognitionListener {
+        recognizer = SpeechRecognizer.createSpeechRecognizer(context.applicationContext)
+        requireNotNull(recognizer).setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
                 MessageHelpers.showMessage(context, R.string.keyword_filter_voice_listening)
             }
@@ -372,7 +372,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, VOICE_MAX_RESULTS)
         intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
-        sRecognizer!!.startListening(intent)
+        requireNotNull(recognizer).startListening(intent)
     }
 
     /**
@@ -398,10 +398,10 @@ class KeywordFilterSettingsPresenter @Inject constructor(
         }
 
         val heard = keywords.toMutableList()
-        mData.addKeyword(heard[0])
+        filterData.addKeyword(heard[0])
         showOverMenu(
             {
-                showWords(context!!.getString(R.string.keyword_filter_voice_title), heard, null)
+                showWords(requireNotNull(context).getString(R.string.keyword_filter_voice_title), heard, null)
             }
         )
     }
@@ -416,8 +416,8 @@ class KeywordFilterSettingsPresenter @Inject constructor(
 
         // One at a time. The menu that started them might be gone when they finish.
         @SuppressLint("StaticFieldLeak") // made with the application context
-        private var sRecognizer: SpeechRecognizer? = null
-        private var sFeedAction: Job? = null
+        private var recognizer: SpeechRecognizer? = null
+        private var feedAction: Job? = null
 
         /**
          * One keyword by its words. A list by its count: the ones that were there already hide the videos too.
@@ -454,9 +454,9 @@ class KeywordFilterSettingsPresenter @Inject constructor(
         }
 
         private fun destroyRecognizer() {
-            if (sRecognizer != null) {
-                sRecognizer!!.destroy()
-                sRecognizer = null
+            if (recognizer != null) {
+                requireNotNull(recognizer).destroy()
+                recognizer = null
             }
         }
     }

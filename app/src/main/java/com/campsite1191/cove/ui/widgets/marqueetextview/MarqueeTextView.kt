@@ -57,11 +57,11 @@ class MarqueeTextView constructor(
         updateMarqueeSpeed()
     }
 
-    fun setMarqueeSpeedFactor(factor: Float) {
+    fun updateMarqueeSpeedFactor(factor: Float) {
         if (factor > 0) {
             marqueeSpeedFactor = factor
         }
     }
 
-    fun getMarqueeSpeedFactor(): Float = marqueeSpeedFactor
+    val marqueeSpeedFactorValue: Float get() = marqueeSpeedFactor
 }

@@ -147,7 +147,7 @@ enum class AppClient(
         CLIENTS.MWEB.NAME,
         CLIENTS.MWEB.VERSION,
         CLIENT_NAME_IDS[CLIENTS.MWEB.NAME],
-        userAgent = CLIENTS.MWEB.USER_AGENT!!,
+        userAgent = requireNotNull(CLIENTS.MWEB.USER_AGENT),
         referer = CLIENTS.MWEB.REFERER
     ),
     ANDROID(
@@ -164,7 +164,7 @@ enum class AppClient(
         CLIENTS.ANDROID_VR.NAME,
         CLIENTS.ANDROID_VR.VERSION,
         CLIENT_NAME_IDS[CLIENTS.ANDROID_VR.NAME],
-        userAgent = CLIENTS.ANDROID_VR.USER_AGENT!!,
+        userAgent = requireNotNull(CLIENTS.ANDROID_VR.USER_AGENT),
         referer = null,
         clientDetails = ANDROID_VR_DETAILS
     ),
@@ -172,7 +172,7 @@ enum class AppClient(
         CLIENTS.IOS.NAME,
         CLIENTS.IOS.VERSION,
         CLIENT_NAME_IDS[CLIENTS.IOS.NAME],
-        userAgent = CLIENTS.IOS.USER_AGENT!!,
+        userAgent = requireNotNull(CLIENTS.IOS.USER_AGENT),
         referer = null,
         clientDetails = IOS_DETAILS
     ),
@@ -180,7 +180,7 @@ enum class AppClient(
         CLIENTS.VISIONOS.NAME,
         CLIENTS.VISIONOS.VERSION,
         CLIENT_NAME_IDS[CLIENTS.VISIONOS.NAME],
-        userAgent = CLIENTS.VISIONOS.USER_AGENT!!,
+        userAgent = requireNotNull(CLIENTS.VISIONOS.USER_AGENT),
         referer = null,
         clientDetails = VISIONOS_DETAILS
     ),
@@ -192,7 +192,7 @@ enum class AppClient(
         CLIENTS.TV_SAMSUNG.NAME,
         CLIENTS.TV_SAMSUNG.VERSION,
         CLIENT_NAME_IDS[CLIENTS.TV_SAMSUNG.NAME],
-        userAgent = CLIENTS.TV_SAMSUNG.USER_AGENT!!,
+        userAgent = requireNotNull(CLIENTS.TV_SAMSUNG.USER_AGENT),
         referer = CLIENTS.TV_SAMSUNG.REFERER,
         browseDetails = BROWSE_DETAILS_TV
     );

@@ -2,7 +2,6 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
-import android.util.Pair
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.di.MainUIDataEntryPoint
@@ -21,14 +20,14 @@ class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.O
     OnDataChange,
     BrowseProcessor {
     private val tag = UnlocalizedTitleProcessor::class.java.simpleName
-    private val mOnItemReady: BrowseProcessor.OnItemReady = onItemReady
-    private val mItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
-    private val mMainUIData: MainUIData = MainUIDataEntryPoint.from(context)
-    private var mIsUnlocalizedTitlesEnabled = false
-    private var mResult: Job? = null
+    private val onItemReady: BrowseProcessor.OnItemReady = onItemReady
+    private val itemService: MediaItemService = YouTubeServiceManager.instance.mediaItemService
+    private val mainUIData: MainUIData = MainUIDataEntryPoint.from(context)
+    private var isUnlocalizedTitlesEnabled = false
+    private var result: Job? = null
 
     init {
-        mMainUIData.registerOnChange(this)
+        mainUIData.registerOnChange(this)
         initData()
     }
 
@@ -37,11 +36,11 @@ class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.O
     }
 
     private fun initData() {
-        mIsUnlocalizedTitlesEnabled = mMainUIData.isUnlocalizedTitlesEnabled
+        isUnlocalizedTitlesEnabled = mainUIData.isUnlocalizedTitlesEnabled
     }
 
     override fun process(videoGroup: VideoGroup?) {
-        if (!mIsUnlocalizedTitlesEnabled || videoGroup == null || videoGroup.isEmpty()) {
+        if (!isUnlocalizedTitlesEnabled || videoGroup == null || videoGroup.isEmpty()) {
             return
         }
 
@@ -52,9 +51,9 @@ class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.O
             return
         }
 
-        mResult = videoIds.asFlow()
+        result = videoIds.asFlow()
             .flatMapMerge(Int.MAX_VALUE) { videoId ->
-                mItemService.getUnlocalizedTitleObserve(videoId)
+                itemService.getUnlocalizedTitleObserve(videoId)
                     .map { newTitle -> Pair(videoId, newTitle) }
             }
             .subscribe({ title ->
@@ -65,7 +64,7 @@ class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.O
                 // Its own field: DeArrow's title goes before it, and a DeArrow answer without a title doesn't clear it
                 video.unlocalizedTitle = title.second // sometimes player titles localized while cards not
                 if (!Helpers.equals(video.title, video.unlocalizedTitle)) {
-                    mOnItemReady.onItemReady(video)
+                    onItemReady.onItemReady(video)
                 }
             }, { _ ->
                 Log.d(tag, "Unlocalized title: Cannot process the video")
@@ -73,7 +72,7 @@ class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.O
     }
 
     override fun dispose() {
-        Coroutines.disposeActions(mResult)
+        Coroutines.disposeActions(result)
     }
 
     private fun getVideoIds(videoGroup: VideoGroup): List<String> {

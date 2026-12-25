@@ -4,7 +4,6 @@ import android.os.SystemClock
 import android.util.Base64
 import android.util.Log
 import androidx.annotation.VisibleForTesting
-import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.StreamKey
 import androidx.media3.common.util.Util
@@ -175,7 +174,7 @@ open class SabrManifest(
         visitorCookie, liveSegmentTargetDurationSec, false
     )
 
-    fun getPeriodCount(): Int = periods.size
+    val periodCount: Int get() = periods.size
 
     fun getPeriod(index: Int): Period = periods[index]
 
@@ -214,8 +213,8 @@ open class SabrManifest(
 
         val isLive = isLive()
         sabrStream = SabrStream(
-            cdnSelector.getCurrentUrl()!!,
-            videoPlaybackUstreamerConfig!!,
+            requireNotNull(cdnSelector.currentUrl),
+            requireNotNull(videoPlaybackUstreamerConfig),
             clientInfo,
             if (isLive) liveSegmentTargetDurationSec else -1,
             -1,
@@ -226,7 +225,7 @@ open class SabrManifest(
             durationMs
         )
         // The server's media headers of a live stream have no duration: estimated from the target (see SabrProcessor)
-        sabrStream.setLive(isLive)
+        sabrStream.updateLive(isLive)
 
         sabrStreams[trackType] = sabrStream
 
@@ -244,10 +243,10 @@ open class SabrManifest(
             return false
         }
 
-        val nextUrl = cdnSelector.getCurrentUrl()!!
+        val nextUrl = requireNotNull(cdnSelector.currentUrl)
 
         for (sabrStream in sabrStreams.values) {
-            sabrStream.setServerAbrStreamingUrl(nextUrl)
+            sabrStream.updateServerAbrStreamingUrl(nextUrl)
         }
 
         return true
@@ -264,11 +263,11 @@ open class SabrManifest(
         cdnSelector = SabrCdnSelector(serverAbrStreamingUrl)
         this.videoPlaybackUstreamerConfig = videoPlaybackUstreamerConfig
         this.poToken = poToken
-        val url = cdnSelector.getCurrentUrl()!!
+        val url = requireNotNull(cdnSelector.currentUrl)
 
         for (sabrStream in sabrStreams.values) {
-            sabrStream.setServerAbrStreamingUrl(url)
-            sabrStream.setPoToken(poToken)
+            sabrStream.updateServerAbrStreamingUrl(url)
+            sabrStream.updatePoToken(poToken)
         }
 
         sessionCoordinator.onSessionSwappedIn()
@@ -276,16 +275,16 @@ open class SabrManifest(
     }
 
     @Synchronized
-    fun setSessionRefresher(refresher: SessionRefresher?) {
-        sessionCoordinator.setRefresher(refresher)
+    fun updateSessionRefresher(refresher: SessionRefresher?) {
+        sessionCoordinator.updateRefresher(refresher)
     }
 
     /**
      * Of the session the requests are made with now: a request answered with an ask for a new one tells which it was made with (see
      * requestSessionRefresh)
      */
-    @Synchronized
-    fun getSessionId(): Int = sessionCoordinator.getSessionId()
+    @get:Synchronized
+    val sessionIdValue: Int get() = sessionCoordinator.sessionIdValue
 
     /**
      * The server asked for the player response again (see ReloadPlayerResponse): the requests wait for a new session (see
@@ -307,22 +306,22 @@ open class SabrManifest(
     /**
      * How long ago the session in use was swapped in (see refreshSession), -1 for the stream's first one
      */
-    @Synchronized
-    fun getSessionAgeMs(): Long = sessionCoordinator.getSessionAgeMs()
+    @get:Synchronized
+    val sessionAgeMsValue: Long get() = sessionCoordinator.sessionAgeMsValue
 
     /**
      * How the session in use came: first, server-asked (with a token or not), or refetched (see describeRequest)
      */
-    fun getSessionOrigin(): String = sessionCoordinator.getSessionOrigin()
+    val sessionOriginValue: String get() = sessionCoordinator.sessionOriginValue
 
-    fun getSabrRequestNumber(): Int = sabrRequestNumber
+    val sabrRequestNumberValue: Int get() = sabrRequestNumber
 
     @Synchronized
     fun getRequestUrl(trackType: Int): String {
         val activeStream = sabrStreams[trackType]
             ?: throw IllegalStateException("Active SabrStream not found for track type $trackType")
 
-        return Utils.updateQuery(activeStream.getUrl(), "rn", ++sabrRequestNumber)!!
+        return requireNotNull(Utils.updateQuery(activeStream.urlProp, "rn", ++sabrRequestNumber))
     }
 
     fun createVideoPlaybackAbrRequest(trackType: Int, isInit: Boolean): VideoPlaybackAbrRequest = createVideoPlaybackAbrRequest(trackType, isInit, C.TIME_UNSET)
@@ -351,8 +350,8 @@ open class SabrManifest(
         val activeStream = sabrStreams[trackType]
             ?: throw IllegalStateException("Active SabrStream not found for track type $trackType")
 
-        val selectedVideoFormat = getFormatSelector(C.TRACK_TYPE_VIDEO).getSelectedFormat()
-        val selectedAudioFormat = getFormatSelector(C.TRACK_TYPE_AUDIO).getSelectedFormat()
+        val selectedVideoFormat = getFormatSelector(C.TRACK_TYPE_VIDEO).selectedFormat
+        val selectedAudioFormat = getFormatSelector(C.TRACK_TYPE_AUDIO).selectedFormat
         val height = if (trackType == C.TRACK_TYPE_VIDEO && selectedVideoFormat != null) {
             selectedVideoFormat.height
         } else {
@@ -366,7 +365,7 @@ open class SabrManifest(
             -1
         }
 
-        val formatId = getFormatSelector(trackType).getSelectedFormatId()
+        val formatId = getFormatSelector(trackType).selectedFormatId
         val startTimeMs = if (isInit) {
             0L
         } else if (seekTimeUs != C.TIME_UNSET) {
@@ -383,9 +382,9 @@ open class SabrManifest(
             selectedAudioFormat != null &&
             selectedAudioFormat.metadata != null
         ) {
-            for (i in 0 until selectedAudioFormat.metadata!!.length()) {
-                if (selectedAudioFormat.metadata!!.get(i) is SabrFormatMetadata) {
-                    val id = (selectedAudioFormat.metadata!!.get(i) as SabrFormatMetadata).audioTrackId
+            for (i in 0 until requireNotNull(selectedAudioFormat.metadata).length()) {
+                if (requireNotNull(selectedAudioFormat.metadata).get(i) is SabrFormatMetadata) {
+                    val id = (requireNotNull(selectedAudioFormat.metadata).get(i) as SabrFormatMetadata).audioTrackId
 
                     if (!id.isNullOrEmpty()) {
                         audioTrackId = id
@@ -417,7 +416,7 @@ open class SabrManifest(
         }
 
         if (bufferRanges.second != null) {
-            selectedFormats.add(0, bufferRanges.second!!)
+            selectedFormats.add(0, requireNotNull(bufferRanges.second))
         }
 
         val request = VideoPlaybackAbrRequest(
@@ -427,11 +426,11 @@ open class SabrManifest(
             preferred_subtitle_format_ids = getFormatSelector(C.TRACK_TYPE_TEXT).formatIds,
             selected_format_ids = selectedFormats,
             buffered_ranges = bufferRanges.first,
-            video_playback_ustreamer_config = Base64.decode(videoPlaybackUstreamerConfig!!, Base64.URL_SAFE).toByteString(),
+            video_playback_ustreamer_config = Base64.decode(requireNotNull(videoPlaybackUstreamerConfig), Base64.URL_SAFE).toByteString(),
             streamer_context = createStreamerContext(trackType)
         )
 
-        lastRequests[trackType] = describeRequest(request, isInit, getSessionId(), getSessionOrigin())
+        lastRequests[trackType] = describeRequest(request, isInit, sessionIdValue, sessionOriginValue)
 
         return request
     }
@@ -464,8 +463,8 @@ open class SabrManifest(
             throw IllegalStateException("Active SabrStream not found for track type $trackType")
         }
 
-        val audioFormat = getFormatSelector(C.TRACK_TYPE_AUDIO).getSelectedFormatId()
-        val videoFormat = getFormatSelector(C.TRACK_TYPE_VIDEO).getSelectedFormatId()
+        val audioFormat = getFormatSelector(C.TRACK_TYPE_AUDIO).selectedFormatId
+        val videoFormat = getFormatSelector(C.TRACK_TYPE_VIDEO).selectedFormatId
 
         var formatToDiscard: FormatId? = null
         val bufferedRanges = ArrayList<BufferedRange>()
@@ -514,7 +513,7 @@ open class SabrManifest(
     private fun getFormatSelector(trackType: Int): FormatSelector {
         val sabrStream = sabrStreams[trackType]
 
-        return sabrStream?.getFormatSelector() ?: emptySelector
+        return sabrStream?.formatSelectorValue ?: emptySelector
     }
 
     /**

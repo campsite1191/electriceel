@@ -55,7 +55,7 @@ class ChatPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
         }
         messagesList.setChatListContent(chatState, listState, {}, {}, {})
 
-        chatReceiver?.setCallback { chatItem -> chatState.addToStart(ChatItemMessage.from(chatItem)) }
+        chatReceiver?.updateCallback { chatItem -> chatState.addToStart(ChatItemMessage.from(chatItem)) }
 
         if (isTransparent) {
             ViewUtil.enableTransparentDialog(activity, view)

@@ -19,15 +19,16 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.ui.widgets.embedplayer.EmbedPlayerView
 import com.campsite1191.cove.util.Utils
 import java.lang.ref.WeakReference
+import kotlin.properties.Delegates
 
 class ComplexImageView : RelativeLayout {
     private var mainImage: ImageView? = null
     private var previewImage: ImageView? = null
     private var previewPlayer: EmbedPlayerView? = null
-    private lateinit var previewContainer: FrameLayout
+    private var previewContainer: FrameLayout by Delegates.notNull()
     private var progressBar: ProgressBar? = null
     private var badgeText: TextView? = null
-    private lateinit var progressContainer: ViewGroup
+    private var progressContainer: ViewGroup by Delegates.notNull()
     private var previewWidth = 0
     private var previewHeight = 0
     private var createAndStartPlayerRunnable: Runnable? = null
@@ -82,7 +83,7 @@ class ComplexImageView : RelativeLayout {
     /**
      * Sets the badge text.
      */
-    fun setBadgeText(text: String?) {
+    fun updateBadgeText(text: String?) {
         val badge = badgeText ?: return
         if (text != null) {
             badge.text = text
@@ -92,14 +93,14 @@ class ComplexImageView : RelativeLayout {
         }
     }
 
-    fun setBadgeColor(color: Int) {
+    fun updateBadgeColor(color: Int) {
         badgeText?.setBackgroundColor(color)
     }
 
     /**
      * Sets the progress.
      */
-    fun setProgress(percent: Int) {
+    fun changeProgress(percent: Int) {
         val progress = progressBar ?: return
         if (percent > 0) {
             progress.progress = percent
@@ -109,17 +110,17 @@ class ComplexImageView : RelativeLayout {
         }
     }
 
-    fun setPreviewUrlEnabled(enabled: Boolean) {
+    fun updatePreviewUrlEnabled(enabled: Boolean) {
         previewUrlIsEnabled = enabled
     }
 
-    fun setPreview(video: Video?) {
+    fun updatePreview(video: Video?) {
         if (video != null) {
             videoRef = WeakReference(video)
         }
     }
 
-    fun setMute(mute: Boolean) {
+    fun updateMute(mute: Boolean) {
         muteEnabled = mute
     }
 
@@ -138,13 +139,13 @@ class ComplexImageView : RelativeLayout {
                 previewImage = image
             }
 
-            previewImage!!.load(previewUrl) {
+            requireNotNull(previewImage).load(previewUrl) {
                 // Ensure the preview animation starts at its beginning
                 diskCachePolicy(CachePolicy.DISABLED)
                 memoryCachePolicy(CachePolicy.DISABLED)
             }
         } else if (video.videoId != null) {
-            val runnable = createAndStartPlayerRunnable ?: Runnable { createAndStartPlayer() }.also {
+            val runnable: Runnable = createAndStartPlayerRunnable ?: Runnable(::createAndStartPlayer).also {
                 createAndStartPlayerRunnable = it
             }
 
@@ -157,16 +158,16 @@ class ComplexImageView : RelativeLayout {
 
         if (previewPlayer == null) {
             val player = EmbedPlayerView(context)
-            player.setQuality(if (minOf(previewWidth, previewHeight) < 300) EmbedPlayerView.QUALITY_LOW else EmbedPlayerView.QUALITY_NORMAL)
+            player.updateQuality(if (minOf(previewWidth, previewHeight) < 300) EmbedPlayerView.QUALITY_LOW else EmbedPlayerView.QUALITY_NORMAL)
             player.setUseController(false)
-            player.setMute(muteEnabled)
+            player.updateMute(muteEnabled)
             player.setBackgroundColor(Color.BLACK)
             previewContainer.addView(player, FrameLayout.LayoutParams(previewWidth, previewHeight))
             previewContainer.visibility = View.VISIBLE
             previewPlayer = player
         }
 
-        previewPlayer!!.openVideo(video)
+        requireNotNull(previewPlayer).openVideo(video)
     }
 
     fun stopPlayback() {
@@ -199,9 +200,9 @@ class ComplexImageView : RelativeLayout {
                     player.finish()
                     previewContainer.removeView(player)
                 } else {
-                    player.setMute(true)
+                    player.updateMute(true)
                     Utils.postDelayed(
-                        Runnable {
+                        {
                             player.finish()
                             previewContainer.removeView(player)
                         },
@@ -213,11 +214,11 @@ class ComplexImageView : RelativeLayout {
         }
     }
 
-    fun setMainImageAdjustViewBounds(adjustViewBounds: Boolean) {
+    fun updateMainImageAdjustViewBounds(adjustViewBounds: Boolean) {
         previewImage?.adjustViewBounds = adjustViewBounds
     }
 
-    fun setMainImageScaleType(scaleType: ScaleType) {
+    fun updateMainImageScaleType(scaleType: ScaleType) {
         previewImage?.scaleType = scaleType
     }
 

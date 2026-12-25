@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.items
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -11,47 +10,47 @@ import kotlinx.serialization.encoding.Encoder
 // root element: pivotRadioRenderer (e.g. YouTube Mix)
 @Serializable(with = RadioItem.JsonSerializer2::class)
 class RadioItem {
-    private var mPlaylistId: String? = null
+    private var playlistIdValue: String? = null
 
-    private var mVideoId: String? = null
+    private var videoIdValue: String? = null
 
-    private var mTitle: String? = null
+    private var titleValue: String? = null
 
-    private var mSecondVideoId: String? = null
+    private var secondVideoIdValue: String? = null
 
-    private var mVideoCountText: String? = null
+    private var videoCountTextValue: String? = null
 
-    private var mVideoCountShortText: String? = null
+    private var videoCountShortTextValue: String? = null
 
-    private var mDescription: String? = null
+    private var descriptionValue: String? = null
 
-    private var mThumbnailText1: String? = null
+    private var thumbnailText1: String? = null
 
-    private var mThumbnailText2: String? = null
+    private var thumbnailText2: String? = null
 
-    private var mThumbnails: List<Thumbnail>? = null
+    private var thumbnailsValue: List<Thumbnail>? = null
 
-    private var mParams: String? = null
+    private var paramsValue: String? = null
 
-    fun getPlaylistId(): String? = mPlaylistId
+    val playlistIdProp: String? get() = playlistIdValue
 
-    fun getTitle(): String? = mTitle
+    val titleProp: String? get() = titleValue
 
-    fun getVideoId(): String? = mVideoId
+    val videoIdProp: String? get() = videoIdValue
 
-    fun getSecondVideoId(): String? = mSecondVideoId
+    val secondVideoId: String? get() = secondVideoIdValue
 
-    fun getVideoCountText(): String? = mVideoCountText
+    val videoCountTextProp: String? get() = videoCountTextValue
 
-    fun getVideoCountShortText(): String? = mVideoCountShortText
+    val videoCountShortTextProp: String? get() = videoCountShortTextValue
 
-    fun getDescription(): String? = mDescription
+    val description: String? get() = descriptionValue
 
-    fun getThumbnailText(): String = "$mThumbnailText1 $mThumbnailText2"
+    val thumbnailTextValue: String get() = "$thumbnailText1 $thumbnailText2"
 
-    fun getThumbnails(): List<Thumbnail>? = mThumbnails
+    val thumbnailsProp: List<Thumbnail>? get() = thumbnailsValue
 
-    fun getParams(): String? = mParams
+    val paramsProp: String? get() = paramsValue
 
     @Serializable
     internal data class JsonWire(
@@ -168,31 +167,31 @@ class RadioItem {
         val value0 = listOf(wire).mapNotNull { it?.playlistId }.firstOrNull()
         val value1 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.playlistId }.firstOrNull()
         val value2 = value0 ?: value1
-        value2?.let { mPlaylistId = it }
+        value2?.let { playlistIdValue = it }
         val value3 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.videoId }.firstOrNull()
-        value3?.let { mVideoId = it }
+        value3?.let { videoIdValue = it }
         val value4 = listOf(wire).mapNotNull { it?.title }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.text }.firstOrNull()
         val value5 = listOf(wire).mapNotNull { it?.title }.mapNotNull { it?.simpleText }.firstOrNull()
         val value6 = value4 ?: value5
-        value6?.let { mTitle = it }
+        value6?.let { titleValue = it }
         val value7 = listOf(wire).mapNotNull { it?.secondaryNavigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.videoId }.firstOrNull()
-        value7?.let { mSecondVideoId = it }
+        value7?.let { secondVideoIdValue = it }
         val value8 = listOf(wire).mapNotNull { it?.videoCountText }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.text }.firstOrNull()
-        value8?.let { mVideoCountText = it }
+        value8?.let { videoCountTextValue = it }
         val value9 = listOf(wire).mapNotNull { it?.videoCountShortText }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.text }.firstOrNull()
-        value9?.let { mVideoCountShortText = it }
+        value9?.let { videoCountShortTextValue = it }
         val value10 = listOf(wire).mapNotNull { it?.longBylineText }.mapNotNull { it?.simpleText }.firstOrNull()
-        value10?.let { mDescription = it }
+        value10?.let { descriptionValue = it }
         val value11 = listOf(wire).mapNotNull { it?.thumbnailText }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.text }.firstOrNull()
-        value11?.let { mThumbnailText1 = it }
+        value11?.let { thumbnailText1 = it }
         val value12 = listOf(wire).mapNotNull { it?.thumbnailText }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(1) }.mapNotNull { it?.text }.firstOrNull()
-        value12?.let { mThumbnailText2 = it }
+        value12?.let { thumbnailText2 = it }
         val value13 = listOf(wire).mapNotNull { it?.thumbnailRenderer }.mapNotNull { it?.playlistVideoThumbnailRenderer }.mapNotNull { it?.thumbnail }.mapNotNull { it?.thumbnails }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
         val value14 = listOf(wire).mapNotNull { it?.thumbnail }.mapNotNull { it?.thumbnails }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
         val value15 = value13 ?: value14
         val value16 = value15?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value16?.let { mThumbnails = it }
+        value16?.let { thumbnailsValue = it }
         val value17 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.params }.firstOrNull()
-        value17?.let { mParams = it }
+        value17?.let { paramsValue = it }
     }
 }

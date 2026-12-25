@@ -66,7 +66,7 @@ class WatchNextApiTest {
 
     @Test
     fun testThatMockedWatchNextResultCanBeConverted() {
-        mWatchNextService.setWatchNextApi(mApiMock)
+        mWatchNextService.updateWatchNextApi(mApiMock)
 
         val metadata = getMediaItemMetadataUnsigned()
 
@@ -75,7 +75,7 @@ class WatchNextApiTest {
 
     @Test
     fun testThatMockedWatchNextSuggestionsNotEmpty() {
-        mWatchNextService.setWatchNextApi(mApiMock)
+        mWatchNextService.updateWatchNextApi(mApiMock)
 
         val metadata = getMediaItemMetadataUnsigned()
 
@@ -179,7 +179,7 @@ class WatchNextApiTest {
     }
 
     private fun testThatMockedWatchNextResultCanBeConverted(api: WatchNextApi) {
-        mWatchNextService.setWatchNextApi(api)
+        mWatchNextService.updateWatchNextApi(api)
 
         val metadata = getMediaItemMetadataUnsigned()
 
@@ -189,7 +189,7 @@ class WatchNextApiTest {
     private fun testThatMockedWatchNextSuggestionsNotEmpty(api: WatchNextApi) {
         // Testing groups inside a Chip
 
-        mWatchNextService.setWatchNextApi(api)
+        mWatchNextService.updateWatchNextApi(api)
 
         val metadata = getMediaItemMetadataUnsigned()
 

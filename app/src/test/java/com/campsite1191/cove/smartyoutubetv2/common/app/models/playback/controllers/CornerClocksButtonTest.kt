@@ -110,12 +110,12 @@ class CornerClocksButtonTest {
         val player = RecordingPlayer()
 
         init {
-            setAltContext(RuntimeEnvironment.getApplication())
+            updateAltContext(RuntimeEnvironment.getApplication())
         }
 
-        override fun getPlayer(): PlaybackView? = player.view
+        override val playerProp: PlaybackView? get() = player.view
 
-        override fun getVideo(): Video? = mVideo
+        override val videoProp: Video? get() = mVideo
     }
 
     /**
@@ -130,7 +130,7 @@ class CornerClocksButtonTest {
             arrayOf<Class<*>>(PlaybackView::class.java)
         ) { _, method, args ->
             when (method.name) {
-                "setCornerClocksAutoHide" -> clocksAutoHide = args[0] as Boolean
+                "updateCornerClocksAutoHide" -> clocksAutoHide = args[0] as Boolean
                 "setButtonState" -> buttonStates[args[0] as Int] = args[1] as Int
             }
 

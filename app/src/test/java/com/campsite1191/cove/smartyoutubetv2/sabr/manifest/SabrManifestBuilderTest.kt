@@ -59,7 +59,7 @@ class SabrManifestBuilderTest {
         val representation = captions.representations[0]
         assertEquals(subtitle.baseUrl, representation.baseUrl)
         assertEquals(MimeTypes.TEXT_VTT, representation.format.containerMimeType)
-        assertEquals(1, representation.getIndex()!!.getSegmentCount(60_000_000))
+        assertEquals(1, representation.indexProp!!.getSegmentCount(60_000_000))
     }
 
     /**
@@ -179,7 +179,7 @@ class SabrManifestBuilderTest {
             )
         )
 
-        assertTrue(stream.getUrl().startsWith("https://rr2---sn-new.googlevideo.com/"))
+        assertTrue(stream.urlProp.startsWith("https://rr2---sn-new.googlevideo.com/"))
         assertTrue(manifest.getRequestUrl(C.TRACK_TYPE_AUDIO).startsWith("https://rr2---sn-new.googlevideo.com/"))
         val request = manifest.createVideoPlaybackAbrRequest(C.TRACK_TYPE_AUDIO, false)
         assertEquals(bytes("bmV3"), request.video_playback_ustreamer_config)
@@ -228,7 +228,7 @@ class SabrManifestBuilderTest {
         assertFalse(SabrManifestBuilder.refresh(manifest, otherVideo))
         assertFalse(SabrManifestBuilder.refresh(manifest, live))
 
-        assertTrue(stream.getUrl().startsWith("https://rr1---sn-old.googlevideo.com/"))
+        assertTrue(stream.urlProp.startsWith("https://rr1---sn-old.googlevideo.com/"))
         assertEquals(bytes("b2xk"), manifest.createVideoPlaybackAbrRequest(C.TRACK_TYPE_AUDIO, false).video_playback_ustreamer_config)
     }
 

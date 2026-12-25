@@ -127,7 +127,7 @@ class SabrStreamBrokenResponseTest {
     @Test
     fun theResponseIsToldAfterThePartsAndLeavesOutWhatIsNotKnown() {
         val error = UnknownPartError("Unknown part encountered: id=120, size=3, position=5")
-        error.setPartTrail("120:3")
+        error.updatePartTrail("120:3")
         error.setResponse("application/vnd.yt-ump", "gzip", 4_096, 1_024)
 
         assertEquals(
@@ -163,7 +163,7 @@ class SabrStreamBrokenResponseTest {
             "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
             1, -1, -1, null, false, "test", C.TIME_UNSET
         )
-        sabrStream.setFormatSelector(AudioSelector("audio", false, FormatId(itag = ITAG)))
+        sabrStream.updateFormatSelector(AudioSelector("audio", false, FormatId(itag = ITAG)))
 
         return sabrStream
     }

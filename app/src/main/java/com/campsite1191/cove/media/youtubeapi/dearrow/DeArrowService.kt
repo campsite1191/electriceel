@@ -4,14 +4,14 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.DeArrowData
 
 internal object DeArrowService {
-    private val mDeArrowApi = RetrofitHelper.create(DeArrowApi::class.java)
+    private val deArrowApi = RetrofitHelper.create(DeArrowApi::class.java)
 
     fun getData(videoId: String?): DeArrowData? {
         if (videoId == null) {
             return null
         }
 
-        val branding = mDeArrowApi.getBranding(videoId)
+        val branding = deArrowApi.getBranding(videoId)
 
         return RetrofitHelper.get(branding)?.let {
             object : DeArrowData {

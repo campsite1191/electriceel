@@ -1,16 +1,16 @@
 package com.campsite1191.cove.playback.exoplayer.other
-
 import kotlin.math.max
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
+
 
 /**
  * Finds when the words YouTube's automatic captions censor are said, from the captions in json3 format.<br></br>
  * The automatic captions time each word on its own and show a censored one as "[ __ ]" (with no-break spaces).
  * The formats the player shows (TTML, WebVTT) only time whole lines, which last seconds.
  */
-object CensoredWords {
+public object CensoredWords {
     const val CAPTION_FORMAT = "json3"
     private val MARKER = Regex("\\[[\\s\\u00A0]*__[\\s\\u00A0]*]")
 

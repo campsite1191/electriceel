@@ -85,19 +85,19 @@ class VoiceBoostSelectionTest {
 
     @Test
     fun mergedSource_keepsBothCopies() {
-        manager.setMergedSource(true)
+        manager.updateMergedSource(true)
         val voiceBoost = audio("140", MimeTypes.AUDIO_AAC, "mp4a.40.2", 130_000, false, true)
         val original = audio("140", MimeTypes.AUDIO_AAC, "mp4a.40.2", 130_000, false, false)
 
         assertSame(original, select(saved("140", "mp4a.40.2", 130_000, false, false), voiceBoost, original))
 
-        val tracks = manager.getAudioTracks()!!
+        val tracks = manager.audioTracks!!
         assertEquals(3, tracks.size) // auto + both copies
     }
 
     @Test
     fun codecErrorFallback_skipsVoiceBoost() {
-        manager.setTrackSelector(DefaultTrackSelector(RuntimeEnvironment.getApplication()))
+        manager.updateTrackSelector(DefaultTrackSelector(RuntimeEnvironment.getApplication()))
         val opus = audio("251", MimeTypes.AUDIO_OPUS, "opus", 200_000, false, false)
         val aacVoiceBoost = audio("140", MimeTypes.AUDIO_AAC, "mp4a.40.2", 131_000, false, true)
         val aac = audio("140", MimeTypes.AUDIO_AAC, "mp4a.40.2", 130_000, false, false)

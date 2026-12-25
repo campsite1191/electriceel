@@ -38,7 +38,7 @@ class PlayerDataSoundOffTest {
 
     @Test
     fun soundOff_keepsTheSavedFormat() {
-        val data = getData()
+        val data = dataProp
         data.updateFormat(OPUS_DRC)
 
         data.isSoundOff = true
@@ -53,7 +53,7 @@ class PlayerDataSoundOffTest {
 
     @Test
     fun soundOff_isSaved() {
-        val data = getData()
+        val data = dataProp
         data.updateFormat(OPUS_DRC)
         data.isSoundOff = true
 
@@ -70,7 +70,7 @@ class PlayerDataSoundOffTest {
      */
     @Test
     fun legacySoundOff_isMigrated() {
-        val data = getData()
+        val data = dataProp
         val legacy = arrayOfNulls<String>(11)
         legacy[10] = FormatItem.NO_AUDIO.toString()
         AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData(*legacy))
@@ -85,7 +85,7 @@ class PlayerDataSoundOffTest {
 
     @Test
     fun legacyFormat_isIgnored() {
-        val data = getData()
+        val data = dataProp
         val legacy = arrayOfNulls<String>(11)
         legacy[10] = OPUS_DRC.toString()
         AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData(*legacy))
@@ -98,13 +98,13 @@ class PlayerDataSoundOffTest {
     }
 
     private fun reset() {
-        val data = getData()
+        val data = dataProp
         data.isSoundOff = false
         data.updateFormat(FormatItem.AUDIO_51_EC3)
         data.tempAudioFormat = null
     }
 
-    private fun getData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: PlayerData get() = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private companion object {
         val OPUS_DRC: FormatItem = ExoFormatItem.from(

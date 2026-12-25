@@ -19,22 +19,22 @@ import javax.inject.Singleton
  * Only for the account they were marked with. Marking with another one forgets them.
  */
 @Singleton
-class NotInterestedManager @Inject constructor(@ApplicationContext private val mContext: Context) {
+class NotInterestedManager @Inject constructor(@ApplicationContext private val context: Context) {
     // Read in the background while the groups are created
-    private val mVideoIds: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
-    private val mChannels = CopyOnWriteArrayList<Channel>()
+    private val videoIds: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
+    private val channels = CopyOnWriteArrayList<Channel>()
 
     @Volatile
-    private var mAccount: String? = null // the one they were marked with
-    private var mAccountSource: AccountSource = AccountSource {
-        WatchLaterManager.getAccountKey(MediaServiceEntryPoint.from(mContext).getSelectedAccount())
+    private var account: String? = null // the one they were marked with
+    private var accountSource: AccountSource = AccountSource {
+        WatchLaterManager.getAccountKey(MediaServiceEntryPoint.from(context).selectedAccountValue)
     }
 
     fun interface AccountSource {
         /**
          * @return the signed-in account or null
          */
-        fun getAccount(): String?
+        fun accountValue(): String?
     }
 
     private class Channel(val channelId: String?, val channelName: String?) {
@@ -61,7 +61,7 @@ class NotInterestedManager @Inject constructor(@ApplicationContext private val m
         }
 
         checkAccount()
-        mVideoIds.add(videoId)
+        videoIds.add(videoId)
     }
 
     /**
@@ -79,7 +79,7 @@ class NotInterestedManager @Inject constructor(@ApplicationContext private val m
         }
 
         checkAccount()
-        mChannels.add(Channel(video.channelId, channelName))
+        channels.add(Channel(video.channelId, channelName))
     }
 
     /**
@@ -89,21 +89,21 @@ class NotInterestedManager @Inject constructor(@ApplicationContext private val m
         val videoId = video?.videoId
 
         // Channel cards and chapters aren't hidden
-        if (video == null || video.isChapter || videoId == null || (mVideoIds.isEmpty() && mChannels.isEmpty())) {
+        if (video == null || video.isChapter || videoId == null || (videoIds.isEmpty() && channels.isEmpty())) {
             return false
         }
 
-        if (!Helpers.equals(mAccount, mAccountSource.getAccount())) {
+        if (!Helpers.equals(account, accountSource.accountValue())) {
             return false
         }
 
-        if (isVideoCard(video) && mVideoIds.contains(videoId)) {
+        if (isVideoCard(video) && videoIds.contains(videoId)) {
             return true
         }
 
         val channelName = video.displayAuthor()
 
-        for (channel in mChannels) {
+        for (channel in channels) {
             if (channel.matches(video.channelId, channelName)) {
                 return true
             }
@@ -122,12 +122,12 @@ class NotInterestedManager @Inject constructor(@ApplicationContext private val m
      * Forgets the ones marked with another account
      */
     private fun checkAccount() {
-        val account = mAccountSource.getAccount()
+        val currentAccount = accountSource.accountValue()
 
-        if (!Helpers.equals(account, mAccount)) {
-            mVideoIds.clear()
-            mChannels.clear()
-            mAccount = account
+        if (!Helpers.equals(account, currentAccount)) {
+            videoIds.clear()
+            channels.clear()
+            account = currentAccount
         }
     }
 
@@ -135,9 +135,9 @@ class NotInterestedManager @Inject constructor(@ApplicationContext private val m
      * Reads the account with the given one from now on and forgets them
      */
     fun resetForTesting(accountSource: AccountSource) {
-        mAccountSource = accountSource
-        mVideoIds.clear()
-        mChannels.clear()
-        mAccount = null
+        this.accountSource = accountSource
+        videoIds.clear()
+        channels.clear()
+        account = null
     }
 }

@@ -23,7 +23,7 @@ class ChannelUploadsActivity : LeanbackActivity() {
         if (fragment == null) {
             fragment = ChannelUploadsFragment()
             supportFragmentManager.beginTransaction()
-                .replace(R.id.browse_container, fragment!!, FRAGMENT_TAG)
+                .replace(R.id.browse_container, requireNotNull(fragment), FRAGMENT_TAG)
                 .commitNow()
         }
     }

@@ -10,7 +10,7 @@ import android.util.Log
  * Before, nothing told whether a user had a key nor whether its lookups worked: the 591 submissions analyzed by 2026-12-15 had no
  * trace of them.
  */
-object DataApiCalls {
+internal object DataApiCalls {
     /**
      * The category and topics of videos: Home's category filters and Music autoplay (see VideoCategoryService#getCategories, #getTopics)
      */
@@ -104,7 +104,7 @@ object DataApiCalls {
     /**
      * Null for none
      */
-    fun setListener(listener: Listener?) {
+    fun updateListener(listener: Listener?) {
         this.listener = listener
     }
 

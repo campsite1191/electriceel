@@ -15,8 +15,8 @@ import androidx.media3.exoplayer.video.VideoRendererEventListener
  * Amlogic codec's input size.
  */
 class TweaksMediaCodecVideoRenderer(builder: MediaCodecVideoRenderer.Builder) : DebugInfoMediaCodecVideoRenderer(builder) {
-    private var mIsFrameDropFixEnabled = false
-    private var mIsAmlogicFixEnabled = false
+    private var isFrameDropFixEnabled = false
+    private var isAmlogicFixEnabled = false
 
     constructor(
         context: Context,
@@ -40,7 +40,7 @@ class TweaksMediaCodecVideoRenderer(builder: MediaCodecVideoRenderer.Builder) : 
         // Fix frame drops on SurfaceView
         // https://github.com/google/ExoPlayer/issues/6348
         // https://developer.android.com/reference/android/media/MediaCodec#releaseOutputBuffer(int,%20long)
-        super.renderOutputBufferV21(codec, index, presentationTimeUs, if (mIsFrameDropFixEnabled) 0 else releaseTimeNs)
+        super.renderOutputBufferV21(codec, index, presentationTimeUs, if (isFrameDropFixEnabled) 0 else releaseTimeNs)
     }
 
     override fun getCodecMaxValues(
@@ -50,7 +50,7 @@ class TweaksMediaCodecVideoRenderer(builder: MediaCodecVideoRenderer.Builder) : 
     ): MediaCodecVideoRenderer.CodecMaxValues {
         val maxValues = super.getCodecMaxValues(codecInfo, format, streamFormats)
 
-        if (mIsAmlogicFixEnabled && (maxValues.width < 1920 || maxValues.height < 1089)) {
+        if (isAmlogicFixEnabled && (maxValues.width < 1920 || maxValues.height < 1089)) {
             Log.d(TAG, "Applying Amlogic fix...")
             return MediaCodecVideoRenderer.CodecMaxValues(
                 maxOf(maxValues.width, 1920),
@@ -63,11 +63,11 @@ class TweaksMediaCodecVideoRenderer(builder: MediaCodecVideoRenderer.Builder) : 
     }
 
     fun enableFrameDropFix(enabled: Boolean) {
-        mIsFrameDropFixEnabled = enabled
+        isFrameDropFixEnabled = enabled
     }
 
     fun enableAmlogicFix(enabled: Boolean) {
-        mIsAmlogicFixEnabled = enabled
+        isAmlogicFixEnabled = enabled
     }
 
     companion object {

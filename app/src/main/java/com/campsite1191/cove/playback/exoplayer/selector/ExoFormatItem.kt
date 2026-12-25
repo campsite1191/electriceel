@@ -43,7 +43,7 @@ class ExoFormatItem : FormatItem {
 
     override val measuredFrameRate: Float get() = measuredFrameRateValue
 
-    fun setMeasuredFrameRate(frameRate: Float) {
+    fun updateMeasuredFrameRate(frameRate: Float) {
         measuredFrameRateValue = frameRate
     }
 

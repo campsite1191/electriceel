@@ -22,18 +22,18 @@ import org.robolectric.annotation.Config
 class PlaylistOrderKeeperTest {
     // What happened, in order: "send <playlist> <order>" and "load"
     private val mEvents = ArrayList<String>()
-    private lateinit var mContext: Context
+    private lateinit var context: Context
     private lateinit var mKeeper: PlaylistOrderKeeper
-    private lateinit var mGeneralData: GeneralData
-    private var mAccount: String? = ACCOUNT
+    private lateinit var generalData: GeneralData
+    private var account: String? = ACCOUNT
     private var mIsSendFailing = false
 
     @Before
     fun setUp() {
-        mContext = RuntimeEnvironment.getApplication()
-        GlobalPreferencesEntryPoint.from(mContext)
-        mGeneralData = GeneralDataEntryPoint.from(mContext)
-        mKeeper = PlaylistOrderKeeperEntryPoint.from(mContext)
+        context = RuntimeEnvironment.getApplication()
+        GlobalPreferencesEntryPoint.from(context)
+        generalData = GeneralDataEntryPoint.from(context)
+        mKeeper = PlaylistOrderKeeperEntryPoint.from(context)
         mKeeper.setForTesting(
             { playlistId, playlistOrder ->
                 TestFlows.unit {
@@ -44,14 +44,14 @@ class PlaylistOrderKeeperTest {
                     }
                 }
             },
-            { mAccount }
+            { account }
         )
     }
 
     @After
     fun tearDown() {
-        mGeneralData.setPlaylistOrder(WATCH_LATER, -1)
-        mGeneralData.setPlaylistOrder(PLAYLIST, -1)
+        generalData.setPlaylistOrder(WATCH_LATER, -1)
+        generalData.setPlaylistOrder(PLAYLIST, -1)
     }
 
     @Test
@@ -63,7 +63,7 @@ class PlaylistOrderKeeperTest {
 
     @Test
     fun pickedOrder_isSentBeforeTheLoad() {
-        mGeneralData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST)
+        generalData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST)
 
         load(WATCH_LATER)
 
@@ -72,7 +72,7 @@ class PlaylistOrderKeeperTest {
 
     @Test
     fun reloadSoonAfter_doesNotSendAgain() {
-        mGeneralData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST)
+        generalData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST)
 
         load(WATCH_LATER)
         load(WATCH_LATER)
@@ -84,7 +84,7 @@ class PlaylistOrderKeeperTest {
 
     @Test
     fun reloadAfterThePeriod_sendsAgain() {
-        mGeneralData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST)
+        generalData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST)
         mKeeper.setSentTimeForTesting(ACCOUNT, WATCH_LATER, 11 * MINUTE_MS)
 
         load(WATCH_LATER)
@@ -94,7 +94,7 @@ class PlaylistOrderKeeperTest {
 
     @Test
     fun failedSend_stillLoads_andTheNextLoadSendsAgain() {
-        mGeneralData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST)
+        generalData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST)
         mIsSendFailing = true
 
         load(WATCH_LATER)
@@ -106,12 +106,12 @@ class PlaylistOrderKeeperTest {
 
     @Test
     fun eachAccountAndPlaylist_isSentOnItsOwn() {
-        mGeneralData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST)
-        mGeneralData.setPlaylistOrder(PLAYLIST, MediaItemService.PLAYLIST_ORDER_PUBLISHED_DATE_OLDER_FIRST)
+        generalData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST)
+        generalData.setPlaylistOrder(PLAYLIST, MediaItemService.PLAYLIST_ORDER_PUBLISHED_DATE_OLDER_FIRST)
 
         load(WATCH_LATER)
         load(PLAYLIST)
-        mAccount = OTHER_ACCOUNT
+        account = OTHER_ACCOUNT
         load(WATCH_LATER)
 
         assertEquals(listOf("send WL 1", "load", "send PLclimbing 5", "load", "send WL 1", "load"), mEvents)
@@ -119,10 +119,10 @@ class PlaylistOrderKeeperTest {
 
     @Test
     fun signedOut_orNoPlaylist_onlyLoads() {
-        mGeneralData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST)
+        generalData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST)
 
         load(null)
-        mAccount = null
+        account = null
         load(WATCH_LATER)
 
         assertEquals(listOf("load", "load"), mEvents)
@@ -130,7 +130,7 @@ class PlaylistOrderKeeperTest {
 
     @Test
     fun add_sendsTheOrder_removeDoesNot() {
-        mGeneralData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST)
+        generalData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST)
 
         mKeeper.onPlaylistEdited(WATCH_LATER, false)
         assertEquals(emptyList<String>(), mEvents)

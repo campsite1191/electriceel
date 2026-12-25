@@ -20,13 +20,13 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * A live stream's head over SABR, for one whose formats have no URLs (see SabrLiveHead, SabrLiveHeadProtocol): on the app's OkHttp
  * client (its DNS and IPv6 settings), the connection closed once the live metadata is read
  */
-object SabrLiveHeadFetcher : SabrLiveHead.Source {
+internal object SabrLiveHeadFetcher : SabrLiveHead.Source {
     private const val TAG = "SabrLiveHeadFetcher"
     private val PROTOBUF = "application/x-protobuf".toMediaType()
     private const val MAX_REDIRECTS = 2
 
     fun install() {
-        SabrLiveHead.setSource(this)
+        SabrLiveHead.updateSource(this)
     }
 
     override fun fetch(
@@ -50,7 +50,7 @@ object SabrLiveHeadFetcher : SabrLiveHead.Source {
                 throw InterruptedIOException("timeout, after $i redirects")
             }
 
-            val client = OkHttpManager.instance().client.newBuilder()
+            val client = OkHttpManager.instance.client.newBuilder()
                 .callTimeout(leftMs, TimeUnit.MILLISECONDS)
                 .build()
             val request = Request.Builder()

@@ -1,5 +1,6 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
+import kotlin.concurrent.thread
 import androidx.annotation.VisibleForTesting
 import java.util.Collections
 import java.util.WeakHashMap
@@ -22,7 +23,7 @@ class CancelableCalls(private val delegate: Call.Factory) : Call.Factory {
         // found by the loader's thread. Media3's loaders aren't told apart by CurrentLoad (see CurrentLoad), so theirs are found
         // by their thread's name ("ExoPlayer:Loader:...").
         // Not a prefetch's (see SabrLivePrefetcher), which no load waits for.
-        var loadThread = CurrentLoad.getCurrentLoadThread()
+        var loadThread = CurrentLoad.currentLoadThread
 
         if (loadThread == null && Thread.currentThread().name.startsWith("ExoPlayer:Loader:")) {
             loadThread = Thread.currentThread()
@@ -57,29 +58,26 @@ class CancelableCalls(private val delegate: Call.Factory) : Call.Factory {
          * the thread's place or the wait runs out: a load's response may be read for a long while.
          */
         private fun watch(loadThread: Thread, call: Call) {
-            val watcher = Thread({
+            thread(name = "CancelableCallsWatch", isDaemon = true) watch@{
                 val deadline = System.currentTimeMillis() + WATCH_MS
 
                 while (System.currentTimeMillis() < deadline) {
                     if (calls[loadThread] !== call || call.isCanceled()) {
-                        return@Thread
+                        return@watch
                     }
 
                     if (loadThread.isInterrupted) {
                         call.cancel()
-                        return@Thread
+                        return@watch
                     }
 
                     try {
                         Thread.sleep(5)
                     } catch (e: InterruptedException) {
-                        return@Thread
+                        return@watch
                     }
                 }
-            }, "CancelableCallsWatch")
-
-            watcher.isDaemon = true
-            watcher.start()
+            }
         }
 
         /**

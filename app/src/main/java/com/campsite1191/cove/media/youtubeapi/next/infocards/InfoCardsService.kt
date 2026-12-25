@@ -12,17 +12,17 @@ import retrofit2.Call
  * web client's player response has only a teaser for the corrections (seen 2026-11-16).
  */
 class InfoCardsService private constructor() {
-    private val mInfoCardsApi: InfoCardsApi = RetrofitHelper.create(InfoCardsApi::class.java)
+    private val infoCardsApi: InfoCardsApi = RetrofitHelper.create(InfoCardsApi::class.java)
 
     /**
      * Asked without the account: the cards are the same for everyone. Empty when the video has none or the request fails.
      */
     fun getInfoCards(videoId: String?): List<InfoCard> {
         val query = QueryBuilder(CLIENT)
-            .setType(PostDataType.Browse)
-            .setVideoId(videoId)
+            .updateType(PostDataType.Browse)
+            .updateVideoId(videoId)
             .build()
-        val wrapper: Call<InfoCardsResult> = mInfoCardsApi.getInfoCards(
+        val wrapper: Call<InfoCardsResult> = infoCardsApi.getInfoCards(
             query,
             CLIENT.userAgent,
             CLIENT.innerTubeName,
@@ -38,19 +38,21 @@ class InfoCardsService private constructor() {
             throw IllegalStateException(e)
         }
 
-        return result?.getCards() ?: ArrayList()
+        return result?.cardsValue ?: ArrayList()
     }
 
     companion object {
         private val CLIENT: AppClient = AppClient.WEB_DUMMY
-        private var sInstance: InfoCardsService? = null
+        private var singleton: InfoCardsService? = null
 
-        fun instance(): InfoCardsService {
-            if (sInstance == null) {
-                sInstance = InfoCardsService()
-            }
+        val instance: InfoCardsService
+            get() {
 
-            return sInstance!!
-        }
+                if (singleton == null) {
+                    singleton = InfoCardsService()
+                }
+
+                return requireNotNull(singleton)
+                    }
     }
 }

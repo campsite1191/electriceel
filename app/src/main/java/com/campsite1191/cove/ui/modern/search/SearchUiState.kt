@@ -88,7 +88,7 @@ class SearchScreenController {
         keyboard = null
     }
 
-    internal fun setWindowFocused(focused: Boolean) {
+    internal fun updateWindowFocused(focused: Boolean) {
         windowFocused = focused
     }
 

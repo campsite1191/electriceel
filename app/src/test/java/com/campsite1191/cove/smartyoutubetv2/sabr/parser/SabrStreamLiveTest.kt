@@ -34,7 +34,7 @@ class SabrStreamLiveTest {
     @Test
     fun aLiveSegmentWithoutDurationIsGivenTheTargets() {
         val sabrStream = newStream(2)
-        sabrStream.setLive(true)
+        sabrStream.updateLive(true)
 
         assertArrayEquals(MEDIA_DATA, readAll(sabrStream, liveResponse(true)))
 
@@ -59,7 +59,7 @@ class SabrStreamLiveTest {
     @Test
     fun aLiveStreamWithoutLiveMetadataYetIsLiveByItsFormatInfo() {
         val sabrStream = newStream(1)
-        sabrStream.setLive(true)
+        sabrStream.updateLive(true)
 
         assertArrayEquals(MEDIA_DATA, readAll(sabrStream, liveResponse(false)))
 
@@ -71,7 +71,7 @@ class SabrStreamLiveTest {
             "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
             targetDurationSec, -1, -1, null, false, "test", C.TIME_UNSET
         )
-        sabrStream.setFormatSelector(AudioSelector("audio", false, FormatId(itag = ITAG)))
+        sabrStream.updateFormatSelector(AudioSelector("audio", false, FormatId(itag = ITAG)))
         return sabrStream
     }
 

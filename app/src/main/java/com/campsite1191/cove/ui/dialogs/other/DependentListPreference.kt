@@ -19,15 +19,15 @@ class DependentListPreference(context: Context) : MultiSelectListPreference(cont
     private val separators = HashSet<String>() // entry values shown as a line between entries
     private val labels = HashSet<String>() // entry values shown as the title of the entries below them
 
-    fun setDisabledBy(entryValue: String, masterEntryValue: String) {
+    fun updateDisabledBy(entryValue: String, masterEntryValue: String) {
         disabledBy[entryValue] = masterEntryValue
     }
 
-    fun setDisabled(entryValue: String) {
+    fun updateDisabled(entryValue: String) {
         disabled.add(entryValue)
     }
 
-    fun setNote(entryValue: String) {
+    fun updateNote(entryValue: String) {
         notes.add(entryValue)
     }
 
@@ -36,7 +36,7 @@ class DependentListPreference(context: Context) : MultiSelectListPreference(cont
      */
     fun isNote(entryValue: String): Boolean = notes.contains(entryValue)
 
-    fun setSeparator(entryValue: String) {
+    fun updateSeparator(entryValue: String) {
         separators.add(entryValue)
     }
 
@@ -45,7 +45,7 @@ class DependentListPreference(context: Context) : MultiSelectListPreference(cont
      */
     fun isSeparator(entryValue: String): Boolean = separators.contains(entryValue)
 
-    fun setLabel(entryValue: String) {
+    fun updateLabel(entryValue: String) {
         labels.add(entryValue)
     }
 
@@ -54,7 +54,7 @@ class DependentListPreference(context: Context) : MultiSelectListPreference(cont
      */
     fun isLabel(entryValue: String): Boolean = labels.contains(entryValue)
 
-    fun setToggle(entryValue: String) {
+    fun updateToggle(entryValue: String) {
         toggles.add(entryValue)
     }
 
@@ -73,7 +73,7 @@ class DependentListPreference(context: Context) : MultiSelectListPreference(cont
         return master != null && selections.contains(master)
     }
 
-    fun setMenu(entryValue: String, openMenu: Runnable) {
+    fun updateMenu(entryValue: String, openMenu: Runnable) {
         menus[entryValue] = openMenu
     }
 

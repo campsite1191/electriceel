@@ -95,147 +95,147 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         descriptionPresenter: AbstractDetailsDescriptionPresenter?
     ) : PlaybackRowPresenter.ViewHolder(rootView),
         PlaybackSeekUi {
-        val mDescriptionViewHolder: AbstractDetailsDescriptionPresenter.ViewHolder?
-        val mImageView: ImageView
-        val mDescriptionDock: ViewGroup
+        val descriptionViewHolderValue: AbstractDetailsDescriptionPresenter.ViewHolder?
+        val imageView: ImageView
+        val descriptionDock: ViewGroup
 
         /**
          * The total time label's own padding before the room of the live indicator's focus (see setLiveButton)
          */
-        val mTotalTimePaddingLeft: Int
+        val totalTimePaddingLeft: Int
 
         /**
          * The dots between the elapsed and the remaining time, and between the quality line and the duration
          * (modern row only)
          */
-        val mQualitySeparator: TextView?
-        val mTimeSeparator: TextView?
+        val qualitySeparatorValue: TextView?
+        val timeSeparator: TextView?
 
         /**
          * The modern row shows the quality info in the time row, before the ending time. The classic row keeps it hidden.
          */
-        val mShowsQualityInfo: Boolean
-        val mTopEdge: ViewGroup
-        val mProgressBar: SeekBar
-        val mRemainingTimeFormat: String
-        val mEndingTimeFormat: String
-        val mLiveText: String
+        val showsQualityInfo: Boolean
+        val topEdge: ViewGroup
+        val progressBar: SeekBar
+        val remainingTimeFormat: String
+        val endingTimeFormat: String
+        val liveText: String
 
-        val mTotalTime: TextView?
-        val mCurrentTime: TextView?
-        val mEndingTime: TextView?
-        val mQualityInfo: TextView?
-        val mTimeInfo: ViewGroup?
+        val totalTimeValue: TextView?
+        val currentTimeValue: TextView?
+        val endingTimeValue: TextView?
+        val qualityInfoValue: TextView?
+        val timeInfo: ViewGroup?
 
-        var mTotalTimeInMs = Long.MIN_VALUE
-        var mCurrentTimeInMs = Long.MIN_VALUE
-        var mRemainingTimeInMs = Long.MIN_VALUE
-        var mLiveState = LIVE_NONE
-        var mLiveDot: GradientDrawable? = null
-        val mEndingTimeUpdater: Runnable = Runnable { onSetEndingTimeLabel(mRemainingTimeInMs) }
-        var mIsPlayerPlaying = true
-        var mSecondaryProgressInMs = 0L
-        val mTempBuilder = StringBuilder()
-        var mPlayPauseAction: PlaybackControlsRow.PlayPauseAction? = null
+        var totalTimeInMs = Long.MIN_VALUE
+        var currentTimeInMs = Long.MIN_VALUE
+        var remainingTimeInMs = Long.MIN_VALUE
+        var liveStateValue = LIVE_NONE
+        var liveDotValue: GradientDrawable? = null
+        val endingTimeUpdater: Runnable = { onSetEndingTimeLabel(remainingTimeInMs) }
+        var playerIsPlaying = true
+        var secondaryProgressInMs = 0L
+        val tempBuilder = StringBuilder()
+        var playPauseActionValue: PlaybackControlsRow.PlayPauseAction? = null
 
-        var mSeekClient: PlaybackSeekUi.Client? = null
-        var mInSeek = false
-        var mIsPlaying = true
-        var mSeekDataProvider: PlaybackSeekDataProvider? = null
-        var mPositions: LongArray? = null
-        var mPositionsLength = 0
-        private val mSeekAccelerator = SeekAccelerator { SystemClock.uptimeMillis() }
-        val mPlayerData: PlayerData
+        var seekClientValue: PlaybackSeekUi.Client? = null
+        var inSeek = false
+        var isPlayingValue = true
+        var seekDataProvider: PlaybackSeekDataProvider? = null
+        var positionsValue: LongArray? = null
+        var positionsLength = 0
+        private val seekAccelerator = SeekAccelerator { SystemClock.uptimeMillis() }
+        val playerData: PlayerData
 
         // MOD: update quality info
-        private var mTopEdgeFocusListener: WeakReference<TopEdgeFocusListener>? = null
+        private var topEdgeFocusListener: WeakReference<TopEdgeFocusListener>? = null
 
         // MOD: the seek bar and its preview alone hide after their own timeout (#177)
-        private var mSeekUiListener: WeakReference<SeekUiListener>? = null
+        private var seekUiListener: WeakReference<SeekUiListener>? = null
 
         // MOD: the live indicator is a button to the live position (#135)
-        private var mLiveClickListener: WeakReference<LiveClickListener>? = null
+        private var liveClickListener: WeakReference<LiveClickListener>? = null
 
         /**
          * As the layouts start: the preview hidden, the rest shown
          */
-        private var mControlsMode = CONTROLS_MODE_FULL
+        private var controlsMode = CONTROLS_MODE_FULL
 
-        val mListener: PlaybackControlsRow.OnPlaybackProgressCallback =
+        val listenerValue: PlaybackControlsRow.OnPlaybackProgressCallback =
             object : PlaybackControlsRow.OnPlaybackProgressCallback() {
                 override fun onCurrentPositionChanged(row: PlaybackControlsRow, ms: Long) {
-                    setCurrentPosition(ms)
-                    setEndingTime(ms)
+                    updateCurrentPosition(ms)
+                    applyEndingTime(ms)
                     updateTotalTime()
                 }
 
                 override fun onDurationChanged(row: PlaybackControlsRow, ms: Long) {
-                    setTotalTime(ms)
+                    applyTotalTime(ms)
                 }
 
                 override fun onBufferedPositionChanged(row: PlaybackControlsRow, ms: Long) {
-                    setBufferedPosition(ms)
+                    updateBufferedPosition(ms)
                 }
             }
 
         init {
-            mPlayerData = PlayerDataEntryPoint.from(rootView.context)
-            mImageView = rootView.findViewById(R.id.image)
-            mDescriptionDock = rootView.findViewById(R.id.description_dock)
-            mCurrentTime = rootView.findViewById(R.id.current_time)
-            mTotalTime = rootView.findViewById(R.id.total_time)
-            mLiveText = rootView.context.getString(R.string.badge_live)
-            mQualityInfo = rootView.findViewById(R.id.quality_info)
-            mEndingTime = rootView.findViewById(R.id.ending_time)
-            mEndingTimeFormat = rootView.context.getString(R.string.player_ending_time)
-            mRemainingTimeFormat = rootView.context.getString(R.string.player_remaining_time)
-            mTimeInfo = rootView.findViewById(R.id.time_info)
-            mQualitySeparator = rootView.findViewById(R.id.quality_separator)
-            mTimeSeparator = rootView.findViewById(R.id.time_separator)
-            mShowsQualityInfo = mQualityInfo != null && mTimeInfo != null &&
-                mTimeInfo.findViewById<View>(R.id.quality_info) != null
-            if (!mShowsQualityInfo && mQualityInfo != null) {
-                mQualityInfo.visibility = View.GONE
+            playerData = PlayerDataEntryPoint.from(rootView.context)
+            imageView = rootView.findViewById(R.id.image)
+            descriptionDock = rootView.findViewById(R.id.description_dock)
+            currentTimeValue = rootView.findViewById(R.id.current_time)
+            totalTimeValue = rootView.findViewById(R.id.total_time)
+            liveText = rootView.context.getString(R.string.badge_live)
+            qualityInfoValue = rootView.findViewById(R.id.quality_info)
+            endingTimeValue = rootView.findViewById(R.id.ending_time)
+            endingTimeFormat = rootView.context.getString(R.string.player_ending_time)
+            remainingTimeFormat = rootView.context.getString(R.string.player_remaining_time)
+            timeInfo = rootView.findViewById(R.id.time_info)
+            qualitySeparatorValue = rootView.findViewById(R.id.quality_separator)
+            timeSeparator = rootView.findViewById(R.id.time_separator)
+            showsQualityInfo = qualityInfoValue != null && timeInfo != null &&
+                timeInfo.findViewById<View>(R.id.quality_info) != null
+            if (!showsQualityInfo && qualityInfoValue != null) {
+                qualityInfoValue.visibility = View.GONE
             }
-            mTopEdge = rootView.findViewById(R.id.top_edge)
-            mTopEdge.setOnFocusChangeListener { _, hasFocus ->
+            topEdge = rootView.findViewById(R.id.top_edge)
+            topEdge.setOnFocusChangeListener { _, hasFocus ->
                 if (hasFocus) {
-                    mTopEdge.clearFocus()
+                    topEdge.clearFocus()
 
-                    mTopEdgeFocusListener?.get()?.onTopEdgeFocused()
+                    topEdgeFocusListener?.get()?.onTopEdgeFocused()
                 }
             }
-            mTotalTimePaddingLeft = mTotalTime?.paddingLeft ?: 0
+            totalTimePaddingLeft = totalTimeValue?.paddingLeft ?: 0
             initLiveButton()
-            mProgressBar = rootView.findViewById(R.id.playback_progress)
-            mProgressBar.setOnClickListener {
+            progressBar = rootView.findViewById(R.id.playback_progress)
+            progressBar.setOnClickListener {
                 onProgressBarClicked(this)
             }
-            mProgressBar.setOnKeyListener(object : View.OnKeyListener {
+            progressBar.setOnKeyListener(object : View.OnKeyListener {
                 override fun onKey(view: View?, keyCode: Int, keyEvent: KeyEvent): Boolean {
                     // when in seek only allow this keys
                     when (keyCode) {
                         KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
-                            if (!mInSeek) {
-                                setControlsMode(CONTROLS_MODE_FULL)
+                            if (!inSeek) {
+                                updateControlsMode(CONTROLS_MODE_FULL)
                             }
 
                             // eat DPAD UP/DOWN in seek mode
-                            return mInSeek
+                            return inSeek
                         }
 
                         KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MINUS,
                         KeyEvent.KEYCODE_MEDIA_REWIND -> {
                             if (keyEvent.action == KeyEvent.ACTION_DOWN) {
-                                setControlsMode(CONTROLS_MODE_COMPACT)
+                                updateControlsMode(CONTROLS_MODE_COMPACT)
                                 // MOD: only the repeats of a held key speed up the seek, separate presses don't
                                 onSeekStep(false, keyEvent.repeatCount > 0)
                             } else {
                                 // MOD: resume immediately after seeking
 
                                 if ((
-                                        mPlayerData.isSeekConfirmPauseEnabled ||
-                                            mPlayerData.isSeekConfirmPlayEnabled
+                                        playerData.isSeekConfirmPauseEnabled ||
+                                            playerData.isSeekConfirmPlayEnabled
                                         ) &&
                                     keyCode == KeyEvent.KEYCODE_DPAD_LEFT
                                 ) {
@@ -250,15 +250,15 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                         KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_PLUS,
                         KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> {
                             if (keyEvent.action == KeyEvent.ACTION_DOWN) {
-                                setControlsMode(CONTROLS_MODE_COMPACT)
+                                updateControlsMode(CONTROLS_MODE_COMPACT)
                                 // MOD: only the repeats of a held key speed up the seek, separate presses don't
                                 onSeekStep(true, keyEvent.repeatCount > 0)
                             } else {
                                 // MOD: resume immediately after seeking
 
                                 if ((
-                                        mPlayerData.isSeekConfirmPauseEnabled ||
-                                            mPlayerData.isSeekConfirmPlayEnabled
+                                        playerData.isSeekConfirmPauseEnabled ||
+                                            playerData.isSeekConfirmPlayEnabled
                                         ) &&
                                     keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
                                 ) {
@@ -272,24 +272,24 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
 
                         // case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: // MOD: act as OK? (handled somewhere else, inside player glue)
                         KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
-                            if (!mInSeek) {
+                            if (!inSeek) {
                                 return false // use pause toggle handler
                             }
                             if (keyEvent.action == KeyEvent.ACTION_DOWN) {
                                 stopSeek(false)
                             }
                             // Fix: is video is paused previously then you should click OK twice to play
-                            return mIsPlaying // use pause toggle handler only if playback is paused
+                            return isPlayingValue // use pause toggle handler only if playback is paused
                         }
 
                         KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> {
-                            if (!mInSeek) {
+                            if (!inSeek) {
                                 return false
                             }
                             if (keyEvent.action == KeyEvent.ACTION_UP) {
                                 // SeekBar does not support cancel in accessibility mode, so always
                                 // "confirm" if accessibility is on.
-                                stopSeek(!mProgressBar.isAccessibilityFocused)
+                                stopSeek(!progressBar.isAccessibilityFocused)
                             }
                             return true
                         }
@@ -297,40 +297,40 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                     return false
                 }
             })
-            mProgressBar.setAccessibilitySeekListener(object : SeekBar.AccessibilitySeekListener() {
+            progressBar.updateAccessibilitySeekListener(object : SeekBar.AccessibilitySeekListener() {
                 override fun onAccessibilitySeekForward(): Boolean = onForward()
 
                 override fun onAccessibilitySeekBackward(): Boolean = onBackward()
 
                 override fun onAccessibilitySeekProgress(progress: Int): Boolean {
-                    mSeekClient!!.onSeekPositionChanged(
-                        (progress.toDouble() / Integer.MAX_VALUE * mTotalTimeInMs).toLong()
+                    requireNotNull(seekClientValue).onSeekPositionChanged(
+                        (progress.toDouble() / Integer.MAX_VALUE * totalTimeInMs).toLong()
                     )
-                    mSeekClient!!.onSeekFinished(false)
+                    requireNotNull(seekClientValue).onSeekFinished(false)
                     return true
                 }
             })
-            mProgressBar.setMax(Integer.MAX_VALUE) // current progress will be a fraction of this
-            mDescriptionViewHolder = descriptionPresenter?.onCreateViewHolder(mDescriptionDock)
-            if (mDescriptionViewHolder != null) {
-                mDescriptionDock.addView(mDescriptionViewHolder.view)
+            progressBar.updateMax(Integer.MAX_VALUE) // current progress will be a fraction of this
+            descriptionViewHolderValue = descriptionPresenter?.onCreateViewHolder(descriptionDock)
+            if (descriptionViewHolderValue != null) {
+                descriptionDock.addView(descriptionViewHolderValue.view)
             }
         }
 
         fun updateProgressInSeek(forward: Boolean, isKeyRepeat: Boolean) {
             var newPos = 0L
-            val pos = mCurrentTimeInMs
-            if (mPositionsLength > 0) {
-                val positions = mPositions!!
-                val index = positions.binarySearch(pos, 0, mPositionsLength)
+            val pos = currentTimeInMs
+            if (positionsLength > 0) {
+                val positions = requireNotNull(positionsValue)
+                val index = positions.binarySearch(pos, 0, positionsLength)
                 if (forward) {
                     if (index >= 0) {
                         // found it, seek to neighbour key position at higher side
-                        newPos = if (index < mPositionsLength - 1) positions[index + 1] else mTotalTimeInMs
+                        newPos = if (index < positionsLength - 1) positions[index + 1] else totalTimeInMs
                     } else {
                         // not found, seek to neighbour key position at higher side.
                         val insertIndex = -1 - index
-                        newPos = if (insertIndex <= mPositionsLength - 1) positions[insertIndex] else mTotalTimeInMs
+                        newPos = if (insertIndex <= positionsLength - 1) positions[insertIndex] else totalTimeInMs
                     }
                 } else {
                     if (index >= 0) {
@@ -343,7 +343,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                         // MOD: Fix no seek backwards bug: keyframe is close to current position
                         if (insertIndex > 0) {
                             newPos = positions[insertIndex - 1]
-                            if (abs(mCurrentTimeInMs - newPos) < 3_000) {
+                            if (abs(currentTimeInMs - newPos) < 3_000) {
                                 insertIndex--
                             }
                         }
@@ -354,46 +354,46 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             } else {
                 val interval = calculateSeekIncrement(isKeyRepeat)
                 newPos = pos + if (forward) interval else -interval
-                if (newPos > mTotalTimeInMs) {
-                    newPos = mTotalTimeInMs
+                if (newPos > totalTimeInMs) {
+                    newPos = totalTimeInMs
                 } else if (newPos < 0) {
                     newPos = 0
                 }
             }
-            val ratio = newPos.toDouble() / mTotalTimeInMs // Range: [0, 1]
-            mProgressBar.setProgress((ratio * Integer.MAX_VALUE).toInt()) // Could safely cast to int
-            mSeekClient!!.onSeekPositionChanged(newPos)
+            val ratio = newPos.toDouble() / totalTimeInMs // Range: [0, 1]
+            progressBar.changeProgress((ratio * Integer.MAX_VALUE).toInt()) // Could safely cast to int
+            requireNotNull(seekClientValue).onSeekPositionChanged(newPos)
         }
 
         /**
          * MOD: implement fast seeking for videos with storyboard (indexed thumbnails)
          */
         fun updateProgressInSeekMod(forward: Boolean, isKeyRepeat: Boolean) {
-            val pos = mCurrentTimeInMs
+            val pos = currentTimeInMs
 
             // Use common seeking calculations for all cases
             val interval = calculateSeekIncrement(isKeyRepeat)
             var newPos = pos + if (forward) interval else -interval
-            if (newPos > mTotalTimeInMs) {
-                newPos = mTotalTimeInMs
+            if (newPos > totalTimeInMs) {
+                newPos = totalTimeInMs
             } else if (newPos < 0) {
                 newPos = 0
             }
 
-            val ratio = newPos.toDouble() / mTotalTimeInMs // Range: [0, 1]
-            mProgressBar.setProgress((ratio * Integer.MAX_VALUE).toInt()) // Could safely cast to int
-            mSeekClient!!.onSeekPositionChanged(newPos)
+            val ratio = newPos.toDouble() / totalTimeInMs // Range: [0, 1]
+            progressBar.changeProgress((ratio * Integer.MAX_VALUE).toInt()) // Could safely cast to int
+            requireNotNull(seekClientValue).onSeekPositionChanged(newPos)
         }
 
         fun resetSeekIncrement() {
-            mSeekAccelerator.reset()
+            seekAccelerator.reset()
         }
 
         /**
          * Implement non-linear seek speed<br></br>
          * By increasing seek speed by 1.5 every 1 second, only while the key is held (see [SeekAccelerator]).
          */
-        fun calculateSeekIncrement(isKeyRepeat: Boolean): Long = mSeekAccelerator.nextStepMs(mPlayerData.seekIncrementMs.toLong(), isKeyRepeat)
+        fun calculateSeekIncrement(isKeyRepeat: Boolean): Long = seekAccelerator.nextStepMs(playerData.seekIncrementMs.toLong(), isKeyRepeat)
 
         /**
          * A single step that no held key repeats (e.g. an accessibility action): never sped up
@@ -413,7 +413,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                 return false
             }
 
-            when (mPlayerData.seekPreviewMode) {
+            when (playerData.seekPreviewMode) {
                 PlayerData.SEEK_PREVIEW_CAROUSEL_SLOW -> updateProgressInSeek(forward, isKeyRepeat)
                 else -> updateProgressInSeekMod(forward, isKeyRepeat)
             }
@@ -424,45 +424,45 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         /**
          * @return The ViewHolder for description.
          */
-        fun getDescriptionViewHolder(): AbstractDetailsDescriptionPresenter.ViewHolder? = mDescriptionViewHolder
+        val descriptionViewHolderProp: AbstractDetailsDescriptionPresenter.ViewHolder? get() = descriptionViewHolderValue
 
-        override fun setPlaybackSeekUiClient(client: PlaybackSeekUi.Client?) {
-            mSeekClient = client
+        override fun updatePlaybackSeekUiClient(client: PlaybackSeekUi.Client?) {
+            seekClientValue = client
         }
 
         fun startSeek(): Boolean {
-            if (mInSeek) {
+            if (inSeek) {
                 return true
             }
-            val seekClient = mSeekClient
-            if (seekClient == null || !seekClient.isSeekEnabled() || mTotalTimeInMs <= 0) {
+            val seekClient = seekClientValue
+            if (seekClient == null || !seekClient.isSeekEnabled() || totalTimeInMs <= 0) {
                 return false
             }
-            mInSeek = true
+            inSeek = true
             seekClient.onSeekStarted()
-            mSeekDataProvider = seekClient.getPlaybackSeekDataProvider()
-            mPositions = mSeekDataProvider?.seekPositions
-            val positions = mPositions
+            seekDataProvider = seekClient.playbackSeekDataProvider
+            positionsValue = seekDataProvider?.seekPositions
+            val positions = positionsValue
             if (positions != null) {
-                val pos = positions.binarySearch(mTotalTimeInMs)
-                mPositionsLength = if (pos >= 0) pos + 1 else -1 - pos
+                val pos = positions.binarySearch(totalTimeInMs)
+                positionsLength = if (pos >= 0) pos + 1 else -1 - pos
             } else {
-                mPositionsLength = 0
+                positionsLength = 0
             }
 
             return true
         }
 
         fun stopSeek(cancelled: Boolean) {
-            if (!mInSeek) {
+            if (!inSeek) {
                 return
             }
-            mInSeek = false
-            mSeekClient!!.onSeekFinished(cancelled)
-            mSeekDataProvider?.reset()
-            mSeekDataProvider = null
-            mPositions = null
-            mPositionsLength = 0
+            inSeek = false
+            requireNotNull(seekClientValue).onSeekFinished(cancelled)
+            seekDataProvider?.reset()
+            seekDataProvider = null
+            positionsValue = null
+            positionsLength = 0
             resetSeekIncrement()
             // MOD: their timeout starts when the seek ends (#177)
             notifySeekUiChanged()
@@ -472,28 +472,28 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
          * MOD: the seek bar and its preview alone, the rest of the controls left while the arrows seek, till up or down brings
          * them back (see setControlsMode)
          */
-        fun isSeekUiShown(): Boolean = mControlsMode == CONTROLS_MODE_COMPACT
+        fun isSeekUiShown(): Boolean = controlsMode == CONTROLS_MODE_COMPACT
 
-        fun setSeekUiListener(listener: SeekUiListener) {
-            mSeekUiListener = WeakReference(listener)
+        fun updateSeekUiListener(listener: SeekUiListener) {
+            seekUiListener = WeakReference(listener)
         }
 
         private fun notifySeekUiChanged() {
-            mSeekUiListener?.get()?.onSeekUiChanged()
+            seekUiListener?.get()?.onSeekUiChanged()
         }
 
         // MOD: seek ui tweaks
-        fun setControlsMode(mode: Int) {
-            val isChanged = mode != mControlsMode
-            mControlsMode = mode
+        fun updateControlsMode(mode: Int) {
+            val isChanged = mode != controlsMode
+            controlsMode = mode
 
             when (mode) {
                 CONTROLS_MODE_FULL -> {
-                    mDescriptionViewHolder!!.view.visibility = View.VISIBLE
+                    requireNotNull(descriptionViewHolderValue).view.visibility = View.VISIBLE
                 }
 
                 CONTROLS_MODE_COMPACT -> {
-                    mDescriptionViewHolder!!.view.visibility = View.GONE
+                    requireNotNull(descriptionViewHolderValue).view.visibility = View.GONE
                 }
             }
 
@@ -508,7 +508,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
          * [onSetDurationLabel].
          * @return The TextView that showing total time label.
          */
-        fun getDurationView(): TextView? = mTotalTime
+        val durationView: TextView? get() = totalTimeValue
 
         /**
          * Called to update total time label. Default implementation updates the TextView
@@ -516,14 +516,14 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
          * @param totalTimeMs Total duration of the media in milliseconds.
          */
         protected open fun onSetDurationLabel(totalTimeMs: Long) {
-            val totalTime = mTotalTime ?: return
-            if (mLiveState != LIVE_NONE) {
-                totalTime.text = mLiveText
+            val totalTime = totalTimeValue ?: return
+            if (liveStateValue != LIVE_NONE) {
+                totalTime.text = liveText
                 return
             }
 
-            formatTime(totalTimeMs, mTempBuilder)
-            totalTime.text = mTempBuilder.toString()
+            formatTime(totalTimeMs, tempBuilder)
+            totalTime.text = tempBuilder.toString()
         }
 
         /**
@@ -532,14 +532,14 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
          * position then (see setLiveButton).
          * @param liveState [LIVE_NONE], [LIVE_AT_EDGE] or [LIVE_BEHIND]
          */
-        fun setLiveState(liveState: Int) {
-            val totalTime = mTotalTime ?: return
-            if (mLiveState == liveState) {
+        fun applyLiveState(liveState: Int) {
+            val totalTime = totalTimeValue ?: return
+            if (liveStateValue == liveState) {
                 return
             }
 
-            val wasLive = mLiveState != LIVE_NONE
-            mLiveState = liveState
+            val wasLive = liveStateValue != LIVE_NONE
+            liveStateValue = liveState
 
             if (liveState == LIVE_NONE) {
                 totalTime.setCompoundDrawables(null, null, null, null)
@@ -547,14 +547,14 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             } else {
                 val context = totalTime.context
 
-                var liveDot = mLiveDot
+                var liveDot = liveDotValue
                 if (liveDot == null) {
                     val size = (totalTime.textSize * LIVE_DOT_SIZE_EM).roundToInt()
                     liveDot = GradientDrawable()
                     liveDot.setShape(GradientDrawable.OVAL)
                     liveDot.setSize(size, size)
                     liveDot.setBounds(0, 0, size, size)
-                    mLiveDot = liveDot
+                    liveDotValue = liveDot
                 }
 
                 liveDot.setColor(
@@ -576,10 +576,10 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             }
 
             if (wasLive != (liveState != LIVE_NONE)) {
-                setLiveButton(liveState != LIVE_NONE)
+                updateLiveButton(liveState != LIVE_NONE)
             }
 
-            onSetDurationLabel(mTotalTimeInMs)
+            onSetDurationLabel(totalTimeInMs)
         }
 
         /**
@@ -587,12 +587,12 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
          * focus is the layout's background of the label, drawn past it (see LiveFocusDrawable).
          */
         private fun initLiveButton() {
-            val totalTime = mTotalTime ?: return
+            val totalTime = totalTimeValue ?: return
 
             totalTime.setOnClickListener {
-                val listener = mLiveClickListener?.get()
+                val listener = liveClickListener?.get()
 
-                if (mLiveState != LIVE_NONE && listener != null) {
+                if (liveStateValue != LIVE_NONE && listener != null) {
                     listener.onLiveClicked()
                 }
             }
@@ -617,33 +617,33 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
          * dot for the pill of its focus (the room past its end is drawn over, see LiveFocusDrawable). The room is there focused or
          * not, so the dot and the text never move. Only the labels before it are moved by it, while the stream is live.
          */
-        private fun setLiveButton(isLive: Boolean) {
-            val totalTime = mTotalTime!!
+        private fun updateLiveButton(isLive: Boolean) {
+            val totalTime = requireNotNull(totalTimeValue)
             val focusPadding =
                 if (isLive) (totalTime.textSize * LIVE_FOCUS_PADDING_EM).roundToInt() else 0
             totalTime.setPadding(
-                mTotalTimePaddingLeft + focusPadding,
+                totalTimePaddingLeft + focusPadding,
                 totalTime.paddingTop,
                 totalTime.paddingRight,
                 totalTime.paddingBottom
             )
 
             // The live stream ended, or another video: the focus goes to the seek bar, not wherever the framework puts it
-            if (!isLive && totalTime.hasFocus() && mProgressBar.isFocusable) {
-                mProgressBar.requestFocus()
+            if (!isLive && totalTime.hasFocus() && progressBar.isFocusable) {
+                progressBar.requestFocus()
             }
 
             totalTime.isFocusable = isLive
             totalTime.isClickable = isLive
         }
 
-        fun setLiveClickListener(listener: LiveClickListener) {
-            mLiveClickListener = WeakReference(listener)
+        fun updateLiveClickListener(listener: LiveClickListener) {
+            liveClickListener = WeakReference(listener)
         }
 
-        fun setTotalTime(totalTimeMs: Long) {
-            if (mTotalTimeInMs != totalTimeMs) {
-                mTotalTimeInMs = totalTimeMs
+        fun applyTotalTime(totalTimeMs: Long) {
+            if (totalTimeInMs != totalTimeMs) {
+                totalTimeInMs = totalTimeMs
                 onSetDurationLabel(totalTimeMs)
             }
         }
@@ -653,7 +653,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
          * [onSetCurrentPositionLabel].
          * @return The TextView that showing current position label.
          */
-        fun getCurrentPositionView(): TextView? = mCurrentTime
+        val currentPositionView: TextView? get() = currentTimeValue
 
         /**
          * Called to update current time label. Default implementation updates the TextView
@@ -661,40 +661,40 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
          * @param currentTimeMs Current playback position in milliseconds.
          */
         protected open fun onSetCurrentPositionLabel(currentTimeMs: Long) {
-            val currentTime = mCurrentTime ?: return
-            formatTime(currentTimeMs, mTempBuilder)
-            currentTime.text = mTempBuilder.toString()
+            val currentTime = currentTimeValue ?: return
+            formatTime(currentTimeMs, tempBuilder)
+            currentTime.text = tempBuilder.toString()
         }
 
-        fun setCurrentPosition(currentTimeMs: Long) {
-            if (currentTimeMs != mCurrentTimeInMs) {
-                mCurrentTimeInMs = currentTimeMs
+        fun updateCurrentPosition(currentTimeMs: Long) {
+            if (currentTimeMs != currentTimeInMs) {
+                currentTimeInMs = currentTimeMs
                 onSetCurrentPositionLabel(currentTimeMs)
             }
-            if (!mInSeek) {
+            if (!inSeek) {
                 var progressRatio = 0
-                if (mTotalTimeInMs > 0) {
+                if (totalTimeInMs > 0) {
                     // Use ratio to represent current progress
-                    val ratio = mCurrentTimeInMs.toDouble() / mTotalTimeInMs // Range: [0, 1]
+                    val ratio = currentTimeInMs.toDouble() / totalTimeInMs // Range: [0, 1]
                     progressRatio = (ratio * Integer.MAX_VALUE).toInt() // Could safely cast to int
                 }
-                mProgressBar.setProgress(progressRatio)
+                progressBar.changeProgress(progressRatio)
             }
         }
 
-        fun setBufferedPosition(progressMs: Long) {
-            mSecondaryProgressInMs = progressMs
+        fun updateBufferedPosition(progressMs: Long) {
+            secondaryProgressInMs = progressMs
             // Solve the progress bar by using ratio
-            val ratio = progressMs.toDouble() / mTotalTimeInMs // Range: [0, 1]
+            val ratio = progressMs.toDouble() / totalTimeInMs // Range: [0, 1]
             val progressRatio = ratio * Integer.MAX_VALUE // Could safely cast to int
-            mProgressBar.setSecondaryProgress(progressRatio.toInt())
+            progressBar.updateSecondaryProgress(progressRatio.toInt())
         }
 
-        fun setEndingTime(currentTimeMs: Long) {
-            val remainingTimeMs = mTotalTimeInMs - currentTimeMs
+        fun applyEndingTime(currentTimeMs: Long) {
+            val remainingTimeMs = totalTimeInMs - currentTimeMs
 
-            if (mRemainingTimeInMs != remainingTimeMs) {
-                mRemainingTimeInMs = remainingTimeMs
+            if (remainingTimeInMs != remainingTimeMs) {
+                remainingTimeInMs = remainingTimeMs
                 onSetEndingTimeLabel(remainingTimeMs)
             }
         }
@@ -702,24 +702,24 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         protected open fun onSetEndingTimeLabel(remainingTimeMs: Long) {
             val correctedRemainingTimeMs = applySpeedCorrection(remainingTimeMs)
 
-            val endingTime = mEndingTime
+            val endingTime = endingTimeValue
             if (endingTime != null) {
-                endingTime.removeCallbacks(mEndingTimeUpdater)
+                endingTime.removeCallbacks(endingTimeUpdater)
 
-                if (mPlayerData.isRemainingTimeEnabled) {
-                    formatTime(correctedRemainingTimeMs, mTempBuilder)
+                if (playerData.isRemainingTimeEnabled) {
+                    formatTime(correctedRemainingTimeMs, tempBuilder)
                     endingTime.text =
-                        String.format(mRemainingTimeFormat, mTempBuilder.toString())
+                        String.format(remainingTimeFormat, tempBuilder.toString())
                     endingTime.visibility = View.VISIBLE
-                } else if (mPlayerData.isEndingTimeEnabled) {
+                } else if (playerData.isEndingTimeEnabled) {
                     val endingTimeMs = System.currentTimeMillis() + correctedRemainingTimeMs
                     endingTime.text =
-                        String.format(mEndingTimeFormat, DateHelper.toShortTime(endingTimeMs))
+                        String.format(endingTimeFormat, DateHelper.toShortTime(endingTimeMs))
                     endingTime.visibility = View.VISIBLE
                     // Paused, the remaining time stands still while the ending time moves with the clock.
                     // Re-render it when its minute changes.
-                    if (!mIsPlayerPlaying) {
-                        endingTime.postDelayed(mEndingTimeUpdater, 60_000L - endingTimeMs % 60_000L)
+                    if (!playerIsPlaying) {
+                        endingTime.postDelayed(endingTimeUpdater, 60_000L - endingTimeMs % 60_000L)
                     }
                 } else {
                     endingTime.visibility = View.GONE
@@ -733,8 +733,8 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
          * A dot only between two labels: between the elapsed and the remaining time, and after the quality line
          */
         private fun updateTimeSeparators() {
-            val qualityInfo = mQualityInfo
-            mQualitySeparator?.visibility = if (mShowsQualityInfo && qualityInfo != null &&
+            val qualityInfo = qualityInfoValue
+            qualitySeparatorValue?.visibility = if (showsQualityInfo && qualityInfo != null &&
                 qualityInfo.isVisible
             ) {
                 View.VISIBLE
@@ -742,8 +742,8 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                 View.GONE
             }
 
-            val endingTime = mEndingTime
-            mTimeSeparator?.visibility = if (endingTime != null &&
+            val endingTime = endingTimeValue
+            timeSeparator?.visibility = if (endingTime != null &&
                 endingTime.isVisible
             ) {
                 View.VISIBLE
@@ -755,12 +755,12 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         /**
          * Speed, video quality and audio quality, before the ending time (modern row only)
          */
-        fun setQualityInfo(content: String?) {
-            if (!mShowsQualityInfo) {
+        fun updateQualityInfo(content: String?) {
+            if (!showsQualityInfo) {
                 return
             }
 
-            val qualityInfo = mQualityInfo ?: return
+            val qualityInfo = qualityInfoValue ?: return
             qualityInfo.text = separatorSpans(content)
             qualityInfo.visibility =
                 if (content == null || content.isEmpty()) View.GONE else View.VISIBLE
@@ -774,7 +774,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             if (content == null) {
                 return content
             }
-            val qualitySeparator = mQualitySeparator ?: return content
+            val qualitySeparator = qualitySeparatorValue ?: return content
 
             val text = SpannableString(content)
             val color = qualitySeparator.currentTextColor
@@ -793,149 +793,149 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             return text
         }
 
-        fun setSeekBarSegments(segments: List<SeekBarSegment>?) {
-            mProgressBar.setSegments(segments)
+        fun updateSeekBarSegments(segments: List<SeekBarSegment>?) {
+            progressBar.updateSegments(segments)
         }
 
-        fun setPlay(play: Boolean) {
-            mIsPlaying = play
+        fun updatePlay(play: Boolean) {
+            isPlayingValue = play
         }
 
         /**
          * The ending time label stands still while playing and moves with the clock while paused
          */
-        fun setPlayerPlaying(playing: Boolean) {
-            mIsPlayerPlaying = playing
+        fun updatePlayerPlaying(playing: Boolean) {
+            playerIsPlaying = playing
 
-            if (mRemainingTimeInMs != Long.MIN_VALUE) {
-                onSetEndingTimeLabel(mRemainingTimeInMs)
+            if (remainingTimeInMs != Long.MIN_VALUE) {
+                onSetEndingTimeLabel(remainingTimeInMs)
             }
         }
 
-        fun setTopEdgeFocusListener(listener: TopEdgeFocusListener) {
-            mTopEdgeFocusListener = WeakReference(listener)
+        fun updateTopEdgeFocusListener(listener: TopEdgeFocusListener) {
+            topEdgeFocusListener = WeakReference(listener)
         }
 
         fun updateTotalTime() {
-            onSetDurationLabel(mTotalTimeInMs)
+            onSetDurationLabel(totalTimeInMs)
         }
 
         /**
          * Correct time with respect of speed
          */
         fun applySpeedCorrection(timeMs: Long): Long {
-            val correctedTimeMs = (timeMs / mPlayerData.speed).toLong()
+            val correctedTimeMs = (timeMs / playerData.speed).toLong()
 
             return if (correctedTimeMs >= 0) correctedTimeMs else 0
         }
     }
 
-    var mDefaultSeekIncrement = 0.01f
-    var mProgressColor = Color.TRANSPARENT
-    var mSecondaryProgressColor = Color.TRANSPARENT
-    var mProgressColorSet = false
-    var mSecondaryProgressColorSet = false
-    var mDescriptionPresenter: AbstractDetailsDescriptionPresenter? = null
-    var mOnActionClickedListener: OnActionClickedListener? = null
+    var defaultSeekIncrementValue = 0.01f
+    var progressColorValue = Color.TRANSPARENT
+    var secondaryProgressColorValue = Color.TRANSPARENT
+    var progressColorSet = false
+    var secondaryProgressColorSet = false
+    var descriptionPresenterValue: AbstractDetailsDescriptionPresenter? = null
+    var onActionClickedListenerValue: OnActionClickedListener? = null
 
-    private var mRowLayoutId = R.layout.playback_transport_row
+    private var rowLayoutIdValue = R.layout.playback_transport_row
 
     /**
      * Replace the row layout. Views are bound by id, so a layout must keep the original ids.
      */
-    fun setLayout(rowLayoutId: Int) {
-        mRowLayoutId = rowLayoutId
+    fun updateLayout(rowLayoutId: Int) {
+        rowLayoutIdValue = rowLayoutId
     }
 
     /**
      * @param descriptionPresenter Presenter for displaying item details.
      */
-    fun setDescriptionPresenter(descriptionPresenter: AbstractDetailsDescriptionPresenter?) {
-        mDescriptionPresenter = descriptionPresenter
+    fun updateDescriptionPresenter(descriptionPresenter: AbstractDetailsDescriptionPresenter?) {
+        descriptionPresenterValue = descriptionPresenter
     }
 
     /**
      * Sets the listener for action click events.
      */
-    fun setOnActionClickedListener(listener: OnActionClickedListener?) {
-        mOnActionClickedListener = listener
+    fun updateOnActionClickedListener(listener: OnActionClickedListener?) {
+        onActionClickedListenerValue = listener
     }
 
     /**
      * Returns the listener for action click events.
      */
-    fun getOnActionClickedListener(): OnActionClickedListener? = mOnActionClickedListener
+    val onActionClickedListener: OnActionClickedListener? get() = onActionClickedListenerValue
 
     /**
      * Sets the primary color for the progress bar.  If not set, a default from
      * the theme will be used.
      */
-    fun setProgressColor(@ColorInt color: Int) {
-        mProgressColor = color
-        mProgressColorSet = true
+    fun updateProgressColor(@ColorInt color: Int) {
+        progressColorValue = color
+        progressColorSet = true
     }
 
     /**
      * Returns the primary color for the progress bar.  If no color was set, transparent
      * is returned.
      */
-    @ColorInt
-    fun getProgressColor(): Int = mProgressColor
+    @get:ColorInt
+    val progressColor: Int get() = progressColorValue
 
     /**
      * Sets the secondary color for the progress bar.  If not set, a default from
      * the theme [R.attr.playerProgressSecondaryColor] will be used.
      * @param color Color used to draw secondary progress.
      */
-    fun setSecondaryProgressColor(@ColorInt color: Int) {
-        mSecondaryProgressColor = color
-        mSecondaryProgressColorSet = true
+    fun updateSecondaryProgressColor(@ColorInt color: Int) {
+        secondaryProgressColorValue = color
+        secondaryProgressColorSet = true
     }
 
     /**
      * Returns the secondary color for the progress bar.  If no color was set, transparent
      * is returned.
      */
-    @ColorInt
-    fun getSecondaryProgressColor(): Int = mSecondaryProgressColor
+    @get:ColorInt
+    val secondaryProgressColor: Int get() = secondaryProgressColorValue
 
     override fun onReappear(rowViewHolder: PlaybackRowPresenter.ViewHolder) {
         val vh = rowViewHolder as ViewHolder
         if (vh.view.hasFocus()) {
             // Reset position in mode 'Seek with confirmation (play while seeking)'
-            vh.stopSeek(!vh.mProgressBar.isAccessibilityFocused)
+            vh.stopSeek(!vh.progressBar.isAccessibilityFocused)
 
             // player controls hidden
-            vh.setControlsMode(CONTROLS_MODE_FULL)
-            vh.mProgressBar.requestFocus()
+            vh.updateControlsMode(CONTROLS_MODE_FULL)
+            vh.progressBar.requestFocus()
         }
     }
 
     override fun createRowViewHolder(parent: ViewGroup): PlaybackRowPresenter.ViewHolder {
-        val v = LayoutInflater.from(parent.context).inflate(mRowLayoutId, parent, false)
-        val vh = ViewHolder(v, mDescriptionPresenter)
+        val v = LayoutInflater.from(parent.context).inflate(rowLayoutIdValue, parent, false)
+        val vh = ViewHolder(v, descriptionPresenterValue)
         initRow(vh)
         return vh
     }
 
     private fun initRow(vh: ViewHolder) {
-        vh.mProgressBar.setProgressColor(
-            if (mProgressColorSet) {
-                mProgressColor
+        vh.progressBar.updateProgressColor(
+            if (progressColorSet) {
+                progressColorValue
             } else {
-                getDefaultProgressColor(vh.mProgressBar.context)
+                getDefaultProgressColor(vh.progressBar.context)
             }
         )
-        vh.mProgressBar.setSecondaryProgressColor(
-            if (mSecondaryProgressColorSet) {
-                mSecondaryProgressColor
+        vh.progressBar.updateSecondaryProgressColor(
+            if (secondaryProgressColorSet) {
+                secondaryProgressColorValue
             } else {
-                getDefaultSecondaryProgressColor(vh.mProgressBar.context)
+                getDefaultSecondaryProgressColor(vh.progressBar.context)
             }
         )
 
         vh.view.findViewById<PlaybackTransportRowView>(R.id.transport_row)
-            .setOnUnhandledKeyListener(object : PlaybackTransportRowView.OnUnhandledKeyListener {
+            .updateOnUnhandledKeyListener(object : PlaybackTransportRowView.OnUnhandledKeyListener {
                 override fun onUnhandledKey(event: KeyEvent): Boolean {
                     val keyListener = vh.onKeyListener
                     if (keyListener != null) {
@@ -955,40 +955,40 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         val row = vh.row ?: return
 
         if (row.item == null) {
-            vh.mDescriptionDock.visibility = View.GONE
+            vh.descriptionDock.visibility = View.GONE
         } else {
-            vh.mDescriptionDock.visibility = View.VISIBLE
-            val descriptionViewHolder = vh.mDescriptionViewHolder
+            vh.descriptionDock.visibility = View.VISIBLE
+            val descriptionViewHolder = vh.descriptionViewHolderValue
             if (descriptionViewHolder != null) {
-                mDescriptionPresenter?.onBindViewHolder(descriptionViewHolder, row.item)
+                descriptionPresenterValue?.onBindViewHolder(descriptionViewHolder, row.item)
             }
         }
 
         if (row.imageDrawable == null) {
-            vh.mImageView.visibility = View.GONE
+            vh.imageView.visibility = View.GONE
         } else {
-            vh.mImageView.visibility = View.VISIBLE
+            vh.imageView.visibility = View.VISIBLE
         }
-        vh.mImageView.setImageDrawable(row.imageDrawable)
+        vh.imageView.setImageDrawable(row.imageDrawable)
 
-        vh.setTotalTime(row.duration)
-        vh.setCurrentPosition(row.currentPosition)
-        vh.setBufferedPosition(row.bufferedPosition)
-        row.setOnPlaybackProgressChangedListener(vh.mListener)
+        vh.applyTotalTime(row.duration)
+        vh.updateCurrentPosition(row.currentPosition)
+        vh.updateBufferedPosition(row.bufferedPosition)
+        row.updateOnPlaybackProgressChangedListener(vh.listenerValue)
     }
 
     override fun onUnbindRowViewHolder(holder: PlaybackRowPresenter.ViewHolder) {
         val vh = holder as ViewHolder
         val row = vh.row
 
-        val descriptionViewHolder = vh.mDescriptionViewHolder
+        val descriptionViewHolder = vh.descriptionViewHolderValue
         if (descriptionViewHolder != null) {
-            mDescriptionPresenter?.onUnbindViewHolder(descriptionViewHolder)
+            descriptionPresenterValue?.onUnbindViewHolder(descriptionViewHolder)
         }
         if (row != null) {
-            row.setOnPlaybackProgressChangedListener(null)
+            row.updateOnPlaybackProgressChangedListener(null)
         }
-        vh.mEndingTime?.removeCallbacks(vh.mEndingTimeUpdater)
+        vh.endingTimeValue?.removeCallbacks(vh.endingTimeUpdater)
 
         super.onUnbindRowViewHolder(holder)
     }
@@ -1001,12 +1001,12 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
      */
     protected open fun onProgressBarClicked(vh: ViewHolder?) {
         if (vh != null) {
-            val playPauseAction = vh.mPlayPauseAction
+            val playPauseAction = vh.playPauseActionValue
                 ?: PlaybackControlsRow.PlayPauseAction().also {
-                    vh.mPlayPauseAction = it
+                    vh.playPauseActionValue = it
                 }
             vh.onItemClicked?.invoke(playPauseAction)
-            mOnActionClickedListener?.onActionClicked(playPauseAction)
+            onActionClickedListenerValue?.onActionClicked(playPauseAction)
         }
     }
 
@@ -1014,20 +1014,20 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
      * Set default seek increment if [PlaybackSeekDataProvider] is null.
      * @param ratio float value between 0(inclusive) and 1(inclusive).
      */
-    fun setDefaultSeekIncrement(ratio: Float) {
-        mDefaultSeekIncrement = ratio
+    fun updateDefaultSeekIncrement(ratio: Float) {
+        defaultSeekIncrementValue = ratio
     }
 
     /**
      * Get default seek increment if [PlaybackSeekDataProvider] is null.
      * @return float value between 0(inclusive) and 1(inclusive).
      */
-    fun getDefaultSeekIncrement(): Float = mDefaultSeekIncrement
+    val defaultSeekIncrement: Float get() = defaultSeekIncrementValue
 
     override fun onRowViewAttachedToWindow(vh: PlaybackRowPresenter.ViewHolder) {
         super.onRowViewAttachedToWindow(vh)
-        val descriptionPresenter = mDescriptionPresenter
-        val descriptionViewHolder = (vh as ViewHolder).mDescriptionViewHolder
+        val descriptionPresenter = descriptionPresenterValue
+        val descriptionViewHolder = (vh as ViewHolder).descriptionViewHolderValue
         if (descriptionPresenter != null && descriptionViewHolder != null) {
             descriptionPresenter.onViewAttachedToWindow(descriptionViewHolder)
         }
@@ -1035,8 +1035,8 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
 
     override fun onRowViewDetachedFromWindow(vh: PlaybackRowPresenter.ViewHolder) {
         super.onRowViewDetachedFromWindow(vh)
-        val descriptionPresenter = mDescriptionPresenter
-        val descriptionViewHolder = (vh as ViewHolder).mDescriptionViewHolder
+        val descriptionPresenter = descriptionPresenterValue
+        val descriptionViewHolder = (vh as ViewHolder).descriptionViewHolderValue
         if (descriptionPresenter != null && descriptionViewHolder != null) {
             descriptionPresenter.onViewDetachedFromWindow(descriptionViewHolder)
         }

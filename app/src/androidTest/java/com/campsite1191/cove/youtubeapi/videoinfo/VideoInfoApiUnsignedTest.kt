@@ -44,6 +44,6 @@ class VideoInfoApiUnsignedTest : BaseVideoInfoApiTest() {
     fun testSabrFormats() {
         val videoInfo = getVideoInfo(AppClient.WEB, TestHelpers.VIDEO_ID_MUSIC_2)
         decipherFormats(videoInfo)
-        assertTrue("Sabr format exists", TestHelpers.urlExists(videoInfo.getServerAbrStreamingUrl()))
+        assertTrue("Sabr format exists", TestHelpers.urlExists(videoInfo.serverAbrStreamingUrlProp))
     }
 }

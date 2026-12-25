@@ -12,23 +12,23 @@ abstract class OAuth2AccountManagerBase {
     /**
      * Made again before it expires (see AuthHeader#isFresh)
      */
-    private var mAuthHeader: AuthHeader? = null
+    private var currentAuthHeader: AuthHeader? = null
 
     /**
      * The last one a request got 401 with: a request made with it later is retried with the one made instead (see onUnauthorized)
      */
-    private var mRejectedHeader: String? = null
+    private var rejectedHeader: String? = null
 
     /**
      * When a 401 last made the header be made again (see AuthHeader#MIN_UNAUTHORIZED_INTERVAL_MS)
      */
-    private var mUnauthorizedTimeMs: Long = 0
+    private var unauthorizedTimeMs: Long = 0
 
     protected constructor() {
         RetrofitOkHttpHelper.addUnauthorizedHandler { header -> onUnauthorized(header) }
     }
 
-    protected abstract fun getSelectedAccount(): Account?
+    protected abstract val selectedAccountValue: Account?
 
     protected abstract fun obtainAccessToken(refreshToken: String?): AccessToken?
 
@@ -37,7 +37,7 @@ abstract class OAuth2AccountManagerBase {
     }
 
     protected fun updateAuthHeadersIfNeeded() {
-        val authHeader = mAuthHeader
+        val authHeader = currentAuthHeader
 
         if (authHeader != null && Helpers.equals(authHeader.header, RetrofitOkHttpHelper.authHeaders["Authorization"]) &&
             authHeader.isFresh()
@@ -49,24 +49,24 @@ abstract class OAuth2AccountManagerBase {
     }
 
     private fun updateAuthHeaders() {
-        val account = getSelectedAccount()
-        val refreshToken = if (account != null) (account as YouTubeAccount).getRefreshToken() else null
+        val account = selectedAccountValue
+        val refreshToken = if (account != null) (account as YouTubeAccount).refreshTokenValue else null
         // get or create authorization on fly
-        mAuthHeader = createAuthHeader(refreshToken)
+        currentAuthHeader = createAuthHeader(refreshToken)
         syncWithRetrofit()
     }
 
     /**
      * For testing purposes
      */
-    fun setAuthorizationHeader(authorizationHeader: String?) {
-        mAuthHeader = AuthHeader.of(authorizationHeader, System.currentTimeMillis(), 0)
+    fun updateAuthorizationHeader(authorizationHeader: String?) {
+        currentAuthHeader = AuthHeader.of(authorizationHeader, System.currentTimeMillis(), 0)
 
         syncWithRetrofit()
     }
 
     fun invalidateCache() {
-        mAuthHeader = null
+        currentAuthHeader = null
     }
 
     /**
@@ -75,23 +75,23 @@ abstract class OAuth2AccountManagerBase {
      */
     @Synchronized
     private fun onUnauthorized(header: String): String? {
-        if (header != mRejectedHeader) {
+        if (header != rejectedHeader) {
             val nowMs = System.currentTimeMillis()
 
-            if (mAuthHeader == null || header != mAuthHeader?.header ||
-                (nowMs >= mUnauthorizedTimeMs && nowMs - mUnauthorizedTimeMs < AuthHeader.MIN_UNAUTHORIZED_INTERVAL_MS)
+            if (currentAuthHeader == null || header != currentAuthHeader?.header ||
+                (nowMs >= unauthorizedTimeMs && nowMs - unauthorizedTimeMs < AuthHeader.MIN_UNAUTHORIZED_INTERVAL_MS)
             ) {
                 return null
             }
 
-            mUnauthorizedTimeMs = nowMs
-            mRejectedHeader = header
+            unauthorizedTimeMs = nowMs
+            rejectedHeader = header
             invalidateCache()
         }
 
         updateAuthHeadersIfNeeded()
 
-        return mAuthHeader?.header
+        return currentAuthHeader?.header
     }
 
     /**
@@ -118,12 +118,12 @@ abstract class OAuth2AccountManagerBase {
         val headers = RetrofitOkHttpHelper.authHeaders
         headers.clear()
 
-        val authHeader = mAuthHeader
-        val account = getSelectedAccount()
+        val authHeader = currentAuthHeader
+        val account = selectedAccountValue
 
         if (authHeader != null && account != null) {
             authHeader.header?.let { headers["Authorization"] = it }
-            val pageIdToken = (account as YouTubeAccount).getPageIdToken()
+            val pageIdToken = (account as YouTubeAccount).pageIdTokenValue
             if (pageIdToken != null) {
                 // Apply branded account rights (restricted videos). Branded refresh token with current account page id.
                 headers["X-Goog-Pageid"] = pageIdToken

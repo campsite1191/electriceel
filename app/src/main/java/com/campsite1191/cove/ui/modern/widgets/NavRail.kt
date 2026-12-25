@@ -44,7 +44,7 @@ import com.campsite1191.cove.util.ViewUtil
  * While collapsed it can't take focus by itself, the host enters it with [focusSelected].
  */
 class NavRail(context: Context) : FrameLayout(context) {
-    private val handler = Handler(Looper.getMainLooper())
+    private val handler = Handler.createAsync(Looper.getMainLooper())
     private val items = ArrayList<View>()
     private val backgroundView: View
     private val list: LinearLayout
@@ -138,7 +138,7 @@ class NavRail(context: Context) : FrameLayout(context) {
         applyExpand()
     }
 
-    fun setListener(listener: Listener?) {
+    fun updateListener(listener: Listener?) {
         this.listener = listener
     }
 
@@ -148,7 +148,7 @@ class NavRail(context: Context) : FrameLayout(context) {
     /**
      * Rebuild items after sections changed.
      */
-    fun setModel(model: RailModel) {
+    fun updateModel(model: RailModel) {
         this.model = model
         val focused = findFocus()
         val focusedEntry = if (focused != null) findEntry(focused) else null
@@ -170,7 +170,7 @@ class NavRail(context: Context) : FrameLayout(context) {
         }
     }
 
-    fun setSelectedSection(sectionId: Int) {
+    fun updateSelectedSection(sectionId: Int) {
         selectedId = sectionId
         applyState()
     }
@@ -178,7 +178,7 @@ class NavRail(context: Context) : FrameLayout(context) {
     /**
      * The account item can be hidden (top buttons setting).
      */
-    fun setAccountVisible(visible: Boolean) {
+    fun updateAccountVisible(visible: Boolean) {
         accountItem.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
@@ -197,7 +197,7 @@ class NavRail(context: Context) : FrameLayout(context) {
         this.avatarUrl = avatarUrl
 
         if (avatarUrl == null) {
-            setAvatarFailed(false)
+            updateAvatarFailed(false)
         }
 
         loadAvatar(false)
@@ -232,13 +232,13 @@ class NavRail(context: Context) : FrameLayout(context) {
                         if (url == avatarUrl) {
                             // The account icon in its place: tinted
                             isAvatarShown = false
-                            setAvatarFailed(true)
+                            updateAvatarFailed(true)
                             applyState()
                         }
                     },
                     onSuccess = { _, result ->
                         if (url == avatarUrl) {
-                            setAvatarFailed(false)
+                            updateAvatarFailed(false)
                             // Untinted before the avatar is set, in the same frame
                             isAvatarShown = true
                             applyState()
@@ -260,7 +260,7 @@ class NavRail(context: Context) : FrameLayout(context) {
      * Failed: waits for the network to come back while the rail is shown. Kept through the retries, till one loads, so a return
      * during one isn't missed.
      */
-    private fun setAvatarFailed(failed: Boolean) {
+    private fun updateAvatarFailed(failed: Boolean) {
         isAvatarFailed = failed
 
         if (failed && isAttachedToWindow) {
@@ -366,20 +366,20 @@ class NavRail(context: Context) : FrameLayout(context) {
                 item.setOnClickListener {
                     // Now, not after the focus delay: the account picker takes the focus, which would cancel it
                     showTopSection()
-                    listener!!.onAccountClicked()
+                    requireNotNull(listener).onAccountClicked()
                 }
                 item.setOnLongClickListener {
-                    listener!!.onAccountLongClicked()
+                    requireNotNull(listener).onAccountLongClicked()
                     true
                 }
             }
 
             else -> {
-                val section = model!!.get(model!!.indexOf(entry.id))
+                val section = requireNotNull(model).get(requireNotNull(model).indexOf(entry.id))
                 label.text = section.title.sentenceCase()
-                item.setOnClickListener { listener!!.onSectionClicked(entry.id) }
+                item.setOnClickListener { requireNotNull(listener).onSectionClicked(entry.id) }
                 item.setOnLongClickListener {
-                    listener!!.onSectionLongPressed(entry.id)
+                    requireNotNull(listener).onSectionLongPressed(entry.id)
                     true
                 }
             }
@@ -430,17 +430,17 @@ class NavRail(context: Context) : FrameLayout(context) {
 
         if (entry.type == TYPE_ACCOUNT) {
             // The account entry shows the top section, not the one shown before
-            pendingFocus = Runnable { showTopSection() }
+            pendingFocus = { showTopSection() }
         } else if (entry.id != selectedId) {
-            pendingFocus = Runnable {
+            pendingFocus = {
                 selectedId = entry.id
-                listener!!.onSectionFocused(entry.id)
+                requireNotNull(listener).onSectionFocused(entry.id)
             }
         } else {
             return
         }
 
-        handler.postDelayed(pendingFocus!!, SECTION_FOCUS_DELAY_MS.toLong())
+        handler.postDelayed(requireNotNull(pendingFocus), SECTION_FOCUS_DELAY_MS.toLong())
     }
 
     /**
@@ -459,7 +459,7 @@ class NavRail(context: Context) : FrameLayout(context) {
 
         if (sectionId != selectedId) {
             selectedId = sectionId
-            listener!!.onSectionFocused(sectionId)
+            requireNotNull(listener).onSectionFocused(sectionId)
         }
     }
 

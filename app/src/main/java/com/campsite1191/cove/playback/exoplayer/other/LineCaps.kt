@@ -11,7 +11,7 @@ import androidx.core.content.edit
  * again. B9RHP23Z #1 lowered a 4K25 to 1440p on a 5.5 Mbps line at 11:38; the process ended, and HAHBEMM7 #1 at 12:00 started a 4K60
  * on 4.0 Mbps, a 15.1 s start. Only on the network it was measured on (e.g. not on the Ethernet after a slow Wi-Fi's).
  */
-object LineCaps {
+internal object LineCaps {
     private const val PREFS = "line_cap"
     private const val KEY_LIMIT = "limit"
     private const val KEY_TIME = "time"

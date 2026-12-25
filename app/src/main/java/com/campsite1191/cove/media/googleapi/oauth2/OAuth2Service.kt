@@ -8,15 +8,15 @@ import com.campsite1191.cove.media.googlecommon.common.models.auth.UserCode
 import retrofit2.Call
 
 class OAuth2Service private constructor() {
-    private val mOAuth2Api: OAuth2Api = RetrofitHelper.create(OAuth2Api::class.java)
+    private val oauth2Api: OAuth2Api = RetrofitHelper.create(OAuth2Api::class.java)
 
     /**
      * Returns user code that user should apply on the page<br></br>
      * <a href=https://youtube.com/activate>https://youtube.com/activate</a>
      * @return response with user code and device code
      */
-    fun getUserCode(): UserCode? {
-        val wrapper: Call<UserCode> = mOAuth2Api.getUserCode(getClientId(), OAuth2ApiHelper.DRIVE_SCOPE)
+    val userCodeValue: UserCode? get() {
+        val wrapper: Call<UserCode> = oauth2Api.getUserCode(clientId, OAuth2ApiHelper.DRIVE_SCOPE)
         return RetrofitHelper.get(wrapper)
     }
 
@@ -28,7 +28,7 @@ class OAuth2Service private constructor() {
      */
     private fun getAccessToken(deviceCode: String?): AccessToken? {
         val wrapper: Call<AccessToken> =
-            mOAuth2Api.getAccessToken(getClientId(), getClientSecret(), deviceCode, OAuth2ApiHelper.GRANT_TYPE)
+            oauth2Api.getAccessToken(clientId, clientSecret, deviceCode, OAuth2ApiHelper.GRANT_TYPE)
         return RetrofitHelper.get(wrapper)
     }
 
@@ -38,9 +38,9 @@ class OAuth2Service private constructor() {
      * @return temporal access token
      */
     fun updateAccessToken(refreshToken: String?): AccessToken? {
-        val wrapper: Call<AccessToken> = mOAuth2Api.updateAccessToken(
-            getClientId(),
-            getClientSecret(),
+        val wrapper: Call<AccessToken> = oauth2Api.updateAccessToken(
+            clientId,
+            clientSecret,
             OAuth2ApiHelper.GRANT_TYPE_REFRESH,
             refreshToken
         )
@@ -56,14 +56,14 @@ class OAuth2Service private constructor() {
 
             tokenResult = getAccessToken(deviceCode)
 
-            if (tokenResult?.getRefreshToken() != null) {
+            if (tokenResult?.refreshTokenValue != null) {
                 break
             }
         }
 
         val result = tokenResult
 
-        if (result?.getRefreshToken() != null) {
+        if (result?.refreshTokenValue != null) {
             return result
         }
 
@@ -72,7 +72,7 @@ class OAuth2Service private constructor() {
             deviceCode,
             null, // mAppService.getClientId()
             null, // mAppService.getClientSecret()
-            result?.getError() ?: ""
+            result?.errorProp ?: ""
         )
 
         Log.e(TAG, msg)
@@ -87,22 +87,24 @@ class OAuth2Service private constructor() {
     //    return accountsList?.getAccounts()
     // }
 
-    private fun getClientId(): String? = ConstantsService.constants?.clientId
+    private val clientId: String? get() = ConstantsService.constants?.clientId
 
-    private fun getClientSecret(): String? = ConstantsService.constants?.clientSecret
+    private val clientSecret: String? get() = ConstantsService.constants?.clientSecret
 
     companion object {
         private val TAG = OAuth2Service::class.java.simpleName
-        private var sInstance: OAuth2Service? = null
+        private var singleton: OAuth2Service? = null
         private const val REFRESH_TOKEN_ATTEMPTS = 200
         private const val REFRESH_TOKEN_ATTEMPT_INTERVAL_MS = 5_000L
 
-        fun instance(): OAuth2Service {
-            if (sInstance == null) {
-                sInstance = OAuth2Service()
-            }
+        val instance: OAuth2Service
+            get() {
 
-            return sInstance!!
-        }
+                if (singleton == null) {
+                    singleton = OAuth2Service()
+                }
+
+                return requireNotNull(singleton)
+                    }
     }
 }

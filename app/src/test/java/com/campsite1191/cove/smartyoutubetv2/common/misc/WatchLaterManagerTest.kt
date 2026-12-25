@@ -34,7 +34,7 @@ class WatchLaterManagerTest {
     private val mLoads = ArrayList<String>() // the account of each load
     private lateinit var mManager: WatchLaterManager
     private lateinit var mData: WatchLaterData
-    private var mAccount: String? = ACCOUNT
+    private var account: String? = ACCOUNT
     private var mIsNetworkDown = false
     private var mPendingLoad: TestSubject<List<String>>? = null // the next loads end when the test says
 
@@ -48,7 +48,7 @@ class WatchLaterManagerTest {
         mWatchLater[ACCOUNT] = listOf("later1", "later2")
         mWatchLater[OTHER_ACCOUNT] = listOf("other1")
         mManager = WatchLaterEntryPoint.from(context)
-        mManager.resetForTesting({ load() }, { mAccount })
+        mManager.resetForTesting({ load() }, { account })
     }
 
     @After
@@ -72,7 +72,7 @@ class WatchLaterManagerTest {
 
     @Test
     fun signedOutHasNoWatchLater() {
-        mAccount = null
+        account = null
 
         assertTrue(resolve())
 
@@ -115,7 +115,7 @@ class WatchLaterManagerTest {
     @Test
     fun oldListIsUsedWhileItsReadAgain() {
         assertTrue(resolve())
-        mManager.setLoadedTimeForTesting(16 * MINUTE_MS)
+        mManager.updateLoadedTimeForTesting(16 * MINUTE_MS)
         val refresh = TestSubject<List<String>>()
         mPendingLoad = refresh
 
@@ -134,7 +134,7 @@ class WatchLaterManagerTest {
     @Test
     fun freshListIsNotReadAgain() {
         assertTrue(resolve())
-        mManager.setLoadedTimeForTesting(14 * MINUTE_MS)
+        mManager.updateLoadedTimeForTesting(14 * MINUTE_MS)
 
         assertTrue(resolve())
 
@@ -145,7 +145,7 @@ class WatchLaterManagerTest {
     fun eachAccountHasItsList() {
         assertTrue(resolve())
 
-        mAccount = OTHER_ACCOUNT
+        account = OTHER_ACCOUNT
 
         // The first account's list isn't the second's
         assertFalse(mManager.contains("later1"))
@@ -163,11 +163,11 @@ class WatchLaterManagerTest {
         mPendingLoad = load
         TestFlows.subscribe(mManager.resolve())
 
-        mAccount = OTHER_ACCOUNT
+        account = OTHER_ACCOUNT
         load.onNext(mWatchLater.getValue(ACCOUNT))
         load.onComplete()
 
-        mAccount = ACCOUNT
+        account = ACCOUNT
         assertFalse(mManager.contains("later1"))
     }
 
@@ -189,7 +189,7 @@ class WatchLaterManagerTest {
     @Test
     fun editsAreReportedForTheCards() {
         val reported = ArrayList<String>()
-        mManager.setOnChanged { changes ->
+        mManager.updateOnChanged { changes ->
             for ((key, value) in changes) {
                 reported.add(key + if (value) "+" else "-")
             }
@@ -199,7 +199,7 @@ class WatchLaterManagerTest {
         edit(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, "later1", false)
         edit("PLother", "later2", true)
 
-        mManager.setOnChanged(null)
+        mManager.updateOnChanged(null)
         assertEquals(listOf("new+", "later1-"), reported)
     }
 
@@ -284,7 +284,7 @@ class WatchLaterManagerTest {
     @Test
     fun signedOutReloadReadsNothing() {
         setMode(mData, SectionFilterData.MODE_MARK)
-        mAccount = null
+        account = null
 
         mManager.reload()
 
@@ -416,7 +416,7 @@ class WatchLaterManagerTest {
     }
 
     private fun load(): Flow<List<String>> {
-        mLoads.add(mAccount!!)
+        mLoads.add(account!!)
 
         val pending = mPendingLoad
         if (pending != null) {
@@ -427,7 +427,7 @@ class WatchLaterManagerTest {
             return TestFlows.error(IllegalStateException("No network"))
         }
 
-        return TestFlows.just(mWatchLater.getValue(mAccount!!))
+        return TestFlows.just(mWatchLater.getValue(account!!))
     }
 
     /**

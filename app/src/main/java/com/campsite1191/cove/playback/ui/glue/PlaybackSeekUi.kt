@@ -14,7 +14,7 @@ interface PlaybackSeekUi {
         open fun onSeekStarted() {
         }
 
-        open fun getPlaybackSeekDataProvider(): PlaybackSeekDataProvider? = null
+        open val playbackSeekDataProvider: PlaybackSeekDataProvider? get() = null
 
         open fun onSeekPositionChanged(pos: Long) {
         }
@@ -23,5 +23,5 @@ interface PlaybackSeekUi {
         }
     }
 
-    fun setPlaybackSeekUiClient(client: Client?)
+    fun updatePlaybackSeekUiClient(client: Client?)
 }

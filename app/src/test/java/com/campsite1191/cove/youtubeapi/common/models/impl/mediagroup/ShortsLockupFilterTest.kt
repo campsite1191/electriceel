@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
-import androidx.core.view.isNotEmpty
 import androidx.test.platform.app.InstrumentationRegistry
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
@@ -13,7 +12,7 @@ import com.campsite1191.cove.media.youtubeapi.browse.gen.Shelf
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 import com.campsite1191.cove.media.youtubeapi.next.mock.MockUtils
-import com.campsite1191.cove.media.youtubeapi.search.gen.getSections
+import com.campsite1191.cove.media.youtubeapi.search.gen.sections
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
@@ -46,7 +45,7 @@ class ShortsLockupFilterTest {
 
     @After
     fun tearDown() {
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_SHORTS_ALL, false)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_SHORTS_ALL, false)
     }
 
     /**
@@ -57,7 +56,7 @@ class ShortsLockupFilterTest {
         assertEquals(listOf(VIDEO_ID, LANDSCAPE_SHORT_ID, PORTRAIT_SHORT_ID), homeRow().map { it.videoId })
         assertEquals(listOf(false, true, true), homeRow().map { it.isShorts })
 
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_SHORTS_HOME, true)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_SHORTS_HOME, true)
 
         assertEquals(listOf(VIDEO_ID), homeRow().map { it.videoId })
     }
@@ -68,7 +67,7 @@ class ShortsLockupFilterTest {
         val shorts = all.filter { it.isShorts }
         assertEquals(SEARCH_SHORTS, shorts.size)
 
-        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_SHORTS_SEARCH, true)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_SHORTS_SEARCH, true)
 
         val left = search()
         // Every short, marked or not, as everything tells them (see YouTubeHelper.isShort)
@@ -101,7 +100,7 @@ class ShortsLockupFilterTest {
     private fun search(): List<MediaItem> {
         val api = MockUtils.mockWithJson(SearchLockupsApiMock::class.java)
 
-        return api.getSearchResult(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!.getSections()!!
+        return api.getSearchResult(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!.sections!!
             .flatMap { SearchSectionMediaGroup(it!!).mediaItems?.filterNotNull() ?: emptyList() }
     }
 

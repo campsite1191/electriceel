@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.googlecommon.common.converters.json.JsonConverterFactory
 import com.campsite1191.cove.media.googlecommon.common.converters.json.SkippedLineConverterFactory
@@ -19,6 +18,7 @@ import java.io.IOException
 import java.net.ConnectException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
+import okhttp3.Cookie
 import okhttp3.Headers
 import okhttp3.HttpUrl
 import okhttp3.Request
@@ -27,26 +27,26 @@ import retrofit2.Converter
 import retrofit2.Response
 import retrofit2.Retrofit
 
-object RetrofitHelper {
+internal object RetrofitHelper {
     /**
      * Of the last request on each thread that couldn't connect (see takeConnectException)
      */
-    private val sConnectException = ThreadLocal<ConnectException?>()
+    private val lastConnectException = ThreadLocal<ConnectException?>()
 
     /**
      * Of the last request on each thread whose answer wasn't a success: its HTTP code (see takeNoAnswerReason)
      */
-    private val sErrorCode = ThreadLocal<Int?>()
+    private val errorCode = ThreadLocal<Int?>()
 
     /**
      * Of the last request on each thread: the host that answered it, or that it couldn't connect to (see takeNoAnswerReason)
      */
-    private val sHost = ThreadLocal<String?>()
+    private val lastHost = ThreadLocal<String?>()
 
     /**
      * Why the last request on this thread gave nothing, as its caller told it (see #setFailureReason): null for none
      */
-    private val sToldReason = ThreadLocal<String?>()
+    private val lastToldReason = ThreadLocal<String?>()
 
     private val TAG = RetrofitHelper::class.java.simpleName
 
@@ -119,7 +119,7 @@ object RetrofitHelper {
      */
     fun <T> getAuthResponse(wrapper: Call<T>?, auth: Boolean): Response<T>? {
         if (!auth) {
-            RetrofitOkHttpHelper.addAuthSkip(wrapper!!.request())
+            RetrofitOkHttpHelper.addAuthSkip(requireNotNull(wrapper).request())
         }
 
         return getResponse(wrapper)
@@ -132,25 +132,25 @@ object RetrofitHelper {
     }
 
     fun <T> getResponse(wrapper: Call<T>?): Response<T>? {
-        sConnectException.remove()
-        sErrorCode.remove()
-        sHost.remove()
-        sToldReason.remove()
+        lastConnectException.remove()
+        errorCode.remove()
+        lastHost.remove()
+        lastToldReason.remove()
         // A /next it makes is recorded (see NextExchanges): its response, or why none came
         val outerExchange = NextExchanges.begin()
         var answered: Response<T>? = null
         var failure: Throwable? = null
 
         try {
-            val response = wrapper!!.execute()
+            val response = requireNotNull(wrapper).execute()
             answered = response
 
             if (response != null) {
                 // The one that answered, after any redirect
-                sHost.set(response.raw().request.url.host)
+                lastHost.set(response.raw().request.url.host)
 
                 if (!response.isSuccessful) {
-                    sErrorCode.set(response.code())
+                    errorCode.set(response.code())
                 }
             }
 
@@ -158,9 +158,9 @@ object RetrofitHelper {
         } catch (e: ConnectException) {
             // ConnectException - server is down or address is banned (returnyoutubedislikeapi.com)
             e.printStackTrace()
-            sConnectException.set(e)
+            lastConnectException.set(e)
             val url = urlOf(wrapper)
-            sHost.set(url?.host)
+            lastHost.set(url?.host)
             failure = if (url != null) IllegalStateException("$e, request to $url", e) else e
         } catch (e: IOException) {
             // SocketException - no internet
@@ -188,7 +188,7 @@ object RetrofitHelper {
      * Without its query (keys, ids), null when not known
      */
     private fun urlOf(wrapper: Call<*>?): HttpUrl? = try {
-        val request: Request = wrapper!!.request()
+        val request: Request = requireNotNull(wrapper).request()
 
         request.url.newBuilder().query(null).fragment(null).build()
     } catch (e: RuntimeException) {
@@ -201,8 +201,8 @@ object RetrofitHelper {
      * null_response, see VideoInfoService#toAttempt). Taken once.
      */
     fun takeConnectException(): ConnectException? {
-        val result = sConnectException.get()
-        sConnectException.remove()
+        val result = lastConnectException.get()
+        lastConnectException.remove()
 
         return result
     }
@@ -228,10 +228,10 @@ object RetrofitHelper {
      */
     fun takeFailureReason(): String? {
         val connectException = takeConnectException()
-        val code = sErrorCode.get()
-        sErrorCode.remove()
-        val toldReason = sToldReason.get()
-        sToldReason.remove()
+        val code = errorCode.get()
+        errorCode.remove()
+        val toldReason = lastToldReason.get()
+        lastToldReason.remove()
 
         if (toldReason != null) {
             takeHost()
@@ -255,16 +255,16 @@ object RetrofitHelper {
      * takeFailureReason), with the host: e.g. "HTTP 403 automated queries (www.youtube.com)", Google's refusal page rather than YouTube's
      * own error. Kept till taken, or till the next request on the thread.
      */
-    fun setFailureReason(reason: String?) {
-        sToldReason.set(reason)
+    fun updateFailureReason(reason: String?) {
+        lastToldReason.set(reason)
     }
 
     /**
      * Of the last request on this thread, taken once (see takeNoAnswerReason)
      */
     private fun takeHost(): String? {
-        val host = sHost.get()
-        sHost.remove()
+        val host = lastHost.get()
+        lastHost.remove()
 
         return host
     }
@@ -289,39 +289,19 @@ object RetrofitHelper {
     /**
      * Get cookie pair as a string: cookieName=cookieValue
      */
-    fun <T> getCookie(response: Response<T>?, cookieName: String): String? {
-        if (response == null) {
-            return null
-        }
-
-        val cookies = response.headers().values("Set-Cookie")
-
-        for (cookie in cookies) {
-            if (cookie.startsWith(cookieName)) {
-                return cookie.split(";")[0]
-            }
-        }
-
-        return null
+    fun <T> getCookie(response: Response<T>?, cookieName: String): String? = response?.let { res ->
+        Cookie.parseAll(res.raw().request.url, res.headers())
+            .firstOrNull { it.name == cookieName }
+            ?.let { "${it.name}=${it.value}" }
     }
 
     /**
-     * Get cookie pairs as a colon delimited string: cookieName=cookieValue; cookieName=cookieValue
+     * Get cookie pairs as a semicolon delimited string: cookieName=cookieValue; cookieName=cookieValue
      */
-    fun <T> getCookies(response: Response<T>?): String? {
-        if (response == null) {
-            return null
-        }
-
-        val result = ArrayList<String>()
-
-        val cookies = response.headers().values("Set-Cookie")
-
-        for (cookie in cookies) {
-            result.add(cookie.split(";")[0])
-        }
-
-        return if (result.isEmpty()) null else result.filter { it.isNotEmpty() }.joinToString("; ")
+    fun <T> getCookies(response: Response<T>?): String? = response?.let { res ->
+        Cookie.parseAll(res.raw().request.url, res.headers())
+            .joinToString("; ") { "${it.name}=${it.value}" }
+            .takeIf { it.isNotEmpty() }
     }
 
     fun <T> create(clazz: Class<T>): T {

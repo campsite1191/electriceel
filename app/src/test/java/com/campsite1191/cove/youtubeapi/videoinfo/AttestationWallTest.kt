@@ -81,6 +81,6 @@ class AttestationWallTest {
     private companion object {
         private val DUNE_ORDER = arrayOf(AppClient.WEB_EMBED, AppClient.WEB, AppClient.TV, AppClient.VISIONOS)
 
-        private fun getService(): VideoInfoService = VideoInfoService.instance()
+        private fun getService(): VideoInfoService = VideoInfoService.instance
     }
 }

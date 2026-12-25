@@ -49,7 +49,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.getColorOrThrow
 import androidx.core.graphics.drawable.toBitmap
-import androidx.core.view.isNotEmpty
 import androidx.fragment.app.Fragment
 import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
@@ -71,6 +70,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
+import kotlin.properties.Delegates
 
 data class SignInUiState(
     val userCode: String = "",
@@ -88,8 +88,10 @@ data class SignInUiState(
 class SignInFragment :
     Fragment(),
     SignInView {
-    @Inject lateinit var presenter: SignInPresenter
-    private lateinit var mutableState: MutableStateFlow<SignInUiState>
+    @JvmField @Inject var presenterBacking: SignInPresenter? = null
+    private val presenter: SignInPresenter get() = requireNotNull(presenterBacking)
+    private var mutableState: MutableStateFlow<SignInUiState> by Delegates.notNull()
+    var finishAction: (() -> Unit)? = null
     val state: StateFlow<SignInUiState> get() = mutableState.asStateFlow()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -172,7 +174,7 @@ class SignInFragment :
     }
 
     override fun close() {
-        activity?.finish()
+        finishAction?.invoke() ?: activity?.onBackPressedDispatcher?.onBackPressed()
     }
 }
 

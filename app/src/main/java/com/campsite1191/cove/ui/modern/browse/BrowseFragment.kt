@@ -1,5 +1,4 @@
 package com.campsite1191.cove.ui.modern.browse
-
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.os.Bundle
@@ -20,7 +19,6 @@ import androidx.core.content.res.getDrawableOrThrow
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.R
-import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.CollaborationsData
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -70,6 +68,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.properties.Delegates
+
 
 /**
  * Modern main screen: navigation rail, top search bar and the content of the selected section.
@@ -80,48 +80,76 @@ class BrowseFragment :
     BrowseView,
     ShellHost,
     AccountChangeListener {
-    @Inject lateinit var mainUIData: MainUIData
+    @JvmField @Inject var mainUIDataBacking: MainUIData? = null
+    private val mainUIData: MainUIData get() = requireNotNull(mainUIDataBacking)
 
-    @Inject lateinit var generalData: GeneralData
+    @JvmField @Inject var generalDataBacking: GeneralData? = null
+    private val generalData: GeneralData get() = requireNotNull(generalDataBacking)
 
-    @Inject lateinit var searchPresenter: SearchPresenter
+    @JvmField @Inject var searchPresenterBacking: SearchPresenter? = null
+    private val searchPresenter: SearchPresenter get() = requireNotNull(searchPresenterBacking)
 
-    @Inject lateinit var splashPresenter: SplashPresenter
+    @JvmField @Inject var splashPresenterBacking: SplashPresenter? = null
+    private val splashPresenter: SplashPresenter get() = requireNotNull(splashPresenterBacking)
 
-    @Inject lateinit var mediaServiceManager: MediaServiceManager
+    @JvmField @Inject var mediaServiceManagerBacking: MediaServiceManager? = null
+    private val mediaServiceManager: MediaServiceManager get() = requireNotNull(mediaServiceManagerBacking)
     private val railModel = RailModel()
-    private val handler = Handler(Looper.getMainLooper())
+    private val handler = Handler.createAsync(Looper.getMainLooper())
 
-    @Inject lateinit var presenter: BrowsePresenter
+    @JvmField @Inject var presenterBacking: BrowsePresenter? = null
+    private val presenter: BrowsePresenter get() = requireNotNull(presenterBacking)
 
-    @Inject lateinit var ytSignInPresenter: YTSignInPresenter
+    @JvmField @Inject var ytSignInPresenterBacking: YTSignInPresenter? = null
+    private val ytSignInPresenter: YTSignInPresenter get() = requireNotNull(ytSignInPresenterBacking)
 
-    @Inject lateinit var quickTogglePresenter: QuickTogglePresenter
+    @JvmField @Inject var quickTogglePresenterBacking: QuickTogglePresenter? = null
+    private val quickTogglePresenter: QuickTogglePresenter get() = requireNotNull(quickTogglePresenterBacking)
 
-    @Inject lateinit var accountSettingsPresenter: AccountSettingsPresenter
+    @JvmField @Inject var accountSettingsPresenterBacking: AccountSettingsPresenter? = null
+    private val accountSettingsPresenter: AccountSettingsPresenter get() = requireNotNull(accountSettingsPresenterBacking)
 
-    @Inject lateinit var viewManager: ViewManager
+    @JvmField @Inject var viewManagerBacking: ViewManager? = null
+    private val viewManager: ViewManager get() = requireNotNull(viewManagerBacking)
 
-    @Inject lateinit var channelGroupFilterData: ChannelGroupFilterData
+    @JvmField @Inject var channelGroupFilterDataBacking: ChannelGroupFilterData? = null
+    private val channelGroupFilterData: ChannelGroupFilterData get() = requireNotNull(channelGroupFilterDataBacking)
 
-    @Inject lateinit var watchLaterData: WatchLaterData
+    @JvmField @Inject var watchLaterDataBacking: WatchLaterData? = null
+    private val watchLaterData: WatchLaterData get() = requireNotNull(watchLaterDataBacking)
 
-    @Inject lateinit var collaborationsData: CollaborationsData
+    @JvmField @Inject var collaborationsDataBacking: CollaborationsData? = null
+    private val collaborationsData: CollaborationsData get() = requireNotNull(collaborationsDataBacking)
 
-    @Inject lateinit var oldVideosData: OldVideosData
+    @JvmField @Inject var oldVideosDataBacking: OldVideosData? = null
+    private val oldVideosData: OldVideosData get() = requireNotNull(oldVideosDataBacking)
 
-    @Inject lateinit var openedVideosData: OpenedVideosData
+    @JvmField @Inject var openedVideosDataBacking: OpenedVideosData? = null
+    private val openedVideosData: OpenedVideosData get() = requireNotNull(openedVideosDataBacking)
 
-    @Inject lateinit var streamedData: StreamedData
+    @JvmField @Inject var streamedDataBacking: StreamedData? = null
+    private val streamedData: StreamedData get() = requireNotNull(streamedDataBacking)
 
-    @Inject lateinit var hideContentData: HideContentData
+    @JvmField @Inject var hideContentDataBacking: HideContentData? = null
+    private val hideContentData: HideContentData get() = requireNotNull(hideContentDataBacking)
 
-    @Inject lateinit var aiSListFilterData: AiSListFilterData
-    private lateinit var shellView: ComposeView
-    private lateinit var shellController: ShellController
-    private lateinit var shellState: ShellState
-    private lateinit var content: FrameLayout
-    private lateinit var clockUpdater: CornerClocksUpdater
+    private var shellViewBacking: ComposeView? = null
+    private var shellView: ComposeView
+        get() = requireNotNull(shellViewBacking)
+        set(value) { shellViewBacking = value }
+    private var shellControllerBacking: ShellController? = null
+    private var shellController: ShellController
+        get() = requireNotNull(shellControllerBacking)
+        set(value) { shellControllerBacking = value }
+    private var shellStateBacking: ShellState? = null
+    private var shellState: ShellState
+        get() = requireNotNull(shellStateBacking)
+        set(value) { shellStateBacking = value }
+    private var content: FrameLayout by Delegates.notNull()
+    private var clockUpdaterBacking: CornerClocksUpdater? = null
+    private var clockUpdater: CornerClocksUpdater
+        get() = requireNotNull(clockUpdaterBacking)
+        set(value) { clockUpdaterBacking = value }
     private var progress: View? = null
     private var section: Section? = null
     private var errorView: View? = null
@@ -131,18 +159,18 @@ class BrowseFragment :
      */
     private var stateHost: SideListView? = null
     private var accountPicker: AccountPickerView? = null
-    private val updateAccount = Runnable { updateAccount() }
+    private val updateAccount: Runnable = { updateAccount() }
 
     // A field: the data classes hold their listeners weakly
     private val onQuickToggleChange = OnDataChange { updateQuickToggle() }
-    private lateinit var crashRestorer: CrashRestorer
+    private var crashRestorer: CrashRestorer by Delegates.notNull()
     private var sectionId = -1
     private var focusOnContent = false
     private var isFragmentCreated = false
     private var isLoading = false
     private var pendingItemIndex = -1
     private var pendingItem: Video? = null
-    private val onSectionSelected = Runnable { onSectionSelected() }
+    private val onSectionSelected: Runnable = { onSectionSelected() }
 
     override fun onCreate(@Nullable savedInstanceState: Bundle?) {
         super.onCreate(null)
@@ -185,7 +213,6 @@ class BrowseFragment :
         oldVideosData.registerOnChange(onQuickToggleChange)
         hideContentData.registerOnChange(onQuickToggleChange)
         watchLaterData.registerOnChange(onQuickToggleChange)
-        aiSListFilterData.registerOnChange(onQuickToggleChange)
         streamedData.registerOnChange(onQuickToggleChange)
         collaborationsData.registerOnChange(onQuickToggleChange)
         // The watched quick toggle waits for a watched option, some of them are here
@@ -206,7 +233,7 @@ class BrowseFragment :
 
         crashRestorer.restoreHeader { idx, video ->
             selectSection(idx, true)
-            selectSectionItem(video!!)
+            selectSectionItem(requireNotNull(video))
         }
         crashRestorer.restorePlayback()
     }
@@ -214,7 +241,7 @@ class BrowseFragment :
     override fun onSaveInstanceState(@NonNull outState: Bundle) {
         super.onSaveInstanceState(outState)
         crashRestorer.persistHeaderIndex(outState, railModel.indexOf(sectionId))
-        crashRestorer.persistVideo(outState, presenter.getCurrentVideo())
+        crashRestorer.persistVideo(outState, presenter.currentVideo)
     }
 
     override fun onResume() {
@@ -239,8 +266,8 @@ class BrowseFragment :
     override fun onDestroyView() {
         super.onDestroyView()
 
-        if (this::clockUpdater.isInitialized) {
-            clockUpdater.setEnabled(false)
+        if ((clockUpdaterBacking != null)) {
+            clockUpdater.updateEnabled(false)
         }
         mediaServiceManager.removeAccountListener(this)
         handler.removeCallbacksAndMessages(null)
@@ -268,7 +295,7 @@ class BrowseFragment :
             return true
         }
 
-        if (this::shellController.isInitialized && !shellController.isRailFocused() && railModel.size() > 0) {
+        if ((shellControllerBacking != null) && !shellController.isRailFocused() && railModel.size() > 0) {
             shellController.focusSelected(if (sectionId != -1) sectionId else railModel.get(0).id)
             return true
         }
@@ -333,7 +360,7 @@ class BrowseFragment :
 
             // The first content fades in instead of popping (side list pages fade their parts themselves)
             if (wasEmpty && !section.isEmpty() && section !is SideListView) {
-                fadeIn(section.getView())
+                fadeIn(section.view)
             }
         }
     }
@@ -405,7 +432,7 @@ class BrowseFragment :
         return section == null || section.isEmpty()
     }
 
-    override fun setSectionSearchQuery(@Nullable query: String?) {
+    override fun updateSectionSearchQuery(@Nullable query: String?) {
         updateSearchBox()
     }
 
@@ -421,7 +448,7 @@ class BrowseFragment :
      * Gone on the pages without one: the quick toggle after it sits next to the search box, spaced as the mic and the box.
      */
     override fun updateKindToggle() {
-        if (!this::shellState.isInitialized || context == null) {
+        if (!(shellStateBacking != null) || context == null) {
             return
         }
 
@@ -467,7 +494,7 @@ class BrowseFragment :
         SimpleEditDialog.showSearch(
             context,
             getString(BrowsePresenter.getSectionSearchName(sectionId)),
-            presenter.getSectionSearchQuery(),
+            presenter.sectionSearchQuery,
             { query ->
                 if (!TextUtils.isEmpty(query)) {
                     presenter.searchSection(query)
@@ -489,7 +516,7 @@ class BrowseFragment :
      * the search button. Hidden on the pages that don't search, its space kept: their title stays where it is (see SideListView).
      */
     private fun updateSearchGroup() {
-        if (!this::shellState.isInitialized || context == null) {
+        if (!(shellStateBacking != null) || context == null) {
             return
         }
 
@@ -508,7 +535,7 @@ class BrowseFragment :
      * before one, while the box filters them. Search otherwise. Only the text changes: the box has its width.
      */
     private fun updateSearchBox() {
-        if (!this::shellState.isInitialized || context == null) {
+        if (!(shellStateBacking != null) || context == null) {
             return
         }
 
@@ -517,13 +544,13 @@ class BrowseFragment :
             shellState.searchText = if (TextUtils.isEmpty(filter)) {
                 getString(com.campsite1191.cove.R.string.search_box_channels)
             } else {
-                filter!!
+                requireNotNull(filter)
             }
             return
         }
 
         val isSectionSearch = isSectionSearch
-        val query = if (isSectionSearch) presenter.getSectionSearchQuery() else null
+        val query = if (isSectionSearch) presenter.sectionSearchQuery else null
 
         if (query != null) {
             shellState.searchText = query
@@ -537,12 +564,12 @@ class BrowseFragment :
     override fun updateBadge() {
         val context = context ?: return
 
-        if (!this::shellState.isInitialized) {
+        if (!(shellStateBacking != null)) {
             return
         }
 
         // Started through a bridge app: its icon replaces the logo, like the classic title
-        val bridgeIcon: Drawable? = Utils.getDrawable(context, splashPresenter.getBridgePackageName(), "app_icon")
+        val bridgeIcon: Drawable? = Utils.getDrawable(context, splashPresenter.bridgePackageName, "app_icon")
 
         // Logo of the color scheme, none on the OLED schemes (like the classic interface)
         val logoResId = ColorScheme.logo(context)
@@ -630,7 +657,7 @@ class BrowseFragment :
             return false
         }
 
-        if (this::shellController.isInitialized && shellController.isRailFocused()) {
+        if ((shellControllerBacking != null) && shellController.isRailFocused()) {
             if (keyCode == Rtl.endKey(content)) {
                 focusOnContent()
                 return true
@@ -645,7 +672,7 @@ class BrowseFragment :
                 return true
             }
 
-            if (this::shellController.isInitialized) {
+            if ((shellControllerBacking != null)) {
                 shellController.focusSelected(
                     if (sectionId != -1) {
                         sectionId
@@ -662,7 +689,7 @@ class BrowseFragment :
 
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP && content.hasFocus() && isAtTopEdge) {
             // The first top-bar button takes the focus; pages without one keep it where it is
-            if (this::shellState.isInitialized && shellState.searchGroupVisible &&
+            if ((shellStateBacking != null) && shellState.searchGroupVisible &&
                 (shellState.kindToggleVisible || shellState.quickToggleVisible || shellState.backgroundVideoTitle != null)
             ) {
                 shellController.focusTopBar()
@@ -744,7 +771,7 @@ class BrowseFragment :
                 val position = grid.getChildAdapterPosition(child)
 
                 if (position != RecyclerView.NO_POSITION && grid.layoutManager != null) {
-                    val horizontal = grid.layoutManager!!.canScrollHorizontally()
+                    val horizontal = requireNotNull(grid.layoutManager).canScrollHorizontally()
 
                     if (direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT) {
                         if (horizontal) {
@@ -755,7 +782,7 @@ class BrowseFragment :
                             return if (Rtl.isRtl(grid)) child.left >= maxChildLeft(grid) else child.left <= minChildLeft(grid)
                         }
                     } else if (!horizontal) {
-                        val first = grid.layoutManager!!.findViewByPosition(0)
+                        val first = requireNotNull(grid.layoutManager).findViewByPosition(0)
                         return first != null && first.top == child.top
                     }
                 }
@@ -776,9 +803,9 @@ class BrowseFragment :
         if (accountPicker == null) {
             val root = view as ViewGroup
             val accountPicker = AccountPickerView.inflate(root)
-            accountPicker.setListener(object : AccountPickerView.Listener {
+            accountPicker.updateListener(object : AccountPickerView.Listener {
                 override fun onAccountSelected(@Nullable account: Account?) {
-                    val selected = mediaServiceManager.getSelectedAccount()
+                    val selected = mediaServiceManager.selectedAccountValue
                     AccountSelectionEntryPoint.from(requireContext()).selectAccount(account)
 
                     // The top of the sidebar, not the section shown before
@@ -805,11 +832,11 @@ class BrowseFragment :
                 }
             })
             // Below the rail, like the reference
-            root.addView(accountPicker, if (this::shellView.isInitialized) root.indexOfChild(shellView) else root.childCount)
+            root.addView(accountPicker, if ((shellViewBacking != null)) root.indexOfChild(shellView) else root.childCount)
             this.accountPicker = accountPicker
         }
 
-        accountPicker!!.setAccounts(accounts)
+        requireNotNull(accountPicker).updateAccounts(accounts)
     }
 
     private fun hideAccountPicker() {
@@ -830,9 +857,9 @@ class BrowseFragment :
         }
 
         sectionId = section.id
-        if (this::shellState.isInitialized) {
+        if ((shellStateBacking != null)) {
             shellState.selectedId = sectionId
-            shellState.firstShelfTitle = null
+            shellState.activeShelfTitle = null
         }
         removeErrorView()
         content.removeAllViews()
@@ -840,15 +867,16 @@ class BrowseFragment :
 
         val shown = this.section
         if (shown is ComposeRowsSection) {
-            shown.onFirstShelfTitleChanged = { title ->
-                if (this.section === shown && this::shellState.isInitialized) {
-                    shellState.firstShelfTitle = title
+            shown.onActiveShelfTitleChanged = { title ->
+                if (this.section === shown && (shellStateBacking != null)) {
+                    shellState.activeShelfTitle = title
                 }
             }
-            shellState.firstShelfTitle = shown.state.value.shelves.firstOrNull()?.title
+            val state = shown.state.value
+            shellState.activeShelfTitle = state.shelves.getOrNull(state.focusedShelf)?.title
         }
         if (shown != null) {
-            content.addView(shown.getView(), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            content.addView(shown.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
 
         // Named after the page shown (e.g. Search, Search history or Search channels), with its Videos/Shorts toggle. The clock and the
@@ -893,12 +921,13 @@ class BrowseFragment :
 
         when (section.type) {
             BrowseSection.TYPE_ROW -> return ComposeRowsSection(context, presenter).apply {
-                firstShelfHeaderInTopBar = true
+                shelfHeaderInTopBar = true
+                tileSizeScale = if (section.id == MediaGroup.TYPE_HOME) HOME_ROWS_TILE_SCALE else 1f
             }
 
             BrowseSection.TYPE_GRID -> {
                 val grid = GridView(context, presenter)
-                grid.setMessage(section.message)
+                grid.updateMessage(section.message)
                 return grid
             }
 
@@ -912,7 +941,7 @@ class BrowseFragment :
 
             BrowseSection.TYPE_SHORTS_GRID -> {
                 val shorts = GridView(context, presenter)
-                shorts.setShorts(true)
+                shorts.updateShorts(true)
                 return shorts
             }
 
@@ -934,7 +963,7 @@ class BrowseFragment :
         }
 
         if (pendingItemIndex != -1) {
-            section.setPosition(pendingItemIndex)
+            section.updatePosition(pendingItemIndex)
             pendingItemIndex = -1
         }
 
@@ -964,16 +993,16 @@ class BrowseFragment :
         }
 
         if (section != null) {
-            section.getView().visibility = View.GONE
+            section.view.visibility = View.GONE
         }
 
         errorView = StatePage.create(context, content, data) { presenter.refresh() }
-        errorView!!.alpha = 0f
+        requireNotNull(errorView).alpha = 0f
         content.addView(errorView)
-        errorView!!.animate().alpha(1f).setDuration(Theme.ANIM_FADE_MS.toLong()).interpolator = Theme.fadeInterpolator()
+        requireNotNull(errorView).animate().alpha(1f).setDuration(Theme.ANIM_FADE_MS.toLong()).interpolator = Theme.fadeInterpolator()
 
         if (hadFocus) {
-            StatePage.focus(errorView!!)
+            StatePage.focus(requireNotNull(errorView))
         }
     }
 
@@ -984,7 +1013,7 @@ class BrowseFragment :
 
         if (errorView != null) {
             removeErrorView()
-            section?.getView()?.visibility = View.VISIBLE
+            section?.view?.visibility = View.VISIBLE
         }
     }
 
@@ -1003,7 +1032,7 @@ class BrowseFragment :
     }
 
     private fun updateTopBar() {
-        if (!this::shellState.isInitialized || context == null) {
+        if (!(shellStateBacking != null) || context == null) {
             return
         }
 
@@ -1018,14 +1047,14 @@ class BrowseFragment :
         val clockEnabled = generalData.isGlobalClockEnabled
         shellState.showClock = clockEnabled
 
-        if (this::clockUpdater.isInitialized) {
+        if ((clockUpdaterBacking != null)) {
             clockUpdater.showClock = clockEnabled
             clockUpdater.showDate = clockEnabled
-            clockUpdater.setEnabled(clockEnabled)
+            clockUpdater.updateEnabled(clockEnabled)
         }
 
-        val playback = PlaybackEntryPoint.from(context!!)
-        val video = if (playback.isRunningInBackground()) playback.getVideo() else null
+        val playback = PlaybackEntryPoint.from(requireNotNull(context))
+        val video = if (playback.isRunningInBackground()) playback.videoProp else null
         shellState.backgroundVideoTitle = video?.displayTitle()
     }
 
@@ -1038,7 +1067,7 @@ class BrowseFragment :
      * read aloud; else it opens the panel with them all.
      */
     private fun updateQuickToggle() {
-        if (!this::shellState.isInitialized || context == null) {
+        if (!(shellStateBacking != null) || context == null) {
             return
         }
 
@@ -1050,7 +1079,7 @@ class BrowseFragment :
             return
         }
 
-        val toggle = presenter.getSingleToggle()
+        val toggle = presenter.singleToggle
         shellState.quickToggleDescription = if (toggle == -1) {
             getString(com.campsite1191.cove.R.string.quick_toggles)
         } else {
@@ -1060,11 +1089,11 @@ class BrowseFragment :
 
     private fun updateAccount() {
         val activity = activity
-        if (!this::shellState.isInitialized || activity == null || activity.isFinishing || activity.isDestroyed) {
+        if (!(shellStateBacking != null) || activity == null || activity.isFinishing || activity.isDestroyed) {
             return
         }
 
-        val current = mediaServiceManager.getSelectedAccount()
+        val current = mediaServiceManager.selectedAccountValue
 
         shellState.accountName = if (current != null) {
             current.name ?: current.email ?: ""
@@ -1074,7 +1103,7 @@ class BrowseFragment :
     }
 
     private fun updateRailModel() {
-        if (!this::shellState.isInitialized) {
+        if (!(shellStateBacking != null)) {
             return
         }
 
@@ -1090,6 +1119,7 @@ class BrowseFragment :
 
     private companion object {
         private const val SECTION_SELECTED_DELAY_MS = 100L
+        private const val HOME_ROWS_TILE_SCALE = 1.1f
 
         private fun isSingleColumn(grid: ViewGroup): Boolean = grid.childCount < 2 || minChildLeft(grid) == maxChildLeft(grid)
 

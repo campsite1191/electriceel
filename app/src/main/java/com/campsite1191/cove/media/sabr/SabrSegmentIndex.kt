@@ -66,7 +66,7 @@ interface SabrSegmentIndex {
      *
      * @return The segment number of the first segment.
      */
-    fun getFirstSegmentNum(): Long
+    val firstSegmentNumValue: Long
 
     /**
      * Returns the number of segments in the index, or {@link #INDEX_UNBOUNDED}.

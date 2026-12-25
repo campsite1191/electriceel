@@ -5,7 +5,6 @@ import android.os.SystemClock
 import android.text.TextUtils
 import android.util.Log
 import androidx.annotation.Nullable
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.manager.BrowseProcessor
 import com.campsite1191.cove.manager.BrowseProcessorManager
@@ -52,41 +51,41 @@ import kotlinx.coroutines.flow.onEach
 @Singleton
 class ChannelUploadsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mVideoActionPresenter: VideoActionPresenter,
-    private val mMediaServiceManager: MediaServiceManager,
-    private val mHiddenVideoResolver: HiddenVideoResolver,
-    private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
-    private val mVideoMenuPresenter: VideoMenuPresenter,
+    private val videoActionPresenter: VideoActionPresenter,
+    private val mediaServiceManager: MediaServiceManager,
+    private val hiddenVideoResolver: HiddenVideoResolver,
+    private val playlistOrderKeeper: PlaylistOrderKeeper,
+    private val videoMenuPresenter: VideoMenuPresenter,
     browseProcessorManager: BrowseProcessorManager
 ) : BasePresenter<ChannelUploadsView>(context),
     VideoGroupPresenter {
-    private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
-    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private var mUpdateAction: Job? = null
-    private var mScrollAction: Job? = null
-    private var mChannel: Video? = null
-    private var mPendingGroup: MediaGroup? = null
-    private var mBaseGroup: VideoGroup? = null
+    private val browseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var updateAction: Job? = null
+    private var scrollAction: Job? = null
+    private var channelValue: Video? = null
+    private var pendingGroup: MediaGroup? = null
+    private var baseGroupValue: VideoGroup? = null
 
     // Search inside the playlist (see PlaylistSearch). The playlist is read whole once, for each search while it's open.
-    private var mSearchAction: Job? = null
-    private var mSearchPlaylistId: String? = null
-    private var mPlaylistVideos: Flow<PlaylistSearch.Videos>? = null
-    private var mLoadedVideos: PlaylistSearch.Videos? = null
+    private var searchAction: Job? = null
+    private var searchPlaylistId: String? = null
+    private var playlistVideos: Flow<PlaylistSearch.Videos>? = null
+    private var loadedVideos: PlaylistSearch.Videos? = null
 
     // The query whose results are shown, null while the playlist is
-    private var mSearchQuery: String? = null
+    private var searchQueryValue: String? = null
 
     // The card selected in the playlist before the results took its place
-    private var mPlaylistPosition = -1
+    private var playlistPosition = -1
 
     // The playlists that show their shorts, not their videos (see toggleKind): each one's kind kept while the app runs
-    private val mShortsPlaylists: MutableSet<String> = HashSet()
+    private val shortsPlaylists: MutableSet<String> = HashSet()
 
     // Search in playlist of a card of another screen (see searchPlaylist): run once its playlist is open here
-    private var mPendingQuery: String? = null
-    private var mPendingQueryPlaylistId: String? = null
-    private var mPendingQueryTimeMs = 0L
+    private var pendingQuery: String? = null
+    private var pendingQueryPlaylistId: String? = null
+    private var pendingQueryTimeMs = 0L
 
     /**
      * Opens the uploads screen elsewhere, e.g. the NavHost: the channel id and the playlist id it shows.
@@ -95,11 +94,11 @@ class ChannelUploadsPresenter @Inject constructor(
     var openHandler: ((String?, String?) -> Boolean)? = null
 
     // Reads a playlist whole (see ContentService.getPlaylistVideosObserve). Replaced in tests.
-    var mPlaylistReader: PlaylistReader = PlaylistReader { playlistId -> getContentService().getPlaylistVideosObserve(playlistId) }
+    var playlistReader: PlaylistReader = PlaylistReader { playlistId -> contentService.getPlaylistVideosObserve(playlistId) }
 
     // Holds the found videos until what hides some of them after a lookup is known (see HiddenVideoResolver). Replaced in tests.
-    var mHiddenResolver: HiddenResolver =
-        HiddenResolver { _, found -> mHiddenVideoResolver.resolveGroup(found, null) }
+    var hiddenResolver: HiddenResolver =
+        HiddenResolver { _, found -> hiddenVideoResolver.resolveGroup(found, null) }
 
     fun interface PlaylistReader {
         fun read(playlistId: String): Flow<MediaGroup>
@@ -114,7 +113,7 @@ class ChannelUploadsPresenter @Inject constructor(
      */
     override fun onFiltersApplied(groups: List<VideoGroup>) {
         for (group in groups) {
-            mBrowseProcessor.process(group)
+            browseProcessor.process(group)
         }
     }
 
@@ -127,7 +126,7 @@ class ChannelUploadsPresenter @Inject constructor(
     override fun onViewDestroyed() {
         super.onViewDestroyed()
         disposeActions()
-        Coroutines.disposeActions(mSearchAction)
+        Coroutines.disposeActions(searchAction)
     }
 
     override fun onFinish() {
@@ -136,12 +135,12 @@ class ChannelUploadsPresenter @Inject constructor(
         // Destroy the cache only (!) when user pressed back (e.g. wants to explicitly kill the activity)
         // Otherwise keep the cache to easily restore in case activity is killed by the system.
         disposeActions()
-        mChannel = null
-        mPendingGroup = null
-        mBaseGroup = null
+        channelValue = null
+        pendingGroup = null
+        baseGroupValue = null
         resetSearch()
-        mPendingQuery = null
-        mPendingQueryPlaylistId = null
+        pendingQuery = null
+        pendingQueryPlaylistId = null
     }
 
     override fun onVideoItemSelected(item: Video) {
@@ -149,11 +148,11 @@ class ChannelUploadsPresenter @Inject constructor(
     }
 
     override fun onVideoItemClicked(item: Video) {
-        mVideoActionPresenter.also { it.context = context }.apply(item)
+        videoActionPresenter.also { it.context = context }.apply(item)
     }
 
     override fun onVideoItemLongClicked(item: Video) {
-        mVideoMenuPresenter.also { it.context = context }.showMenu(item) { videoItem, action ->
+        videoMenuPresenter.also { it.context = context }.showMenu(item) { videoItem, action ->
             if (action == VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST || action == VideoMenuCallback.ACTION_HIDE) {
                 removeItem(videoItem)
                 onVideoRemoved(videoItem)
@@ -165,7 +164,7 @@ class ChannelUploadsPresenter @Inject constructor(
 
     override fun onScrollEnd(item: Video) {
         // The results of a search are all there: the playlist was read whole
-        if (mSearchQuery != null) {
+        if (searchQueryValue != null) {
             return
         }
 
@@ -178,14 +177,14 @@ class ChannelUploadsPresenter @Inject constructor(
 
         Log.d(TAG, "onScrollEnd: Group title: " + group.title)
 
-        val scrollInProgress = mScrollAction != null && !mScrollAction!!.isActive
+        val scrollInProgress = scrollAction != null && !requireNotNull(scrollAction).isActive
 
         if (!scrollInProgress) {
             continueGroup(group)
         }
     }
 
-    override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(mScrollAction, mUpdateAction)
+    override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(scrollAction, updateAction)
 
     fun openChannel(item: Video?) {
         // Working with uploads or playlists
@@ -195,7 +194,7 @@ class ChannelUploadsPresenter @Inject constructor(
 
         clear()
 
-        mChannel = item
+        channelValue = item
         // The search box of this playlist, not of the one shown before
         updateSearchState()
 
@@ -212,7 +211,7 @@ class ChannelUploadsPresenter @Inject constructor(
 
     fun obtainGroup(item: Video?, callback: OnMediaGroup, onError: OnError?, onComplete: OnComplete?) {
         if (item != null && item.mediaItem != null) {
-            obtainGroup(item.mediaItem!!, callback, onError, onComplete)
+            obtainGroup(requireNotNull(item.mediaItem), callback, onError, onComplete)
         }
     }
 
@@ -228,24 +227,24 @@ class ChannelUploadsPresenter @Inject constructor(
         disposeActions()
 
         val uploads: Flow<MediaGroup> = if (item.hasNestedItems() || item.isChannel()) {
-            getContentService().getGroupObserve(item.mediaItem ?: SimpleMediaItem.from(item))
+            contentService.getGroupObserve(item.mediaItem ?: SimpleMediaItem.from(item))
         } else if (item.hasReloadPageKey()) {
-            getContentService().getGroupObserve(item.resolvedReloadPageKey())
+            contentService.getGroupObserve(item.resolvedReloadPageKey())
         } else {
-            getMediaItemService().getMetadataObserve(item.videoId, item.playlistId, 0, item.playlistParams)
+            mediaItemService.getMetadataObserve(item.videoId, item.playlistId, 0, item.playlistParams)
                 .flatMapConcat { mediaItemMetadata ->
                     findPlaylistRow(mediaItemMetadata)?.let { flowOf(it) } ?: emptyFlow()
                 }
         }
 
         // A playlist, e.g. a pinned one or one opened with Open playlist (a card of the Playlists section: see MediaServiceManager.loadChannelRows)
-        return mPlaylistOrderKeeper.beforeLoad(item.findPlaylistId(), uploads)
+        return playlistOrderKeeper.beforeLoad(item.findPlaylistId(), uploads)
     }
 
-    fun getChannel(): Video? = mChannel
+    val channelProp: Video? get() = channelValue
 
-    fun setChannel(channel: Video?) {
-        mChannel = channel
+    fun updateChannel(channel: Video?) {
+        channelValue = channel
         // The search box of this playlist, not of the one shown before
         updateSearchState()
     }
@@ -255,11 +254,11 @@ class ChannelUploadsPresenter @Inject constructor(
      * it is; after the process was killed, the screen reads the playlist again from them.
      */
     fun setChannelIds(channelId: String?, playlistId: String?) {
-        if (mChannel != null || (channelId == null && playlistId == null)) {
+        if (channelValue != null || (channelId == null && playlistId == null)) {
             return
         }
 
-        mChannel = Video().apply {
+        channelValue = Video().apply {
             this.channelId = channelId
             this.playlistId = playlistId
         }
@@ -269,19 +268,19 @@ class ChannelUploadsPresenter @Inject constructor(
      * Shows the uploads screen: on the NavHost when it handles it, else in its activity.
      */
     private fun startUploadsView() {
-        val channel = mChannel
+        val channel = channelValue
         val handler = openHandler
         if (handler != null && handler.invoke(channel?.channelId, channel?.findPlaylistId())) {
             return
         }
 
-        getViewManager().startView(ChannelUploadsView::class.java)
+        viewManager.startView(ChannelUploadsView::class.java)
     }
 
     private fun disposeActions() {
-        Coroutines.disposeActions(mUpdateAction, mScrollAction)
-        mMediaServiceManager.disposeActions()
-        mBrowseProcessor.dispose()
+        Coroutines.disposeActions(updateAction, scrollAction)
+        mediaServiceManager.disposeActions()
+        browseProcessor.dispose()
     }
 
     private fun continueGroup(group: VideoGroup?) {
@@ -299,31 +298,31 @@ class ChannelUploadsPresenter @Inject constructor(
 
         Log.d(TAG, "continueGroup: start continue group: " + group.title)
 
-        view!!.showProgressBar(true)
+        requireNotNull(view).showProgressBar(true)
 
         val mediaGroup = group.mediaGroup
 
-        val continuation = mHiddenVideoResolver.resolveGroup(
-            markShorts(getContentService().continueGroupObserve(mediaGroup))!!,
+        val continuation = hiddenVideoResolver.resolveGroup(
+            requireNotNull(markShorts(contentService.continueGroupObserve(mediaGroup))),
             group.section
         )
 
-        mScrollAction = continuation
+        scrollAction = continuation
             .subscribe(
                 { continueMediaGroup ->
                     val newGroup = VideoGroup.from(group, continueMediaGroup)
-                    view!!.update(newGroup)
-                    mBrowseProcessor.process(newGroup)
+                    requireNotNull(view).update(newGroup)
+                    browseProcessor.process(newGroup)
                 },
                 { error ->
                     Log.e(TAG, String.format("continueGroup error: %s", error.message))
                     if (view != null) {
-                        view!!.showProgressBar(false)
+                        requireNotNull(view).showProgressBar(false)
                     }
                 },
                 {
                     if (view != null) {
-                        view!!.showProgressBar(false)
+                        requireNotNull(view).showProgressBar(false)
                     }
 
                     continueGroupIfShort(group)
@@ -345,17 +344,17 @@ class ChannelUploadsPresenter @Inject constructor(
 
         disposeActions()
 
-        view!!.showProgressBar(true)
+        requireNotNull(view).showProgressBar(true)
 
         // The uploads group has no sidebar section (see update(MediaGroup))
-        mUpdateAction = mHiddenVideoResolver.resolveGroup(markShorts(group)!!, null)
+        updateAction = hiddenVideoResolver.resolveGroup(requireNotNull(markShorts(group)), null)
             .subscribe(
                 { mediaGroup -> update(mediaGroup) },
                 { error ->
                     Log.e(TAG, String.format("update error: %s", error.message))
-                    view!!.showProgressBar(false)
+                    requireNotNull(view).showProgressBar(false)
                 },
-                { view!!.showProgressBar(false) }
+                { requireNotNull(view).showProgressBar(false) }
             )
     }
 
@@ -364,19 +363,19 @@ class ChannelUploadsPresenter @Inject constructor(
         startUploadsView()
 
         if (view == null) { // starting from outside (e.g. MediaServiceManager)
-            mPendingGroup = mediaGroup // start loading from this group
+            pendingGroup = mediaGroup // start loading from this group
             return
         }
 
-        val shownGroup = mBaseGroup
-        mBaseGroup = if (shownGroup != null) VideoGroup.from(shownGroup, mediaGroup) else VideoGroup.from(mediaGroup)
-        val baseGroup = mBaseGroup!!
+        val shownGroup = baseGroupValue
+        baseGroupValue = if (shownGroup != null) VideoGroup.from(shownGroup, mediaGroup) else VideoGroup.from(mediaGroup)
+        val baseGroup = requireNotNull(baseGroupValue)
         // Of the kind the playlist shows (see toggleKind): its first page filtered once it's made, the next ones as they're added
-        if (baseGroup.changeKind(getKind())) {
+        if (baseGroup.changeKind(kindValue)) {
             baseGroup.refilter(null)
         }
-        if (mChannel != null && TextUtils.isEmpty(baseGroup.title)) {
-            baseGroup.title = mChannel!!.displayTitle()
+        if (channelValue != null && TextUtils.isEmpty(baseGroup.title)) {
+            baseGroup.title = requireNotNull(channelValue).displayTitle()
         }
         update(baseGroup)
     }
@@ -391,16 +390,16 @@ class ChannelUploadsPresenter @Inject constructor(
         updateSearchState()
 
         // The results of a search are shown: the playlist is kept for when they close (see closeSearch)
-        if (mSearchQuery != null) {
+        if (searchQueryValue != null) {
             return
         }
 
-        view!!.update(group)
-        mBrowseProcessor.process(group)
+        requireNotNull(view).update(group)
+        browseProcessor.process(group)
 
         // Hide loading as long as first group received
         if (!group.isEmpty()) {
-            view!!.showProgressBar(false)
+            requireNotNull(view).showProgressBar(false)
             continueGroupIfShort(group)
         } else if (group.hasHiddenVideos()) {
             // Each of its videos is hidden (e.g. a channel's members-only ones): its next page, if it has one, else the loading ends.
@@ -416,7 +415,7 @@ class ChannelUploadsPresenter @Inject constructor(
 
         disposeActions()
 
-        mUpdateAction = obtainUploadsObservable(Video.from(mediaItem))!!
+        updateAction = requireNotNull(obtainUploadsObservable(Video.from(mediaItem)))
             .subscribe(
                 { group -> callback.onMediaGroup(group) },
                 { error ->
@@ -442,7 +441,7 @@ class ChannelUploadsPresenter @Inject constructor(
         val suggestions = mediaItemMetadata?.suggestions ?: return null
 
         for (group in suggestions) {
-            val mediaItems = group!!.mediaItems
+            val mediaItems = requireNotNull(group).mediaItems
             if (mediaItems != null && mediaItems.isNotEmpty()) {
                 return group
             }
@@ -454,11 +453,11 @@ class ChannelUploadsPresenter @Inject constructor(
     fun clear() {
         disposeActions()
         if (view != null) {
-            view!!.clear()
+            requireNotNull(view).clear()
         }
-        mChannel = null
-        mPendingGroup = null
-        mBaseGroup = null
+        channelValue = null
+        pendingGroup = null
+        baseGroupValue = null
         // Another playlist is opened: a search reads its own videos. Not the pending search: it's of the playlist being opened.
         resetSearch()
     }
@@ -469,24 +468,24 @@ class ChannelUploadsPresenter @Inject constructor(
         }
 
         // A new view (e.g. after the activity was killed) shows the playlist, not the results the old one had
-        Coroutines.disposeActions(mSearchAction)
-        mSearchQuery = null
-        mPlaylistPosition = -1
+        Coroutines.disposeActions(searchAction)
+        searchQueryValue = null
+        playlistPosition = -1
         updateSearchState()
 
-        if (mPendingGroup != null) {
-            view!!.clear()
-            update(mPendingGroup)
-        } else if (mChannel != null) {
-            view!!.clear()
-            update(mChannel!!)
+        if (pendingGroup != null) {
+            requireNotNull(view).clear()
+            update(pendingGroup)
+        } else if (channelValue != null) {
+            requireNotNull(view).clear()
+            update(requireNotNull(channelValue))
         }
     }
 
     /**
      * A playlist that can be searched is shown (see PlaylistSearch.getSearchablePlaylistId)
      */
-    fun canSearch(): Boolean = PlaylistSearch.getSearchablePlaylistId(mChannel) != null
+    fun canSearch(): Boolean = PlaylistSearch.getSearchablePlaylistId(channelValue) != null
 
     /**
      * The playlist shown has the Videos/Shorts toggle of Watch later (#196): a playlist that can be searched (see canSearch), not the
@@ -503,7 +502,7 @@ class ChannelUploadsPresenter @Inject constructor(
             return pages
         }
 
-        return pages.flatMapConcat { page -> getContentService().markShortsObserve(page) }
+        return pages.flatMapConcat { page -> contentService.markShortsObserve(page) }
     }
 
     /**
@@ -511,9 +510,9 @@ class ChannelUploadsPresenter @Inject constructor(
      * app runs.
      */
     fun isShortsShown(): Boolean {
-        val playlistId = PlaylistSearch.getSearchablePlaylistId(mChannel)
+        val playlistId = PlaylistSearch.getSearchablePlaylistId(channelValue)
 
-        return playlistId != null && mShortsPlaylists.contains(playlistId)
+        return playlistId != null && shortsPlaylists.contains(playlistId)
     }
 
     /**
@@ -522,48 +521,48 @@ class ChannelUploadsPresenter @Inject constructor(
      * of a search go: the next search looks in the kind shown.
      */
     fun toggleKind() {
-        val playlistId = PlaylistSearch.getSearchablePlaylistId(mChannel)
+        val playlistId = PlaylistSearch.getSearchablePlaylistId(channelValue)
 
         if (playlistId == null || view == null) {
             return
         }
 
-        if (!mShortsPlaylists.remove(playlistId)) {
-            mShortsPlaylists.add(playlistId)
+        if (!shortsPlaylists.remove(playlistId)) {
+            shortsPlaylists.add(playlistId)
         }
 
-        Coroutines.disposeActions(mSearchAction)
-        mSearchQuery = null
-        mPlaylistPosition = -1
+        Coroutines.disposeActions(searchAction)
+        searchQueryValue = null
+        playlistPosition = -1
         // The grid of the kind, the search box without a query
         updateSearchState()
 
         // Not shown yet: its first page comes of the kind (see update(MediaGroup))
-        val baseGroup = mBaseGroup ?: return
+        val baseGroup = baseGroupValue ?: return
 
-        if (baseGroup.changeKind(getKind())) {
+        if (baseGroup.changeKind(kindValue)) {
             baseGroup.refilter(null)
         }
 
         baseGroup.action = VideoGroup.ACTION_REPLACE
-        view!!.update(baseGroup)
+        requireNotNull(view).update(baseGroup)
         baseGroup.action = VideoGroup.ACTION_APPEND
-        view!!.setPosition(0)
-        mBrowseProcessor.process(baseGroup)
+        requireNotNull(view).updatePosition(0)
+        browseProcessor.process(baseGroup)
         continueGroupIfShort(baseGroup)
     }
 
     /**
      * The kind the playlist shows (see toggleKind), or null without the toggle: both
      */
-    @Nullable
-    private fun getKind(): Boolean? = if (hasKindToggle()) isShortsShown() else null
+    @get:Nullable
+    private val kindValue: Boolean? get() = if (hasKindToggle()) isShortsShown() else null
 
     /**
      * The videos of the kind the playlist shows (see getKind), all of them without the toggle
      */
     private fun filterKind(videos: List<Video>): List<Video> {
-        val kind = getKind() ?: return videos
+        val kind = kindValue ?: return videos
 
         val result: MutableList<Video> = ArrayList()
 
@@ -583,8 +582,8 @@ class ChannelUploadsPresenter @Inject constructor(
     private fun continueGroupIfShort(group: VideoGroup?) {
         val lastPage = group?.mediaGroup
 
-        if (getKind() != null && view != null && mSearchQuery == null && lastPage != null && lastPage.nextPageKey != null &&
-            mMediaServiceManager.shouldContinueTheGroup(context, group, true)
+        if (kindValue != null && view != null && searchQueryValue == null && lastPage != null && lastPage.nextPageKey != null &&
+            mediaServiceManager.shouldContinueTheGroup(context, group, true)
         ) {
             continueGroup(group)
         }
@@ -594,30 +593,30 @@ class ChannelUploadsPresenter @Inject constructor(
      * The query whose results are shown, null while the playlist is
      */
     val searchQuery: String?
-        get() = mSearchQuery
+        get() = searchQueryValue
 
     /**
      * Search inside the playlist shown: its videos whose title or channel has each word of the query (see PlaylistSearch), in place
      * of its cards. The playlist is read whole for the first search, the next ones search it at once.
      */
     fun onSearchSubmit(query: String?) {
-        val playlistId = PlaylistSearch.getSearchablePlaylistId(mChannel)
+        val playlistId = PlaylistSearch.getSearchablePlaylistId(channelValue)
         val queryWords = PlaylistSearch.getQueryWords(query)
 
         if (playlistId == null || queryWords.isEmpty() || view == null) {
             return
         }
 
-        Coroutines.disposeActions(mSearchAction)
-        view!!.showProgressBar(true)
+        Coroutines.disposeActions(searchAction)
+        requireNotNull(view).showProgressBar(true)
 
-        mSearchAction = getPlaylistVideos(playlistId)
+        searchAction = getPlaylistVideos(playlistId)
             .flatMapConcat { playlist ->
                 // Of the kind the playlist shows (see toggleKind)
                 val found = filterKind(playlist.find(queryWords))
                 val group = PlaylistSearch.toMediaGroup(found, MediaGroup.TYPE_CHANNEL_UPLOADS)
                 // What hides some of them after a lookup is known before the results are made (see VideoGroup.add)
-                mHiddenResolver.resolve(context, flowOf(group))
+                hiddenResolver.resolve(context, flowOf(group))
                     .map { Found(playlist, found) }
             }
             .subscribe(
@@ -625,11 +624,11 @@ class ChannelUploadsPresenter @Inject constructor(
                 { error ->
                     Log.e(TAG, String.format("onSearchSubmit error: %s", error.message))
                     // Read again by the next search
-                    mPlaylistVideos = null
-                    mSearchPlaylistId = null
+                    playlistVideos = null
+                    searchPlaylistId = null
 
                     if (view != null) {
-                        view!!.showProgressBar(false)
+                        requireNotNull(view).showProgressBar(false)
                     }
 
                     MessageHelpers.showLongMessage(context, ErrorMessages.describe(error))
@@ -648,16 +647,16 @@ class ChannelUploadsPresenter @Inject constructor(
             return
         }
 
-        if (view != null && getViewManager().topView == ChannelUploadsView::class.java &&
-            playlistId == PlaylistSearch.getSearchablePlaylistId(mChannel)
+        if (view != null && viewManager.topView == ChannelUploadsView::class.java &&
+            playlistId == PlaylistSearch.getSearchablePlaylistId(channelValue)
         ) {
             onSearchSubmit(query)
             return
         }
 
-        mPendingQuery = query
-        mPendingQueryPlaylistId = playlistId
-        mPendingQueryTimeMs = SystemClock.elapsedRealtime()
+        pendingQuery = query
+        pendingQueryPlaylistId = playlistId
+        pendingQueryTimeMs = SystemClock.elapsedRealtime()
 
         // As Open playlist (see VideoMenuPresenter.appendOpenPlaylistButton)
         if (video != null && video.isPlaylistAsChannel() && ChannelPresenter.canOpenChannel(video)) {
@@ -672,9 +671,9 @@ class ChannelUploadsPresenter @Inject constructor(
      * @return true when they were
      */
     fun onBack(): Boolean {
-        if (mSearchQuery == null) {
+        if (searchQueryValue == null) {
             // A search still running ends with the screen
-            Coroutines.disposeActions(mSearchAction)
+            Coroutines.disposeActions(searchAction)
             return false
         }
 
@@ -684,25 +683,25 @@ class ChannelUploadsPresenter @Inject constructor(
     }
 
     private fun closeSearch() {
-        Coroutines.disposeActions(mSearchAction)
-        mSearchQuery = null
-        val position = mPlaylistPosition
-        mPlaylistPosition = -1
+        Coroutines.disposeActions(searchAction)
+        searchQueryValue = null
+        val position = playlistPosition
+        playlistPosition = -1
 
         if (view == null) {
             return
         }
 
-        view!!.setSearchQuery(null)
-        view!!.showProgressBar(false)
+        requireNotNull(view).updateSearchQuery(null)
+        requireNotNull(view).showProgressBar(false)
 
-        val baseGroup = mBaseGroup
+        val baseGroup = baseGroupValue
         if (baseGroup != null && !baseGroup.isEmpty()) {
             // Its cards as they were, also the ones its next pages added: no reading again
             baseGroup.action = VideoGroup.ACTION_REPLACE
-            view!!.update(baseGroup)
+            requireNotNull(view).update(baseGroup)
             baseGroup.action = VideoGroup.ACTION_APPEND
-            view!!.setPosition(position)
+            requireNotNull(view).updatePosition(position)
         } else {
             // Not shown yet when the results came
             refresh()
@@ -714,11 +713,11 @@ class ChannelUploadsPresenter @Inject constructor(
             return
         }
 
-        view!!.showProgressBar(false)
+        requireNotNull(view).showProgressBar(false)
 
         val results = VideoGroup.from(null as MediaGroup?)
         results.type = MediaGroup.TYPE_CHANNEL_UPLOADS
-        results.title = found.playlist.getGroup().title
+        results.title = found.playlist.groupValue.title
 
         for (video in found.videos) {
             // Left out when it's hidden, as on the playlist's cards (see VideoGroup.add)
@@ -732,36 +731,36 @@ class ChannelUploadsPresenter @Inject constructor(
 
         // Playback goes on through the playlist, not through the results (see PlaylistSearch.Videos)
         for (video in results.videos) {
-            video.group = found.playlist.getGroup()
+            video.group = found.playlist.groupValue
         }
 
-        if (mSearchQuery == null) {
-            mPlaylistPosition = view!!.position
+        if (searchQueryValue == null) {
+            playlistPosition = requireNotNull(view).position
         }
 
-        mSearchQuery = query
+        searchQueryValue = query
         // The playlist's loads: their cards would go after the results
-        Coroutines.disposeActions(mUpdateAction, mScrollAction)
+        Coroutines.disposeActions(updateAction, scrollAction)
         results.action = VideoGroup.ACTION_REPLACE
-        view!!.update(results)
-        view!!.setSearchQuery(query)
-        mBrowseProcessor.process(results)
+        requireNotNull(view).update(results)
+        requireNotNull(view).updateSearchQuery(query)
+        browseProcessor.process(results)
     }
 
     /**
      * The playlist read whole, once while it's open: a search typed while it's read waits for the same read
      */
     private fun getPlaylistVideos(playlistId: String): Flow<PlaylistSearch.Videos> {
-        if (mPlaylistVideos == null || playlistId != mSearchPlaylistId) {
+        if (playlistVideos == null || playlistId != searchPlaylistId) {
             // The title of its cards' group, as the playlist's (see update(MediaGroup))
-            val title = if (mBaseGroup != null && !TextUtils.isEmpty(mBaseGroup!!.title)) {
-                mBaseGroup!!.title
+            val title = if (baseGroupValue != null && !TextUtils.isEmpty(requireNotNull(baseGroupValue).title)) {
+                requireNotNull(baseGroupValue).title
             } else {
-                mChannel?.displayTitle()
+                channelValue?.displayTitle()
             }
-            mSearchPlaylistId = playlistId
-            mLoadedVideos = null
-            mPlaylistVideos = mPlaylistReader.read(playlistId)
+            searchPlaylistId = playlistId
+            loadedVideos = null
+            playlistVideos = playlistReader.read(playlistId)
                 // Thousands of videos: matched off the main thread
                 .map { playlist ->
                     PlaylistSearch.Videos(playlist, if (!TextUtils.isEmpty(playlist.title)) playlist.title else title)
@@ -769,14 +768,14 @@ class ChannelUploadsPresenter @Inject constructor(
                 .flowOn(Dispatchers.Default)
                 .onEach { videos ->
                     // Of the playlist still open (see onVideoRemoved)
-                    if (playlistId == mSearchPlaylistId) {
-                        mLoadedVideos = videos
+                    if (playlistId == searchPlaylistId) {
+                        loadedVideos = videos
                     }
                 }
-                .cacheIn(mScope)
+                .cacheIn(scope)
         }
 
-        return mPlaylistVideos!!
+        return requireNotNull(playlistVideos)
     }
 
     /**
@@ -787,22 +786,22 @@ class ChannelUploadsPresenter @Inject constructor(
             return
         }
 
-        if (mSearchQuery != null && mBaseGroup != null) {
-            mBaseGroup!!.remove(video)
+        if (searchQueryValue != null && baseGroupValue != null) {
+            requireNotNull(baseGroupValue).remove(video)
         }
 
-        mLoadedVideos?.remove(video.videoId)
+        loadedVideos?.remove(video.videoId)
     }
 
     private fun runPendingSearch() {
-        val query = mPendingQuery
-        val playlistId = mPendingQueryPlaylistId
-        mPendingQuery = null
-        mPendingQueryPlaylistId = null
+        val query = pendingQuery
+        val playlistId = pendingQueryPlaylistId
+        pendingQuery = null
+        pendingQueryPlaylistId = null
 
         // Of the playlist opened for it, not of another one opened since, nor of an opening long after
-        if (query != null && playlistId != null && playlistId == PlaylistSearch.getSearchablePlaylistId(mChannel) &&
-            SystemClock.elapsedRealtime() - mPendingQueryTimeMs <= PENDING_SEARCH_MAX_MS
+        if (query != null && playlistId != null && playlistId == PlaylistSearch.getSearchablePlaylistId(channelValue) &&
+            SystemClock.elapsedRealtime() - pendingQueryTimeMs <= PENDING_SEARCH_MAX_MS
         ) {
             onSearchSubmit(query)
         }
@@ -810,22 +809,22 @@ class ChannelUploadsPresenter @Inject constructor(
 
     private fun updateSearchState() {
         if (view != null) {
-            view!!.setSearchEnabled(canSearch())
-            view!!.setSearchQuery(mSearchQuery)
-            view!!.setKind(hasKindToggle(), isShortsShown())
+            requireNotNull(view).updateSearchEnabled(canSearch())
+            requireNotNull(view).updateSearchQuery(searchQueryValue)
+            requireNotNull(view).setKind(hasKindToggle(), isShortsShown())
         }
     }
 
     private fun resetSearch() {
-        Coroutines.disposeActions(mSearchAction)
-        mSearchPlaylistId = null
-        mPlaylistVideos = null
-        mLoadedVideos = null
-        mSearchQuery = null
-        mPlaylistPosition = -1
+        Coroutines.disposeActions(searchAction)
+        searchPlaylistId = null
+        playlistVideos = null
+        loadedVideos = null
+        searchQueryValue = null
+        playlistPosition = -1
 
         if (view != null) {
-            view!!.setSearchQuery(null)
+            requireNotNull(view).updateSearchQuery(null)
         }
     }
 

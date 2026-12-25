@@ -11,25 +11,25 @@ import kotlinx.serialization.encoding.Encoder
  */
 @Serializable(with = AccessToken.JsonSerializer2::class)
 class AccessToken : ErrorResponse() {
-    private var mAccessToken: String? = null
+    private var accessToken: String? = null
 
-    private var mExpiresIn: Int = 0
+    private var expiresIn: Int = 0
 
-    private var mRefreshToken: String? = null
+    private var refreshToken: String? = null
 
-    private var mScope: String? = null
+    private var scope: String? = null
 
-    private var mTokenType: String? = null
+    private var tokenType: String? = null
 
-    fun getAccessToken(): String? = mAccessToken
+    val accessTokenValue: String? get() = accessToken
 
-    fun getExpiresIn(): Int = mExpiresIn
+    val expiresInValue: Int get() = expiresIn
 
-    fun getRefreshToken(): String? = mRefreshToken
+    val refreshTokenValue: String? get() = refreshToken
 
-    fun getScope(): String? = mScope
+    val scopeValue: String? get() = scope
 
-    fun getTokenType(): String? = mTokenType
+    val tokenTypeValue: String? get() = tokenType
 
     @Serializable
     internal data class JsonWire(
@@ -52,18 +52,18 @@ class AccessToken : ErrorResponse() {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.error }.firstOrNull()
-        value0?.let { mError = it }
+        value0?.let { errorValue = it }
         val value1 = listOf(wire).mapNotNull { it?.error_description }.firstOrNull()
-        value1?.let { mErrorDescription = it }
+        value1?.let { errorDescriptionValue = it }
         val value2 = listOf(wire).mapNotNull { it?.access_token }.firstOrNull()
-        value2?.let { mAccessToken = it }
+        value2?.let { accessToken = it }
         val value3 = listOf(wire).mapNotNull { it?.expires_in }.firstOrNull()
-        value3?.let { mExpiresIn = it }
+        value3?.let { expiresIn = it }
         val value4 = listOf(wire).mapNotNull { it?.refresh_token }.firstOrNull()
-        value4?.let { mRefreshToken = it }
+        value4?.let { refreshToken = it }
         val value5 = listOf(wire).mapNotNull { it?.scope }.firstOrNull()
-        value5?.let { mScope = it }
+        value5?.let { scope = it }
         val value6 = listOf(wire).mapNotNull { it?.token_type }.firstOrNull()
-        value6?.let { mTokenType = it }
+        value6?.let { tokenType = it }
     }
 }

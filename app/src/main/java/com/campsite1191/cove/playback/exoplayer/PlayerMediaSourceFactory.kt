@@ -1,5 +1,6 @@
 package com.campsite1191.cove.playback.exoplayer
 
+import com.campsite1191.cove.util.coroutines.singleThreadExecutor
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
@@ -114,7 +115,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
     }
 
     private fun buildDataSourceFactory(useBandwidthMeter: Boolean, readTimeoutMs: Int): DataSource.Factory {
-        val meter = if (useBandwidthMeter) getBandwidthMeter() else null
+        val meter = if (useBandwidthMeter) bandwidthMeterValue else null
         val httpFactory = buildHttpDataSourceFactory(useBandwidthMeter, readTimeoutMs)
         val factory = DefaultDataSource.Factory(context, httpFactory)
 
@@ -138,7 +139,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
      * The engine of the player's connections: the one chosen in the settings, unless a video's SABR response asked for OkHttp (see
      * NetworkEngineFallback).
      */
-    private fun getDataSource(): Int = if (NetworkEngineFallback.isOkHttp()) {
+    private val dataSource: Int get() = if (NetworkEngineFallback.isOkHttp()) {
         PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
     } else {
         PlayerTweaksDataEntryPoint.from(context).playerDataSource
@@ -148,8 +149,8 @@ class PlayerMediaSourceFactory(appContext: Context) {
      * The engine the sources are made with: the chosen one, but OkHttp when the app's proxy is on. Cronet has no in-app proxy
      * support and only follows the Android system proxy (see CronetManager), while the OkHttp stack uses the app's.
      */
-    private fun getEffectiveDataSource(): Int {
-        val source = getDataSource()
+    private val effectiveDataSource: Int get() {
+        val source = dataSource
 
         return if (source == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET && ProxySettings.config.isUsable) {
             PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
@@ -163,7 +164,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
      * a video, then the chosen one for the next) makes them anew
      */
     private fun releaseIfEngineChanged() {
-        if (builtDataSource != -1 && builtDataSource != getEffectiveDataSource()) {
+        if (builtDataSource != -1 && builtDataSource != effectiveDataSource) {
             release()
         }
     }
@@ -176,9 +177,9 @@ class PlayerMediaSourceFactory(appContext: Context) {
      * @return A new HttpDataSource factory.
      */
     private fun buildHttpDataSourceFactory(useBandwidthMeter: Boolean, readTimeoutMs: Int): HttpDataSource.Factory {
-        val source = getEffectiveDataSource()
+        val source = effectiveDataSource
         builtDataSource = source
-        val meter = if (useBandwidthMeter) getBandwidthMeter() else null
+        val meter = if (useBandwidthMeter) bandwidthMeterValue else null
 
         if (source == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP) {
             builtEngine = Utils.NETWORK_ENGINE_OKHTTP
@@ -198,12 +199,12 @@ class PlayerMediaSourceFactory(appContext: Context) {
      * The engine the sources made go over, for a start's record (see VideoStarts#onPrepare): the one their factories were built with,
      * null when none is built.
      */
-    fun getBuiltEngine(): String? = builtEngine
+    val builtEngineValue: String? get() = builtEngine
 
     /**
      * The video's metadata for the sources made from now on, null to clear it
      */
-    fun setMediaMetadata(mediaMetadata: MediaMetadata?) {
+    fun updateMediaMetadata(mediaMetadata: MediaMetadata?) {
         this.mediaMetadata = mediaMetadata
     }
 
@@ -229,8 +230,8 @@ class PlayerMediaSourceFactory(appContext: Context) {
         return when (type) {
             C.TYPE_DASH -> {
                 val dashSource = DashMediaSource.Factory(
-                    getDashChunkSourceFactory(),
-                    getMediaDataSourceFactory()
+                    dashChunkSourceFactory,
+                    mediaDataSourceFactoryValue
                 )
                     // Don't make static! Need state reset for each live source.
                     .setManifestParser(LiveDashManifestParser())
@@ -241,7 +242,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
             }
 
             C.TYPE_HLS -> {
-                val hlsSource = HlsMediaSource.Factory(getMediaDataSourceFactory()).createMediaSource(createMediaItem(uri))
+                val hlsSource = HlsMediaSource.Factory(mediaDataSourceFactoryValue).createMediaSource(createMediaItem(uri))
                 trackErrorFixer?.let { hlsSource.addEventListener(Utils.mainHandler, it) }
                 hlsSource
             }
@@ -249,7 +250,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
             C.TYPE_OTHER -> {
                 // MediaParser, the platform's extractor (API 30+) in place of Media3's default ones
                 val extractorSource = ProgressiveMediaSource.Factory(
-                    getMediaDataSourceFactory(),
+                    mediaDataSourceFactoryValue,
                     MediaParserExtractorAdapter.FACTORY
                 ).createMediaSource(createMediaItem(uri))
                 trackErrorFixer?.let { extractorSource.addEventListener(Utils.mainHandler, it) }
@@ -267,12 +268,12 @@ class PlayerMediaSourceFactory(appContext: Context) {
         // while the video plays
         val videoId = formatInfo.videoId
         if (videoId != null) {
-            manifest.setSessionRefresher(SabrSessionRefresher(videoId, streamsRefreshListener))
+            manifest.updateSessionRefresher(SabrSessionRefresher(videoId, streamsRefreshListener))
         }
 
         // Are you using FrameworkSampleSource or ExtractorSampleSource when you build your player?
-        val sabrSource = SabrMediaSource.Factory(getSabrChunkSourceFactory())
-            .setMediaItem(createMediaItem(null))
+        val sabrSource = SabrMediaSource.Factory(sabrChunkSourceFactory)
+            .updateMediaItem(createMediaItem(null))
             .setLoadErrorHandlingPolicy(SabrDefaultLoadErrorHandlingPolicy())
             .createMediaSource(manifest)
         trackErrorFixer?.let { sabrSource.addEventListener(Utils.mainHandler, it) }
@@ -282,12 +283,12 @@ class PlayerMediaSourceFactory(appContext: Context) {
     private fun buildDashMediaSource(formatInfo: MediaItemFormatInfo): MediaSource {
         // Are you using FrameworkSampleSource or ExtractorSampleSource when you build your player?
         // A stream that ended and isn't processed yet: asked for by segment number as it was live, 1 s segments too
-        val endedStreamPrefetcher = LiveSegmentPrefetcher.ofEndedStream(formatInfo, getDashMediaDataSourceFactory())
+        val endedStreamPrefetcher = LiveSegmentPrefetcher.ofEndedStream(formatInfo, dashMediaDataSourceFactoryValue)
         val chunkSourceFactory = when {
             endedStreamPrefetcher != null -> getEndedStreamPrefetchChunkSourceFactory(endedStreamPrefetcher)
-            !formatInfo.isLive -> getDashFormatsChunkSourceFactory()
-            LiveSegmentPrefetcher.isNeeded(formatInfo.segmentDurationUs) -> getLivePrefetchChunkSourceFactory()
-            else -> getDashChunkSourceFactory() // see getDashFormatsChunkSourceFactory
+            !formatInfo.isLive -> dashFormatsChunkSourceFactory
+            LiveSegmentPrefetcher.isNeeded(formatInfo.segmentDurationUs) -> livePrefetchChunkSourceFactory
+            else -> dashChunkSourceFactory // see getDashFormatsChunkSourceFactory
         }
         val dashSource = DashMediaSource.Factory(chunkSourceFactory, null)
             .setLoadErrorHandlingPolicy(DashDefaultLoadErrorHandlingPolicy())
@@ -298,7 +299,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
 
     private fun buildMPDMediaSource(uri: Uri, mpdContent: InputStream): MediaSource {
         // Are you using FrameworkSampleSource or ExtractorSampleSource when you build your player?
-        val dashSource = DashMediaSource.Factory(getDashChunkSourceFactory(), null)
+        val dashSource = DashMediaSource.Factory(dashChunkSourceFactory, null)
             .setLoadErrorHandlingPolicy(DashDefaultLoadErrorHandlingPolicy())
             .createMediaSource(getManifest(uri, mpdContent), createMediaItem(uri))
         trackErrorFixer?.let { dashSource.addEventListener(Utils.mainHandler, it) }
@@ -312,7 +313,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
         }
 
         // Are you using FrameworkSampleSource or ExtractorSampleSource when you build your player?
-        val dashSource = DashMediaSource.Factory(DefaultDashChunkSource.Factory(getMediaDataSourceFactory()), null)
+        val dashSource = DashMediaSource.Factory(DefaultDashChunkSource.Factory(mediaDataSourceFactoryValue), null)
             .createMediaSource(getManifest(uri, mpdContent), createMediaItem(uri))
         trackErrorFixer?.let { dashSource.addEventListener(Utils.mainHandler, it) }
         return dashSource
@@ -347,7 +348,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
      */
     private fun buildOkHttpDataSourceFactory(meter: DefaultBandwidthMeter?, readTimeoutMs: Int): HttpDataSource.Factory {
         // Shares the connection pool
-        val client = OkHttpManager.instance().client.newBuilder()
+        val client = OkHttpManager.instance.client.newBuilder()
             .readTimeout(readTimeoutMs.toLong(), TimeUnit.MILLISECONDS)
             .eventListenerFactory(AdaptiveReadTimeout.LISTENER)
             .build()
@@ -382,7 +383,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
 
         val dataSourceFactory = CronetDataSource.Factory(
             CronetEngineWrapper(checkNotNull(CronetManager.getEngine(context))),
-            Executors.newSingleThreadExecutor()
+            singleThreadExecutor("CronetDataSource")
         )
             .setConnectionTimeoutMs(CronetDataSource.DEFAULT_CONNECT_TIMEOUT_MILLIS)
             .setReadTimeoutMs(readTimeoutMs)
@@ -415,14 +416,14 @@ class PlayerMediaSourceFactory(appContext: Context) {
         return dataSourceFactory
     }
 
-    fun setTrackErrorFixer(trackErrorFixer: TrackErrorFixer?) {
+    fun updateTrackErrorFixer(trackErrorFixer: TrackErrorFixer?) {
         this.trackErrorFixer = trackErrorFixer
     }
 
     /**
      * Told the formats of a SABR stream's new session, once swapped in (see SabrSessionRefresher)
      */
-    fun setStreamsRefreshListener(listener: SabrSessionRefresher.Listener?) {
+    fun updateStreamsRefreshListener(listener: SabrSessionRefresher.Listener?) {
         streamsRefreshListener = listener
     }
 
@@ -434,11 +435,11 @@ class PlayerMediaSourceFactory(appContext: Context) {
         builtEngine = null
     }
 
-    @NonNull
-    private fun getSabrChunkSourceFactory(): SabrChunkSource.Factory = DefaultSabrChunkSource.Factory(getSabrMediaDataSourceFactory(), MAX_SEGMENTS_PER_LOAD)
+    @get:NonNull
+    private val sabrChunkSourceFactory: SabrChunkSource.Factory get() = DefaultSabrChunkSource.Factory(sabrMediaDataSourceFactoryValue, MAX_SEGMENTS_PER_LOAD)
 
-    @NonNull
-    private fun getDashChunkSourceFactory(): DashChunkSource.Factory = DefaultDashChunkSource.Factory(getMediaDataSourceFactory(), MAX_SEGMENTS_PER_LOAD)
+    @get:NonNull
+    private val dashChunkSourceFactory: DashChunkSource.Factory get() = DefaultDashChunkSource.Factory(mediaDataSourceFactoryValue, MAX_SEGMENTS_PER_LOAD)
 
     /**
      * SABR answers within milliseconds when healthy. A media network that doesn't answer
@@ -448,7 +449,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
      * media response that crawls is ended where it got to, for the rest to be asked for again (see
      * CrawlCutDataSource).
      */
-    private fun getSabrMediaDataSourceFactory(): DataSource.Factory {
+    private val sabrMediaDataSourceFactoryValue: DataSource.Factory get() {
         releaseIfEngineChanged()
 
         var factory = sabrMediaDataSourceFactory
@@ -467,20 +468,20 @@ class PlayerMediaSourceFactory(appContext: Context) {
      * have yet is held until it exists (hang=1), up to a segment's duration (5 s), and an edge that doesn't have one cached took 9 s at
      * times (upstream SmartTube #6009). Cut at 4 s, such a segment failed every retry and the playback with them.
      */
-    private fun getDashFormatsChunkSourceFactory(): DashChunkSource.Factory = DefaultDashChunkSource.Factory(getDashMediaDataSourceFactory(), MAX_SEGMENTS_PER_LOAD)
+    private val dashFormatsChunkSourceFactory: DashChunkSource.Factory get() = DefaultDashChunkSource.Factory(dashMediaDataSourceFactoryValue, MAX_SEGMENTS_PER_LOAD)
 
     /**
      * Of a live stream with short segments (see LiveSegmentPrefetcher): a new one for each stream, as it keeps the stream's segments.
      * Not the formats' read timeout (see getDashFormatsChunkSourceFactory).
      */
-    private fun getLivePrefetchChunkSourceFactory(): DashChunkSource.Factory = DefaultDashChunkSource.Factory(LiveSegmentPrefetcher(getMediaDataSourceFactory()), MAX_SEGMENTS_PER_LOAD)
+    private val livePrefetchChunkSourceFactory: DashChunkSource.Factory get() = DefaultDashChunkSource.Factory(LiveSegmentPrefetcher(mediaDataSourceFactoryValue), MAX_SEGMENTS_PER_LOAD)
 
     /**
      * Of the live streams, HLS and progressive URLs. A host that doesn't answer is left as the formats' (see
      * getDashMediaDataSourceFactory). Not SABR's (see getSabrMediaDataSourceFactory). Their read timeout under the long buffering's 20 s
      * (see #LIVE_READ_TIMEOUT_MS).
      */
-    private fun getMediaDataSourceFactory(): DataSource.Factory {
+    private val mediaDataSourceFactoryValue: DataSource.Factory get() {
         releaseIfEngineChanged()
 
         var factory = mediaDataSourceFactory
@@ -499,7 +500,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
      * answered in a while is asked for again on another connection (see HedgedDataSource). A segment that crawls is ended where it got
      * to and tried again from there, under the fallback, which takes its cut for its host's failure (see CrawlCutDataSource).
      */
-    private fun getDashMediaDataSourceFactory(): DataSource.Factory {
+    private val dashMediaDataSourceFactoryValue: DataSource.Factory get() {
         releaseIfEngineChanged()
 
         var factory = dashMediaDataSourceFactory
@@ -515,7 +516,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
         return factory
     }
 
-    private fun getBandwidthMeter(): DefaultBandwidthMeter {
+    private val bandwidthMeterValue: DefaultBandwidthMeter get() {
         val meter = bandwidthMeter
         return meter ?: DefaultBandwidthMeter.getSingletonInstance(context).also { bandwidthMeter = it }
     }
@@ -633,7 +634,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
         init {
             // The SABR init answer kept whole while new connections are slow: its connection is the first media chunk's then (see
             // AdaptiveReadTimeout#isConnectSlow)
-            SabrExtractorInput.setInitReadPolicy { AdaptiveReadTimeout.isConnectSlow() }
+            SabrExtractorInput.updateInitReadPolicy { AdaptiveReadTimeout.isConnectSlow() }
         }
     }
 }

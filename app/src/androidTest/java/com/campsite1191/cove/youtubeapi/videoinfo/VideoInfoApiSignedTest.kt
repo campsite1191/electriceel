@@ -17,8 +17,8 @@ class VideoInfoApiSignedTest : BaseVideoInfoApiTest() {
     fun setUp() {
         initBase()
         RetrofitOkHttpHelper.disableCompression = true
-        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
-        RetrofitOkHttpHelper.authHeaders["X-Goog-Pageid"] = TestHelpers.getPageIdToken()
+        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
+        RetrofitOkHttpHelper.authHeaders["X-Goog-Pageid"] = TestHelpers.pageIdTokenValue
     }
 
     @Test

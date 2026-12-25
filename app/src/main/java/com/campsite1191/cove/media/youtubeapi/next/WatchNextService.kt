@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.next
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
@@ -21,8 +20,8 @@ import com.campsite1191.cove.media.youtubeapi.next.gen.DislikesResult
 import com.campsite1191.cove.media.youtubeapi.next.gen.UnlocalizedTitleResult
 import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResult
 import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResultContinuation
-import com.campsite1191.cove.media.youtubeapi.next.gen.getDislikeCount
-import com.campsite1191.cove.media.youtubeapi.next.gen.getLikeCount
+import com.campsite1191.cove.media.youtubeapi.next.gen.dislikeCount
+import com.campsite1191.cove.media.youtubeapi.next.gen.likeCount
 import com.campsite1191.cove.media.youtubeapi.next.gen.isEmpty
 import com.campsite1191.cove.media.youtubeapi.next.impl.MediaItemMetadataImpl
 import com.campsite1191.cove.media.youtubeapi.notifications.NotificationStorage
@@ -36,8 +35,8 @@ internal open class WatchNextService {
         const val REFUSED_AS_AUTOMATED = "HTTP 403 automated queries"
     }
 
-    private var mWatchNextApi = RetrofitHelper.create(WatchNextApi::class.java)
-    private val mAppService = AppService.instance()
+    private var watchNextApiValue = RetrofitHelper.create(WatchNextApi::class.java)
+    private val appService = AppService.instance
 
     fun getMetadata(videoId: String): MediaItemMetadata? = getMetadata(videoId, null, 0)
 
@@ -60,7 +59,7 @@ internal open class WatchNextService {
                 ChannelGroupServiceImpl.cachedChannel = ItemImpl(it, author, authorImageUrl)
                 // Signed out, or answered without the account (see getWatchNext): its subscription says nothing of the account's, and
                 // the one kept on the device is shown
-                if (!YouTubeSignInService.instance().isSigned() || answer.isSignedOut) {
+                if (!YouTubeSignInService.instance.isSigned() || answer.isSignedOut) {
                     isSubscribedOverrideItem = ChannelGroupServiceImpl.isSubscribed(it)
                     collaboratorList.forEach { collaborator ->
                         collaborator.isSubscribedOverride = ChannelGroupServiceImpl.isSubscribed(collaborator.channelId)
@@ -71,7 +70,7 @@ internal open class WatchNextService {
                     }
 
                     // The Notifications kept on the device are the selected account's
-                    if (YouTubeSignInService.instance().isSelectedAccountCall) {
+                    if (YouTubeSignInService.instance.isSelectedAccountCall) {
                         notificationStateIndex?.let { index -> NotificationStorage.syncChannel(it, index) }
                     }
                 }
@@ -103,11 +102,11 @@ internal open class WatchNextService {
                 }
 
                 override val likeCount: String? get() {
-                    return it.getLikeCount()
+                    return it.likeCount
                 }
 
                 override val dislikeCount: String? get() {
-                    return it.getDislikeCount()
+                    return it.dislikeCount
                 }
 
                 override val viewCount: Long get() {
@@ -150,8 +149,8 @@ internal open class WatchNextService {
     private fun getWatchNext(videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): WatchNextAnswer {
         val client = MediaGroupOptions.create(MediaGroup.TYPE_SUGGESTIONS).clientTV
         val query = WatchNextApiHelper.getWatchNextQuery(client, videoId, playlistId, playlistIndex, playlistParams)
-        val visitorData = mAppService.getVisitorData()!!
-        val api = mWatchNextApi
+        val visitorData = requireNotNull(appService.visitorDataProp)
+        val api = watchNextApiValue
         // As RetrofitHelper.get, its answer read for a refusal as automated queries
         val response = RetrofitHelper.getAuthResponse(api.getWatchNextResult(query, visitorData), true)
 
@@ -168,7 +167,7 @@ internal open class WatchNextService {
 
         val reason = RetrofitHelper.withHost(REFUSED_AS_AUTOMATED, response.raw().request.url.host)
 
-        if (RetrofitOkHttpHelper.getRequestAuthHeaders().isNotEmpty()) {
+        if (RetrofitOkHttpHelper.requestAuthHeadersValue.isNotEmpty()) {
             val signedOut = RetrofitOkHttpHelper.callWithAuthHeaders(emptyMap()) {
                 NextExchanges.purpose(NextExchanges.PURPOSE_METADATA_SIGNED_OUT, videoId) {
                     RetrofitHelper.get(api.getWatchNextResult(query, visitorData))
@@ -180,13 +179,13 @@ internal open class WatchNextService {
             }
         }
 
-        RetrofitHelper.setFailureReason(reason)
+        RetrofitHelper.updateFailureReason(reason)
 
         return WatchNextAnswer(null)
     }
 
     private fun continueWatchNext(query: InnertubeRequest, auth: Boolean = true): WatchNextResultContinuation? {
-        val wrapper = mWatchNextApi.continueWatchNextResult(query, mAppService.getVisitorData()!!)
+        val wrapper = watchNextApiValue.continueWatchNextResult(query, requireNotNull(appService.visitorDataProp))
 
         return RetrofitHelper.get(wrapper, auth)
     }
@@ -196,7 +195,7 @@ internal open class WatchNextService {
             return null
         }
 
-        val wrapper = mWatchNextApi.getDislikes(videoId)
+        val wrapper = watchNextApiValue.getDislikes(videoId)
 
         return RetrofitHelper.get(wrapper)
     }
@@ -206,7 +205,7 @@ internal open class WatchNextService {
             return null
         }
 
-        val wrapper = mWatchNextApi.getUnlocalizedTitle(WatchNextApiHelper.getUnlocalizedTitleQuery(videoId))
+        val wrapper = watchNextApiValue.getUnlocalizedTitle(WatchNextApiHelper.getUnlocalizedTitleQuery(videoId))
 
         return RetrofitHelper.get(wrapper)
     }
@@ -214,7 +213,7 @@ internal open class WatchNextService {
     /**
      * For testing (mocking) purposes only
      */
-    fun setWatchNextApi(watchNextApi: WatchNextApi) {
-        mWatchNextApi = watchNextApi
+    fun updateWatchNextApi(watchNextApi: WatchNextApi) {
+        watchNextApiValue = watchNextApi
     }
 }

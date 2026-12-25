@@ -14,14 +14,14 @@ import retrofit2.Call
 import retrofit2.Response
 
 internal open class AppServiceCore {
-    private val mAppApi: AppApi = RetrofitHelper.create(AppApi::class.java)
+    private val appApi: AppApi = RetrofitHelper.create(AppApi::class.java)
 
     /**
      * Obtains info with respect of anonymous browsing data (visitor cookie)
      */
     open fun getAppInfo(userAgent: String?): AppInfo? {
-        val visitorCookie = getData().getVisitorCookie()
-        val wrapper: Call<AppInfo> = mAppApi.getAppInfo(userAgent, visitorCookie)
+        val visitorCookie = dataProp.visitorCookie
+        val wrapper: Call<AppInfo> = appApi.getAppInfo(userAgent, visitorCookie)
         var result: AppInfo? = null
 
         val response: Response<AppInfo>? = RetrofitHelper.getResponse(wrapper)
@@ -30,7 +30,7 @@ internal open class AppServiceCore {
             // val visitorInfoCookie = RetrofitHelper.getCookie(response, AppConstants.VISITOR_INFO_COOKIE)
             // val visitorPrivacyCookie = RetrofitHelper.getCookie(response, AppConstants.VISITOR_PRIVACY_COOKIE)
             // getData().setVisitorCookie(Helpers.join("; ", visitorInfoCookie, visitorPrivacyCookie))
-            getData().setVisitorCookie(RetrofitHelper.getCookies(response))
+            dataProp.updateVisitorCookie(RetrofitHelper.getCookies(response))
             result = response.body()
         }
 
@@ -39,16 +39,16 @@ internal open class AppServiceCore {
 
     open fun getPlayerDataExtractor(playerUrl: String?): PlayerDataExtractor? = getPlayerDataExtractor(null, playerUrl)
 
-    open fun getPlayerDataExtractor(client: AppClient?): PlayerDataExtractor = getPlayerDataExtractor(client, getPlayerUrl())
+    open fun getPlayerDataExtractor(client: AppClient?): PlayerDataExtractor = getPlayerDataExtractor(client, playerUrlProp)
 
     open fun getPlayerDataExtractor(client: AppClient?, playerUrl: String?): PlayerDataExtractor {
         // Only the TCL flavored player (e.g. resolved from tv_config) has a different n-function shape.
         // Other urls (e.g. fallbacks) are regular players and should be solved the regular way, whatever the client is.
-        return if (isTcl(client)) TclPlayerDataExtractor(playerUrl!!) else WebPlayerDataExtractor(playerUrl!!)
+        return if (isTcl(client)) TclPlayerDataExtractor(requireNotNull(playerUrl)) else WebPlayerDataExtractor(requireNotNull(playerUrl))
     }
 
-    fun getTvConfig(): TvConfig? {
-        val wrapper: Call<TvConfig> = mAppApi.getTvConfig()
+    val tvConfig: TvConfig? get() {
+        val wrapper: Call<TvConfig> = appApi.tvConfig()
         return RetrofitHelper.get(wrapper)
     }
 
@@ -59,19 +59,19 @@ internal open class AppServiceCore {
             return null
         }
 
-        val wrapper: Call<ClientData> = mAppApi.getClientData(clientUrl)
+        val wrapper: Call<ClientData> = appApi.getClientData(clientUrl)
         var clientData: ClientData? = RetrofitHelper.get(wrapper)
 
         // Seems that legacy script encountered.
         if (clientData == null) {
-            clientData = RetrofitHelper.get(mAppApi.getClientData(getLegacyClientUrl(clientUrl)))
+            clientData = RetrofitHelper.get(appApi.getClientData(getLegacyClientUrl(clientUrl)))
         }
 
         return clientData
     }
 
     fun invalidateVisitorData() {
-        getData().setVisitorCookie(null)
+        dataProp.updateVisitorCookie(null)
     }
 
     open fun invalidateCache() {
@@ -115,50 +115,50 @@ internal open class AppServiceCore {
 
     // Moved from AppService
 
-    fun getClientId(): String? {
-        val clientData = getClientData()
-        return clientData?.getClientId()
+    val clientId: String? get() {
+        val clientData = clientDataProp
+        return clientData?.clientId
     }
 
     /**
      * Constant used in AuthApi
      */
-    fun getClientSecret(): String? {
-        val clientData = getClientData()
-        return clientData?.getClientSecret()
+    val clientSecret: String? get() {
+        val clientData = clientDataProp
+        return clientData?.clientSecret
     }
 
     /**
      * Used with get_video_info, anonymous search and suggestions
      */
-    fun getVisitorData(): String? {
-        val appInfoData = getAppInfoData()
-        return appInfoData?.getVisitorData()
+    val visitorDataProp: String? get() {
+        val appInfoData = appInfoDataValue
+        return appInfoData?.visitorDataProp
     }
 
-    fun getPlayerUrl(): String? {
-        val appInfoData = getAppInfoData()
-        return appInfoData?.getPlayerUrl()
+    val playerUrlProp: String? get() {
+        val appInfoData = appInfoDataValue
+        return appInfoData?.playerUrlProp
     }
 
-    fun getClientUrl(): String? {
-        val appInfoData = getAppInfoData()
-        return appInfoData?.getClientUrl()
+    val clientUrlProp: String? get() {
+        val appInfoData = appInfoDataValue
+        return appInfoData?.clientUrlProp
     }
 
-    private fun getAppInfoData(): AppInfo? = getAppInfo(DefaultHeaders.APP_USER_AGENT)
+    private val appInfoDataValue: AppInfo? get() = getAppInfo(DefaultHeaders.APP_USER_AGENT)
 
-    private fun getClientData(): ClientData? = getClientData(getClientUrl())
+    private val clientDataProp: ClientData? get() = getClientData(clientUrlProp)
 
-    fun getPlayerDataExtractor(): PlayerDataExtractor? = getPlayerDataExtractor(getPlayerUrl())
+    val playerDataExtractor: PlayerDataExtractor? get() = getPlayerDataExtractor(playerUrlProp)
 
     open fun refreshCacheIfNeeded() {
-        getAppInfoData()
-        getClientData()
-        getPlayerDataExtractor()
+        appInfoDataValue
+        clientDataProp
+        playerDataExtractor
     }
 
-    protected fun getData(): MediaServiceData = MediaServiceData.instance()
+    protected val dataProp: MediaServiceData get() = MediaServiceData.instance
 
     companion object {
         private fun getLegacyClientUrl(clientUrl: String?): String? {

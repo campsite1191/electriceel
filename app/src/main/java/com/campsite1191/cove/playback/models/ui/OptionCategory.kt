@@ -52,8 +52,8 @@ class OptionCategory private constructor(
             }
 
             for (item in items) {
-                if (!item.isNote() && !item.isSeparator() && !item.isLabel() && !item.isMenu() && item.getRadio() == null) {
-                    item.setToggle(true)
+                if (!item.isNote() && !item.isSeparator() && !item.isLabel() && !item.isMenu() && item.radio == null) {
+                    item.updateToggle(true)
                 }
             }
 

@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.browse
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.youtubeapi.browse.gen.GuideResult
-import com.campsite1191.cove.media.youtubeapi.browse.gen.getMembershipChannelIds
+import com.campsite1191.cove.media.youtubeapi.browse.gen.membershipChannelIds
 import com.campsite1191.cove.util.TestHelpers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -18,12 +18,12 @@ import org.robolectric.RobolectricTestRunner
 class MembershipChannelsTest {
     @Test
     fun memberHasTheChannel() {
-        assertEquals(listOf(UP_IS_NOT_JUMP), guide(MEMBER).getMembershipChannelIds())
+        assertEquals(listOf(UP_IS_NOT_JUMP), guide(MEMBER).membershipChannelIds)
     }
 
     @Test
     fun notMemberHasNone() {
-        assertTrue(guide(NOT_MEMBER).getMembershipChannelIds().isEmpty())
+        assertTrue(guide(NOT_MEMBER).membershipChannelIds.isEmpty())
     }
 
     /**
@@ -33,7 +33,7 @@ class MembershipChannelsTest {
     fun sectionsAreNotChannels() {
         val json = TestHelpers.readResource(MEMBER).replace(UP_IS_NOT_JUMP, "FEsomething_new")
 
-        assertTrue(APP_JSON.decodeFromString<GuideResult>(json).getMembershipChannelIds().isEmpty())
+        assertTrue(APP_JSON.decodeFromString<GuideResult>(json).membershipChannelIds.isEmpty())
     }
 
     @Test
@@ -41,12 +41,12 @@ class MembershipChannelsTest {
         val result = guide(MEMBER)
         val doubled = result.copy(items = result.items.orEmpty() + result.items.orEmpty())
 
-        assertEquals(listOf(UP_IS_NOT_JUMP), doubled.getMembershipChannelIds())
+        assertEquals(listOf(UP_IS_NOT_JUMP), doubled.membershipChannelIds)
     }
 
     @Test
     fun noItemsIsNone() {
-        assertTrue(GuideResult(null, null).getMembershipChannelIds().isEmpty())
+        assertTrue(GuideResult(null, null).membershipChannelIds.isEmpty())
     }
 
     private fun guide(name: String) = APP_JSON.decodeFromString<GuideResult>(TestHelpers.readResource(name))

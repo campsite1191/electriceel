@@ -12,7 +12,7 @@ internal abstract class InfoExtractor {
         while (true) {
             try {
                 val request = Request.Builder().url(url).build()
-                val content = OkHttpManager.instance().client.newCall(request).execute().use {
+                val content = OkHttpManager.instance.client.newCall(request).execute().use {
                     if (!it.isSuccessful) throw InfoExtractorError(formatError(errorMsg, "Unexpected code $it"))
                     it.body?.string()
                 }

@@ -32,7 +32,7 @@ internal class SingleSegmentIndex(
 
     override fun getSegmentUrl(segmentNum: Long): RangedUri = uri
 
-    override fun getFirstSegmentNum(): Long = 0
+    override val firstSegmentNumValue: Long get() = 0
 
     override fun getSegmentCount(periodDurationUs: Long): Int = 1
 

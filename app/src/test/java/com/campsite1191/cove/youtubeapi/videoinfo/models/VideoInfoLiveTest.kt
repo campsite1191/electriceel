@@ -19,19 +19,19 @@ class VideoInfoLiveTest {
     @Test
     fun aManifestOrFormatsArePlayable() {
         val hls = liveInfo()
-        set(hls, "mHlsManifestUrl", "https://manifest.googlevideo.com/api/manifest/hls_variant")
+        set(hls, "hlsManifestUrlValue", "https://manifest.googlevideo.com/api/manifest/hls_variant")
         assertFalse(hls.hasNoLiveMedia())
 
         val dash = liveInfo()
-        set(dash, "mDashManifestUrl", "https://manifest.googlevideo.com/api/manifest/dash")
+        set(dash, "dashManifestUrlValue", "https://manifest.googlevideo.com/api/manifest/dash")
         assertFalse(dash.hasNoLiveMedia())
 
         val adaptive = liveInfo()
-        set(adaptive, "mAdaptiveFormats", listOf(AdaptiveVideoFormat()))
+        set(adaptive, "adaptiveFormatsValue", listOf(AdaptiveVideoFormat()))
         assertFalse(adaptive.hasNoLiveMedia())
 
         val regular = liveInfo()
-        set(regular, "mRegularFormats", listOf(RegularVideoFormat()))
+        set(regular, "regularFormatsValue", listOf(RegularVideoFormat()))
         assertFalse(regular.hasNoLiveMedia())
     }
 
@@ -41,7 +41,7 @@ class VideoInfoLiveTest {
     @Test
     fun notLiveIsntLiveMedia() {
         val info = liveInfo()
-        set(info.getVideoDetails()!!, "mIsLive", false)
+        set(info.videoDetailsProp!!, "isLiveValue", false)
 
         assertFalse(info.hasNoLiveMedia())
     }
@@ -49,9 +49,9 @@ class VideoInfoLiveTest {
     private companion object {
         private fun liveInfo(): VideoInfo {
             val details = VideoDetails()
-            set(details, "mIsLive", true)
+            set(details, "isLiveValue", true)
             val info = VideoInfo()
-            set(info, "mVideoDetails", details)
+            set(info, "videoDetailsValue", details)
 
             return info
         }

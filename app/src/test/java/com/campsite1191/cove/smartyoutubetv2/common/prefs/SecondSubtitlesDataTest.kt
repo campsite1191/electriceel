@@ -25,53 +25,53 @@ class SecondSubtitlesDataTest {
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
-        getPrefs().onAccountChanged(null) // the anonymous account
+        prefsValue.onAccountChanged(null) // the anonymous account
         clearSaved()
     }
 
     @After
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
         clearSaved()
     }
 
     @Test
     fun offByDefault() {
-        assertNull(getData().language)
-        assertNull(getData().name)
+        assertNull(dataProp.language)
+        assertNull(dataProp.name)
     }
 
     @Test
     fun languageSurvivesRestart() {
-        getData().setLanguage("zh-Hans", "Chinese (Simplified)")
-        getData().persistNow()
+        dataProp.updateLanguage("zh-Hans", "Chinese (Simplified)")
+        dataProp.persistNow()
         ShadowLooper.shadowMainLooper().idle()
         restart()
 
-        assertEquals("zh-Hans", getData().language)
-        assertEquals("Chinese (Simplified)", getData().name)
+        assertEquals("zh-Hans", dataProp.language)
+        assertEquals("Chinese (Simplified)", dataProp.name)
     }
 
     @Test
     fun turnedOff_hasNoName() {
-        getData().setLanguage("de", "German")
-        getData().setLanguage(null, "German")
-        getData().persistNow()
+        dataProp.updateLanguage("de", "German")
+        dataProp.updateLanguage(null, "German")
+        dataProp.persistNow()
         ShadowLooper.shadowMainLooper().idle()
         restart()
 
-        assertNull(getData().language)
-        assertNull(getData().name)
+        assertNull(dataProp.language)
+        assertNull(dataProp.name)
     }
 
     @Test
     fun eachAccountHasItsOwnLanguage() {
-        val prefs = getPrefs()
-        val data = getData()
+        val prefs = prefsValue
+        val data = dataProp
 
         prefs.onAccountChanged(FIRST_ACCOUNT)
-        data.setLanguage("de", "German")
+        data.updateLanguage("de", "German")
         ShadowLooper.shadowMainLooper().idle() // saved before the account changes
 
         prefs.onAccountChanged(SECOND_ACCOUNT)
@@ -89,7 +89,7 @@ class SecondSubtitlesDataTest {
      */
     @Test
     fun listenersHearTheLanguageFirst() {
-        val data = getData()
+        val data = dataProp
         val heard = arrayOfNulls<String>(1)
         val listener = OnDataChange {
             if (heard[0] == null) {
@@ -98,7 +98,7 @@ class SecondSubtitlesDataTest {
         }
         data.registerOnChange(listener)
 
-        data.setLanguage("fr", "French")
+        data.updateLanguage("fr", "French")
 
         assertEquals("fr", heard[0])
 
@@ -106,7 +106,7 @@ class SecondSubtitlesDataTest {
     }
 
     private fun clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), SecondSubtitlesData::class.java.simpleName)
+        TestAccounts.clearSaved(prefsValue, SecondSubtitlesData::class.java.simpleName)
         restart()
     }
 
@@ -114,12 +114,12 @@ class SecondSubtitlesDataTest {
      * Reads the saved values again: what the next start does
      */
     private fun restart() {
-        getPrefs().onAccountChanged(null)
+        prefsValue.onAccountChanged(null)
     }
 
-    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val prefsValue: AppPrefs get() = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): SecondSubtitlesData = SecondSubtitlesDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private val dataProp: SecondSubtitlesData get() = SecondSubtitlesDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private companion object {
         val FIRST_ACCOUNT: Account = TestAccounts.FIRST

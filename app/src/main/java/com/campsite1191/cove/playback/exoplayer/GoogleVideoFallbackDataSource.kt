@@ -54,7 +54,7 @@ class GoogleVideoFallbackDataSource private constructor(private val upstream: Da
 
     override fun getUri(): Uri? = upstream.getUri()
 
-    override fun getResponseHeaders(): Map<String, List<String>> = upstream.getResponseHeaders()
+    override fun getResponseHeaders(): Map<String, List<String>> = upstream.responseHeaders
 
     override fun close() {
         upstream.close()

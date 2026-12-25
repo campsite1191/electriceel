@@ -22,7 +22,7 @@ import coil3.transform.CircleCropTransformation
  * The avatar of a collaboration: its first two channels' as a group, as YouTube shows them. The first at the top start, the second
  * at the bottom end over it, with a gap cut around it. As big as the avatar of one channel, so the button it's on keeps its size.
  */
-object ChannelAvatars {
+internal object ChannelAvatars {
     // Of the group's size: each avatar's, and the gap around the second one
     private const val AVATAR_FRACTION = 0.68f
     private const val GAP_FRACTION = 0.06f

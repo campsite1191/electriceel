@@ -1,6 +1,5 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
-import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
@@ -96,7 +95,7 @@ class SecondSubtitlesTest {
         val subtitles = SentenceSubtitles(RuntimeEnvironment.application)
         val outputs = ArrayList<List<Cue>>()
         val renderer = subtitles.createRenderer({ cueGroup -> outputs.add(ArrayList(cueGroup.cues)) }, null)
-        subtitles.setSecond(decode(GERMAN))
+        subtitles.updateSecond(decode(GERMAN))
         val format = Format.Builder().setId(null).setLabel(null).setContainerMimeType(MimeTypes.TEXT_VTT).setSampleMimeType(MimeTypes.TEXT_VTT).setCodecs(null).setAverageBitrate(Format.NO_VALUE).setSelectionFlags(0).setRoleFlags(0).setLanguage("en").build()
         renderer.enable(
             RendererConfiguration.DEFAULT, arrayOf(format), FileStream(format, Util.getUtf8Bytes(ENGLISH)), 0L,
@@ -126,7 +125,7 @@ class SecondSubtitlesTest {
         // Gone: Media3's TextRenderer has no refresh message to re-read the current subtitle when the second is unset
         // mid-file (ExoPlayer 2's renderer had one, and indexed the subtitle by time; Media3's indexes its events, which
         // change with the second). The change applies at the next decode (seek or file), not asserted here.
-        subtitles.setSecond(null)
+        subtitles.updateSecond(null)
     }
 
     @Test

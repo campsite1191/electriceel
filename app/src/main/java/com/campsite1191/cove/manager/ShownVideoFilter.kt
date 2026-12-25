@@ -42,7 +42,7 @@ class ShownVideoFilter @Inject constructor(
     /**
      * The cards are the screens' (see VideoGroupObjectAdapter.refilterAll). Set when the app starts.
      */
-    fun setApplier(applier: Applier) {
+    fun updateApplier(applier: Applier) {
         this.applier = applier
     }
 
@@ -53,7 +53,7 @@ class ShownVideoFilter @Inject constructor(
     fun apply(): List<VideoGroup> {
         val applier = applier ?: return ArrayList()
 
-        val groups = applier.apply(getKeptVideo())
+        val groups = applier.apply(keptVideo)
 
         lookUpIfNeeded(groups)
 
@@ -65,10 +65,10 @@ class ShownVideoFilter @Inject constructor(
      * player may take the next one from its row (see SuggestionsController.findNextSectionVideo). None once the player is closed:
      * its engine is released before the screen behind it is back (see PlaybackFragment.onFinish).
      */
-    private fun getKeptVideo(): Video? {
+    private val keptVideo: Video? get() {
         val playback = PlaybackEntryPoint.from(context)
 
-        return if (playback.isEngineInitialized()) playback.getVideo() else null
+        return if (playback.isEngineInitialized()) playback.videoProp else null
     }
 
     /**

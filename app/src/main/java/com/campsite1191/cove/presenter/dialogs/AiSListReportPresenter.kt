@@ -42,7 +42,7 @@ class AiSListReportPresenter @Inject constructor(
     private val blockedChannelManager: BlockedChannelManager,
     // Lazy: the browse presenter holds the video menu presenter, which holds this one
     private val browsePresenter: Provider<BrowsePresenter>,
-    private val serviceManager: MediaServiceManager,
+    override val serviceManager: MediaServiceManager,
     private val blockedChannelData: BlockedChannelData,
     private val filterData: AiSListFilterData
 ) : BasePresenter<Void>(context) {
@@ -238,7 +238,7 @@ class AiSListReportPresenter @Inject constructor(
                 return ANONYMOUS
             }
 
-            val account = serviceManager.getSelectedAccount()
+            val account = serviceManager.selectedAccountValue
             val name = account?.name?.trim()
 
             return if (!name.isNullOrEmpty()) name else ANONYMOUS
