@@ -134,48 +134,45 @@ class BlockedChannelData @Inject constructor(
     /**
      * Check if a channel is blocked
      */
-    @Synchronized
-    fun containsChannel(channelId: String?, channelName: String?): Boolean {
+    fun containsChannel(channelId: String?, channelName: String?): Boolean = stateLock.withLock {
         if (listOf(channelId, channelName).all { it == null } || channels.isEmpty()) {
-            return false
+            return@withLock false
         }
 
         for (channel in channels) {
             if (channel.matches(channelId, channelName)) {
-                return true
+                return@withLock true
             }
         }
 
-        return false
+        false
     }
 
     /**
      * A channel blocked with its id that a card without one might be of: by the card's name, or by the id found for that name
      * (see BlockedChannelManager). The card's video tells which channel it is.
      */
-    @Synchronized
-    fun mayContainChannel(channelId: String?, channelName: String?): Boolean {
+    fun mayContainChannel(channelId: String?, channelName: String?): Boolean = stateLock.withLock {
         for (channel in channels) {
             if (isChannelId(channel.channelId) && (channel.matches(channelId, null) || channel.matches(null, channelName))) {
-                return true
+                return@withLock true
             }
         }
 
-        return false
+        false
     }
 
     /**
      * A channel is blocked with its id: the cards that have none are looked up (see BlockedChannelManager)
      */
-    @Synchronized
-    fun hasChannelIds(): Boolean {
+    fun hasChannelIds(): Boolean = stateLock.withLock {
         for (channel in channels) {
             if (isChannelId(channel.channelId)) {
-                return true
+                return@withLock true
             }
         }
 
-        return false
+        false
     }
 
     /**
@@ -183,16 +180,15 @@ class BlockedChannelData @Inject constructor(
      *
      * @return List of channelId -> channel name
      */
-    @get:Synchronized
     val channelIdsWithNames: List<Pair<String?, String?>>
-        get() {
+        get() = stateLock.withLock {
             val result = ArrayList<Pair<String?, String?>>()
 
             for (item in channels) {
                 result.add(Pair(item.channelId, item.channelName))
             }
 
-            return result
+            result
         }
 
     /**
@@ -200,12 +196,10 @@ class BlockedChannelData @Inject constructor(
      *
      * @return Number of blacklisted channels
      */
-    @get:Synchronized
-    val channelCount: Int get() = channels.size
+    val channelCount: Int get() = stateLock.withLock { channels.size }
 
-    @get:Synchronized
     val isEmpty: Boolean
-        get() = channels.isEmpty()
+        get() = stateLock.withLock { channels.isEmpty() }
 
     /**
      * Clear all blacklisted channels
@@ -225,8 +219,7 @@ class BlockedChannelData @Inject constructor(
     /**
      * The channel of this name is blocked by the name alone (no id, or a playlist page's "VL..."): it can get its id (see setChannelId)
      */
-    @Synchronized
-    fun containsNameOnlyChannel(channelName: String?): Boolean = channelName != null && containsNameOnly(channelName)
+    fun containsNameOnlyChannel(channelName: String?): Boolean = stateLock.withLock { channelName != null && containsNameOnly(channelName) }
 
     private fun containsNameOnly(channelName: String?): Boolean {
         for (channel in channels) {
@@ -238,17 +231,18 @@ class BlockedChannelData @Inject constructor(
         return false
     }
 
-    @Synchronized
     private fun restoreState() {
-        val data = prefs.getProfileData(BLOCKED_CHANNEL_DATA)
+        stateLock.withLock {
+            val data = prefs.getProfileData(BLOCKED_CHANNEL_DATA)
 
-        val split = Helpers.splitData(data)
+            val split = Helpers.splitData(data)
 
-        channels.clear()
-        channels.addAll(Helpers.parseList(split, 0) { spec -> Channel.fromString(spec) })
-        // null
+            channels.clear()
+            channels.addAll(Helpers.parseList(split, 0) { spec -> Channel.fromString(spec) })
+            // null
 
-        restoreOldData(split)
+            restoreOldData(split)
+        }
     }
 
     private fun restoreOldData(split: Array<String>?) {

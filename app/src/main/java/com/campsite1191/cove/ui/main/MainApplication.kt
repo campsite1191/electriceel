@@ -48,6 +48,7 @@ import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.view.WebBrowserView
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
+import okhttp3.OkHttp
 
 @HiltAndroidApp
 class MainApplication :
@@ -59,6 +60,8 @@ class MainApplication :
     override fun onCreate() {
         super.onCreate()
 
+        // The startup provider that gives OkHttp its context doesn't run under Robolectric, where cookies are read without it
+        OkHttp.initialize(this)
         // The proxy the settings have, for the OkHttp stack, the WebViews and the player: applied now, and at each change
         ProxySettings.init(this)
         // The WebView-backed JS runtime of the player data and challenge solvers gives its app context to the hidden WebView

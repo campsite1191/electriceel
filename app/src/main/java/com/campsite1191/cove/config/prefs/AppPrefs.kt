@@ -271,7 +271,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
     private val usedProfileNames: MutableSet<String>
         get() {
             val result = LinkedHashSet<String>()
-            val profileName = profileName
+            val profileName = this.profileName
 
             if (!profileName.isNullOrEmpty()) {
                 result.add(profileName)
@@ -302,7 +302,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      */
     fun initSharedSettingsProfile() {
         if (getString(SHARED_SETTINGS_PROFILE_NAME, null) == null) {
-            val profileName = profileName
+            val profileName = this.profileName
             putString(SHARED_SETTINGS_PROFILE_NAME, profileName ?: "")
         }
     }
@@ -320,12 +320,12 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
         val noneSidebar = if (isFromNone) sidebarData else null
         val noneSettings = if (isFromNone) settings else null
         val isNoneNew = isNewProfile
-        val profileName = profileName
+        val profileName = this.profileName
         keepUnnamedProfile()
         selectProfile(account)
 
         // Before anything is taken into it. The same profile again stays what it was: it may have saved its defaults since.
-        if (profileName != profileName) {
+        if (profileName != this.profileName) {
             isNewProfile = !hasProfileData()
         }
 
@@ -440,7 +440,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * None is in use: it was picked, or no account was ever picked (the settings without a profile name)
      */
     private fun isNoneProfile(): Boolean {
-        val profileName = profileName
+        val profileName = this.profileName
 
         return TextUtils.isEmpty(profileName) || ANONYMOUS_PROFILE_NAME == profileName
     }
@@ -556,7 +556,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
     private fun isSharedSettingsProfile(): Boolean {
         val profileName = getString(SHARED_SETTINGS_PROFILE_NAME, null)
 
-        return !TextUtils.isEmpty(profileName) && profileName == profileName
+        return !TextUtils.isEmpty(profileName) && profileName == this.profileName
     }
 
     /**
@@ -671,7 +671,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * The shared key until the first account (or none) is selected
      */
     private fun getProfileKey(key: String?): String? {
-        val profileName = profileName
+        val profileName = this.profileName
         return if (!TextUtils.isEmpty(profileName)) profileName + "_" + key else key
     }
 
@@ -680,7 +680,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      */
     private fun getProfileKey(account: Account?, key: String): String {
         val profileName = getProfileName(account)
-        val selectedProfileName = profileName
+        val selectedProfileName = this.profileName
 
         if (profileName == selectedProfileName || (account == null && TextUtils.isEmpty(selectedProfileName))) {
             return requireNotNull(getProfileKey(key))

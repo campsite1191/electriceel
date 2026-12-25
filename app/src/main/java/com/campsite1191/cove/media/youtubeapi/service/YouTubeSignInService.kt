@@ -216,26 +216,29 @@ class YouTubeSignInService private constructor() : SignInService {
 
     override val selectedAccountValue: Account? get() = accountManager.selectedAccountValue
 
-    @Synchronized
     fun invalidateCache() {
-        if (authHeaderValue != null) {
-            mayTakeKeptHeaderValue = false
-        }
+        stateLock.withLock {
+            if (authHeaderValue != null) {
+                mayTakeKeptHeaderValue = false
+            }
 
-        authHeaderValue = null
-        authHeadersVersion++
+            authHeaderValue = null
+            authHeadersVersion++
+        }
     }
 
     // Fix empty content when quickly switch accounts???
     // An update of the header isn't waited for (see updateAuthHeaders): one made for the account before isn't used.
-    @Synchronized
     override fun selectAccount(account: Account?) {
-        accountManager.selectAccount(account)
+        stateLock.withLock {
+            accountManager.selectAccount(account)
+        }
     }
 
-    @Synchronized
     override fun removeAccount(account: Account?) {
-        accountManager.removeAccount(account)
+        stateLock.withLock {
+            accountManager.removeAccount(account)
+        }
     }
 
     override fun printDebugInfo(): String {

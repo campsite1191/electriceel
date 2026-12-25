@@ -126,23 +126,24 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
      * devices of an account has one id, so what refers to it, synced from the other device, finds it. A copy of a YouTube
      * playlist, kept by its YouTube id before, is a playlist of this device (see separated).
      */
-    @Synchronized
     private fun restoreData(data: String?) {
-        val split = Helpers.splitData(data)
-        val (groups, separated) = separated(Helpers.parseList(split, 0, ItemGroupImpl::fromString))
-        val (playlists, changed) = ItemGroupImpl.normalized(
-            groups,
-            { !RANDOM_ID.matches(it.id.orEmpty()) }
-        ) { title, groupOf -> ItemGroupImpl.playlistGroupId(title, groupOf) }
+        playlistGroupLock.withLock {
+            val split = Helpers.splitData(data)
+            val (groups, separated) = separated(Helpers.parseList(split, 0, ItemGroupImpl::fromString))
+            val (playlists, changed) = ItemGroupImpl.normalized(
+                groups,
+                { !RANDOM_ID.matches(it.id.orEmpty()) }
+            ) { title, groupOf -> ItemGroupImpl.playlistGroupId(title, groupOf) }
 
-        playlistsValue = playlists
-        playlistsValue.forEach {
-            it as ItemGroupImpl
-            it.onChange = { persistData() }
-        }
+            playlistsValue = playlists
+            playlistsValue.forEach {
+                it as ItemGroupImpl
+                it.onChange = { persistData() }
+            }
 
-        if (changed || separated) {
-            persistData()
+            if (changed || separated) {
+                persistData()
+            }
         }
     }
 

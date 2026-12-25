@@ -202,18 +202,18 @@ class HedgedDataSource private constructor(
             finished.add(this)
         }
 
-        @Synchronized
-        fun isEnded(): Boolean = ended
+        fun isEnded(): Boolean = stateLock.withLock { ended }
 
         /**
          * Not read: closed now if it ended, else when it does
          */
-        @Synchronized
         fun abandon() {
-            abandoned = true
+            stateLock.withLock {
+                abandoned = true
 
-            if (ended) {
-                closeQuietly()
+                if (ended) {
+                    closeQuietly()
+                }
             }
         }
 

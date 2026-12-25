@@ -34,21 +34,20 @@ class FrameRateMeter {
      * @param formatFrameRate the format's own (see Format#frameRate)
      * @return 0 if not known
      */
-    @Synchronized
-    fun getFrameRate(formatId: String?, formatFrameRate: Float): Float {
+    fun getFrameRate(formatId: String?, formatFrameRate: Float): Float = stateLock.withLock {
         val measured = measured[toKey(formatId)]
 
         if (measured != null) {
-            return measured.frameRate
+            return@withLock measured.frameRate
         }
 
         for (other in this.measured.values) {
             if (formatFrameRate > 0 && other.formatFrameRate == formatFrameRate) {
-                return other.frameRate
+                return@withLock other.frameRate
             }
         }
 
-        return 0f
+        0f
     }
 
     fun onSampleQueued(timeUs: Long, flags: Int, format: Format?) {
@@ -65,8 +64,7 @@ class FrameRateMeter {
         }
     }
 
-    @Synchronized
-    fun onReset() {
+    fun onReset() = stateLock.withLock {
         // The frames queued are let go: timed again from the next keyframe. The rates known stay, the formats' whatever time they're from.
         runs.clear()
     }

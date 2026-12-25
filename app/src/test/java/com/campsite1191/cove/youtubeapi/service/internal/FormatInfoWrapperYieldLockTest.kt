@@ -8,6 +8,8 @@ import java.time.Duration
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -96,7 +98,7 @@ class FormatInfoWrapperYieldLockTest {
      * none fetched) waits for it, waitMs at most or till the holder's cancelled
      */
     private fun holdAndFetch(holder: String, takenMs: Long, waitMs: Long): RequestScope {
-        val lock = getStatic("lock")!!
+        val lock = getStatic("lock") as ReentrantLock
         val holding = CountDownLatch(1)
         val release = CountDownLatch(1)
         val executor = Executors.newFixedThreadPool(2)
@@ -104,7 +106,7 @@ class FormatInfoWrapperYieldLockTest {
 
         try {
             executor.execute {
-                synchronized(lock) {
+                lock.withLock {
                     setStatic("lockHolderValue", holder)
                     setStatic("lockTakenMs", takenMs)
                     setStatic("lockHolderScope", holderScope)

@@ -71,19 +71,16 @@ class LiveSegmentPrefetcher : DataSource.Factory {
      * The segments asked for ahead and not read yet
      */
     @VisibleForTesting
-    @get:Synchronized
-    val pendingCount: Int get() = segments.size
+    val pendingCount: Int get() = stateLock.withLock { segments.size }
 
     @VisibleForTesting
-    @get:Synchronized
-    val keptBytesValue: Long get() = keptBytes
+    val keptBytesValue: Long get() = stateLock.withLock { keptBytes }
 
     /**
      * The segment the player asks for, if asked for ahead. The older ones of its track are dropped: it went past them. So are the ones of
      * the qualities of its kind (video or audio) it left.
      */
-    @Synchronized
-    private fun take(id: SegmentId): Segment? {
+    private fun take(id: SegmentId): Segment? = stateLock.withLock {
         val taken = segments.remove(id.key())
 
         if (taken != null) {
@@ -104,7 +101,7 @@ class LiveSegmentPrefetcher : DataSource.Factory {
             }
         }
 
-        return taken
+        taken
     }
 
     /**
@@ -170,31 +167,33 @@ class LiveSegmentPrefetcher : DataSource.Factory {
         onFetched(segment)
     }
 
-    @Synchronized
     private fun onFetched(segment: Segment) {
-        onHeaders(segment.headers)
+        stateLock.withLock {
+            onHeaders(segment.headers)
 
-        val data = segment.data
-        if (data != null) {
-            if (segments[segment.id.key()] === segment) {
-                segment.isKept = true
-                keptBytes += data.size
-            } else if (!segment.isTaken) {
-                segment.data = null // dropped while it was fetched
+            val data = segment.data
+            if (data != null) {
+                if (segments[segment.id.key()] === segment) {
+                    segment.isKept = true
+                    keptBytes += data.size
+                } else if (!segment.isTaken) {
+                    segment.data = null // dropped while it was fetched
+                }
             }
-        }
 
-        segment.done.countDown()
+            segment.done.countDown()
+        }
     }
 
-    @Synchronized
     private fun onHeaders(headers: Map<String, List<String>>?) {
-        val value = getHeader(headers, HEAD_SEQ_NUM) ?: return
+        stateLock.withLock {
+            val value = getHeader(headers, HEAD_SEQ_NUM) ?: return
 
-        try {
-            headSeqNum = max(headSeqNum, value.trim().toLong())
-        } catch (e: NumberFormatException) {
-            // Not a number: the head stays the one known
+            try {
+                headSeqNum = max(headSeqNum, value.trim().toLong())
+            } catch (e: NumberFormatException) {
+                // Not a number: the head stays the one known
+            }
         }
     }
 

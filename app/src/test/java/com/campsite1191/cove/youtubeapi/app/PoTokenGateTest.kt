@@ -17,7 +17,9 @@ import java.time.Duration
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.locks.ReentrantLock
 import javax.net.ssl.SSLHandshakeException
+import kotlin.concurrent.withLock
 import org.chromium.net.NetworkException
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -451,11 +453,11 @@ class PoTokenGateTest {
     fun aResetDoesNotWaitForATvPoTokenBeingMade() {
         providerField("result").set(null, PoTokenResult("", "visitor", "old", "old"))
         providerField("expirationMs").setLong(null, System.currentTimeMillis() + 60_000)
-        val lock = providerField("lock").get(null)!!
+        val lock = providerField("lock").get(null) as ReentrantLock
         val held = CountDownLatch(1)
         val made = CountDownLatch(1)
         val maker = Thread {
-            synchronized(lock) {
+            lock.withLock {
                 held.countDown()
                 made.await(5, TimeUnit.SECONDS)
             }

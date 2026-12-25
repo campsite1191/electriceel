@@ -25,7 +25,7 @@ import kotlin.properties.Delegates
 internal object ChannelGroupServiceImpl :
     MediaServicePrefs.ProfileChangeListener,
     ChannelGroupService {
-        private val stateLock = ReentrantLock()
+    private val stateLock = ReentrantLock()
     private const val SUBSCRIPTIONS_GROUP_ID: String = "1000"
     private const val SUBSCRIPTIONS_GROUP_NAME: String = "Subscriptions"
     private const val NOTIFICATIONS_GROUP_ID: String = "1001"
@@ -55,44 +55,44 @@ internal object ChannelGroupServiceImpl :
      * edited on several threads (a video's metadata, the Notifications' sync, the subscribe and bell buttons, an import), and two edits
      * of the list at once could leave a null in it, as one of a group's items did (see ItemGroupImpl.getItems). A copy.
      */
-    @get:Synchronized
-    override val channelGroups: List<ItemGroup> get() = allChannelGroups.filter { it.id != SUBSCRIPTIONS_GROUP_ID && it.id != NOTIFICATIONS_GROUP_ID }
+    override val channelGroups: List<ItemGroup>
+        get() = stateLock.withLock { allChannelGroups.filter { it.id != SUBSCRIPTIONS_GROUP_ID && it.id != NOTIFICATIONS_GROUP_ID } }
 
-    @Synchronized
     override fun addChannelGroup(group: ItemGroup) {
-        // Move to the top
-        allChannelGroups.remove(group)
-        allChannelGroups.add(0, group)
-        persistData()
-    }
-
-    @Synchronized
-    override fun removeChannelGroup(group: ItemGroup?) {
-        if (allChannelGroups.contains(group)) {
+        stateLock.withLock {
+            // Move to the top
             allChannelGroups.remove(group)
+            allChannelGroups.add(0, group)
             persistData()
         }
     }
 
-    @Synchronized
-    override fun findChannelGroupById(channelGroupId: String?): ItemGroup? {
+    override fun removeChannelGroup(group: ItemGroup?) {
+        stateLock.withLock {
+            if (allChannelGroups.contains(group)) {
+                allChannelGroups.remove(group)
+                persistData()
+            }
+        }
+    }
+
+    override fun findChannelGroupById(channelGroupId: String?): ItemGroup? = stateLock.withLock {
         if (channelGroupId == null) {
-            return null
+            return@withLock null
         }
 
         // Else by an id the group had before its id came from its title: a reference made before, here or on another device
-        return allChannelGroups.firstOrNull { it.id == channelGroupId } ?: allChannelGroups.firstOrNull { ItemGroupImpl.hasId(it, channelGroupId) }
+        allChannelGroups.firstOrNull { it.id == channelGroupId } ?: allChannelGroups.firstOrNull { ItemGroupImpl.hasId(it, channelGroupId) }
     }
 
-    @Synchronized
-    override fun findChannelGroupByTitle(title: String): ItemGroup? {
+    override fun findChannelGroupByTitle(title: String): ItemGroup? = stateLock.withLock {
         for (group in allChannelGroups) {
             if (group.title == title) {
-                return group
+                return@withLock group
             }
         }
 
-        return null
+        null
     }
 
     // fun backupSubscribedChannels(subscribedChannels: MediaGroup) {
@@ -127,8 +127,7 @@ internal object ChannelGroupServiceImpl :
         return result.toTypedArray().ifEmpty { null }
     }
 
-    @Synchronized
-    override fun isEmpty(): Boolean = allChannelGroups.isEmpty()
+    override fun isEmpty(): Boolean = stateLock.withLock { allChannelGroups.isEmpty() }
 
     override fun importGroupsObserve(uri: Uri): Flow<List<ItemGroup>> = Coroutines.fromCallable { importGroupsReal(uri) }
 
@@ -181,8 +180,7 @@ internal object ChannelGroupServiceImpl :
         return persistGroups(groups)
     }
 
-    @Synchronized
-    private fun persistGroups(groups: List<ItemGroup>): List<ItemGroup> {
+    private fun persistGroups(groups: List<ItemGroup>): List<ItemGroup> = stateLock.withLock {
         val result = mutableListOf<ItemGroup>()
 
         groups.forEach {
@@ -213,7 +211,7 @@ internal object ChannelGroupServiceImpl :
             persistData()
         }
 
-        return result
+        result
     }
 
     override fun exportData(data: String?) {
@@ -254,15 +252,16 @@ internal object ChannelGroupServiceImpl :
         restoreData(data)
     }
 
-    @Synchronized
     private fun restoreData(data: String?) {
-        val split = Helpers.splitData(data)
-        val (groups, changed) = normalized(Helpers.parseList(split, 0, ItemGroupImpl::fromString))
+        stateLock.withLock {
+            val split = Helpers.splitData(data)
+            val (groups, changed) = normalized(Helpers.parseList(split, 0, ItemGroupImpl::fromString))
 
-        allChannelGroups = groups
+            allChannelGroups = groups
 
-        if (changed) {
-            persistData()
+            if (changed) {
+                persistData()
+            }
         }
     }
 
@@ -285,8 +284,7 @@ internal object ChannelGroupServiceImpl :
      * Found and made at once: two threads asking for a group not made yet (e.g. a video's metadata and the Notifications' sync) got
      * one each, and the edits of the one added first were lost
      */
-    @Synchronized
-    private fun findOrInitGroup(id: String, title: String): ItemGroup = findChannelGroupById(id) ?: initGroup(id, title)
+    private fun findOrInitGroup(id: String, title: String): ItemGroup = stateLock.withLock { findChannelGroupById(id) ?: initGroup(id, title) }
 
     private fun initGroup(id: String, title: String): ItemGroup {
         val group = ItemGroupImpl(id, title, null, mutableListOf())

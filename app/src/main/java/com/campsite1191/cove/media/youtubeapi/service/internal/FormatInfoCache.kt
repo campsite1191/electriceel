@@ -110,8 +110,7 @@ internal class FormatInfoCache {
         }
     }
 
-    @Synchronized
-    fun clear() {
+    fun clear() = stateLock.withLock {
         cachedValue = null
         prefetchedValue = null
         clearsValue++

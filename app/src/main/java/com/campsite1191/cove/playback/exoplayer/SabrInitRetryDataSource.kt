@@ -421,17 +421,18 @@ class SabrInitRetryDataSource private constructor(
         /**
          * Not read: closed now if it ended, else when it does
          */
-        @Synchronized
         fun abandon() {
-            // Once: closed once (see #cancel, after an abandon)
-            if (abandoned) {
-                return
-            }
+            stateLock.withLock {
+                // Once: closed once (see #cancel, after an abandon)
+                if (abandoned) {
+                    return
+                }
 
-            abandoned = true
+                abandoned = true
 
-            if (ended) {
-                closeQuietly()
+                if (ended) {
+                    closeQuietly()
+                }
             }
         }
 
@@ -440,12 +441,13 @@ class SabrInitRetryDataSource private constructor(
          * request and the pool's thread till the connect timeout: Cronet's (see CronetDataSource#open), which no call cancel reaches as
          * OkHttp's does (see CancelableCalls). The pool clears a leftover interrupt before its thread runs another.
          */
-        @Synchronized
         fun cancel() {
-            abandon()
+            stateLock.withLock {
+                abandon()
 
-            if (!ended && thread != null) {
-                thread?.interrupt()
+                if (!ended && thread != null) {
+                    thread?.interrupt()
+                }
             }
         }
 

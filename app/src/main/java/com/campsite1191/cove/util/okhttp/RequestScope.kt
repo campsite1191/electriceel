@@ -53,8 +53,7 @@ class RequestScope {
     /**
      * The task was cancelled (e.g. its observer disposed, see Coroutines#create): nobody waits for what it gets any more
      */
-    @Synchronized
-    fun isCancelled(): Boolean = cancelled
+    fun isCancelled(): Boolean = stateLock.withLock { cancelled }
 
     fun cancel() {
         val calls: List<Call> = (stateLock).withLock {

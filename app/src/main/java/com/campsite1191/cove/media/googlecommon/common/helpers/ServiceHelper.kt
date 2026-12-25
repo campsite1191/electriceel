@@ -13,11 +13,11 @@ import java.net.URLDecoder
 import java.text.DecimalFormat
 import java.util.Formatter
 import java.util.concurrent.TimeUnit
+import kotlin.random.Random
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import org.apache.commons.text.RandomStringGenerator
 
 internal object ServiceHelper {
     private const val BULLET_SYMBOL = "\u2022"
@@ -264,11 +264,13 @@ internal object ServiceHelper {
         return null
     }
 
-    private val randomIdGenerator = RandomStringGenerator.builder()
-        .selectFrom(*('A'..'Z').toList().toCharArray(), *('a'..'z').toList().toCharArray(), *('0'..'9').toList().toCharArray())
-        .build()
+    private const val RANDOM_ID_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 
-    fun generateRandomId(length: Int): String = randomIdGenerator.generate(length)
+    fun generateRandomId(length: Int): String = buildString(length) {
+        repeat(length) {
+            append(RANDOM_ID_ALPHABET[Random.nextInt(RANDOM_ID_ALPHABET.length)])
+        }
+    }
 
     /**
      * Extract the channel handle from a text like <b>"Channel Name • @handle"</b> or an url like <b>"/@handle"</b>.<br/>

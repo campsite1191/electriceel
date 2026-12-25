@@ -5,6 +5,8 @@ import com.campsite1191.cove.util.okhttp.RequestScope
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -20,14 +22,14 @@ import org.robolectric.RobolectricTestRunner
 class FormatInfoWrapperLockWaitTest {
     @Test
     fun aLockWaitStillGoingNamesItsHolder() {
-        val lock = getStatic("lock")!!
+        val lock = getStatic("lock") as ReentrantLock
         val holding = CountDownLatch(1)
         val release = CountDownLatch(1)
         val executor = Executors.newFixedThreadPool(2)
 
         try {
             executor.execute {
-                synchronized(lock) {
+                lock.withLock {
                     setStatic("lockHolderValue", HOLDER)
                     holding.countDown()
                     release.await(5, TimeUnit.SECONDS)
