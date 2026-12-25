@@ -34,7 +34,6 @@ project.ext {
     coreXVersion = '1.20.0' // keep in step with kotlinCoreXVersion
     appCompatXVersion = '1.8.0'
     annotationXVersion = '1.11.0' // webkit and tvprovider require 1.8.1+, cronet-okhttp 1.9.1, okhttp 5.4+ 1.10.0
-    recyclerviewXVersion = '1.4.0' // 1.4.0 requires compileSdk 35+
     preferenceXVersion = '1.2.1'
     media3Version = '1.11.2'
     junitVersion = '4.13.2'
@@ -47,7 +46,6 @@ project.ext {
     composeBomVersion = '2026.12.00' // aligns the Compose libraries below
     tvMaterialVersion = '1.1.0' // androidx.tv:tv-material (Compose Material3 for TV)
     lifecycleXVersion = '2.11.1'
-    fragmentVersion = '1.9.2'
     coilVersion = '3.7.0' // Compose image loading (coil-compose, coil-network-okhttp)
     serializationVersion = '1.13.0' // kotlinx-serialization-json
     commonsTextVersion = '1.15.0' // Settings search: the typo distance (DamerauLevenshteinDistance)

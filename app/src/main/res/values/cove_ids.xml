@@ -2,7 +2,6 @@
 <resources>
     <item name="action_group" type="id" />
     <item name="play_pause" type="id" />
-    <item name="edge_fade" type="id" />
     <!-- The Compose top bar over the Cove player (title, metadata line) -->
     <item name="player_top_bar" type="id" />
     <item name="simple_edit_value" type="id" />

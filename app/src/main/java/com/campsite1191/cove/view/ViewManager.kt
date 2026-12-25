@@ -213,10 +213,6 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
             return false
         }
 
-        if (view is androidx.fragment.app.Fragment) {
-            return view.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
-        }
-
         val activity = currentActivity?.get()
         val topVisible = activity != null && !activity.isFinishing &&
             activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)

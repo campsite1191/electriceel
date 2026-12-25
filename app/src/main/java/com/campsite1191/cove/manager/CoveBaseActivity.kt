@@ -15,7 +15,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import androidx.core.content.res.getDrawableOrThrow
-import androidx.fragment.app.FragmentActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.Lifecycle
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
@@ -38,7 +38,7 @@ import com.campsite1191.cove.view.ViewManager
 import java.util.Collections
 import java.util.WeakHashMap
 
-open class CoveBaseActivity : FragmentActivity() {
+open class CoveBaseActivity : ComponentActivity() {
     private var lastKeyDownTime: Long = 0
     private var enableThrottleKeyDown = false
     private var isOculusQuestFixEnabled = false

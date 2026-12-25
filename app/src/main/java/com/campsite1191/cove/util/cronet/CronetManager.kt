@@ -89,14 +89,19 @@ internal object CronetManager {
 
             try {
 
-                val built = try {
-                    newBuilder(context, true).build()
-                } catch (e: RuntimeException) {
-                    // E.g. its storage path refused ("Disk cache storage path already in use"): made as before, the host cache kept
-                    // in memory only by the lookups of this run
-                    Log.e(TAG, "Can't make the engine with its host cache kept: " + e.message)
+            val built = try {
+                newBuilder(context, true).build()
+            } catch (e: RuntimeException) {
+                // E.g. its storage path refused ("Disk cache storage path already in use"): made as before, the host cache kept
+                // in memory only by the lookups of this run
+                Log.e(TAG, "Can't make the engine with its host cache kept: " + e.message)
+                try {
                     newBuilder(context, false).build()
+                } catch (fallbackEx: RuntimeException) {
+                    Log.e(TAG, "Can't make the engine without host cache: " + fallbackEx.message)
+                    null
                 }
+            }
 
                 engine = built
             } catch (e: UnsatisfiedLinkError) {
@@ -115,8 +120,6 @@ internal object CronetManager {
      */
     @OptIn(DnsOptions.Experimental::class)
     private fun newBuilder(context: Context, withHostCache: Boolean): CronetEngine.Builder {
-        // No proxy is set on the engine: Cronet has no in-app proxy support, it only follows the Android system proxy. The app's
-        // proxy is used by the OkHttp stack, which the player picks when it's on (see PlayerMediaSourceFactory).
         val builder = NativeCronetProvider(context).createBuilder()
 
         builder

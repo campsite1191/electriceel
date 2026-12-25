@@ -56,7 +56,6 @@ import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.cronet.CronetManager
 import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.okhttp.OkHttpManager
-import com.campsite1191.cove.util.proxy.ProxySettings
 import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.Executors
@@ -144,19 +143,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
         PlayerTweaksDataEntryPoint.from(context).playerDataSource
     }
 
-    /**
-     * The engine the sources are made with: the chosen one, but OkHttp when the app's proxy is on. Cronet has no in-app proxy
-     * support and only follows the Android system proxy (see CronetManager), while the OkHttp stack uses the app's.
-     */
-    private val effectiveDataSource: Int get() {
-        val source = dataSource
-
-        return if (source == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET && ProxySettings.config.isUsable) {
-            PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
-        } else {
-            source
-        }
-    }
+    private val effectiveDataSource: Int get() = dataSource
 
     /**
      * The factories are kept for the sources made, they're built for the engine of the time: another one is asked for (e.g. OkHttp for

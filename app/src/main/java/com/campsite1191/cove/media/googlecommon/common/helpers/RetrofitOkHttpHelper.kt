@@ -8,7 +8,6 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.AppConstants
 import com.campsite1191.cove.util.cronet.CronetManager
 import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.proxy.ProxySettings
 import com.google.net.cronet.okhttptransport.CronetInterceptor
 import java.util.Collections
 import java.util.concurrent.Callable
@@ -239,12 +238,6 @@ internal object RetrofitOkHttpHelper {
      * engine loads its native library (see CronetManager#warmUp).
      */
     private fun addCronetInterceptor(builder: OkHttpClient.Builder) {
-        // Cronet has no in-app proxy support, it only follows the Android system proxy: with the app's proxy on, the requests stay
-        // OkHttp's, which uses it (see ProxySettings)
-        if (ProxySettings.config.isUsable) {
-            return
-        }
-
         builder.addInterceptor { chain ->
             val interceptor = cronetInterceptor()
             interceptor?.intercept(chain) ?: chain.proceed(chain.request())

@@ -1,209 +1,47 @@
 package com.campsite1191.cove.util
 
-import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
-import android.graphics.drawable.BitmapDrawable
-import android.graphics.drawable.Drawable
-import android.text.TextUtils.TruncateAt
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
-import androidx.annotation.Nullable
-import androidx.core.content.ContextCompat
-import androidx.core.content.res.getColorOrThrow
-import androidx.core.graphics.drawable.toDrawable
-import androidx.recyclerview.widget.RecyclerView
-import coil3.transition.CrossfadeDrawable
-import com.campsite1191.cove.R
-import com.campsite1191.cove.util.helpers.Helpers
 
-internal object ViewUtil {
-    /**
-     * Scroll continue threshold
-     */
-    const val GRID_SCROLL_CONTINUE_NUM = 10
-    const val ROW_SCROLL_CONTINUE_NUM = 4
+class ViewUtil private constructor() {
+    companion object {
+        // Magic value. Separate from the row's own.
+        const val GRID_SCROLL_CONTINUE_NUM = 10
+        const val ROW_SCROLL_CONTINUE_NUM = 4
 
-    /**
-     * Moving right, the row's next page is loaded this many cards before its end (see [RowContinuation])
-     */
-    const val ROW_PRELOAD_NUM = 20
+        /**
+         * How far ahead of the row's end the next page loads, so it is in before the user reaches it.
+         */
+        const val ROW_PRELOAD_NUM = 12
 
-    /**
-     * Checks whether text is truncated (e.g. has ... at the end)
-     */
-    fun isTruncated(textView: TextView): Boolean {
-        val layout = textView.layout
-        if (layout != null) {
-            val lines = layout.lineCount
-            if (lines > 0) {
-                val ellipsisCount = layout.getEllipsisCount(lines - 1)
-                if (ellipsisCount > 0) {
-                    return true
-                }
-            }
-        }
-
-        return false
-    }
-
-    fun disableMarquee(vararg textViews: TextView) {
-        for (textView in textViews) {
-            textView.ellipsize = TruncateAt.END
-            // Line below cause broken grid layout on Android 4 and older
-            textView.setHorizontallyScrolling(false)
-
-            applyMarqueeRtlParams(textView, false)
-        }
-    }
-
-    /**
-     * [More info](https://stackoverflow.com/questions/3332924/textview-marquee-not-working)
-     */
-    fun enableMarquee(vararg textViews: TextView) {
-        for (textView in textViews) {
-            if (isTruncated(textView)) { // multiline scroll fix
-                textView.ellipsize = TruncateAt.MARQUEE
-                textView.marqueeRepeatLimit = -1
-                textView.setHorizontallyScrolling(true)
-
-
-                applyMarqueeRtlParams(textView, true)
-            }
-        }
-    }
-
-    fun applyMarqueeRtlParams(textView: TextView, scroll: Boolean) {
-        if (!Helpers.isTextRTL(textView.text)) {
-            // TextView may be reused from rtl context. Do reset.
-            textView.textDirection = View.TEXT_DIRECTION_LTR
-            textView.layoutDirection = View.LAYOUT_DIRECTION_LTR
-            return
-        }
-
-        if (scroll) {
-            // Fix: right scrolling on rtl languages
-            // Fix: text disappear on rtl languages
-            textView.textAlignment = View.TEXT_ALIGNMENT_VIEW_END
-            textView.textDirection = View.TEXT_DIRECTION_RTL
-            textView.layoutDirection = View.LAYOUT_DIRECTION_RTL
-            textView.gravity = Gravity.START
-        } else {
-            // Fix: text disappear on rtl languages
-            textView.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-        }
-    }
-
-    fun enableView(view: View?, enabled: Boolean) {
-        if (view != null) {
-            view.visibility = if (enabled) View.VISIBLE else View.GONE
-        }
-    }
-
-    fun setDimensions(view: View?, width: Int, height: Int) {
-        if (view != null) {
-            val lp = view.layoutParams
-
-            if (lp != null) {
-                if (width > 0) {
-                    lp.width = width
-                }
-                if (height > 0) {
-                    lp.height = height
+        fun updateGravity(view: View?, gravity: Int) {
+            if (view != null) {
+                val lp = view.layoutParams
+                if (lp is FrameLayout.LayoutParams) {
+                    lp.gravity = gravity
+                } else if (lp is LinearLayout.LayoutParams) {
+                    lp.gravity = gravity
                 }
                 view.layoutParams = lp
             }
         }
-    }
 
-    /**
-     * A copy of the image the view shows, or null when it shows none: to show till a new one is in (a load's placeholder). Not the
-     * image itself: its bitmap goes back to Coil's pool when the new load starts.
-     */
-    fun copyOfImage(view: ImageView): Drawable? {
-        var shown: Drawable? = view.drawable
-
-        // A cross-faded one (e.g. a Cove card's thumbnail): the image is its end layer. Its own copy would share the bitmap.
-        while (shown is CrossfadeDrawable) {
-            shown = shown.end
-        }
-
-        if (shown is BitmapDrawable) {
-            val bitmap = shown.bitmap
-
-            if (bitmap == null || bitmap.isRecycled) {
-                return null
+        fun updateWidth(view: View?, width: Int) {
+            if (view != null) {
+                val lp = view.layoutParams
+                if (lp is ViewGroup.MarginLayoutParams) {
+                    lp.width = width
+                }
+                view.layoutParams = lp
             }
-
-            val config = bitmap.config ?: Bitmap.Config.ARGB_8888
-            val copy = bitmap.copy(config, false)
-
-            return if (copy != null) copy.toDrawable(view.resources) else null
         }
 
-        val state = shown?.constantState
-
-        return state?.newDrawable(view.resources)
-    }
-
-    fun makeMonochrome(iconView: ImageView) {
-        val colorMatrix = ColorMatrix()
-        colorMatrix.setSaturation(0f)
-        val filter = ColorMatrixColorFilter(colorMatrix)
-        iconView.colorFilter = filter
-    }
-
-    fun updateGravity(view: View?, gravity: Int) {
-        if (view == null) {
-            return
+        fun setPadding(view: View?, padding: Int) {
+            if (view != null) {
+                view.setPadding(padding, view.paddingTop, padding, view.paddingBottom)
+            }
         }
-
-        val lp = view.layoutParams
-        if (lp is FrameLayout.LayoutParams) {
-            lp.gravity = gravity
-            view.layoutParams = lp
-        }
-    }
-
-    fun updateWidth(view: View?, width: Int) {
-        if (view == null) {
-            return
-        }
-
-        val lp = view.layoutParams
-        if (lp != null) {
-            lp.width = width
-            view.layoutParams = lp
-        }
-    }
-
-    fun setPadding(view: View?, padding: Int) {
-        if (view == null) {
-            return
-        }
-
-        view.setPadding(padding, view.paddingTop, padding, view.paddingBottom)
-    }
-
-    /**
-     * Fix SDK 28+ GridLayoutManager broken navigation when using Japanese fonts
-     */
-    fun fixApi28BrokenGridNavigation(textView: TextView) {
-        // 1. Disable dynamic line spacing for special characters (prevents expansion for CJK glyphs)
-        textView.setFallbackLineSpacing(false)
-
-        // 2. Remove system font padding to ensure consistent baseline and height
-        textView.includeFontPadding = false
-
-        // 3. Add fixed internal padding to create a "safe zone" for both Latin and Japanese text
-        val paddingExtra = (4 * textView.resources.displayMetrics.density).toInt()
-        textView.setPadding(textView.paddingLeft, paddingExtra, textView.paddingRight, paddingExtra)
     }
 }

@@ -136,10 +136,6 @@ open class OkHttpManager private constructor() {
                 return result
                     }
 
-        fun unhold() {
-            sharedInstance = null
-        }
-
         val connectTimeoutMs: Long get() = OkHttpCommons.CONNECT_TIMEOUT_MS
     }
 }
