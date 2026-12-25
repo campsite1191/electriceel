@@ -685,9 +685,9 @@ class BrowsePresenter @Inject constructor(
     }
 
     /**
-     * Watch later, History and My videos are grids of one kind, their videos or their shorts (#196): the Videos/Shorts toggle next to
-     * the search box of the modern skins, and next to the account button of the classic one, switches the section shown (see
-     * toggleKind). Not History with Hide Shorts History, nor My videos while Hide content hides its shorts: their videos only.
+     * Watch later, History and My videos are grids of one kind, their videos or their shorts (#196): the Videos/Shorts toggle of the
+     * top bar switches the section shown (see toggleKind). Not History with Hide Shorts History, nor My videos while Hide content
+     * hides its shorts: their videos only.
      */
     fun hasKindToggle(sectionId: Int): Boolean = when (sectionId) {
         MediaGroup.TYPE_WATCH_LATER -> true
@@ -1077,9 +1077,8 @@ class BrowsePresenter @Inject constructor(
 
     /**
      * The section can be searched when it's shown (see canSearchSection), whichever section is focused here: a view shows its section
-     * before it's focused here (e.g. the search box of the modern skins, named after it at once). History, Subscriptions, Watch later
-     * and My videos of the account signed in: signed out, History is the videos watched here that take its place, and the others have
-     * none.
+     * before it's focused here. History, Subscriptions, Watch later and My videos of the account signed in: signed out, History is
+     * the videos watched here that take its place, and the others have none.
      */
     fun isSearchable(sectionId: Int): Boolean = (
         sectionId == MediaGroup.TYPE_HISTORY || sectionId == MediaGroup.TYPE_SUBSCRIPTIONS ||
@@ -1308,7 +1307,6 @@ class BrowsePresenter @Inject constructor(
         browseProcessor.process(results.videos)
 
         if (videoCount == 0) {
-            requireNotNull(view).updateSectionSearchQuery(results.query)
             requireNotNull(view).focusOnContent()
         }
     }
@@ -1376,7 +1374,6 @@ class BrowsePresenter @Inject constructor(
 
     private fun resetSectionSearch() {
         Coroutines.disposeActions(searchAction)
-        val isShown = searchQueryValue != null
         searchQueryValue = null
         searchVideo = null
         // The section loaded again can have more videos on top: the next search reads it again
@@ -1385,10 +1382,6 @@ class BrowsePresenter @Inject constructor(
         playlistVideos = null
         searchResults = null
         isSearchPaused = false
-
-        if (isShown && view != null) {
-            requireNotNull(view).updateSectionSearchQuery(null)
-        }
     }
 
     private fun updateRefreshTime() {
@@ -2402,9 +2395,8 @@ class BrowsePresenter @Inject constructor(
         private val KIND_SECTIONS = intArrayOf(MediaGroup.TYPE_WATCH_LATER, MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_MY_VIDEOS)
 
         /**
-         * The name of the search of the section (see isSearchable), one in every skin: Search history, Search subscriptions, Search Watch
-         * later or Search My videos. In the search box of the modern skins before a query, on the keyboard of the search in both skins,
-         * and on the item of its cards' menu (see VideoMenuPresenter).
+         * The name of the search of the section (see isSearchable): Search history, Search subscriptions, Search Watch later or
+         * Search My videos. On the keyboard of the search of the section and on the item of its cards' menu (see VideoMenuPresenter).
          */
         fun getSectionSearchName(sectionId: Int): Int = when (sectionId) {
             MediaGroup.TYPE_SUBSCRIPTIONS -> R.string.search_box_subscriptions

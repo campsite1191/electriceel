@@ -443,8 +443,8 @@ class VideoMenuPresenter @Inject constructor(
     /**
      * Of a card of a playlist that can be searched (see PlaylistSearch): where Open playlist opens it, and on its own screen. The
      * search box of the Cove skin does the same on that screen; the old skin has only this.<br></br>
-     * A card of the Watch later section searches the section in place (#196), as its search box does (see
-     * BrowsePresenter.searchSection), rather than opening Watch later on the playlist screen.
+     * A card of the Watch later section searches the section in place (#196) (see BrowsePresenter.searchSection), rather than
+     * opening Watch later on the playlist screen.
      */
     private fun appendSearchPlaylistButton() {
         val video = video ?: return
@@ -487,8 +487,8 @@ class VideoMenuPresenter @Inject constructor(
 
     /**
      * Of a card of the History section shown (#187): its videos and shorts whose title or channel has the words (see
-     * BrowsePresenter.searchSection), in place of its cards. The mic and the search box of the Cove skins do the same there, the
-     * search button of the legacy one too. Named as the search box: Search history (see BrowsePresenter.getSectionSearchName).
+     * BrowsePresenter.searchSection), in place of its cards. Named as the keyboard: Search history (see
+     * BrowsePresenter.getSectionSearchName). The rail's Search entry opens the Search page.
      */
     private fun appendSearchHistoryButton() {
         appendSearchSectionButton(isSearchHistoryButtonEnabled && isInHistorySection, R.string.search_box_history)

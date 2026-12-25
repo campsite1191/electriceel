@@ -24,12 +24,6 @@ interface BrowseView {
     fun updateBadge()
 
     /**
-     * The search of the section shown (e.g. History or Subscriptions) whose results are shown in place of its cards, null when its
-     * cards are (see BrowsePresenter.searchSection)
-     */
-    fun updateSectionSearchQuery(query: String?)
-
-    /**
      * The section shown is made again for its type (e.g. the grid of shorts of the Videos/Shorts toggle, see BrowsePresenter.toggleKind),
      * which loads it
      */

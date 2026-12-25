@@ -93,8 +93,8 @@ internal data class ChannelScrollRequest(val index: Int, val generation: Long)
  *
  * Groups of the first column are the channels, groups of the second one the uploads.
  *
- * UI setting: the mic and the search box of the top bar filter the channels by name, like the field of the legacy look (see
- * BrowseFragment.isChannelsSearch).
+ * UI setting: a filter button in the top bar filters the channels by name, like the field of the classic look (see
+ * BrowseController.isChannelsSearch).
  */
 @SuppressLint("ViewConstructor") // created from code with its presenter, never inflated from a layout
 class ChannelsView(

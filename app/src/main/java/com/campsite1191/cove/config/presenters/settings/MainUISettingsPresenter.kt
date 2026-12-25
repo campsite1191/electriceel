@@ -891,7 +891,7 @@ class MainUISettingsPresenter @Inject constructor(
             menuNames[MainUIData.MENU_ITEM_OPEN_COMMENTS] = R.string.open_comments
             menuNames[MainUIData.MENU_ITEM_OPEN_PLAYLIST] = R.string.open_playlist
             menuNames[MainUIData.MENU_ITEM_SEARCH_PLAYLIST] = R.string.search_in_playlist
-            // As the items are named in the menu and the search box (see BrowsePresenter.getSectionSearchName)
+            // As the items are named in the menu and the section search dialog (see BrowsePresenter.getSectionSearchName)
             menuNames[MainUIData.MENU_ITEM_SEARCH_HISTORY] = R.string.search_box_history
             menuNames[MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS] = R.string.search_box_subscriptions
             menuNames[MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS] = R.string.search_box_my_videos

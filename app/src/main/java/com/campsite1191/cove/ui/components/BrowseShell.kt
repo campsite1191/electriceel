@@ -100,7 +100,7 @@ class ShellState {
     var accountVisible by mutableStateOf(true)
     var searchGroupVisible by mutableStateOf(true)
     var searchEnabled by mutableStateOf(true)
-    var searchText by mutableStateOf("")
+    var channelsFilterVisible by mutableStateOf(false)
     var showClock by mutableStateOf(false)
     var quickToggleVisible by mutableStateOf(false)
     var quickToggleDescription by mutableStateOf("")
@@ -123,6 +123,7 @@ interface ShellHost {
     fun onAccountClicked()
     fun onAccountLongClicked()
     fun onSearchClicked()
+    fun onChannelsFilterClicked() {}
     fun onQuickToggleClicked()
     fun onBackgroundVideoClicked()
     fun onKindToggleClicked()
@@ -290,7 +291,8 @@ fun BrowseShell(
                                         if (state.searchActive) {
                                             host.onSearchFieldFocusRequested()
                                         } else if (state.searchGroupVisible &&
-                                            (state.kindToggleVisible || state.quickToggleVisible || state.backgroundVideoTitle != null)
+                                            (state.kindToggleVisible || state.channelsFilterVisible || state.quickToggleVisible ||
+                                                state.backgroundVideoTitle != null)
                                         ) {
                                             controller.focusTopBar()
                                         }
@@ -349,11 +351,13 @@ private fun TopBar(
 
     // The first shown control takes the focus of the up key from the content
     val kindVisible = state.kindToggleVisible
+    val filterVisible = state.channelsFilterVisible
     val quickVisible = state.quickToggleVisible
     val backgroundTitle = state.backgroundVideoTitle
     val kindFirst = kindVisible
-    val quickFirst = !kindVisible && quickVisible
-    val backgroundFirst = !kindVisible && !quickVisible && backgroundTitle != null
+    val filterFirst = !kindVisible && filterVisible
+    val quickFirst = !kindVisible && !filterVisible && quickVisible
+    val backgroundFirst = !kindVisible && !filterVisible && !quickVisible && backgroundTitle != null
     val selectedTitle = state.activeShelfTitle
         ?.takeIf { it.isNotEmpty() }
         ?.sentenceCase()
@@ -410,6 +414,17 @@ private fun TopBar(
                         onClick = host::onKindToggleClicked,
                         onDown = host::onFocusContent,
                         requester = firstRequester.takeIf { kindFirst }
+                    )
+                }
+
+                if (filterVisible) {
+                    TopBarCircle(
+                        iconRes = R.drawable.ic_search,
+                        description = context.getString(CommonR.string.search_box_channels),
+                        enabled = state.searchGroupVisible,
+                        onClick = host::onChannelsFilterClicked,
+                        onDown = host::onFocusContent,
+                        requester = firstRequester.takeIf { filterFirst }
                     )
                 }
 
@@ -555,7 +570,7 @@ private fun Rail(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val startKey = if (rtl) Key.DirectionRight else Key.DirectionLeft
     val endKey = if (rtl) Key.DirectionLeft else Key.DirectionRight
-    val searchVisible = state.searchGroupVisible && state.searchEnabled
+    val searchVisible = state.searchEnabled
     val searchRequester = remember { FocusRequester() }
     val leaveRail: () -> Unit = {
         if (state.searchActive) host.onSearchFieldFocusRequested() else host.onFocusContent()
@@ -664,7 +679,7 @@ private fun Rail(
                         iconRes = if (state.searchActive) R.drawable.ic_search_filled else R.drawable.ic_search,
                         iconSize = Tokens.Icon.inline,
                         iconStart = Tokens.Rail.iconStart,
-                        label = state.searchText.ifEmpty { context.getString(CommonR.string.title_search) }.sentenceCase() ?: "",
+                        label = context.getString(CommonR.string.title_search).sentenceCase() ?: "",
                         expanded = expandFraction > 0f,
                         focused = focused,
                         pill = focused && expandFraction > 0f,

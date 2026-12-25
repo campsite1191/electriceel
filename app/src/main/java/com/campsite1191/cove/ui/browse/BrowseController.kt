@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.TextUtils
 import android.view.KeyEvent
 import android.view.View
 import androidx.compose.runtime.getValue
@@ -390,10 +389,6 @@ class BrowseController(context: Context) :
         return section == null || section.isEmpty()
     }
 
-    override fun updateSectionSearchQuery(query: String?) {
-        updateSearchBox()
-    }
-
     override fun recreateSection(section: BrowseSection) {
         // The page shown, made again for its type: it loads it (see showSection)
         if (section.id == sectionId) {
@@ -411,100 +406,42 @@ class BrowseController(context: Context) :
     }
 
     /**
-     * History, Subscriptions, Watch later or My videos is shown and can be searched: the mic and the box search inside it, not YouTube
-     * (see BrowsePresenter.searchSection)
-     */
-    private val isSectionSearch: Boolean
-        get() = presenter.isSearchable(sectionId)
-
-    /**
-     * The Channels page with its filter on (UI setting, like the field of the legacy look): the mic and the box filter its channels
-     * by name (see ChannelsView), not YouTube
+     * The Channels page with its filter on (UI setting): its top-bar button filters the channels by name (see ChannelsView).
      */
     private val isChannelsSearch: Boolean
         get() = section is ChannelsView && mainUIData.isChannelsFilterEnabled
 
-    /**
-     * The keyboard of the search of the shown page: its channels, History, Subscriptions, Watch later or My videos
-     */
-    private fun showSearchKeyboard() {
-        val section = section
-
-        if (isChannelsSearch && section is ChannelsView) {
-            // Empty: all the channels again
-            SimpleEditDialog.showSearch(
-                context,
-                getString(com.campsite1191.cove.R.string.search_box_channels),
-                section.filter,
-                { text ->
-                    filterChannels(text)
-                    true
-                },
-                true
-            )
-            return
-        }
-
+    private fun showChannelsFilterKeyboard() {
+        val section = section as? ChannelsView ?: return
+        // Empty: all the channels again
         SimpleEditDialog.showSearch(
             context,
-            getString(BrowsePresenter.getSectionSearchName(sectionId)),
-            presenter.sectionSearchQuery,
-            { query ->
-                if (!TextUtils.isEmpty(query)) {
-                    presenter.searchSection(query)
-                }
+            getString(com.campsite1191.cove.R.string.search_box_channels),
+            section.filter,
+            { text ->
+                filterChannels(text)
                 true
-            }
+            },
+            true
         )
     }
 
     private fun filterChannels(text: String?) {
         if (isChannelsSearch) {
-            (section as ChannelsView?)?.filter = text
-            updateSearchBox()
+            (section as? ChannelsView?)?.filter = text
         }
     }
 
     /**
-     * The search group of the top bar. On the Channels page, while its filter is on: the mic and the box filtering the channels, whatever
-     * the search button. Hidden on the pages that don't search, its space kept: their title stays where it is (see SideListView).
+     * The top bar's title group. On the Channels page, while its filter is on, the filter button sits with it. The Search rail entry
+     * opens the Search page and follows its own UI setting.
      */
     private fun updateSearchGroup() {
         val isChannelsSearch = isChannelsSearch
         val section = section
-        val isShown = isChannelsSearch || !(section is SideListView || section is SettingsView)
-        shellState.searchGroupVisible = isShown
-
-        val search = isChannelsSearch || mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH)
-        shellState.searchEnabled = search
-    }
-
-    /**
-     * The query whose results are shown in place of the cards of History, Subscriptions, Watch later or My videos, Search history, Search
-     * subscriptions, Search Watch later or Search My videos before one while the box searches it. The channels' filter, Search channels
-     * before one, while the box filters them. Search otherwise. Only the text changes: the box has its width.
-     */
-    private fun updateSearchBox() {
-        if (isChannelsSearch) {
-            val filter = (section as? ChannelsView)?.filter
-            shellState.searchText = if (TextUtils.isEmpty(filter)) {
-                getString(com.campsite1191.cove.R.string.search_box_channels)
-            } else {
-                requireNotNull(filter)
-            }
-            return
-        }
-
-        val isSectionSearch = isSectionSearch
-        val query = if (isSectionSearch) presenter.sectionSearchQuery else null
-
-        if (query != null) {
-            shellState.searchText = query
-        } else if (isSectionSearch) {
-            shellState.searchText = getString(BrowsePresenter.getSectionSearchName(sectionId))
-        } else {
-            shellState.searchText = getString(com.campsite1191.cove.R.string.settings_search)
-        }
+        shellState.searchGroupVisible = isChannelsSearch || !(section is SideListView || section is SettingsView)
+        shellState.channelsFilterVisible = isChannelsSearch
+        shellState.searchEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH)
     }
 
     override fun updateBadge() = Unit
@@ -549,11 +486,11 @@ class BrowseController(context: Context) :
     }
 
     override fun onSearchClicked() {
-        if (isChannelsSearch || isSectionSearch) {
-            showSearchKeyboard()
-        } else {
-            searchPresenter.startSearch(null)
-        }
+        searchPresenter.startSearch(null)
+    }
+
+    override fun onChannelsFilterClicked() {
+        showChannelsFilterKeyboard()
     }
 
     override fun onQuickToggleClicked() {
@@ -620,7 +557,8 @@ class BrowseController(context: Context) :
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP && contentHasFocus && isAtTopEdge) {
             // The first top-bar button takes the focus; pages without one keep it where it is
             if (shellState.searchGroupVisible &&
-                (shellState.kindToggleVisible || shellState.quickToggleVisible || shellState.backgroundVideoTitle != null)
+                (shellState.kindToggleVisible || shellState.channelsFilterVisible || shellState.quickToggleVisible ||
+                    shellState.backgroundVideoTitle != null)
             ) {
                 shellController.focusTopBar()
             }
@@ -702,9 +640,7 @@ class BrowseController(context: Context) :
             shellState.activeShelfTitle = state.shelves.getOrNull(state.focusedShelf)?.title
         }
 
-        // Named after the page shown (e.g. Search, Search history or Search channels), with its Videos/Shorts toggle. The clock and the
-        // logo stay
-        updateSearchBox()
+        // The clock and the logo stay
         updateSearchGroup()
         updateKindToggle()
 
@@ -850,7 +786,6 @@ class BrowseController(context: Context) :
         val mainUIData = this.mainUIData
         // The channels filter may have been switched in the settings
         updateSearchGroup()
-        updateSearchBox()
         // As the legacy title bar: not in Child mode, the account is set by the parent
         shellState.accountVisible = !isChildMode && mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS)
         updateQuickToggle()
