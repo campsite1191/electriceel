@@ -3,8 +3,6 @@
 package com.campsite1191.cove.ui.components
 
 import android.graphics.Typeface
-import android.os.Handler
-import android.os.Looper
 import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
@@ -46,12 +44,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
@@ -65,6 +65,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -78,8 +79,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.view.isNotEmpty
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.ui.compose.ContentFrame
+import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
+import androidx.media3.ui.compose.state.rememberPresentationState
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.config.prefs.AiSListFilterData
@@ -91,12 +96,10 @@ import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
 import com.campsite1191.cove.ui.components.Theme
 import com.campsite1191.cove.ui.components.CardMetadata
 import com.campsite1191.cove.ui.components.VideoCardKinds
-import com.campsite1191.cove.ui.widgets.embedplayer.EmbedPlayerView
 import com.campsite1191.cove.util.ClickbaitRemover
 import kotlinx.coroutines.delay
 
 private const val PREVIEW_START_DELAY_MS = 2_000L
-private const val PREVIEW_STOP_DELAY_MS = 500L
 private const val FOCUSED_CARD_SCALE = 1.035f
 
 /**
@@ -133,6 +136,7 @@ fun VideoCard(
     val isPlaylist = kind == VideoCardKinds.KIND_PLAYLIST
 
     val mainUiData = remember(context) { MainUIDataEntryPoint.from(context) }
+    val previewController = remember(context) { CardPreviewController.from(context) }
     val titleAutoScroll = mainUiData.isCardTextAutoScrollEnabled
     val titleScrollSpeed = mainUiData.cardTextScrollSpeed
     val roundedCorners = mainUiData.isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)
@@ -217,14 +221,13 @@ fun VideoCard(
     LaunchedEffect(focused, video.videoId, previewType, kind) {
         if (focused && kind == VideoCardKinds.KIND_VIDEO && !video.videoId.isNullOrEmpty()) {
             wasFocused = true
+            delay(VideoLoaderController.FOCUS_PREFETCH_DWELL_MS)
+            VideoLoaderController.prefetchFocused(video)
             if (previewType != MainUIData.CARD_PREVIEW_DISABLED) {
-                delay(PREVIEW_START_DELAY_MS)
-                if (EmbedPlayerView.canOpen(context)) {
+                delay(PREVIEW_START_DELAY_MS - VideoLoaderController.FOCUS_PREFETCH_DWELL_MS)
+                if (previewController.canOpen()) {
                     showPreview = true
                 }
-            } else {
-                delay(VideoLoaderController.FOCUS_PREFETCH_DWELL_MS)
-                VideoLoaderController.prefetchFocused(video)
             }
         } else {
             showPreview = false
@@ -251,6 +254,7 @@ fun VideoCard(
             indication = null,
             onClick = {
                 showPreview = false
+                previewController.releaseNow()
                 onClick()
             },
             onLongClick = onLongClick
@@ -345,6 +349,7 @@ fun VideoCard(
 
             if (showPreview && previewType != MainUIData.CARD_PREVIEW_DISABLED) {
                 VideoCardPreview(
+                    previewController = previewController,
                     video = video,
                     muted = previewType == MainUIData.CARD_PREVIEW_MUTED,
                     modifier = Modifier.fillMaxSize()
@@ -551,39 +556,52 @@ fun VideoCard(
 }
 
 @Composable
-private fun VideoCardPreview(video: Video, muted: Boolean, modifier: Modifier = Modifier) {
-    val playerRef = remember { mutableStateOf<EmbedPlayerView?>(null) }
+private fun VideoCardPreview(
+    previewController: CardPreviewController,
+    video: Video,
+    muted: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val videoId = video.videoId ?: return
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val player by previewController.activePlayer.collectAsState()
+    val activeVideoId by previewController.activeVideoId.collectAsState()
 
-    DisposableEffect(video, muted) {
+    LaunchedEffect(videoId, muted) {
+        previewController.startPreview(video, muted)
+    }
+
+    DisposableEffect(videoId) {
         onDispose {
-            val player = playerRef.value
-            playerRef.value = null
-            if (player != null) {
-                player.updateMute(true)
-                player.fadeOut(Theme.ANIM_FAST_MS.toLong())
-                Handler.createAsync(Looper.getMainLooper()).postDelayed({ player.finish() }, PREVIEW_STOP_DELAY_MS)
-            }
+            previewController.stopPreview(videoId)
         }
     }
 
-    AndroidView(
-        factory = { ctx ->
-            EmbedPlayerView(ctx).apply {
-                updateQuality(EmbedPlayerView.QUALITY_NORMAL)
-                setUseController(false)
-                updateMute(muted)
-                setBackgroundColor(android.graphics.Color.BLACK)
-                setFadeIn(Theme.ANIM_PREVIEW_FADE_MS.toLong(), Theme.previewFadeInterpolator())
-            }.also { playerRef.value = it }
-        },
-        update = { view ->
-            if (view.tag != video.videoId) {
-                view.tag = video.videoId
-                view.openVideo(video)
+    DisposableEffect(lifecycleOwner, videoId) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+                previewController.releaseNow()
             }
-        },
-        modifier = modifier
-    )
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val activePlayer = player
+    if (activePlayer != null && activeVideoId == videoId) {
+        val presentationState = rememberPresentationState(activePlayer)
+        val previewAlpha by animateFloatAsState(
+            targetValue = if (presentationState.coverSurface) 0f else 1f,
+            animationSpec = tween(Theme.ANIM_PREVIEW_FADE_MS),
+            label = "cardPreviewAlpha"
+        )
+        ContentFrame(
+            player = activePlayer,
+            surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
+            contentScale = ContentScale.Crop,
+            modifier = modifier.alpha(previewAlpha)
+        )
+    }
 }
 
 private fun CharSequence?.toAnnotatedString(): AnnotatedString? {

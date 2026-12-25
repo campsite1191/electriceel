@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -55,6 +56,15 @@ import com.campsite1191.cove.ui.settings.SettingsHandle
 import com.campsite1191.cove.ui.signin.SignInDestination
 import com.campsite1191.cove.ui.signin.SignInDestinationHandle
 import com.campsite1191.cove.ui.webbrowser.WebBrowserDestination
+import com.campsite1191.cove.view.BrowseView
+import com.campsite1191.cove.view.ChannelUploadsView
+import com.campsite1191.cove.view.ChannelView
+import com.campsite1191.cove.view.KeywordWordsView
+import com.campsite1191.cove.view.PlaybackView
+import com.campsite1191.cove.view.SearchView
+import com.campsite1191.cove.view.SettingsCardsView
+import com.campsite1191.cove.view.SignInView
+import com.campsite1191.cove.view.WebBrowserView
 
 @Composable
 fun CoveNavHost(
@@ -62,10 +72,34 @@ fun CoveNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
     onNavControllerCreated: (NavHostController) -> Unit = {},
+    onDestinationChanged: (Class<*>?) -> Unit = {},
     navViewModel: CoveNavViewModel = hiltViewModel()
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(navController) { onNavControllerCreated(navController) }
+
+    DisposableEffect(navController) {
+        val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
+            val viewClass = when {
+                destination.hasRoute(BrowseRoute::class) -> BrowseView::class.java
+                destination.hasRoute(SearchRoute::class) -> SearchView::class.java
+                destination.hasRoute(ChannelRoute::class) -> ChannelView::class.java
+                destination.hasRoute(ChannelUploadsRoute::class) -> ChannelUploadsView::class.java
+                destination.hasRoute(SettingsRoute::class) -> SettingsCardsView::class.java
+                destination.hasRoute(SignInRoute::class) -> SignInView::class.java
+                destination.hasRoute(KeywordWordsRoute::class) -> KeywordWordsView::class.java
+                destination.hasRoute(WebBrowserRoute::class) -> WebBrowserView::class.java
+                destination.hasRoute(PlaybackRoute::class) -> PlaybackView::class.java
+                else -> null
+            }
+            onDestinationChanged(viewClass)
+        }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose {
+            navController.removeOnDestinationChangedListener(listener)
+            onDestinationChanged(null)
+        }
+    }
 
     DisposableEffect(navController, lifecycleOwner) {
         val presenter = navViewModel.settingsCardsPresenter

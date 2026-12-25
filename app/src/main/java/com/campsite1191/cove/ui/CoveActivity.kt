@@ -86,6 +86,7 @@ class CoveActivity :
                 setContent {
                     CoveNavHost(
                         state = navigation,
+                        onDestinationChanged = { viewManager.onViewChanged(it) },
                         onNavControllerCreated = { controller ->
                             navigation.navController = controller
                             Handler.createAsync(Looper.getMainLooper()).post {
