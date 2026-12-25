@@ -32,7 +32,6 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.NotificationsService
 import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
@@ -107,10 +106,6 @@ abstract class BasePlayerController : PlayerEventListener {
     }
 
     override fun onEndScreenItemClicked(item: EndScreenItem?) {
-        // NOP
-    }
-
-    override fun onInfoCardClicked(item: InfoCardItem?) {
         // NOP
     }
 

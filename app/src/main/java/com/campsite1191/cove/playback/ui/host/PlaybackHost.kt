@@ -34,7 +34,6 @@ import com.campsite1191.cove.ui.mod.leanback.misc.ProgressBarManager
 import com.campsite1191.cove.ui.widgets.NonOverlappingFrameLayout
 import com.campsite1191.cove.ui.widgets.chat.LiveChatView
 import com.campsite1191.cove.ui.widgets.endscreen.EndScreenView
-import com.campsite1191.cove.ui.widgets.infocard.InfoCardView
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.view.HostActivityView
 import androidx.compose.ui.platform.ComposeView
@@ -246,12 +245,6 @@ open class PlaybackHost(protected val hostContext: Context) : HostActivityView {
 
         root.addView(EndScreenView(hostContext, null).apply {
             id = R.id.end_screen
-            layoutParams = ViewGroup.LayoutParams(match, match)
-            visibility = View.INVISIBLE
-        })
-
-        root.addView(InfoCardView(hostContext, null).apply {
-            id = R.id.info_card
             layoutParams = ViewGroup.LayoutParams(match, match)
             visibility = View.INVISIBLE
         })

@@ -5,7 +5,6 @@ import android.content.Context
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.EndScreenData
 import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.config.prefs.InfoCardData
 import com.campsite1191.cove.config.prefs.MusicAutoplayData
 import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.config.prefs.PlayerClockData
@@ -43,7 +42,6 @@ class PlayerSettingsPresenter @Inject constructor(
     override val generalData: GeneralData,
     override val sidebarService: SidebarService,
     private val endScreenData: EndScreenData,
-    private val infoCardData: InfoCardData,
     private val playerClockData: PlayerClockData,
     private val musicAutoplayData: MusicAutoplayData
 ) : BasePresenter<Void>(context) {
@@ -284,15 +282,6 @@ class PlayerSettingsPresenter @Inject constructor(
                 requireNotNull(context).getString(R.string.player_end_screen_desc),
                 { option -> endScreenData.isShowEnabled = option.isSelected() },
                 endScreenData.isShowEnabled
-            )
-        )
-
-        options.add(
-            UiOptionItem.from(
-                requireNotNull(context).getString(R.string.player_info_cards),
-                requireNotNull(context).getString(R.string.player_info_cards_desc),
-                { option -> infoCardData.isShowEnabled = option.isSelected() },
-                infoCardData.isShowEnabled
             )
         )
 

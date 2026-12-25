@@ -11,7 +11,6 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.DislikeData
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackReasons
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
@@ -34,7 +33,6 @@ import com.campsite1191.cove.media.youtubeapi.dearrow.DeArrowService
 import com.campsite1191.cove.media.youtubeapi.feedback.FeedbackService
 import com.campsite1191.cove.media.youtubeapi.next.WatchNextService
 import com.campsite1191.cove.media.youtubeapi.next.WatchNextServiceWrapper
-import com.campsite1191.cove.media.youtubeapi.next.infocards.InfoCardsService
 import com.campsite1191.cove.media.youtubeapi.panel.PanelService
 import com.campsite1191.cove.media.youtubeapi.playlist.PlaylistMergeResult
 import com.campsite1191.cove.media.youtubeapi.playlist.PlaylistService
@@ -514,8 +512,6 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
 
         subtitles
     }
-
-    override fun getInfoCardsObserve(videoId: String?): Flow<List<InfoCardItem>> = Coroutines.fromCallable { ArrayList<InfoCardItem>(InfoCardsService.instance.getInfoCards(videoId)) }
 
     override fun getSponsorSegmentsObserve(videoId: String?): Flow<List<SponsorSegment>> = Coroutines.fromCallable { getSponsorSegments(videoId) }
 

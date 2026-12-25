@@ -6,7 +6,6 @@ import com.campsite1191.cove.manager.HiddenVideoResolver
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.model.Playlist
@@ -20,7 +19,6 @@ import com.campsite1191.cove.playback.models.controllers.CommentsController
 import com.campsite1191.cove.playback.models.controllers.EndScreenController
 import com.campsite1191.cove.playback.models.controllers.ErrorFixerController
 import com.campsite1191.cove.playback.models.controllers.HQDialogController
-import com.campsite1191.cove.playback.models.controllers.InfoCardController
 import com.campsite1191.cove.playback.models.controllers.PlayerUIController
 import com.campsite1191.cove.playback.models.controllers.SecondSubtitlesController
 import com.campsite1191.cove.playback.models.controllers.SponsorBlockController
@@ -75,7 +73,6 @@ class PlaybackPresenter @Inject constructor(
         eventListeners.add(EndScreenController())
         eventListeners.add(SubtitlesLookupController())
         eventListeners.add(SecondSubtitlesController())
-        eventListeners.add(InfoCardController())
         eventListeners.add(AutoFrameRateController())
         eventListeners.add(HQDialogController())
         eventListeners.add(ChatController())
@@ -352,10 +349,6 @@ class PlaybackPresenter @Inject constructor(
 
     override fun onEndScreenItemClicked(item: EndScreenItem?) {
         process { listener -> listener.onEndScreenItemClicked(item) }
-    }
-
-    override fun onInfoCardClicked(item: InfoCardItem?) {
-        process { listener -> listener.onInfoCardClicked(item) }
     }
 
     override fun onSuggestionItemLongClicked(item: Video?) {

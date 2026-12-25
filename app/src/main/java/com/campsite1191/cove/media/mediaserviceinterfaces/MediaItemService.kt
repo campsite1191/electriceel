@@ -7,7 +7,6 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.DislikeData
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackReasons
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
@@ -120,10 +119,6 @@ interface MediaItemService {
      */
     fun getSubtitlesObserve(videoId: String?): Flow<List<MediaSubtitle>>
 
-    /**
-     * The cards the creator put partway through the video (see InfoCardItem), in no particular order. Empty when it has none.
-     */
-    fun getInfoCardsObserve(videoId: String?): Flow<List<InfoCardItem>>
     fun getSponsorSegmentsObserve(videoId: String?): Flow<List<SponsorSegment>>
     fun getSponsorSegmentsObserve(videoId: String?, categories: Set<String>?): Flow<List<SponsorSegment>>
     fun getDeArrowDataObserve(videoId: String?): Flow<DeArrowData>

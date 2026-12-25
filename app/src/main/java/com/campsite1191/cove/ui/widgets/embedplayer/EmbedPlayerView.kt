@@ -12,7 +12,6 @@ import androidx.media3.ui.PlayerView
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
@@ -144,12 +143,6 @@ class EmbedPlayerView :
     override fun updateEndScreen(items: List<EndScreenItem>?) {
         // A card's preview: no end screen
     }
-
-    override fun updateInfoCard(item: InfoCardItem?) {
-        // A card's preview: no info cards
-    }
-
-    override fun isInfoCardShown(): Boolean = false
 
     override fun updateEndingTime() {}
 

@@ -2,7 +2,6 @@ package com.campsite1191.cove.playback.models.manager
 
 import androidx.annotation.Nullable
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.ui.ChatReceiver
@@ -63,15 +62,6 @@ interface PlayerUI {
      */
     fun updateEndScreen(items: List<EndScreenItem>?)
 
-    /**
-     * The card whose teaser is on the screen now (see InfoCardController). Null hides it.
-     */
-    fun updateInfoCard(item: InfoCardItem?)
-
-    /**
-     * Whether the teaser set (see setInfoCard) can be seen now: not while the controls hide it, or in PIP
-     */
-    fun isInfoCardShown(): Boolean
     fun updateEndingTime()
 
     /**

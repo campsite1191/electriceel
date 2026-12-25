@@ -49,7 +49,6 @@ import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.service.PlaybackMediaSessionService
 import com.campsite1191.cove.model.Video
@@ -79,7 +78,6 @@ import com.campsite1191.cove.ui.common.UriBackgroundManager
 import com.campsite1191.cove.ui.mod.leanback.misc.ProgressBarManager
 import com.campsite1191.cove.ui.widgets.chat.LiveChatView
 import com.campsite1191.cove.ui.widgets.endscreen.EndScreenView
-import com.campsite1191.cove.ui.widgets.infocard.InfoCardView
 import com.campsite1191.cove.ui.widgets.time.CornerClocksUpdater
 import com.campsite1191.cove.ui.widgets.time.setCornerClocksContent
 import com.campsite1191.cove.util.CompactInfo
@@ -253,7 +251,6 @@ open class PlaybackController(context: Context) :
     private var selectedVideoId: String? = null
     private var endScreen: EndScreenView? = null
     private var hasEndScreen = false
-    private var infoCard: InfoCardView? = null
 
     // Down handled by the cards: their up is too
     private val cardKeys = HashSet<Int>()
@@ -302,11 +299,6 @@ open class PlaybackController(context: Context) :
         endScreen = root.findViewById(R.id.end_screen)
         requireNotNull(endScreen).updateFrameView(root.findViewById(R.id.surface_root))
         requireNotNull(endScreen).updateListener { item -> playbackPresenter.onEndScreenItemClicked(item) }
-
-        infoCard = root.findViewById(R.id.info_card)
-        requireNotNull(infoCard).updateFrameView(root.findViewById(R.id.surface_root))
-        requireNotNull(infoCard).updateCornerView(root.findViewById(R.id.player_overlay_wrapper))
-        requireNotNull(infoCard).updateListener { item -> playbackPresenter.onInfoCardClicked(item) }
 
         return root
     }
@@ -412,10 +404,9 @@ open class PlaybackController(context: Context) :
     }
 
     /**
-     * Keys of the cards over the video, before the player's: up while the end screen's cards or an info card's teaser show and the
-     * controls don't moves the focus to them, to the end screen's when both show (unless up is set to change the speed or the volume, or
-     * to skip videos). Then they get the arrows, OK and back until they're left (see EndScreenView, InfoCardView); other keys (e.g.
-     * play/pause) still go to the player.
+     * Keys of the cards over the video, before the player's: up while the end screen's cards show and the controls don't moves the
+     * focus to them (unless up is set to change the speed or the volume, or to skip videos). Then they get the arrows, OK and back
+     * until they're left (see EndScreenView); other keys (e.g. play/pause) still go to the player.
      *
      * @return true if consumed
      */
@@ -436,22 +427,19 @@ open class PlaybackController(context: Context) :
         }
 
         val hasEndScreen = endScreen?.hasCards() ?: false
-        val hasInfoCard = infoCard?.hasCard() ?: false
 
-        if (!hasEndScreen && !hasInfoCard) {
+        if (!hasEndScreen) {
             return false
         }
 
         val handled: Boolean
 
-        if (hasEndScreen && requireNotNull(endScreen).isActive()) {
+        if (requireNotNull(endScreen).isActive()) {
             handled = requireNotNull(endScreen).onActiveKeyDown(event)
-        } else if (hasInfoCard && requireNotNull(infoCard).isActive()) {
-            handled = requireNotNull(infoCard).onActiveKeyDown(event)
         } else {
-            // The end screen's cards before a teaser: they're what's left of the video
+            // The end screen's cards: they're what's left of the video
             handled = keyCode == KeyEvent.KEYCODE_DPAD_UP && !isControlsOverlayVisible() && !isDpadUpRemapped() &&
-                ((hasEndScreen && requireNotNull(endScreen).enter()) || (hasInfoCard && requireNotNull(infoCard).enter()))
+                requireNotNull(endScreen).enter()
         }
 
         if (handled) {
@@ -485,7 +473,7 @@ open class PlaybackController(context: Context) :
     }
 
     /**
-     * The end screen's cards (when it has some) and an info card's teaser (when there's one: its view is empty otherwise)
+     * The end screen's cards (when it has some)
      */
     private fun showCards(show: Boolean) {
         val endScreen = endScreen
@@ -497,15 +485,6 @@ open class PlaybackController(context: Context) :
             }
 
             endScreen.setVisibility(if (showEndScreen) View.VISIBLE else View.INVISIBLE)
-        }
-
-        val infoCard = infoCard
-        if (infoCard != null) {
-            if (!show) {
-                infoCard.exit()
-            }
-
-            infoCard.setVisibility(if (show) View.VISIBLE else View.INVISIBLE)
         }
     }
 
@@ -818,8 +797,7 @@ open class PlaybackController(context: Context) :
     /**
      * The top right corner clocks (see initializeGlobalClock) show and hide with the controls when they auto-hide (see
      * PlayerClockData, and the clocks button for the video playing). By the alpha of the corner, not its visibility: what goes
-     * below them, the quality info of the Cove controls (see ComposePlaybackController.placeAdditionalInfo) and the info card (see
-     * InfoCardView), stays where it is.
+     * below them, the quality info of the Cove controls (see ComposePlaybackController.placeAdditionalInfo), stays where it is.
      */
     private fun updateCornerClocks() {
         val root = view
@@ -1328,18 +1306,6 @@ open class PlaybackController(context: Context) :
         updateCards(isControlsOverlayVisible())
     }
 
-    override fun updateInfoCard(item: InfoCardItem?) {
-        val infoCard = infoCard ?: return
-
-        infoCard.updateItem(item)
-        updateCards(isControlsOverlayVisible())
-    }
-
-    override fun isInfoCardShown(): Boolean {
-        val infoCard = infoCard
-        return infoCard != null && infoCard.hasCard() && infoCard.isShown
-    }
-
     override fun updateEndingTime() {
         cornerClocksUpdater?.update()
     }
@@ -1742,9 +1708,6 @@ open class PlaybackController(context: Context) :
         updateChatReceiver(null)
         updateSeekBarSegments(null)
         applySeekPreviewTitle(null)
-
-        // A teaser kept while it's picked (see InfoCardView#setItem) isn't the next video's
-        infoCard?.exit()
     }
 
     override fun isEmbed(): Boolean = false

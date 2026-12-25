@@ -17,7 +17,7 @@ import retrofit2.Response
  * The refusal is Google's "Sorry... your computer or network may be sending automated queries" page: HTTP 403 with an HTML page
  * after the server held the request 7.5-10 s. YA5NJ51X 2026-12-10/11: all 151 metadata /next in 30 h refused or dropped, while the TV
  * /player on the same host and account answered every time. PEXG2QKG 2026-12-12: 5 of its /next refused, while the web client's /next
- * without the account (the info cards) answered at once, once on the same connection. Neither could tell the account, the request and
+ * without the account answered at once, once on the same connection. Neither could tell the account, the request and
  * the network apart. A plain retry 11 s after a refusal passed there too: the control tells one that passed by itself from one a change
  * let through.
  */

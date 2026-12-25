@@ -31,7 +31,7 @@ class EndScreenElement : EndScreenItem {
 
         /**
          * A link goes through YouTube's redirect page, e.g. https://www.youtube.com/redirect?event=endscreen&redir_token=...&q=https%3A%2F%2Fexample.com%2F:
-         * the site is its q parameter. An info card's link goes through it too (see InfoCardLockup).
+         * the site is its q parameter.
          */
         fun unwrapRedirect(url: String?): String? {
             if (url == null || !url.contains(REDIRECT_URL)) {

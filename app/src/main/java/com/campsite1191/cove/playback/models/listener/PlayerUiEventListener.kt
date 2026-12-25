@@ -1,7 +1,6 @@
 package com.campsite1191.cove.playback.models.listener
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.model.Video
 
 interface PlayerUiEventListener {
@@ -11,11 +10,6 @@ interface PlayerUiEventListener {
      * A card of the end screen the creator put over the video (see EndScreenController)
      */
     fun onEndScreenItemClicked(item: EndScreenItem?)
-
-    /**
-     * A card the creator put partway through the video, its teaser picked (see InfoCardController)
-     */
-    fun onInfoCardClicked(item: InfoCardItem?)
 
     fun onSuggestionItemLongClicked(item: Video?)
     fun onScrollEnd(item: Video?)

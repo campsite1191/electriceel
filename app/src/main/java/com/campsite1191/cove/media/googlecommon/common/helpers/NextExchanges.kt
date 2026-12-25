@@ -19,7 +19,7 @@ import okhttp3.Response
 import okhttp3.ResponseBody
 
 /**
- * YouTube's /next requests (a video's metadata, its suggestions' continuations, its comments, its info cards), each as it went: when
+ * YouTube's /next requests (a video's metadata, its suggestions' continuations, its comments), each as it went: when
  * its answer came and how long the server took to begin it, how long its body took, the connection it went on, a 401 answered first
  * and the new token made for it, and the start of a failed answer's body. Told to the listener (the app's diagnostics, see
  * setListener) once RetrofitHelper has its response, on the thread that made it.
@@ -48,7 +48,6 @@ internal object NextExchanges {
      * More of the suggestions under a video (see WatchNextService#continueGroup)
      */
     const val PURPOSE_SUGGESTIONS = "suggestions"
-    const val PURPOSE_INFO_CARDS = "info_cards"
 
     /**
      * A page of a video's comments, or of a comment's replies (see CommentsServiceInt#getComments)

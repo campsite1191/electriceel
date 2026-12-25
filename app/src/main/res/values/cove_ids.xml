@@ -10,7 +10,6 @@
     <item name="video_surface_cover" type="id" />
     <item name="leanback_subtitles" type="id" />
     <item name="end_screen" type="id" />
-    <item name="info_card" type="id" />
     <item name="live_chat_wrapper" type="id" />
     <item name="live_chat" type="id" />
     <item name="playback_fragment_background" type="id" />

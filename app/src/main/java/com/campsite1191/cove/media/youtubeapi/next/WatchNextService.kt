@@ -142,7 +142,7 @@ internal open class WatchNextService {
 
     /**
      * Refused as automated queries with the account (Google's "Sorry" page, see NextRefusalProbes): asked once more without it, as the
-     * web client's /next of the info cards is, which answered at once where the account's was refused (PEXG2QKG, 5 times). Else the
+     * web client's /next without the account is, which answered at once where the account's was refused (PEXG2QKG, 5 times). Else the
      * reason names the refusal: "HTTP 403 automated queries (www.youtube.com)", where a plain "HTTP 403" read as YouTube's own error.
      * YA5NJ51X: every metadata /next refused for two days, no autoplay, and Next did nothing.
      */
