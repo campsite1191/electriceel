@@ -1,5 +1,12 @@
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    androidx.compose.foundation.ExperimentalFoundationApi::class
+)
+
 package com.campsite1191.cove.ui.playback
 
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -102,6 +110,12 @@ fun PlaybackSuggestions(state: PlaybackSuggestionsState, callbacks: PlaybackSugg
     val revision = state.revision
     val focusRequest = state.focusRequest
     val listState = rememberLazyListState()
+    val defaultBringIntoViewSpec = LocalBringIntoViewSpec.current
+    val noOpBringIntoViewSpec = remember {
+        object : BringIntoViewSpec {
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
+        }
+    }
 
     LaunchedEffect(focusRequest.row, rows.size) {
         if (focusRequest.row in rows.indices) {
@@ -114,28 +128,30 @@ fun PlaybackSuggestions(state: PlaybackSuggestionsState, callbacks: PlaybackSugg
             .fillMaxSize()
             .onFocusChanged { callbacks.onSuggestionsFocusChanged(it.hasFocus) }
     ) {
-        LazyColumn(
-            state = listState,
-            contentPadding = PaddingValues(
-                top = dimensionResource(R.dimen.tile_top_margin),
-                bottom = dimensionResource(R.dimen.player_margin)
-            ),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.shelf_spacing)),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            itemsIndexed(rows) { rowIndex, row ->
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = row.title,
-                        style = MaterialTheme.typography.titleLargeEmphasized,
-                        color = colorScheme.onSurface,
-                        modifier = Modifier.padding(
-                            start = dimensionResource(R.dimen.player_margin),
-                            end = dimensionResource(R.dimen.player_margin),
-                            bottom = dimensionResource(R.dimen.tile_top_margin)
+        CompositionLocalProvider(LocalBringIntoViewSpec provides noOpBringIntoViewSpec) {
+            LazyColumn(
+                state = listState,
+                contentPadding = PaddingValues(
+                    top = dimensionResource(R.dimen.tile_top_margin),
+                    bottom = dimensionResource(R.dimen.player_margin)
+                ),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.shelf_spacing)),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                itemsIndexed(rows) { rowIndex, row ->
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = row.title,
+                            style = MaterialTheme.typography.titleLargeEmphasized,
+                            color = colorScheme.onSurface,
+                            modifier = Modifier.padding(
+                                start = dimensionResource(R.dimen.player_margin),
+                                end = dimensionResource(R.dimen.player_margin),
+                                bottom = dimensionResource(R.dimen.tile_top_margin)
+                            )
                         )
-                    )
-                    LazyRow(
+                        CompositionLocalProvider(LocalBringIntoViewSpec provides defaultBringIntoViewSpec) {
+                            LazyRow(
                         contentPadding = PaddingValues(
                             horizontal = dimensionResource(R.dimen.player_margin),
                             vertical = 12.dp
@@ -177,6 +193,8 @@ fun PlaybackSuggestions(state: PlaybackSuggestionsState, callbacks: PlaybackSugg
                                 },
                                 focusRequester = requester
                             )
+                        }
+                    }
                         }
                     }
                 }

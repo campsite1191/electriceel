@@ -2,10 +2,16 @@ package com.campsite1191.cove.ui.browse
 
 import android.app.Activity
 import android.app.Application
+import android.os.Looper
+import android.view.KeyEvent
+import android.view.ViewGroup
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.platform.ComposeView
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
+import com.campsite1191.cove.ui.components.CoveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -13,11 +19,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [31], application = Application::class, qualifiers = "w960dp-h540dp-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [31], application = com.campsite1191.cove.ui.main.MainApplication::class, qualifiers = "w960dp-h540dp-mdpi")
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class ComposeRowsSectionTest {
     private class RecordingPresenter : VideoGroupPresenter {
@@ -147,5 +156,64 @@ class ComposeRowsSectionTest {
 
         section.updatePosition(0)
         assertTrue(section.isAtTopEdge())
+    }
+
+    @Test
+    fun focusItemInShelf_keepsFocusedShelfUnchangedAndClampsAtEnd() {
+        val section = section(RecordingPresenter())
+        section.update(group(1, "Recommended", "a", "b"))
+        section.update(group(2, "Music", "c", "d"))
+
+        assertTrue(section.focusAdjacentShelf(1))
+        assertEquals(1, section.state.value.focusedShelf)
+
+        assertTrue(section.focusItemInShelf(1, 1))
+        assertEquals(1, section.state.value.focusedShelf)
+        val shelf2Key = section.state.value.shelves[1].key
+        assertEquals("$shelf2Key:1", section.focusRequests.value?.key)
+
+        assertTrue(section.focusItemInShelf(1, 5))
+        assertEquals(1, section.state.value.focusedShelf)
+        assertEquals("$shelf2Key:1", section.focusRequests.value?.key)
+    }
+
+    @Test
+    fun horizontalRightAtRowEnd_doesNotJumpUpToPreviousShelf() {
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        activity.setTheme(R.style.Theme_Cove)
+
+        val titles = mutableListOf<String?>()
+        val section = ComposeRowsSection(activity, RecordingPresenter()).apply {
+            shelfHeaderInTopBar = true
+            onActiveShelfTitleChanged = titles::add
+        }
+        section.update(group(1, "Recommended", "a", "b"))
+        section.update(group(2, "Music", "c", "d"))
+
+        val composeView = ComposeView(activity).apply {
+            setContent { CoveTheme { section.Content() } }
+        }
+        activity.setContentView(composeView, ViewGroup.LayoutParams(960, 540))
+        val root = activity.window.decorView
+        root.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(960, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(540, android.view.View.MeasureSpec.EXACTLY)
+        )
+        root.layout(0, 0, 960, 540)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(section.focusAdjacentShelf(1))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(1, section.state.value.focusedShelf)
+        assertEquals("Music", titles.last())
+
+        repeat(3) {
+            activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT))
+            activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_RIGHT))
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+
+        assertEquals(1, section.state.value.focusedShelf)
+        assertEquals("Music", titles.last())
     }
 }

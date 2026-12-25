@@ -1,8 +1,13 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    androidx.compose.foundation.ExperimentalFoundationApi::class
+)
 
 package com.campsite1191.cove.ui.browse
 
 import android.content.Context
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,6 +22,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -29,11 +35,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.campsite1191.cove.R
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
@@ -79,6 +92,10 @@ data class RowsState(
 )
 
 internal data class FocusRequest(val key: String, val generation: Long)
+
+private val NoOpBringIntoViewSpec = object : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
+}
 
 /**
  * The Cove rows section (the home page and the other lists of shelves) in Jetpack Compose, with
@@ -317,6 +334,27 @@ class ComposeRowsSection(
         return true
     }
 
+    /**
+     * Moves focus horizontally within [shelfIndex] without letting 2D focus search escape to an adjacent shelf.
+     */
+    fun focusItemInShelf(shelfIndex: Int, itemIndex: Int): Boolean {
+        val shelves = _state.value.shelves
+        val shelf = shelves.getOrNull(shelfIndex) ?: return false
+        if (shelf.videos.isEmpty()) {
+            return false
+        }
+
+        val targetItem = itemIndex.coerceIn(0, shelf.videos.lastIndex)
+        focusedShelfIndex = shelfIndex
+        focusedItemIndex = targetItem
+        lastFocusedItemByShelf[shelf.key] = targetItem
+        if (_state.value.focusedShelf != shelfIndex) {
+            _state.update { it.copy(focusedShelf = shelfIndex) }
+        }
+        focusRequests.value = FocusRequest("${shelf.key}:$targetItem", ++focusGeneration)
+        return true
+    }
+
     internal fun onVisibleShelfChanged(index: Int) {
         visibleShelfIndex = index.coerceAtLeast(0)
         notifyActiveShelfTitleChanged()
@@ -375,45 +413,47 @@ internal fun RowsContent(section: ComposeRowsSection) {
     val state by section.state.collectAsState()
     val focusRequest by section.focusRequests.collectAsState()
     val listState = rememberLazyListState()
-    val visibleShelfIndex by remember(listState, state.focusedShelf) {
-        derivedStateOf {
-            listState.layoutInfo.visibleItemsInfo.firstOrNull { it.size > 0 }?.index ?: state.focusedShelf
-        }
-    }
     val resources = LocalResources.current
     val density = LocalDensity.current
     val shelfSpacing = with(density) { resources.getDimension(R.dimen.shelf_spacing).toDp() }
+    val defaultBringIntoViewSpec = LocalBringIntoViewSpec.current
 
-    LaunchedEffect(state.focusedShelf, state.shelves.size) {
+    LaunchedEffect(state.focusedShelf, state.shelves.isNotEmpty()) {
         if (state.shelves.isNotEmpty()) {
             val target = state.focusedShelf.coerceIn(0, state.shelves.lastIndex)
-            listState.animateScrollToItem(target)
+            if (listState.firstVisibleItemIndex != target || listState.firstVisibleItemScrollOffset != 0) {
+                listState.animateScrollToItem(target)
+            }
         }
     }
 
-    LaunchedEffect(visibleShelfIndex, state.shelves) {
-        section.onVisibleShelfChanged(visibleShelfIndex)
+    LaunchedEffect(state.focusedShelf, state.shelves) {
+        section.onVisibleShelfChanged(state.focusedShelf)
     }
 
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(shelfSpacing)
-    ) {
-        itemsIndexed(
-            items = state.shelves,
-            // The adapter isn't Bundle-saveable: a lazy item's key is saved with its state (SaveableStateHolder)
-            key = { _, shelf -> shelf.key }
-        ) { index, shelf ->
-            ShelfRow(
-                section = section,
-                shelf = shelf,
-                shelfIndex = index,
-                enlargeRow = index == state.focusedShelf && section.enlargeFocused,
-                hideShelfHeader = section.shelfHeaderInTopBar && (index == 0 || index == visibleShelfIndex),
-                revision = state.revision,
-                focusRequest = focusRequest
-            )
+    CompositionLocalProvider(LocalBringIntoViewSpec provides NoOpBringIntoViewSpec) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(shelfSpacing)
+        ) {
+            itemsIndexed(
+                items = state.shelves,
+                // The adapter isn't Bundle-saveable: a lazy item's key is saved with its state (SaveableStateHolder)
+                key = { _, shelf -> shelf.key }
+            ) { index, shelf ->
+                CompositionLocalProvider(LocalBringIntoViewSpec provides defaultBringIntoViewSpec) {
+                    ShelfRow(
+                        section = section,
+                        shelf = shelf,
+                        shelfIndex = index,
+                        enlargeRow = index == state.focusedShelf && section.enlargeFocused,
+                        hideShelfHeader = section.shelfHeaderInTopBar && (index == 0 || index == state.focusedShelf),
+                        revision = state.revision,
+                        focusRequest = focusRequest
+                    )
+                }
+            }
         }
     }
 }
@@ -470,19 +510,23 @@ private fun ShelfRow(
     }
     val viewportStart = (contentLeft - clipRoom).coerceAtLeast(0.dp)
 
-    LaunchedEffect(focusRequest?.key, shelf.key) {
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val startKey = if (isRtl) Key.DirectionRight else Key.DirectionLeft
+    val endKey = if (isRtl) Key.DirectionLeft else Key.DirectionRight
+
+    LaunchedEffect(focusRequest?.key, focusRequest?.generation, shelf.key) {
         val request = focusRequest ?: return@LaunchedEffect
         val prefix = "${shelf.key}:"
         if (request.key.startsWith(prefix)) {
             val index = request.key.removePrefix(prefix).toIntOrNull() ?: return@LaunchedEffect
             if (index in shelf.videos.indices) {
-                listState.scrollToItem(index)
+                listState.animateScrollToItem(index)
             }
         }
     }
 
     LaunchedEffect(focusedItemIndex) {
-        if (focusedItemIndex in shelf.videos.indices) {
+        if (focusedItemIndex in shelf.videos.indices && listState.firstVisibleItemIndex != focusedItemIndex) {
             listState.animateScrollToItem(focusedItemIndex)
         }
     }
@@ -535,7 +579,7 @@ private fun ShelfRow(
                 val requester = remember(requesterKey) { FocusRequester() }
                 val isTarget = focusRequest?.key == requesterKey
 
-                LaunchedEffect(isTarget, requesterKey) {
+                LaunchedEffect(isTarget, requesterKey, focusRequest?.generation) {
                     if (!isTarget) {
                         return@LaunchedEffect
                     }
@@ -558,6 +602,42 @@ private fun ShelfRow(
                     thumbnailSlotHeight = thumbnailSlotHeight,
                     textAreaHeight = if (isTab) 0.dp else textAreaHeight,
                     revision = revision,
+                    modifier = Modifier.onPreviewKeyEvent { event ->
+                        if (event.type != KeyEventType.KeyDown) {
+                            return@onPreviewKeyEvent false
+                        }
+                        when (event.key) {
+                            endKey -> {
+                                if (itemIndex < shelfVideos.lastIndex) {
+                                    section.focusItemInShelf(shelfIndex, itemIndex + 1)
+                                }
+                                true
+                            }
+                            startKey -> {
+                                if (itemIndex > 0) {
+                                    section.focusItemInShelf(shelfIndex, itemIndex - 1)
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
+                            Key.DirectionUp -> {
+                                if (shelfIndex > 0) {
+                                    section.focusAdjacentShelf(-1)
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
+                            Key.DirectionDown -> {
+                                if (shelfIndex < section.state.value.shelves.lastIndex) {
+                                    section.focusAdjacentShelf(1)
+                                }
+                                true
+                            }
+                            else -> false
+                        }
+                    },
                     onClick = { section.onCardClicked(video) },
                     onLongClick = { section.onCardLongClicked(video) },
                     scaleOnFocus = true,
