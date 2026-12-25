@@ -1,69 +1,86 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.campsite1191.cove.ui.playback
 
 import android.content.Context
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.RectF
-import android.util.AttributeSet
-import android.view.Gravity
+import android.graphics.drawable.Drawable
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
-import androidx.appcompat.widget.AppCompatImageView
-import android.content.res.ColorStateList
-import android.util.TypedValue
-import androidx.annotation.Nullable
-import androidx.core.content.ContextCompat
-import androidx.core.content.res.getColorOrThrow
-import androidx.core.graphics.withClip
-import androidx.core.widget.ImageViewCompat
-import coil3.dispose
-import coil3.load
-import coil3.request.transformations
-import coil3.transform.CircleCropTransformation
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
+import coil3.compose.AsyncImage
 import com.campsite1191.cove.R
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.ui.components.ColorScheme
+import com.campsite1191.cove.ui.components.CoveTheme
+import com.campsite1191.cove.ui.components.tabularNumerals
 import com.campsite1191.cove.util.ChannelAvatars
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.properties.Delegates
 
 /**
- * Shorts screen: vertical video on the start side, details and actions on the end side.<br></br>
- * The background is drawn around the video area, the video surface shows through it.
+ * Shorts screen: vertical video on the start side, details and actions on the end side.
+ * The background is drawn around the video area, and the video surface shows through it.
  */
 class ShortsOverlay(context: Context) : FrameLayout(context) {
-    private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val background = Path()
-    private val videoRect = RectF()
-    private var title: TextView by Delegates.notNull()
-    private var channelBacking: View? = null
-    private var channel: View
-        get() = requireNotNull(channelBacking)
-        set(value) {
-            channelBacking = value
-        }
-    private var subscribe: View by Delegates.notNull()
-    private var actions: LinearLayout by Delegates.notNull()
-    private var panel: LinearLayout by Delegates.notNull()
-    private var listener: Listener? = null
-    private val trackPaint = Paint()
-    private val progressPaint = Paint()
-    private val videoClip = Path()
-    private val tick: Runnable = { updatePlaybackState() }
-    private var state: ImageView by Delegates.notNull()
-    private var time: TextView by Delegates.notNull()
-    private var progress = 0f
-
-    // A load started for an earlier video doesn't replace the avatar of the next one
-    private var channelIconRequest = 0
 
     interface Listener {
         fun onShortsAction(actionId: Int)
@@ -77,130 +94,59 @@ class ShortsOverlay(context: Context) : FrameLayout(context) {
         fun isShortsPlaying(): Boolean
     }
 
+    private var listener: Listener? = null
+    private var channelIconRequest = 0
+
+    private val titleState = mutableStateOf("")
+    private val authorState = mutableStateOf("")
+    private val channelIconUrlState = mutableStateOf<String?>(null)
+    private val channelGroupDrawableState = mutableStateOf<Drawable?>(null)
+    private val subscribedState = mutableStateOf(false)
+    private val likeActiveState = mutableStateOf(false)
+    private val dislikeActiveState = mutableStateOf(false)
+    private val chatActiveState = mutableStateOf(false)
+
+    private val videoRectState = mutableStateOf(RectF())
+    private val progressState = mutableFloatStateOf(0f)
+    private val pausedState = mutableStateOf(false)
+    private val positionMsState = mutableLongStateOf(0L)
+    private val durationMsState = mutableLongStateOf(0L)
+
+    // -1 = video focused; 0 = channel; 1 = subscribe; 2 = like; 3 = dislike; 4 = comments; 5 = more
+    private val panelFocusIndexState = mutableIntStateOf(-1)
+    private val tick = Runnable(::updatePlaybackState)
+
     init {
-        setWillNotDraw(false)
-        backgroundPaint.color = ColorScheme.background(context)
-        trackPaint.color = ContextCompat.getColor(context, R.color.white_30)
-        progressPaint.color = ColorScheme.accent(context)
-        buildChildren()
-    }
-
-    private fun dimen(id: Int): Int = resources.getDimensionPixelSize(id)
-
-    private fun buildChildren() {
         layoutDirection = LAYOUT_DIRECTION_LTR
         visibility = GONE
+        descendantFocusability = FOCUS_BLOCK_DESCENDANTS
 
-        panel = LinearLayout(context).apply {
-            id = R.id.shorts_panel
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LayoutParams(dimen(R.dimen.shorts_panel_width), LayoutParams.WRAP_CONTENT).apply {
-                marginStart = dimen(R.dimen.shorts_panel_left)
-                topMargin = dimen(R.dimen.shorts_panel_top)
+        val composeView = ComposeView(context).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            layoutParams = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            setContent {
+                CoveTheme {
+                    ShortsOverlayContent(
+                        title = titleState.value,
+                        author = authorState.value,
+                        channelIconUrl = channelIconUrlState.value,
+                        channelGroupDrawable = channelGroupDrawableState.value,
+                        subscribed = subscribedState.value,
+                        likeActive = likeActiveState.value,
+                        dislikeActive = dislikeActiveState.value,
+                        chatActive = chatActiveState.value,
+                        videoRect = videoRectState.value,
+                        progress = progressState.floatValue,
+                        paused = pausedState.value,
+                        positionMs = positionMsState.longValue,
+                        durationMs = durationMsState.longValue,
+                        panelFocusIndex = panelFocusIndexState.intValue,
+                        onTriggerItem = { index -> triggerPanelItem(index) }
+                    )
+                }
             }
         }
-        title = TextView(context).apply {
-            id = R.id.shorts_title
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            includeFontPadding = false
-            maxLines = 2
-            setPadding(dimen(R.dimen.shorts_padding), dimen(R.dimen.shorts_padding), dimen(R.dimen.shorts_padding), dimen(R.dimen.shorts_padding))
-            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.shorts_title_size))
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        }
-        panel.addView(title, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-
-        channel = createRow().also { it.id = R.id.shorts_channel; panel.addView(it) }
-        subscribe = createRow().also { it.id = R.id.shorts_subscribe; panel.addView(it) }
-
-        actions = LinearLayout(context).apply {
-            id = R.id.shorts_actions
-            orientation = LinearLayout.HORIZONTAL
-            val h = dimen(R.dimen.badge_padding_h)
-            setPadding(h, 0, h, 0)
-        }
-        panel.addView(actions, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = dimen(R.dimen.shorts_row_gap)
-        })
-        addView(panel)
-
-        state = AppCompatImageView(context).apply {
-            id = R.id.shorts_state
-            val size = dimen(R.dimen.shorts_state_size)
-            layoutParams = LayoutParams(size, size)
-            setBackgroundResource(R.drawable.shorts_state_bg)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            setPadding(dimen(R.dimen.shorts_state_padding), dimen(R.dimen.shorts_state_padding), dimen(R.dimen.shorts_state_padding), dimen(R.dimen.shorts_state_padding))
-            setImageResource(R.drawable.ic_play_arrow_filled)
-            ImageViewCompat.setImageTintList(this, ColorStateList.valueOf(ContextCompat.getColor(context, R.color.text_primary)))
-            visibility = GONE
-        }
-        addView(state)
-
-        time = TextView(context).apply {
-            id = R.id.shorts_time
-            layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
-            setBackgroundResource(R.drawable.duration_bg)
-            includeFontPadding = false
-            val h = dimen(R.dimen.shorts_time_padding_h)
-            val v = dimen(R.dimen.shorts_time_padding_v)
-            setPadding(h, v, h, v)
-            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.tile_meta_size))
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            visibility = GONE
-        }
-        addView(time)
-
-        bindRow(subscribe, R.drawable.ic_add, context.getString(com.campsite1191.cove.R.string.action_subscribe))
-        channel.setOnClickListener { requireNotNull(listener).onShortsAction(com.campsite1191.cove.R.id.action_channel) }
-        subscribe.setOnClickListener {
-            requireNotNull(listener).onShortsAction(com.campsite1191.cove.R.id.action_subscribe)
-            // The player updates the state asynchronously
-            postDelayed({ refreshActions() }, 500)
-        }
-
-        addAction(com.campsite1191.cove.R.id.action_thumbs_up, com.campsite1191.cove.R.string.action_like)
-        addAction(com.campsite1191.cove.R.id.action_thumbs_down, com.campsite1191.cove.R.string.action_dislike)
-        addAction(com.campsite1191.cove.R.id.action_chat, com.campsite1191.cove.R.string.open_comments)
-        val more = addButton(R.drawable.ic_more_vert, com.campsite1191.cove.R.string.context_menu)
-        more.setOnClickListener { requireNotNull(listener).onShortsMore() }
-    }
-
-    private fun createRow(): LinearLayout = LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dimen(R.dimen.shorts_row_height)).apply {
-            topMargin = dimen(R.dimen.shorts_row_gap)
-        }
-        setBackgroundResource(R.drawable.suggestion_bg)
-        isFocusable = true
-        isFocusableInTouchMode = true
-        val p = dimen(R.dimen.shorts_padding)
-        setPadding(p, 0, p, 0)
-
-        val avatar = ImageView(context).apply {
-            id = R.id.shorts_row_icon
-            val size = dimen(R.dimen.rail_avatar_size)
-            layoutParams = LinearLayout.LayoutParams(size, size).apply { marginEnd = p }
-            isDuplicateParentStateEnabled = true
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            scaleType = ImageView.ScaleType.CENTER_INSIDE
-        }
-        addView(avatar)
-        val text = TextView(context).apply {
-            id = R.id.shorts_row_text
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-            isDuplicateParentStateEnabled = true
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-            includeFontPadding = false
-            isSingleLine = true
-            setTextColor(ContextCompat.getColor(context, R.color.pill_text))
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.rail_label_size))
-        }
-        addView(text)
+        addView(composeView)
     }
 
     fun updateListener(listener: Listener?) {
@@ -208,112 +154,63 @@ class ShortsOverlay(context: Context) : FrameLayout(context) {
     }
 
     fun bind(video: Video) {
-        title.text = video.displayTitle()
-        bindRow(channel, 0, video.displayAuthor())
-        val avatar = channel.findViewById<ImageView>(R.id.shorts_row_icon)
-        ImageViewCompat.setImageTintList(avatar, null)
+        titleState.value = video.displayTitle().orEmpty()
+        authorState.value = video.displayAuthor().orEmpty()
+        channelIconUrlState.value = null
+        channelGroupDrawableState.value = null
         refreshActions()
     }
 
     /**
-     * A collaboration's first two channels as a group (see ChannelAvatars)
+     * A collaboration's first two channels as a group (see ChannelAvatars).
      */
     fun updateChannelIcons(urls: List<String>?) {
         val request = ++channelIconRequest
-
-        if (urls == null || urls.isEmpty() || !(channelBacking != null)) {
+        if (urls.isNullOrEmpty()) {
+            channelIconUrlState.value = null
+            channelGroupDrawableState.value = null
             return
         }
-
-        val avatar = channel.findViewById<ImageView>(R.id.shorts_row_icon)
-
         if (urls.size == 1) {
-            avatar.load(urls[0]) { transformations(CircleCropTransformation()) }
+            channelGroupDrawableState.value = null
+            channelIconUrlState.value = urls[0]
             return
         }
-
-        // An avatar still loading would come over the group
-        avatar.dispose()
+        channelIconUrlState.value = null
         ChannelAvatars.loadGroup(context, urls, resources.getDimensionPixelSize(R.dimen.rail_avatar_size)) { group ->
             if (group != null && request == channelIconRequest) {
-                avatar.setImageDrawable(group)
+                channelGroupDrawableState.value = group
             }
         }
     }
 
     /**
-     * Re-read like/dislike states from the player actions.
+     * Re-read like/dislike/subscribe states from the player actions.
      */
     fun refreshActions() {
-        val listener = listener
-        val subscribed = listener != null && listener.isShortsActionActive(com.campsite1191.cove.R.id.action_subscribe)
-        bindRow(
-            subscribe,
-            if (subscribed) R.drawable.ic_notifications_filled else R.drawable.ic_add,
-            context.getString(if (subscribed) com.campsite1191.cove.R.string.subscribed_to_channel else com.campsite1191.cove.R.string.action_subscribe)
-        )
-
-        for (i in 0 until actions.childCount) {
-            val button = actions.getChildAt(i)
-            val id = button.tag
-            if (id is Int && listener != null) {
-                val icon = ActionStyle.iconOf(id, listener.isShortsActionActive(id))
-                if (icon != 0) {
-                    (button as ImageView).setImageResource(icon)
-                }
-            }
-        }
+        val l = listener
+        subscribedState.value = l != null && l.isShortsActionActive(R.id.action_subscribe)
+        likeActiveState.value = l != null && l.isShortsActionActive(R.id.action_thumbs_up)
+        dislikeActiveState.value = l != null && l.isShortsActionActive(R.id.action_thumbs_down)
+        chatActiveState.value = l != null && l.isShortsActionActive(R.id.action_chat)
     }
 
     fun setVideoRect(left: Int, top: Int, right: Int, bottom: Int) {
-        videoRect.set(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
-
-        // Play icon in the middle of the video, time at its bottom start
-        val stateSize = resources.getDimensionPixelSize(R.dimen.shorts_state_size)
-        val stateParams = state.layoutParams as LayoutParams
-        stateParams.leftMargin = (left + right - stateSize) / 2
-        stateParams.topMargin = (top + bottom - stateSize) / 2
-        state.layoutParams = stateParams
-
-        val margin = resources.getDimensionPixelSize(R.dimen.shorts_time_margin)
-        val timeParams = time.layoutParams as LayoutParams
-        timeParams.gravity = Gravity.BOTTOM or Gravity.START
-        timeParams.leftMargin = left + margin
-        timeParams.bottomMargin = if (height > 0) height - bottom + margin else margin
-        time.layoutParams = timeParams
-
-        invalidate()
+        videoRectState.value = RectF(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
     }
 
-    /**
-     * Like the reference: a thin progress line at the bottom of the video; while paused a play icon in the middle and
-     * the time. OK toggles the playback.
-     */
     private fun updatePlaybackState() {
         removeCallbacks(tick)
-        val listener = listener
-
-        if (listener == null || !isShown) {
+        val l = listener
+        if (l == null || !isShown) {
             return
         }
-
-        val duration = listener.shortsDurationMs
-        val position = max(0, listener.shortsPositionMs)
-        val progress = if (duration > 0) min(1f, position / duration.toFloat()) else 0f
-        val paused = !listener.isShortsPlaying()
-
-        if (progress != this.progress) {
-            this.progress = progress
-            invalidate()
-        }
-
-        state.visibility = if (paused) View.VISIBLE else View.GONE
-        time.visibility = if (paused && duration > 0) View.VISIBLE else View.GONE
-
-        if (paused && duration > 0) {
-            time.text = context.getString(R.string.shorts_time, ServiceHelper.millisToTimeText(position), ServiceHelper.millisToTimeText(duration))
-        }
-
+        val duration = l.shortsDurationMs
+        val position = max(0L, l.shortsPositionMs)
+        progressState.floatValue = if (duration > 0L) min(1f, position / duration.toFloat()) else 0f
+        pausedState.value = !l.isShortsPlaying()
+        positionMsState.longValue = position
+        durationMsState.longValue = duration
         postDelayed(tick, TICK_MS)
     }
 
@@ -332,7 +229,7 @@ class ShortsOverlay(context: Context) : FrameLayout(context) {
         removeCallbacks(tick)
     }
 
-    fun isPanelFocused(): Boolean = panel.hasFocus()
+    fun isPanelFocused(): Boolean = panelFocusIndexState.intValue >= 0
 
     /**
      * Keys while the video (not the panel) is focused.
@@ -341,186 +238,450 @@ class ShortsOverlay(context: Context) : FrameLayout(context) {
         if (event.action != KeyEvent.ACTION_DOWN) {
             return isHandledKey(event.keyCode)
         }
-
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_DOWN -> {
                 requireNotNull(listener).onShortsNext()
                 return true
             }
-
             KeyEvent.KEYCODE_DPAD_UP -> {
                 requireNotNull(listener).onShortsPrevious()
                 return true
             }
-
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
                 requireNotNull(listener).onShortsTogglePlayback()
-                // The new state shows at once, not at the next tick
                 post { updatePlaybackState() }
                 return true
             }
-
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                title.isFocusable = false
-                channel.requestFocus()
+                panelFocusIndexState.intValue = 0
                 return true
             }
-
-            KeyEvent.KEYCODE_DPAD_LEFT -> {
-                return true
-            }
+            KeyEvent.KEYCODE_DPAD_LEFT -> return true
         }
-
         return false
     }
 
     /**
-     * Left from the panel goes back to the video.
+     * Keys while the right-side panel is focused.
      */
     fun onPanelKey(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN && movePanelFocus(event.keyCode)) {
-            return true
+        if (event.action != KeyEvent.ACTION_DOWN) {
+            return false
         }
+        val current = panelFocusIndexState.intValue
+        if (current < 0) return false
 
-        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
-            val focused = findFocus()
-            val next = focused?.focusSearch(View.FOCUS_LEFT)
-            if (next == null || !isInside(next, panel)) {
-                focused?.clearFocus()
-                return true
-            }
-        }
-
-        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_BACK) {
-            val focused = findFocus()
-            if (focused != null) {
-                focused.clearFocus()
-                return true
-            }
-        }
-
-        return false
-    }
-
-    /**
-     * Panel order, top to bottom: channel, subscribe, actions row. Down from a row always reaches the first item
-     * of the next one (a geometric search picks whatever button is closest), the ends of the panel keep the focus.
-     */
-    private fun movePanelFocus(keyCode: Int): Boolean {
-        val focused = findFocus() ?: return false
-
-        val inActions = focused.parent == actions
-
-        when (keyCode) {
+        when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_DOWN -> {
-                if (focused == channel) {
-                    return subscribe.requestFocus()
+                panelFocusIndexState.intValue = when (current) {
+                    0 -> 1
+                    1 -> 2
+                    else -> current
                 }
-                if (focused == subscribe) {
-                    return actions.getChildAt(0).requestFocus()
-                }
-                return inActions
+                return true
             }
-
             KeyEvent.KEYCODE_DPAD_UP -> {
-                if (inActions) {
-                    return subscribe.requestFocus()
+                panelFocusIndexState.intValue = when (current) {
+                    in 2..5 -> 1
+                    1 -> 0
+                    else -> 0
                 }
-                if (focused == subscribe) {
-                    return channel.requestFocus()
-                }
-                return focused == channel
+                return true
             }
-
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                return !inActions || focused == actions.getChildAt(actions.childCount - 1)
+                if (current in 2..4) {
+                    panelFocusIndexState.intValue = current + 1
+                }
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_LEFT -> {
+                panelFocusIndexState.intValue = if (current in 3..5) current - 1 else -1
+                return true
+            }
+            KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> {
+                panelFocusIndexState.intValue = -1
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_CENTER,
+            KeyEvent.KEYCODE_ENTER,
+            KeyEvent.KEYCODE_NUMPAD_ENTER,
+            KeyEvent.KEYCODE_BUTTON_A -> {
+                if (event.repeatCount == 0) {
+                    triggerPanelItem(current)
+                }
+                return true
             }
         }
-
         return false
     }
 
-    override fun onDraw(canvas: Canvas) {
-        // Everything but the video area (rounded)
-        val radius = resources.getDimension(R.dimen.shorts_video_radius)
-        background.reset()
-        background.fillType = Path.FillType.EVEN_ODD
-        background.addRect(0f, 0f, width.toFloat(), height.toFloat(), Path.Direction.CW)
-        if (!videoRect.isEmpty) {
-            background.addRoundRect(videoRect, radius, radius, Path.Direction.CW)
-        }
-        canvas.drawPath(background, backgroundPaint)
-
-        if (!videoRect.isEmpty) {
-            // Progress line along the bottom of the video, inside its rounded corners
-            val height = resources.getDimensionPixelSize(R.dimen.shorts_progress_height)
-            videoClip.reset()
-            videoClip.addRoundRect(videoRect, radius, radius, Path.Direction.CW)
-            canvas.withClip(videoClip) {
-                drawRect(videoRect.left, videoRect.bottom - height, videoRect.right, videoRect.bottom, trackPaint)
-                drawRect(videoRect.left, videoRect.bottom - height, videoRect.left + videoRect.width() * progress, videoRect.bottom, progressPaint)
+    private fun triggerPanelItem(index: Int) {
+        val l = listener ?: return
+        when (index) {
+            0 -> l.onShortsAction(R.id.action_channel)
+            1 -> {
+                l.onShortsAction(R.id.action_subscribe)
+                postDelayed({ refreshActions() }, 500)
             }
+            2 -> {
+                l.onShortsAction(R.id.action_thumbs_up)
+                postDelayed({ refreshActions() }, 500)
+            }
+            3 -> {
+                l.onShortsAction(R.id.action_thumbs_down)
+                postDelayed({ refreshActions() }, 500)
+            }
+            4 -> {
+                l.onShortsAction(R.id.action_chat)
+                postDelayed({ refreshActions() }, 500)
+            }
+            5 -> l.onShortsMore()
         }
-
-        super.onDraw(canvas)
-    }
-
-    private fun bindRow(row: View, iconResId: Int, text: CharSequence?) {
-        val icon = row.findViewById<ImageView>(R.id.shorts_row_icon)
-        if (iconResId != 0) {
-            icon.setImageResource(iconResId)
-            ImageViewCompat.setImageTintList(icon, ContextCompat.getColorStateList(context, R.color.pill_text))
-        }
-        (row.findViewById<TextView>(R.id.shorts_row_text)).text = text
-    }
-
-    private fun addAction(actionId: Int, labelResId: Int) {
-        val button = addButton(ActionStyle.iconOf(actionId, false), labelResId)
-        button.tag = actionId
-        button.setOnClickListener {
-            requireNotNull(listener).onShortsAction(actionId)
-            // The player updates the state asynchronously
-            postDelayed({ refreshActions() }, 500)
-        }
-    }
-
-    private fun addButton(iconResId: Int, labelResId: Int): View {
-        val button = ImageView(context)
-        val size = resources.getDimensionPixelSize(R.dimen.player_button)
-        val padding = (size - resources.getDimensionPixelSize(R.dimen.player_button_icon)) / 2
-        button.setPadding(padding, padding, padding, padding)
-        button.setImageResource(iconResId)
-        button.setBackgroundResource(R.drawable.player_button_bg_grouped)
-        button.isFocusable = true
-        button.isFocusableInTouchMode = true
-        button.contentDescription = context.getString(labelResId)
-        val tint = ContextCompat.getColorStateList(context, R.color.pill_text)
-        ImageViewCompat.setImageTintList(button, tint)
-        val params = LinearLayout.LayoutParams(size, size)
-        params.rightMargin = resources.getDimensionPixelSize(R.dimen.player_group_gap) * 2
-        actions.addView(button, params)
-        return button
     }
 
     companion object {
         private const val TICK_MS = 250L
 
-        private fun isHandledKey(keyCode: Int): Boolean = keyCode == KeyEvent.KEYCODE_DPAD_DOWN || keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
-            keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
-
-        private fun isInside(view: View, parent: View): Boolean {
-            var current: View? = view
-            while (current != null) {
-                if (current == parent) {
-                    return true
-                }
-                current = current.parent as? View
-            }
-            return false
-        }
+        private fun isHandledKey(keyCode: Int): Boolean =
+            keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
+                keyCode == KeyEvent.KEYCODE_DPAD_UP ||
+                keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+                keyCode == KeyEvent.KEYCODE_ENTER ||
+                keyCode == KeyEvent.KEYCODE_DPAD_LEFT ||
+                keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
 
         fun inflate(parent: ViewGroup): ShortsOverlay = ShortsOverlay(parent.context).also {
-            it.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            it.layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShortsOverlayContent(
+    title: String,
+    author: String,
+    channelIconUrl: String?,
+    channelGroupDrawable: Drawable?,
+    subscribed: Boolean,
+    likeActive: Boolean,
+    dislikeActive: Boolean,
+    chatActive: Boolean,
+    videoRect: RectF,
+    progress: Float,
+    paused: Boolean,
+    positionMs: Long,
+    durationMs: Long,
+    panelFocusIndex: Int,
+    onTriggerItem: (Int) -> Unit
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val density = LocalDensity.current
+    val videoRadiusPx = with(density) { dimensionResource(R.dimen.shorts_video_radius).toPx() }
+    val progressHeightPx = with(density) { dimensionResource(R.dimen.shorts_progress_height).toPx() }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Cutout background around the vertical video + bottom progress bar
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val bgPath = Path().apply {
+                fillType = PathFillType.EvenOdd
+                addRect(Rect(0f, 0f, size.width, size.height))
+                if (!videoRect.isEmpty) {
+                    addRoundRect(
+                        RoundRect(
+                            left = videoRect.left,
+                            top = videoRect.top,
+                            right = videoRect.right,
+                            bottom = videoRect.bottom,
+                            cornerRadius = CornerRadius(videoRadiusPx, videoRadiusPx)
+                        )
+                    )
+                }
+            }
+            drawPath(bgPath, color = colorScheme.background)
+
+            if (!videoRect.isEmpty) {
+                val clip = Path().apply {
+                    addRoundRect(
+                        RoundRect(
+                            left = videoRect.left,
+                            top = videoRect.top,
+                            right = videoRect.right,
+                            bottom = videoRect.bottom,
+                            cornerRadius = CornerRadius(videoRadiusPx, videoRadiusPx)
+                        )
+                    )
+                }
+                clipPath(clip) {
+                    val top = videoRect.bottom - progressHeightPx
+                    drawRect(
+                        color = colorScheme.onSurface.copy(alpha = 0.25f),
+                        topLeft = Offset(videoRect.left, top),
+                        size = Size(videoRect.width(), progressHeightPx)
+                    )
+                    drawRect(
+                        color = colorScheme.primary,
+                        topLeft = Offset(videoRect.left, top),
+                        size = Size(videoRect.width() * progress, progressHeightPx)
+                    )
+                }
+            }
+        }
+
+        // Paused play badge & time pill over the video
+        if (paused && !videoRect.isEmpty) {
+            val stateSize = dimensionResource(R.dimen.shorts_state_size)
+            val stateSizePx = with(density) { stateSize.roundToPx() }
+            val cx = ((videoRect.left + videoRect.right) / 2f).toInt() - stateSizePx / 2
+            val cy = ((videoRect.top + videoRect.bottom) / 2f).toInt() - stateSizePx / 2
+            Surface(
+                modifier = Modifier
+                    .offset { IntOffset(cx, cy) }
+                    .size(stateSize),
+                shape = CircleShape,
+                color = colorScheme.surfaceContainerHigh.copy(alpha = 0.88f),
+                contentColor = colorScheme.onSurface
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_play_arrow_filled),
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+            }
+
+            if (durationMs > 0L) {
+                val timeMarginPx = with(density) { dimensionResource(R.dimen.shorts_time_margin).roundToPx() }
+                val tx = videoRect.left.toInt() + timeMarginPx
+                val ty = videoRect.bottom.toInt() - timeMarginPx - with(density) { 28.dp.roundToPx() }
+                Surface(
+                    modifier = Modifier.offset { IntOffset(tx, ty) },
+                    shape = CircleShape,
+                    color = colorScheme.scrim.copy(alpha = 0.78f),
+                    contentColor = Color.White
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.shorts_time,
+                            ServiceHelper.millisToTimeText(positionMs),
+                            ServiceHelper.millisToTimeText(durationMs)
+                        ),
+                        style = MaterialTheme.typography.labelMedium.tabularNumerals(),
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+            }
+        }
+
+        // Right-side details & actions panel
+        Column(
+            modifier = Modifier
+                .padding(
+                    start = dimensionResource(R.dimen.shorts_panel_left),
+                    top = dimensionResource(R.dimen.shorts_panel_top)
+                )
+                .width(dimensionResource(R.dimen.shorts_panel_width)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.shorts_row_gap))
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                color = colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.shorts_padding))
+            )
+
+            ShortsPillRow(
+                label = author,
+                focused = panelFocusIndex == 0,
+                active = false,
+                onClick = { onTriggerItem(0) },
+                leading = {
+                    val size = dimensionResource(R.dimen.rail_avatar_size)
+                    when {
+                        channelIconUrl != null -> AsyncImage(
+                            model = channelIconUrl,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(size).clip(CircleShape)
+                        )
+                        channelGroupDrawable != null -> Image(
+                            bitmap = channelGroupDrawable.toBitmap().asImageBitmap(),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(size).clip(CircleShape)
+                        )
+                        else -> Box(Modifier.size(size).clip(CircleShape).background(colorScheme.surfaceContainerHighest))
+                    }
+                }
+            )
+
+            ShortsPillRow(
+                label = stringResource(if (subscribed) R.string.subscribed_to_channel else R.string.action_subscribe),
+                focused = panelFocusIndex == 1,
+                active = subscribed,
+                onClick = { onTriggerItem(1) },
+                leading = {
+                    Icon(
+                        painter = painterResource(if (subscribed) R.drawable.ic_notifications_filled else R.drawable.ic_add),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            )
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ShortsActionButton(
+                    iconRes = ActionStyle.iconOf(R.id.action_thumbs_up, likeActive),
+                    description = stringResource(R.string.action_like),
+                    focused = panelFocusIndex == 2,
+                    active = likeActive,
+                    onClick = { onTriggerItem(2) }
+                )
+                ShortsActionButton(
+                    iconRes = ActionStyle.iconOf(R.id.action_thumbs_down, dislikeActive),
+                    description = stringResource(R.string.action_dislike),
+                    focused = panelFocusIndex == 3,
+                    active = dislikeActive,
+                    onClick = { onTriggerItem(3) }
+                )
+                ShortsActionButton(
+                    iconRes = ActionStyle.iconOf(R.id.action_chat, chatActive),
+                    description = stringResource(R.string.open_comments),
+                    focused = panelFocusIndex == 4,
+                    active = chatActive,
+                    onClick = { onTriggerItem(4) }
+                )
+                ShortsActionButton(
+                    iconRes = R.drawable.ic_more_vert,
+                    description = stringResource(R.string.context_menu),
+                    focused = panelFocusIndex == 5,
+                    active = false,
+                    onClick = { onTriggerItem(5) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShortsPillRow(
+    label: String,
+    focused: Boolean,
+    active: Boolean,
+    onClick: () -> Unit,
+    leading: @Composable () -> Unit
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
+    val containerColor by animateColorAsState(
+        targetValue = when {
+            focused -> colorScheme.inverseSurface
+            active -> colorScheme.secondaryContainer
+            else -> colorScheme.surfaceContainerHigh.copy(alpha = 0.72f)
+        },
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "shortsPillContainer"
+    )
+    val contentColor = when {
+        focused -> colorScheme.inverseOnSurface
+        active -> colorScheme.onSecondaryContainer
+        else -> colorScheme.onSurface
+    }
+    val scale by animateFloatAsState(
+        targetValue = if (focused) 1.02f else 1f,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "shortsPillScale"
+    )
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(dimensionResource(R.dimen.shorts_row_height))
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(CircleShape)
+            .clickable(onClick = onClick),
+        shape = CircleShape,
+        color = containerColor,
+        contentColor = contentColor
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.shorts_padding)),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.shorts_padding))
+        ) {
+            leading()
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLargeEmphasized,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShortsActionButton(
+    iconRes: Int,
+    description: String,
+    focused: Boolean,
+    active: Boolean,
+    onClick: () -> Unit
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
+    val containerColor by animateColorAsState(
+        targetValue = when {
+            focused -> colorScheme.inverseSurface
+            active -> colorScheme.secondaryContainer
+            else -> colorScheme.surfaceContainerHigh.copy(alpha = 0.72f)
+        },
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "shortsActionContainer"
+    )
+    val contentColor = when {
+        focused -> colorScheme.inverseOnSurface
+        active -> colorScheme.onSecondaryContainer
+        else -> colorScheme.onSurface
+    }
+    val scale by animateFloatAsState(
+        targetValue = if (focused) 1.06f else 1f,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "shortsActionScale"
+    )
+
+    Surface(
+        modifier = Modifier
+            .size(44.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(CircleShape)
+            .semantics { contentDescription = description }
+            .clickable(onClick = onClick),
+        shape = CircleShape,
+        color = containerColor,
+        contentColor = contentColor
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                modifier = Modifier.size(22.dp)
+            )
         }
     }
 }
