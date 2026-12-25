@@ -29,9 +29,6 @@ internal open class NotificationsServiceInt {
         if (notificationState is NotificationStateImpl) {
             notificationState.updateSelected()
 
-            // if (!notificationState.isSubscribed) {
-            //    ActionsService.instance().subscribe(notificationState.channelId, notificationState.params)
-            // }
 
             // Fix bug when notification cannot be modified. Only a channel not subscribed now: the bell of a subscribed one is
             // changed as it is. Not the state of the video's info, as the channel can be unsubscribed since (see ActionsServiceWrapper).

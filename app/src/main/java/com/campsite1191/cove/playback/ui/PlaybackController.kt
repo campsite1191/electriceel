@@ -549,8 +549,6 @@ open class PlaybackController(context: Context) :
         }
 
         releasePlayer()
-        // Improve memory usage??? Player may hangs on a second after close
-        // Runtime.getRuntime().gc();
         initializePlayer()
     }
 
@@ -638,7 +636,6 @@ open class PlaybackController(context: Context) :
             createSubtitleManager()
         }
 
-        // createDebugManager();
 
         createMediaSession()
 
@@ -1684,7 +1681,6 @@ open class PlaybackController(context: Context) :
     override fun applySeekPreviewTitle(title: String?) {
         playerGlue?.applySeekPreviewTitle(title) // seeking ui
         // NOTE: setBody re-renders ui on change
-        // mPlayerGlue.setBody(title); // full ui
     }
 
     override fun updateNextTitle(nextVideo: Video?) {

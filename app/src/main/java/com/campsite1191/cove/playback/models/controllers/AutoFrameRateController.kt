@@ -359,7 +359,6 @@ open class AutoFrameRateController :
 
         // Sometimes AFR is not working on activity startup. Trying to fix with delay.
         applyAfrDelayed()
-        // applyAfr();
     }
 
     /**
@@ -531,7 +530,6 @@ open class AutoFrameRateController :
             newMode?.refreshRate
         )
         Log.d(TAG, message)
-        // MessageHelpers.showLongMessage(getActivity(), message);
         if (isPlayerShown() && !playerData.isVideoOff) {
             maybePausePlayback()
             if (isHoldPause()) {

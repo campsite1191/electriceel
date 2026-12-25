@@ -19,8 +19,6 @@ class DashInfoApiTest : BaseVideoInfoApiTest() {
 
     @Before
     fun setUp() {
-        // Fix temp video url ban
-        // Thread.sleep(3_000);
 
         initBase()
 
@@ -30,16 +28,6 @@ class DashInfoApiTest : BaseVideoInfoApiTest() {
         RetrofitOkHttpHelper.authHeaders.clear()
     }
 
-    // @Test
-    // fun testDashInfoNotEmpty() {
-    //    val videoInfo = getVideoInfo(TestHelpersV2.VIDEO_ID_LIVE)
-    //
-    //    val videoInfoService = VideoInfoService.instance()
-    //    val dashInfo = videoInfoService.getDashInfo(videoInfo)
-    //    assertTrue("Has start time", dashInfo.getStartTimeMs() != -1)
-    //    assertTrue("Has start segment", dashInfo.getStartSegmentNum() != -1)
-    //    assertTrue("Has segment duration", dashInfo.getSegmentDurationUs() > 0)
-    // }
 
     @Ignore("Don't work anymore. Dash superseded by Sabr")
     @Test

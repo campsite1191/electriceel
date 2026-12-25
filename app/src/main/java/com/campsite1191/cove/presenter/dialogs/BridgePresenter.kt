@@ -57,7 +57,6 @@ abstract class BridgePresenter(context: Context) :
         )
         settingsPresenter.appendSingleButton(updateCheckOption)
 
-        // settingsPresenter.setOnFinish(getOnFinish());
         settingsPresenter.showDialog(context.getString(R.string.enable_voice_search))
     }
 

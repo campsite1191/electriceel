@@ -51,7 +51,6 @@ class TrackingService private constructor() {
         val isVideoAlmostWatched = lengthSec - positionSec < getEndThresholdSec(lengthSec)
 
         if (isVideoAlmostWatched) {
-            // positionSec = lengthSec;
             createWatchRecordShort(videoId, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam)
             updateWatchTimeShort(videoId, lengthSec, lengthSec, lengthSec, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam)
             return
@@ -60,7 +59,6 @@ class TrackingService private constructor() {
         if (needNewRecord(videoId)) {
             createWatchRecordLong(videoId, lengthSec, oldPositionSec, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam)
         }
-        // createWatchRecordLong(videoId, lengthSec, oldPositionSec, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam);
         updateWatchTimeLong(videoId, lengthSec, oldPositionSec, positionSec, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam)
     }
 

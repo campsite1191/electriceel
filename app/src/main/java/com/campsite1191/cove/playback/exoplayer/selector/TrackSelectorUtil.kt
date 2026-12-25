@@ -1013,8 +1013,6 @@ internal object TrackSelectorUtil {
         }
 
         // Make resolution calculation of the vertical videos more closer to the official app.
-        // boolean isUltraWide = (float) width/height >= 2.1; // maybe 2.3???
-        // int originHeight = isUltraWide ? getHeightByWidth(width) : getOriginHeight(Math.min(height, width));
         val isUltraWide = width / height.toFloat() >= 2 // maybe 2.1
         return if (isUltraWide) getHeightByWidth(width) else getOriginHeight(height)
     }

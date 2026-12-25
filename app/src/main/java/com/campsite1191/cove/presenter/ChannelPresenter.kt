@@ -398,7 +398,6 @@ class ChannelPresenter @Inject constructor(
                     val tempIdx = idx
                     options.add(
                         UiOptionItem.from(group.title) { _ ->
-                            // dialogPresenter.closeDialog();
                             val continuation = contentService.continueGroupObserve(group)
                             continuation.subscribe { mediaGroup ->
                                 if (view == null) {
@@ -410,7 +409,6 @@ class ChannelPresenter @Inject constructor(
                                 replace.position = 0
                                 replace.action = VideoGroup.ACTION_REPLACE
                                 requireNotNull(view).update(replace)
-                                // getView().setPosition(1);
                                 sortIdx = tempIdx
                             }
                         }
@@ -451,7 +449,6 @@ class ChannelPresenter @Inject constructor(
         return true
     }
 
-    // public void openChannel(Video item) { ... }
 
     fun openChannel(item: Video?) {
         extractChannelId(item) { channelId ->
@@ -489,8 +486,6 @@ class ChannelPresenter @Inject constructor(
         if (view != null) {
             requireNotNull(view).clear()
             updateRows(obtainChannelObservable(channelId))
-            // Fix double results. Prevent from doing the same in onViewInitialized()
-            // mChannelId = null;
         }
 
         startChannelView(channelId)

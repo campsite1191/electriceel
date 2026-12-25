@@ -1912,11 +1912,6 @@ class BrowsePresenter @Inject constructor(
     private fun continueGroupObserve(group: VideoGroup): Flow<MediaGroup> {
         val mediaGroup = group.mediaGroup
 
-        // if (mediaGroup.getType() == MediaGroup.TYPE_SUGGESTIONS) { // Pinned playlist
-        //    continuation = mItemService.continueGroupObserve(mediaGroup);
-        // } else {
-        //    continuation = getContentService().continueGroupObserve(mediaGroup);
-        // }
 
         return hiddenVideoResolver.resolveGroup(
             requireNotNull(videoCategoryManager.resolveGroup(contentService.continueGroupObserve(mediaGroup))),

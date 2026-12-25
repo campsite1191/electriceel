@@ -255,8 +255,6 @@ abstract class VideoInfoServiceBase protected constructor() {
             return null
         }
 
-        // Range doesn't work???
-        // return RetrofitHelper.getHeaders(mFileApi.getHeaders(url + SMALL_RANGE));
         val response = RetrofitHelper.getResponse(fileApi.getHeaders(url))
 
         if (response != null && response.code() == HTTP_FORBIDDEN) {

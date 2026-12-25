@@ -42,9 +42,6 @@ class SubtitleSettingsPresenter @Inject constructor(
         // No video's captions here: off in general (see CaptionStylesData)
         settingsPresenter.appendSingleSwitch(AppDialogUtil.createCaptionStylesOption(requireNotNull(context), false))
         settingsPresenter.appendSingleSwitch(AppDialogUtil.createMuteCensoredWordsOption(requireNotNull(context)))
-        // Can't work properly. There is no robust language detection.
-        // appendSubtitleLanguageCategory(settingsPresenter);
-        // appendMoreSubtitlesSwitch(settingsPresenter);
         appendSubtitleStyleCategory(settingsPresenter)
         appendSubtitleSizeCategory(settingsPresenter)
         appendSubtitlePositionCategory(settingsPresenter)

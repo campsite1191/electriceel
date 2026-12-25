@@ -16,8 +16,6 @@ class DashInfoContent : DashInfoBase() {
 
     // NOTE: may be absent on some streams<br></br>
     // First-Frame-Time-Us: 1664281048614296
-    // @RegExp("First-Frame-Time-Us: (\\d*)")
-    // private String mFirstFrameTimeUs;
 
     /**
      * Stream-Duration-Us: 16642810
@@ -27,8 +25,6 @@ class DashInfoContent : DashInfoBase() {
     /**
      * Target-Duration-Us: 2000000 (inaccurate???)
      */
-    // @RegExp("Target-Duration-Us: (\\d*)")
-    // private String mSegmentDurationUs;
 
     private var lastSegmentNumValue = -1
     private var lastSegmentTimeMsValue = -1L

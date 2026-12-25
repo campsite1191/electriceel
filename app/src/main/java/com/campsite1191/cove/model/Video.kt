@@ -238,14 +238,6 @@ class Video {
      */
     fun hasCollaborators(): Boolean = collaborators.size > 1
 
-    // /**
-    // * Don't change the logic from equality by reference!<br/>
-    // * Or adapters won't work properly (same video may appear twice).
-    // */
-    // @Override
-    // public boolean equals(@Nullable Object obj) {
-    //    return super.equals(obj);
-    // }
 
     /**
      * Use with caution.<br/>
@@ -338,7 +330,6 @@ class Video {
 
         val mainTitle = metadataTitle ?: title
         val subtitle = metadataSecondTitle ?: secondTitle
-        // return hasVideo() ? extractAuthor(subtitle) : Helpers.toString(YouTubeHelper.createInfo(mainTitle, subtitle)); // BAD idea
         return if (hasVideo()) extractAuthor(subtitle) else extractAuthor(YouTubeHelper.createInfo(mainTitle, subtitle))
     }
 
@@ -370,7 +361,6 @@ class Video {
             } else {
                 // First part may be a special label (4K, Stream, New etc)
                 // Two cases to detect label: 1) Description is long (4 items); 2) First item of info is too short (2 letters)
-                // result = split.length < 4 && split[0].trim().length() > 2 ? split[0] : split[1];
                 result = if (split.size < 4) split[0] else split[1]
             }
         }
@@ -401,9 +391,6 @@ class Video {
      */
     fun hasPlaylist(): Boolean = playlistId != null
 
-    // public boolean hasPlaylist() {
-    //    return playlistId != null || (playlistParams != null && !Helpers.containsAny(playlistParams, sNotPlaylistParams));
-    // }
 
     /**
      * Also of a playlist opened as a channel, e.g. a card of the Playlists section
@@ -654,9 +641,6 @@ class Video {
         if (secondTitle == null) {
             secondTitle = metadata.secondTitle
         }
-        // NOTE: Upcoming videos metadata wrongly reported as live (live == true, upcoming == false)
-        // isLive = metadata.isLive();
-        // isUpcoming = metadata.isUpcoming();
 
         // No checks. This data wasn't existed before sync.
         if (metadata.description != null) {
@@ -857,15 +841,6 @@ class Video {
         }
     }
 
-    // /**
-    // * The section playlist intended (as a backup replacement) for cases when regular playlist not available
-    // */
-    // public boolean isSectionPlaylistEnabled(Context context) {
-    //    return PlayerTweaksDataEntryPoint.from(context).isSectionPlaylistEnabled() && !belongsToSuggestions()
-    //            && (!checkAllVideosHasPlaylist() || PLAYLIST_LIKED_MUSIC.equals(playlistId) || nextMediaItem == null
-    //                   || (!isMix() && !belongsToSamePlaylistGroup())) // skip hidden playlists (music videos usually)
-    //            && (!isRemote || remotePlaylistId == null);
-    // }
 
     /**
      * The section playlist intended (as a backup replacement) for cases when regular playlist not available
@@ -1185,12 +1160,10 @@ class Video {
             result.category = Helpers.parseStr(split[1])
             result.title = Helpers.parseStr(split[2])
             result.videoId = Helpers.parseStr(split[3])
-            // result.videoUrl = Helpers.parseStr(split[4]);
             result.playlistId = Helpers.parseStr(split[5])
             result.channelId = Helpers.parseStr(split[6])
             result.bgImageUrl = Helpers.parseStr(split[7])
             result.cardImageUrl = Helpers.parseStr(split[8])
-            // result.mediaItem = YouTubeMediaItem.deserializeMediaItem(Helpers.parseStr(split[9]));
             result.playlistParams = Helpers.parseStr(split[10])
             result.sectionId = Helpers.parseInt(split[11])
             result.reloadPageKey = Helpers.parseStr(split[12])

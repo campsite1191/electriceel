@@ -267,7 +267,6 @@ class AccountSettingsPresenter @Inject constructor(
         ) { newValue ->
             accountsData.storeAccountPassword(newValue)
             BrowseEntryPoint.from(context).updateSections()
-            // onSuccess.run();
             true
         }
     }
@@ -288,7 +287,6 @@ class AccountSettingsPresenter @Inject constructor(
             if (Utils.passwordMatch(password, newValue)) {
                 accountsData.storeAccountPassword(null)
                 BrowseEntryPoint.from(context).updateSections()
-                // onSuccess.run();
                 true
             } else {
                 false
@@ -311,7 +309,6 @@ class AccountSettingsPresenter @Inject constructor(
             if (Utils.passwordMatch(password, newValue)) {
                 accountsData.applyPasswordAccepted(true)
                 BrowseEntryPoint.from(context).updateSections()
-                // onSuccess.run();
                 true
             } else {
                 false

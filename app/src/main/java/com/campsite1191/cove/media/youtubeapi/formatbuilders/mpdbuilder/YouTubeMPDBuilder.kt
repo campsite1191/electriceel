@@ -348,7 +348,6 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
             return
         }
 
-        // fixOTF(mediaItem);
 
         var placeholder: MutableSet<MediaFormat>? = null
         val mimeType = MediaFormatUtils.extractMimeType(mediaItem)

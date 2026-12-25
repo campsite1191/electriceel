@@ -134,5 +134,4 @@ internal data class SessionOptions(
     val playerId: String?,
     val retrieveInnertubeConfig: Boolean = true,
     val accountIndex: Int = 0
-    // .....
 )

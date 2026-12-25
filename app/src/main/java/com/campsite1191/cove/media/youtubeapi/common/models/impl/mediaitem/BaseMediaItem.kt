@@ -78,7 +78,6 @@ open class BaseMediaItem : MediaItem {
     protected open val searchQueryItem: String? = null
 
     protected companion object {
-        // var sId: Int = 0
         fun fromString(spec: String?): MediaItem? {
             if (spec == null) {
                 return null
@@ -344,7 +343,6 @@ open class BaseMediaItem : MediaItem {
     }
 
     override fun hashCode(): Int {
-        // return Helpers.hashCode(videoId, playlistId, channelId, reloadPageKey)
         val hashCodeAny = YouTubeHelper.hashCodeAny(this)
         return if (hashCodeAny != -1) hashCodeAny else super.hashCode()
     }

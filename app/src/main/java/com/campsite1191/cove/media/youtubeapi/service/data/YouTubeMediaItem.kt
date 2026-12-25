@@ -261,7 +261,6 @@ class YouTubeMediaItem : MediaItem {
     }
 
     override fun hashCode(): Int {
-        // return Helpers.hashCode(mVideoId, mPlaylistId, mChannelId, mReloadPageKey);
         val hashCodeAny = YouTubeHelper.hashCodeAny(this)
         return if (hashCodeAny != -1) hashCodeAny else super.hashCode()
     }
@@ -483,7 +482,6 @@ class YouTubeMediaItem : MediaItem {
         }
 
         private fun addCommonProps(video: YouTubeMediaItem) {
-            // video.mId = createId(video);
             video.contentTypeValue = "video/mp4"
             video.widthValue = 1280
             video.heightValue = 720

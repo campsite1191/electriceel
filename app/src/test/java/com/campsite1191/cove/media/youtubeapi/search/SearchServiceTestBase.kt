@@ -82,16 +82,13 @@ internal open class SearchServiceTestBase {
         Assert.assertNotNull("Search result item not null", videoItem)
         Assert.assertTrue("Search result item contains video or channel id", videoItem?.videoIdProp != null || videoItem?.channelIdProp != null)
         Assert.assertNotNull("Search result item contains title", videoItem?.titleProp)
-        // assertNotNull("Search result item contains channel id", videoItem.getChannelId()); // not exists in search result
         Assert.assertNotNull("Search result item contains view count", videoItem?.viewCountTextProp)
-        // assertNotNull("Search result item contains date", videoItem.getPublishedTime()); // not exists anymore
     }
 
     protected fun checkSearchResultMusicItem(videoItem: MusicItem?) {
         Assert.assertNotNull("Search result item not null", videoItem)
         Assert.assertNotNull("Search result item contains video id", videoItem?.videoIdProp)
         Assert.assertNotNull("Search result item contains title", videoItem?.titleProp)
-        // assertNotNull("Search result item contains channel id", videoItem.getChannelId()); // not exists in search result
         Assert.assertNotNull("Search result item contains view count", videoItem?.viewsCountText)
         Assert.assertNotNull("Search result item contains date", videoItem?.viewsAndPublishedProp)
     }
@@ -100,7 +97,6 @@ internal open class SearchServiceTestBase {
         Assert.assertNotNull("Search result item not null", videoItem)
         Assert.assertNotNull("Search result item contains video id", videoItem?.videoIdProp)
         Assert.assertNotNull("Search result item contains title", videoItem?.titleProp)
-        // assertNotNull("Search result item contains channel id", videoItem.getChannelId()); // not exists in search result
         Assert.assertNotNull("Search result item contains view count", videoItem?.viewCountText)
         Assert.assertNotNull("Search result item contains date", videoItem?.publishedTimeText)
     }

@@ -26,7 +26,6 @@ open class HQDialogController : BasePlayerController() {
     }
 
     override fun onViewResumed() {
-        // updateBackgroundPlayback();
     }
 
     override fun onButtonClicked(buttonId: Int, buttonState: Int) {
@@ -45,7 +44,6 @@ open class HQDialogController : BasePlayerController() {
         addVideoBufferCategory()
         addAudioDelayCategory()
         addPitchEffectCategory()
-        // addBackgroundPlaybackCategory();
 
         appendOptions(categoriesInt)
         appendOptions(categoriesValue)
@@ -239,7 +237,6 @@ open class HQDialogController : BasePlayerController() {
     }
 
     private fun onDialogHide() {
-        // updateBackgroundPlayback();
 
         for (listener in hideListeners) {
             listener.run()
@@ -250,20 +247,7 @@ open class HQDialogController : BasePlayerController() {
         categoriesInt.clear()
     }
 
-    // private void updateBackgroundPlayback() {
-    //    ViewManager.instance(getContext()).blockTop(null);
-    //
-    //    if (getPlayer() != null) {
-    //        getPlayer().setBackgroundMode(getPlayerData().getBackgroundMode());
-    //    }
-    // }
 
-    // private void addBackgroundPlaybackCategory() {
-    //    OptionCategory category =
-    //            AppDialogUtil.createBackgroundPlaybackCategory(getContext(), getPlayerData(), GeneralData.instance(getContext()), this::updateBackgroundPlayback);
-    //
-    //    addCategoryInt(category);
-    // }
 
     private fun removeCategoryInt(id: Int) {
         categoriesInt.remove(id)

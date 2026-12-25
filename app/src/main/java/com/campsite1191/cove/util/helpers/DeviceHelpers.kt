@@ -44,7 +44,6 @@ class DeviceHelpers private constructor() {
          */
         const val MEDIA_TUNNELING_DEVICE_BLACKLIST_VERSION = 994
 
-        // region: devices not supporting media tunneling / media tunneling blacklist
 
         /**
          * <p>Phillips 4K (O)LED TV.</p>
@@ -82,7 +81,6 @@ class DeviceHelpers private constructor() {
          *     #10122</a></p>
          */
         private val HMB9213NW = Build.DEVICE.equals("HMB9213NW")
-        // endregion
 
         fun isConfirmKey(keyCode: Int): Boolean = when (keyCode) {
             KeyEvent.KEYCODE_DPAD_CENTER,

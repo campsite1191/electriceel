@@ -36,17 +36,6 @@ class TrackingApiTest {
         RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
     }
 
-    // @Test
-    // fun testCreateWatchRecord() {
-    //    val response = createWatchRecord(TestHelpers.VIDEO_ID_SIMPLE)
-    //
-    //    assertTrue("Create watch record response successful", response.isSuccessful())
-    //
-    //    val history = mBrowseServiceSigned.getHistory(sAuthorization)
-    //    val newVideoId = history.getVideoItems().get(0).getVideoId()
-    //
-    //    assertEquals("History updated", TestHelpers.VIDEO_ID_SIMPLE, newVideoId)
-    // }
 
     @Test
     fun testUpdateWatchTime() {
@@ -75,7 +64,6 @@ class TrackingApiTest {
     }
 
     private fun createWatchRecord(videoId: String, playbackNonce: String?): Response<WatchTimeEmptyResult> {
-        // val playbackNonce = mAppService.getClientPlaybackNonce()
         val videoInfo = mVideoInfoService.getVideoInfo(videoId, null)!!
 
         val wrapper = mTrackingApi.createWatchRecordShort(videoId, playbackNonce, videoInfo.eventId, videoInfo.visitorMonitoringData, videoInfo.ofParam)
@@ -83,20 +71,8 @@ class TrackingApiTest {
         return wrapper.execute()
     }
 
-    // private fun createWatchRecord(videoId: String, positionSec: Float): Response<WatchTimeEmptyResult> {
-    //    val playbackNonce = mAppService.getClientPlaybackNonce()
-    //    val videoInfo = mVideoInfoServiceSigned.getVideoInfo(videoId, sAuthorization)
-    //
-    //    val wrapper = mTrackingManager.createWatchRecord(
-    //        videoId, videoInfo.getVideoDetails().getLengthSeconds().toFloat(), positionSec, positionSec, positionSec,
-    //        playbackNonce, videoInfo.getEventId(), videoInfo.getVisitorMonitoringData(), sAuthorization
-    //    )
-    //
-    //    return wrapper.execute()
-    // }
 
     private fun createWatchRecord(videoId: String, positionSec: Float, playbackNonce: String?): Response<WatchTimeEmptyResult> {
-        // val playbackNonce = mAppService.getClientPlaybackNonce()
         val videoInfo = mVideoInfoService.getAuthVideoInfo(videoId, null)!!
 
         val wrapper = mTrackingApi.createWatchRecord(
@@ -113,7 +89,6 @@ class TrackingApiTest {
     }
 
     private fun updateWatchTime(videoId: String, positionSec: Float, playbackNonce: String?): Response<WatchTimeEmptyResult> {
-        // val playbackNonce = mAppService.getClientPlaybackNonce()
         val videoInfo = mVideoInfoService.getAuthVideoInfo(videoId, null)!!
 
         val wrapper = mTrackingApi.updateWatchTime(
@@ -125,7 +100,6 @@ class TrackingApiTest {
     }
 
     private fun updateWatchTimeAlt(videoId: String, positionSec: Float, playbackNonce: String?): Response<WatchTimeEmptyResult> {
-        // val playbackNonce = mAppService.getClientPlaybackNonce()
         val videoInfo = mVideoInfoService.getVideoInfo(videoId, null)!!
 
         val wrapper = mTrackingApi.updateWatchTimeShort(videoId, positionSec, positionSec, playbackNonce, videoInfo.eventId, videoInfo.visitorMonitoringData, videoInfo.ofParam)

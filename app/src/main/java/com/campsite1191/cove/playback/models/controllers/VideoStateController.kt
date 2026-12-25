@@ -67,7 +67,6 @@ open class VideoStateController : BasePlayerController() {
         val player = playerProp
         // Ensure that we aren't running on presenter init stage
         if (player != null && player.containsMedia()) {
-            // if (!item.equals(getVideo())) { // a video might be opened twice (when remote connection enabled). Fix for that.
 
             // NOTE: even for the same videos it's good to save state (switch from embed, video reload etc)
             // Reset auto-save history timer
@@ -146,10 +145,6 @@ open class VideoStateController : BasePlayerController() {
         // Reset auto-save history timer
         tickleCount = 0
 
-        // Show user info instead of black screen.
-        // if (getPlayer() != null && !getPlayEnabled()) {
-        //    getPlayer().showOverlay(true);
-        // }
     }
 
     override fun onEngineReleased() {
@@ -210,14 +205,7 @@ open class VideoStateController : BasePlayerController() {
     }
 
     override fun onVideoLoaded(item: Video?) {
-        // Actual video that match currently loaded one.
-        // mVideo = item;
 
-        // Restore formats again.
-        // Maybe this could help with Shield format problem.
-        // NOTE: produce multi thread exception:
-        // Attempt to read from field 'java.util.TreeMap$TreeMapEntry java.util.TreeMap$TreeMapEntry.left' on a null object reference (TrackSelectorManager.java:181)
-        // restoreFormats();
 
         // In this state video length is not undefined.
         restoreState()
@@ -253,24 +241,7 @@ open class VideoStateController : BasePlayerController() {
     }
 
     override fun onTrackSelected(track: FormatItem?) {
-        // if (!getPlayer().isInPIPMode()) {
-        //    if (track.getType() == FormatItem.TYPE_VIDEO) {
-        //        if (getPlayerData().getFormat(FormatItem.TYPE_VIDEO).isPreset()) {
-        //            mTempVideoFormat = track;
-        //        } else {
-        //            mTempVideoFormat = null;
-        //            getPlayerData().setFormat(track);
-        //        }
-        //    } else {
-        //        getPlayerData().setFormat(track);
-        //    }
-        // }
 
-        // if (!getPlayer().isInPIPMode()) {
-        //    if (track.getType() == FormatItem.TYPE_VIDEO) {
-        //        mTempVideoFormat = getPlayerData().getFormat(FormatItem.TYPE_VIDEO).isPreset() ? track : null;
-        //    }
-        // }
     }
 
     override fun onPlayEnd() {
@@ -339,8 +310,6 @@ open class VideoStateController : BasePlayerController() {
         val context = contextValue ?: return
         val settingsPresenter = AppDialogEntryPoint.from(context)
 
-        // suppose live stream if buffering near the end
-        // boolean isStream = Math.abs(player.getDuration() - player.getCurrentPosition()) < 10_000;
         settingsPresenter.appendCategory(AppDialogUtil.createSpeedListCategory(context, playerProp))
 
         settingsPresenter.showDialog(context.getString(R.string.video_speed)) {
@@ -525,21 +494,11 @@ open class VideoStateController : BasePlayerController() {
 
         restorePosition()
         restorePendingPosition()
-        // Player thinks that subs not enabled if I enable it too early (e.g. on source change event).
-        // restoreSubtitleFormat();
 
         restoreVolume()
         restorePitch()
     }
 
-    // private void persistState() {
-    //    // Skip mini player, but don't save for the previews (mute enabled)
-    //    if (isMutedEmbed() || isBeginEmbed()) {
-    //        return;
-    //    }
-    //
-    //    getStateService().persistState();
-    // }
 
     private fun savePosition() {
         val video = videoProp ?: return
@@ -786,8 +745,6 @@ open class VideoStateController : BasePlayerController() {
         var newVolume = playerData.playerVolume
 
         if (playerTweaksData.isPlayerAutoVolumeEnabled) {
-            // newVolume *= getVideo().volume;
-            // newVolume = getVideo().volume;
             if (newVolume < 1f) {
                 newVolume *= video.volume
             } else {
@@ -824,12 +781,6 @@ open class VideoStateController : BasePlayerController() {
         return item.belongsToMusic()
     }
 
-    // private void setPositionMs(long positionMs) {
-    //    boolean samePositions = Math.abs(positionMs - getPlayer().getPositionMs()) < BEGIN_THRESHOLD_MS;
-    //    if (!samePositions) {
-    //        getPlayer().setPositionMs(positionMs);
-    //    }
-    // }
 
     private fun isStateOutdated(state: State?, item: Video): Boolean {
         if (state == null) {

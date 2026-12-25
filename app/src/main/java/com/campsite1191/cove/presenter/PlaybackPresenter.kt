@@ -126,7 +126,6 @@ class PlaybackPresenter @Inject constructor(
             // NOTE: don't release after init check because this depends on timings
             view.finishReally()
             this.view = null
-            // getController(VideoStateController.class).saveState();
         }
 
         onNewVideo(video)
@@ -143,7 +142,6 @@ class PlaybackPresenter @Inject constructor(
 
         return view != null &&
             view.isEngineBlocked() &&
-            // view.getBackgroundMode() != PlayerEngine.BACKGROUND_MODE_DEFAULT &&
             view.isEngineInitialized() &&
             !viewManager.isPlayerInForeground() &&
             context is Activity && Utils.checkActivity(context) // Check that activity is not in Finishing state
@@ -157,9 +155,6 @@ class PlaybackPresenter @Inject constructor(
 
     fun isEngineInitialized(): Boolean = view != null && requireNotNull(view).isEngineInitialized()
 
-    // public int getBackgroundMode() {
-    //    return getView() != null ? getView().getBackgroundMode() : -1;
-    // }
 
     fun forceFinish() {
         view?.finishReally()
@@ -170,8 +165,6 @@ class PlaybackPresenter @Inject constructor(
     }
 
     fun updatePosition(positionMs: Long) {
-        // Check that the user isn't open context menu on suggestion item
-        // if (Utils.isPlayerInForeground(getContext()) && getView() != null && !getView().getController().isSuggestionsShown()) {
         val view = view
         if (viewManager.isPlayerInForeground() && view != null) {
             view.updatePositionMs(positionMs)

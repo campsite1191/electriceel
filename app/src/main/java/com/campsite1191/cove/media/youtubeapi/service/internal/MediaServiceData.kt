@@ -507,19 +507,14 @@ class MediaServiceData private constructor() {
         // String lastPlayerUrl = AppConstants.playerUrls.get(0); // fallback url for nfunc extractor
         oldAppVersion = Helpers.parseStr(split, 3)
         videoInfoTypeValue = Helpers.parseInt(split, 4, -1)
-        // mSkipAuth = Helpers.parseBoolean(split, 5);
-        // entries here moved to the cache
         enabledFormats = Helpers.parseInt(split, 11, FORMATS_ADAPTIVE)
         // null
         poTokenValue = Helpers.parseItem(split, 14) { PoTokenResponse.fromString(requireNotNull(it)) }
         appInfoValue = Helpers.parseItem(split, 15) { AppInfoCached.fromString(it) }
-        // mPlayerData = Helpers.parseItem(split, 16, PlayerDataCached::fromString);
         clientDataValue = Helpers.parseItem(split, 17) { ClientDataCached.fromString(it) }
         hiddenContentValue = Helpers.parseInt(split, 18, CONTENT_HIDDEN_DEFAULT)
         isMoreSubtitlesUnlockedValue = Helpers.parseBoolean(split, 19)
-        // mIsPremiumFixEnabled = Helpers.parseBoolean(split, 20);
         visitorCookieValue = Helpers.parseStr(split, 21)
-        // mIsLegacyUIEnabled = Helpers.parseBoolean(split, 23);
         failedAppInfoValue = Helpers.parseItem(split, 24) { AppInfoCached.fromString(it) }
         isLegacyUIEnabledValue = Helpers.parseBoolean(split, 25)
         dataApiKeyValue = Helpers.parseStr(split, 26)

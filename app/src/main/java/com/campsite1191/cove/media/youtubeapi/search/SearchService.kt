@@ -109,8 +109,6 @@ internal open class SearchService {
         val localeManager = LocaleManager.instance
         country = localeManager.country
 
-        // fix empty popular searches (country and language should match or use only country)
-        // language = localeManager.getLanguage();
         return getSearchTags(searchText, null, country, language)
     }
 

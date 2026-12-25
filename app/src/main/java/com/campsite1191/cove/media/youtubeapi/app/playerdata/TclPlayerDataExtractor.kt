@@ -120,8 +120,6 @@ internal class TclPlayerDataExtractor(override val playerUrl: String) : PlayerDa
     override fun isWarm(): Boolean = !nFuncCode || TclChallengeProvider.isPrepared(fixedPlayerUrl)
 
     override fun validate(): Boolean {
-        // TODO: fix cpn code
-        // return mNFuncCode && mSigFuncCode && mCPNCode != null && mSignatureTimestamp != null
         // TCL works only in TV version, so sFuncCode isn't necessary in this client.
         return nFuncCode && signatureTimestamp != null
     }

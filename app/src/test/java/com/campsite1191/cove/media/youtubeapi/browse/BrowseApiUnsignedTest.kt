@@ -98,7 +98,6 @@ class BrowseApiUnsignedTest {
         }
 
         if (tab != null) {
-            // assertNotNull("Section contains title", tab.getTitle())
             assertNotNull("Section contains items", tab.items?.firstOrNull())
         }
 
@@ -234,7 +233,6 @@ class BrowseApiUnsignedTest {
         val result = getChannelHome(TestHelpers.CHANNEL_ID_2)
 
         val firstShelve = result?.nestedShelves?.get(0)
-        // assertNotNull("Contains title", firstShelve?.getTitle())
         assertNotNull("Contains nested items", firstShelve?.items)
     }
 
@@ -285,7 +283,6 @@ class BrowseApiUnsignedTest {
         val videos = getChannelPlaylist(channelId)
 
         assertNotNull("Not empty", videos?.items)
-        // assertNotNull("Has title", videos?.getTitle())
     }
 
     @Test

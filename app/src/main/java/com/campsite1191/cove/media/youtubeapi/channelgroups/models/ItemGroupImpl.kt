@@ -17,7 +17,6 @@ private const val SUBSCRIPTION_GROUP_PREFIX = "t-"
 private const val PLAYLIST_GROUP_PREFIX = "p-"
 
 internal data class ItemGroupImpl(
-    // private val id: String = Helpers.getRandomNumber(ChannelGroupServiceImpl.SUBSCRIPTION_GROUP_ID + 100, Integer.MAX_VALUE).toString(),
     override val id: String = ServiceHelper.generateRandomId(GROUP_ID_LENGTH),
     override val title: String,
     override val iconUrl: String? = null,

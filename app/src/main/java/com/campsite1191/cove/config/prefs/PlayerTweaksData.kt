@@ -523,7 +523,6 @@ class PlayerTweaksData @Inject constructor(
             isButtonLongClickEnabled = Helpers.parseBoolean(split, 24, true)
             isLongSpeedListEnabled = Helpers.parseBoolean(split, 25, true)
             playerDataSource = Helpers.parseInt(split, 26, Utils.fasterDataSource)
-            // playerDataSource = Helpers.parseInt(split, 26, PLAYER_DATA_SOURCE_DEFAULT);
             isAllFormatsUnlocked = Helpers.parseBoolean(split, 27, false)
             isDashUrlStreamsForced = Helpers.parseBoolean(split, 28, false)
             // Frame drop fix #1 was there.
@@ -539,19 +538,14 @@ class PlayerTweaksData @Inject constructor(
             isPlayerAutoVolumeEnabled = Helpers.parseBoolean(split, 40, true)
             isSyncRowButtonIndexEnabled = Helpers.parseBoolean(split, 41, true)
             isUnsafeAudioFormatsEnabled = Helpers.parseBoolean(split, 42, true)
-            // isHighBitrateFormatsEnabled = Helpers.parseBoolean(split, 43, false);
             isLoopShortsEnabled = Helpers.parseBoolean(split, 44, true)
             isQuickSkipShortsEnabled = Helpers.parseBoolean(split, 45, true)
             isRememberPositionOfLiveVideosEnabled = Helpers.parseBoolean(split, 46, true)
             isOculusQuestFixEnabled = Helpers.parseBoolean(split, 47, Utils.isOculusQuest())
-            // playerDataSource was here
-            // Cronet is buffering too, unfortunately, so leave the default as a safest method (e.g. for "strtarmenia")
-            // playerDataSource = Helpers.parseInt(split, 48, PLAYER_DATA_SOURCE_DEFAULT);
             isExtraLongSpeedListEnabled = Helpers.parseBoolean(split, 49, false)
             isQuickSkipVideosEnabled = Helpers.parseBoolean(split, 50, false)
             isNetworkErrorFixingDisabled = Helpers.parseBoolean(split, 51, true)
             isCommentsPlacedLeft = Helpers.parseBoolean(split, 52, false)
-            // isPersistentAntiBotFixEnabled = Helpers.parseBoolean(split, 53, false);
             isAudioFocusEnabled = Helpers.parseBoolean(split, 54, false)
             isDontResizeVideoToFitDialogEnabled = Helpers.parseBoolean(split, 55, false)
             isSuggestionsHorizontallyScrolled = Helpers.parseBoolean(split, 56, false)
@@ -690,7 +684,6 @@ class PlayerTweaksData @Inject constructor(
 
         val PLAYER_BUTTON_SEARCH = 1 shl 1
 
-        // public static final int PLAYER_BUTTON_SCREEN_OFF = 1 << 3;
         val PLAYER_BUTTON_PLAYBACK_QUEUE = 1 shl 4
 
         val PLAYER_BUTTON_VIDEO_SPEED = 1 shl 5

@@ -222,7 +222,6 @@ open class DefaultSabrChunkSource(
     /**
      * Of a live stream with segments of up to 2 s: the next ones are asked for while the player loads one (see SabrLivePrefetcher)
      */
-    /* package */
     internal open fun enableLivePrefetch(dataSourceFactory: DataSource.Factory, transferListener: TransferListener?) {
         if (sabrStream != null && manifest.isLive() && manifest.liveSegmentTargetDurationSec <= SabrLivePrefetcher.MAX_SEGMENT_DURATION_SEC) {
             livePrefetcher = SabrLivePrefetcher(dataSourceFactory, transferListener)
@@ -344,11 +343,6 @@ open class DefaultSabrChunkSource(
             if (extractorWrapper.getSampleFormats() == null) {
                 pendingInitializationUri = selectedRepresentation.initializationUriValue
             }
-            // No segment index in SABR
-            // if (representationHolder.segmentIndex == null) {
-            //    pendingIndexUri = selectedRepresentation.getIndexUri();
-            // }
-            // if (pendingInitializationUri != null || pendingIndexUri != null) {
             if (pendingInitializationUri != null) {
                 // We have initialization and/or index requests to make.
                 out.chunk = newInitializationChunk(
@@ -379,56 +373,11 @@ open class DefaultSabrChunkSource(
             return
         }
 
-        // if (representationHolder.getSegmentCount() == 0) {
-        //    // The index doesn't define any segments.
-        //    out.endOfStream = periodEnded;
-        //    return;
-        // }
 
-        // long firstAvailableSegmentNum =
-        //        representationHolder.getFirstAvailableSegmentNum(manifest, periodIndex, nowUnixTimeUs);
-        // long lastAvailableSegmentNum =
-        //        representationHolder.getLastAvailableSegmentNum(manifest, periodIndex, nowUnixTimeUs);
 
-        // updateLiveEdgeTimeUs(representationHolder, lastAvailableSegmentNum);
 
-        // long segmentNum =
-        //        getSegmentNum(
-        //                representationHolder,
-        //                previous,
-        //                loadPositionUs,
-        //                firstAvailableSegmentNum,
-        //                lastAvailableSegmentNum);
-        // if (segmentNum < firstAvailableSegmentNum) {
-        //    // This is before the first chunk in the current manifest.
-        //    fatalError = new BehindLiveWindowException();
-        //    return;
-        // }
-        //
-        // if (segmentNum > lastAvailableSegmentNum
-        //        || (missingLastSegment && segmentNum >= lastAvailableSegmentNum)) {
-        //    // The segment is beyond the end of the period.
-        //    out.endOfStream = periodEnded;
-        //    return;
-        // }
 
-        // if (periodEnded && representationHolder.getSegmentStartTimeUs(segmentNum) >= periodDurationUs) {
-        //    // The period duration clips the period to a position before the segment.
-        //    out.endOfStream = true;
-        //    return;
-        // }
 
-        // int maxSegmentCount =
-        //        (int) Math.min(maxSegmentsPerLoad, lastAvailableSegmentNum - segmentNum + 1);
-        // if (periodDurationUs != C.TIME_UNSET) {
-        //    while (maxSegmentCount > 1
-        //            && representationHolder.getSegmentStartTimeUs(segmentNum + maxSegmentCount - 1)
-        //            >= periodDurationUs) {
-        //        // The period duration clips the period to a position before the last segment in the range
-        //        // [segmentNum, segmentNum + maxSegmentCount - 1]. Reduce maxSegmentCount.
-        //        maxSegmentCount--;
-        //    }
-        // }
 
         var seekTimeUs = if (queue.isEmpty()) loadPositionUs else C.TIME_UNSET
         if (queue.isEmpty()) {
@@ -988,25 +937,7 @@ open class DefaultSabrChunkSource(
         val resolveTimeToLiveEdgePossible = manifest.dynamic && liveEdgeTimeUs != C.TIME_UNSET
         return if (resolveTimeToLiveEdgePossible) liveEdgeTimeUs - playbackPositionUs else C.TIME_UNSET
     }
-    // private long getSegmentNum(
-    //        RepresentationHolder representationHolder,
-    //        MediaChunk previousChunk,
-    //        long loadPositionUs,
-    //        long firstAvailableSegmentNum,
-    //        long lastAvailableSegmentNum) {
-    //    return previousChunk != null
-    //            ? previousChunk.getNextChunkIndex()
-    //            : Util.constrainValue(
-    //            representationHolder.getSegmentNum(loadPositionUs),
-    //            firstAvailableSegmentNum,
-    //            lastAvailableSegmentNum);
-    // }
 
-    // private void updateLiveEdgeTimeUs(
-    //        RepresentationHolder representationHolder, long lastAvailableSegmentNum) {
-    //    liveEdgeTimeUs = manifest.dynamic
-    //            ? representationHolder.getSegmentEndTimeUs(lastAvailableSegmentNum) : C.TIME_UNSET;
-    // }
 
     @SuppressLint("WrongConstant") // Our own flags (see SabrChunkSource): lint only knows Media3's DataSpec flags
     protected open fun newInitializationChunk(
@@ -1018,23 +949,6 @@ open class DefaultSabrChunkSource(
         initializationUri: RangedUri?,
         indexUri: RangedUri?
     ): Chunk {
-        // RangedUri requestUri;
-        // String baseUrl = representationHolder.representation.baseUrl;
-        // baseUrl = Utils.updateQuery(baseUrl, "rn", sabrStream.getIncSabrRequestNumber());
-        // if (initializationUri != null) {
-        //    // It's common for initialization and index data to be stored adjacently. Attempt to merge
-        //    // the two requests together to request both at once.
-        //    requestUri = initializationUri.attemptMerge(indexUri, baseUrl);
-        //    if (requestUri == null) {
-        //        requestUri = initializationUri;
-        //    }
-        // } else {
-        //    requestUri = indexUri;
-        // }
-        // NOTE: first protobuf request (before the video start off)
-        // MOD: add protobuf data
-        // DataSpec dataSpec = new DataSpec(requestUri.resolveUri(baseUrl), requestUri.start,
-        //        requestUri.length, representationHolder.representation.getCacheKey());
         chunkSessionId = manifest.sessionIdValue // before the request is made: one swapped in meanwhile is the next one's
         val dataSpec = DataSpec.Builder()
             .setUri(manifest.getRequestUrl(trackType).toUri())
@@ -1079,7 +993,6 @@ open class DefaultSabrChunkSource(
         trackSelectionReason: Int,
         trackSelectionData: Any?,
         firstSegmentNum: Long,
-        // int maxSegmentCount,
         seekTimeUs: Long
     ): Chunk {
         val representation = representationHolder.representation
@@ -1119,15 +1032,9 @@ open class DefaultSabrChunkSource(
             nexChunkIdx = -1 // or whatever "post-init" value newMediaChunk expects
         }
 
-        // Old code
-        // if (nexChunkIdx == -1) {
-        //    sabrStream.reset(iTag);
-        // }
 
         nexChunkIdx++
 
-        // long startTimeMs = sabrStream.getSegmentStartTimeMs(trackType);
-        // long durationMs = sabrStream.getSegmentDurationMs(trackType);
         val startTimeMs = sabrStream.getSegmentStartTimeMs(iTag)
         var durationMs = sabrStream.getSegmentDurationMs(iTag)
 
@@ -1166,10 +1073,6 @@ open class DefaultSabrChunkSource(
         val endTimeUs = if (isSabrTimeSet) startTimeUs + durationMs * 1_000L else C.TIME_UNSET
         val clippedEndTimeUs = C.TIME_UNSET
         val segmentCount = C.INDEX_UNSET // TODO: replace with SABR value?
-        // long startTimeUs = representationHolder.getSegmentStartTimeUs(firstSegmentNum);
-        // RangedUri segmentUri = representationHolder.getSegmentUrl(firstSegmentNum);
-        // String baseUrl = representation.baseUrl;
-        // baseUrl = Utils.updateQuery(baseUrl, "rn", sabrStream.getIncSabrRequestNumber());
 
         val sessionId = manifest.sessionIdValue // before the request is made: one swapped in meanwhile is the next one's
         if (sessionId != chunkSessionId && livePrefetcher != null) {

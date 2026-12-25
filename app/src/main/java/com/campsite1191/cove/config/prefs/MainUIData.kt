@@ -396,7 +396,6 @@ class MainUIData @Inject constructor(
 
             val split = Helpers.splitData(data)
 
-            // isCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
             videoGridScale = Helpers.parseFloat(split, 1, 1.0f) // 4 cards in a row
             uiScale = Helpers.parseFloat(split, 2, 1.0f)
             // 3: below, its default is the skin's

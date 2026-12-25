@@ -99,18 +99,8 @@ private const val HISTORY_ROWS_MAX_PAGES = 10
 internal open class BrowseService {
     private var browseApiClient = RetrofitHelper.create(BrowseApi::class.java)
 
-    // fun getHome(): List<MediaGroup?>? {
-    //    val home = getBrowseRows(BrowseApiHelper.getHomeQueryWeb(), MediaGroup.TYPE_HOME)
-    //    return if (home?.size ?: 0 < 5) listOfNotNull(home, getRecommended()).flatten() else home
-    // }
 
     val homeValue: Pair<List<MediaGroup?>?, String?>? get() {
-        // val rows = getBrowseRows(BrowseApiHelper.getHomeQueryWeb(), MediaGroup.TYPE_HOME)
-        //
-        // if (rows?.all { it?.isEmpty == true } != false) // in anonymous mode WEB home page is empty
-        //    return getBrowseRowsTV(BrowseApiHelper.getHomeQueryTV(), MediaGroup.TYPE_HOME)
-        //
-        // return Pair(rows, null)
 
         return getBrowseRowsTV(BrowseApiHelper::getHomeQuery, MediaGroup.TYPE_HOME)
     }
@@ -676,20 +666,6 @@ internal open class BrowseService {
             BrowseMediaGroupTV(it, options)
         }
 
-        // return RetrofitHelper.get(result)?.let {
-        //    if (it.getItems()?.firstOrNull { it?.getPlaylistId().equals(BrowseApiHelper.WATCH_LATER_PLAYLIST) } != null) {
-        //        BrowseMediaGroupTV(it, options)
-        //    } else { // No Watch Later (moved to the dedicated subsection)
-        //        val library = mBrowseApi.getBrowseResultTV(BrowseApiHelper.getMyLibraryQuery(options.clientTV))
-        //
-        //        val outer = it
-        //
-        //        RetrofitHelper.get(library)?.let {
-        //            val watchLater = it.getItems()?.getOrNull(1) // Watch Later subsection
-        //            BrowseMediaGroupTV(outer, options, watchLater?.let { outer.getItems()?.toMutableList()?.apply { add(0, it) } })
-        //        }
-        //    }
-        // }
     }
 
     /**
@@ -1177,11 +1153,6 @@ internal open class BrowseService {
             }
         }
 
-        // if (result.isEmpty()) {
-        //    getChannelResult(AppClient.WEB_REMIX, channelId)?.let {
-        //        if (it.getTitle() != null) result.add(BrowseMediaGroup(it, MediaGroupOptions.createOptions(MediaGroup.TYPE_CHANNEL_UPLOADS)))
-        //    }
-        // }
 
         return result.ifEmpty { null }
     }

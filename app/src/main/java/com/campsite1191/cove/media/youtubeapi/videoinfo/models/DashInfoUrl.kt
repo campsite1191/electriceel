@@ -188,7 +188,6 @@ class DashInfoUrl : DashInfo {
 
             if (startSegmentNum > 0) {
                 startSegmentNumValue = startSegmentNum
-                // mStartTimeMs = getPeriodStartTimeMs() - (getSequenceStartNumber() * getMinimumUpdatePeriodMs());
                 startTimeMs = periodStartTimeMs - additionalDurationMs
             } else {
                 startSegmentNumValue = 0

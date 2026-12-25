@@ -145,8 +145,6 @@ open class VideoPlayerGlue(
         if (playerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PREVIOUS.toLong())) {
             adapter.add(skipPreviousAction)
         }
-        // adapter.add(mRewindAction);
-        // adapter.add(mFastForwardAction);
         if (playerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_NEXT.toLong())) {
             adapter.add(skipNextAction)
         }

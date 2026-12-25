@@ -123,9 +123,7 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
             if (originalMode != null && newMode != null) {
                 if (enabled) {
                     syncHelper.updateResolutionSwitchEnabled(true)
-                    // syncMode(mCurrentFormat.first, mCurrentFormat.second);
                 } else {
-                    // syncMode(originalMode.getPhysicalWidth(), newMode.refreshRate);
                     syncHelper.updateResolutionSwitchEnabled(false)
                 }
             }

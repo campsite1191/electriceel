@@ -1075,8 +1075,6 @@ class PlayerSettingsPresenter @Inject constructor(
         pairs.add(Pair("1:1 (16:9 display)", 1.0f))
         pairs.add(Pair("1.11111:1 (16:10 display)", 1.11111f))
         pairs.add(Pair("1.3333:1 (4:3 display)", 1.3333f))
-        // There is no display with exact 21:9 proportion???
-        // pairs.add(new Pair<>("0.7619:1 (21:9 display)", 0.7619f));
         pairs.add(Pair("0.75:1 (64:27 display)", 0.75f))
         pairs.add(Pair("0.7442:1 (43:18 display)", 0.7442f))
         pairs.add(Pair("0.7407:1 (12:5 display)", 0.7407f))
@@ -1219,20 +1217,6 @@ class PlayerSettingsPresenter @Inject constructor(
             )
         )
 
-        // options.add(UiOptionItem.from(getContext().getString(R.string.app_corner_clock),
-        //        option -> {
-        //            generalData.enableGlobalClock(option.isSelected());
-        //            restartApp = true;
-        //        },
-        //        generalData.isGlobalClockEnabled()));
-        //
-        // options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_clock),
-        //        option -> playerData.enableGlobalClock(option.isSelected()),
-        //        playerData.isGlobalClockEnabled()));
-        //
-        // options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_ending_time),
-        //        option -> playerData.enableGlobalEndingTime(option.isSelected()),
-        //        playerData.isGlobalEndingTimeEnabled()));
 
         options.add(
             UiOptionItem.from(
@@ -1275,13 +1259,6 @@ class PlayerSettingsPresenter @Inject constructor(
             )
         )
 
-        // See: Utils.updateTooltip
-        // options.add(UiOptionItem.from(getContext().getString(R.string.player_show_tooltips) + ": " + getContext().getString(R.string.long_press_for_options),
-        //        option -> {
-        //            generalData.enableFirstUseTooltip(option.isSelected());
-        //            restartApp = true;
-        //        },
-        //        generalData.isFirstUseTooltipEnabled()));
 
         options.add(
             UiOptionItem.from(
@@ -1376,20 +1353,7 @@ class PlayerSettingsPresenter @Inject constructor(
             )
         )
 
-        // Disabled inside RetrofitHelper
-        // options.add(UiOptionItem.from("Prefer IPv4 DNS",
-        //        option -> GlobalPreferences.instance(getContext()).preferIPv4Dns(option.isSelected()),
-        //        GlobalPreferences.instance(getContext()).isIPv4DnsPreferred()));
-        //
-        // options.add(UiOptionItem.from("Enable DNS over HTTPS",
-        //        option -> GlobalPreferences.instance(getContext()).enableDnsOverHttps(option.isSelected()),
-        //        GlobalPreferences.instance(getContext()).isDnsOverHttpsEnabled()));
 
-        // Need to be enabled on older version of ExoPlayer (e.g. 2.10.6).
-        // It's because there's no tweaks for Cove devices.
-        // options.add(UiOptionItem.from("Enable set output surface workaround",
-        //        option -> playerTweaksData.enableSetOutputSurfaceWorkaround(option.isSelected()),
-        //        playerTweaksData.isSetOutputSurfaceWorkaroundEnabled()));
 
         settingsPresenter.appendToggleCategory(requireNotNull(context).getString(R.string.player_tweaks), options)
     }

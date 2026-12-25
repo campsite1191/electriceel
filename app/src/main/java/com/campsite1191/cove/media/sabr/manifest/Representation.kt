@@ -157,7 +157,6 @@ abstract class Representation protected constructor(
         override val indexUriValue: RangedUri? get() = null
 
         override val indexProp: SabrSegmentIndex? get() {
-            // return this
             return null
         }
 

@@ -379,8 +379,6 @@ open class VideoLoaderController : BasePlayerController() {
 
         updateRepeatButton()
         resolveMusicCategory(video)
-        // Can't set title at this point
-        // checkSleepTimer();
     }
 
     override fun onPreviousClicked(): Boolean {
@@ -846,7 +844,6 @@ open class VideoLoaderController : BasePlayerController() {
         resetLiveClientSwitch(video)
         applyKnownClientPick(video)
         // Fix no progress on next video (the engine may still buffering a bit)
-        // getPlayer().showProgressBar(true);
         Utils.post(showProgressBarValue)
         disposeActions()
         // Its own next video, or the same one fetched again (e.g. a reload dropped it, see FormatInfoWrapper#invalidateCache)
@@ -962,11 +959,6 @@ open class VideoLoaderController : BasePlayerController() {
             player.showOverlay(true)
             loadNextVideo(5_000)
 
-            // if (formatInfo.isUnknownError()) { // the bot error or the video not available
-            //    scheduleRebootAppTimer(5_000);
-            // } else { // 18+ video or the video is hidden/removed
-            //    scheduleNextVideoTimer(5_000);
-            // }
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsSabrFormats()) {
             Log.d(TAG, "Loading video in sabr format...")
             formatProtocolValue = PROTOCOL_SABR
@@ -1644,7 +1636,6 @@ open class VideoLoaderController : BasePlayerController() {
             // NOTE: Next clicked: instant playback even a mix
             // NOTE: Bypass PIP fullscreen on next caused by startView
             mainController?.onNewVideo(item)
-            // getPlayer().showOverlay(true);
         } else {
             VideoActionEntryPoint.from(contextValue).apply(item)
         }
@@ -1798,7 +1789,6 @@ open class VideoLoaderController : BasePlayerController() {
 
             PlayerConstants.PLAYBACK_MODE_LIST -> {
                 // The end of the playlist
-                // restartPlaylistIfNeeded();
                 stopPlayback()
             }
 
@@ -2187,8 +2177,6 @@ open class VideoLoaderController : BasePlayerController() {
             return false
         }
 
-        // Live dash url doesn't work with None buffer
-        // if (formatInfo.isLive() && (getPlayerTweaksData().isDashUrlStreamsForced() || getPlayerData().getVideoBufferType() == PlayerData.BUFFER_NONE)) {
         if (formatInfo.isLive && playerTweaksData.isDashUrlStreamsForced && formatInfo.containsDashUrl()) {
             return false
         }

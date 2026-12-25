@@ -117,10 +117,6 @@ open class KeyHelpers {
 
             for (editField in editFields) {
                 editField.setOnKeyListener { v, keyCode, event ->
-                    // Skip physical keyboard. Cause bugs. Soft keyboard won't pop in.
-                    // if (v.getResources().getConfiguration().keyboard == Configuration.KEYBOARD_QWERTY) {
-                    //    return false;
-                    // }
 
                     if (keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) {
                         // Perform action on key press

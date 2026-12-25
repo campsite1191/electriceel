@@ -69,12 +69,6 @@ open class CoveBaseActivity : FragmentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Fixing: Only fullscreen opaque activities can request orientation (api 26)
-        // NOTE: You should remove 'screenOrientation' from the manifest.
-        // NOTE: Possible side effect: initDpi() won't work: "When you setRequestedOrientation() the view may be restarted"
-        // if (VERSION.SDK_INT != 26) {
-        //    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-        // }
         super.onCreate(savedInstanceState)
 
         Log.d(TAG, String.format("Starting %s...", javaClass.simpleName))
@@ -96,18 +90,12 @@ open class CoveBaseActivity : FragmentActivity() {
             // There's no way to do this programmatically!
             setTheme(R.style.FitSystemWindows)
 
-            // totally disabling the translucency or any color placed on the status bar and navigation bar
-            // if (Build.VERSION.SDK_INT >= 19) {
-            //    Window w = getWindow();
-            //    w.setFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
-            // }
         }
 
         if (isOculusQuestFixEnabled) {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
         }
 
-        // Helpers.addFullscreenListener(this);
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -185,11 +173,6 @@ open class CoveBaseActivity : FragmentActivity() {
 
     open fun finishReally() {
         try {
-            // if (VERSION.SDK_INT >= 21 && getViewManager().getTopView() != null) { // remain root activity in recents
-            //    super.finishAndRemoveTask();
-            // } else {
-            //    super.finish();
-            // }
 
             // finishAndRemoveTask() must be used carefully for intermediate activities:
             // calling it right after starting a parent activity races with that
@@ -497,15 +480,6 @@ open class CoveBaseActivity : FragmentActivity() {
         enableThrottleKeyDown = enable
     }
 
-    // @Override
-    // public void setTheme(int resid) {
-    //    super.setTheme(resid);
-    //
-    //    // No way to do this programmatically!
-    //    if (!GeneralDataEntryPoint.from(this).isFullscreenModeEnabled()) {
-    //        super.setTheme(R.style.FitSystemWindows);
-    //    }
-    // }
 
     protected open val viewManager: ViewManager get() = ViewManagerEntryPoint.from(this)
 

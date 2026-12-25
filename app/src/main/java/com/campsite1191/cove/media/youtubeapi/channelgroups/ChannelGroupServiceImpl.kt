@@ -95,13 +95,6 @@ internal object ChannelGroupServiceImpl :
         null
     }
 
-    // fun backupSubscribedChannels(subscribedChannels: MediaGroup) {
-    //    val items = subscribedChannels.mediaItems?.map {
-    //        ItemImpl(it.channelId, it.title, it.cardImageUrl, it.videoId, it.secondTitle)
-    //    } ?: return
-    //    val group = ItemGroupImpl(SUBSCRIPTION_GROUP_ID, SUBSCRIPTION_GROUP_NAME, null, items.toMutableList())
-    //    addChannelGroup(group)
-    // }
 
     val subscribedChannelGroup: ItemGroup get() = findOrInitGroup(SUBSCRIPTIONS_GROUP_ID, SUBSCRIPTIONS_GROUP_NAME)
 
@@ -184,10 +177,8 @@ internal object ChannelGroupServiceImpl :
         val result = mutableListOf<ItemGroup>()
 
         groups.forEach {
-            // val idx = mChannelGroups?.indexOf(it) ?: -1
             val contains = allChannelGroups.any { item -> item.title == it.title }
             if (contains) { // already exists
-                // mChannelGroups?.add(ChannelGroupImpl(title = "${it.title} 2", iconUrl = it.iconUrl, channels = it.channels))
                 return@forEach
             }
 

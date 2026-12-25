@@ -239,9 +239,6 @@ class SponsorBlockController : BasePlayerController() {
     }
 
     private fun isPositionInsideSegment(positionMs: Long, segment: SponsorSegment): Boolean {
-        // NOTE: in case of using Player.setSeekParameters (inaccurate seeking) increase sponsor segment window
-        // int seekShift = 1_000;
-        // return positionMs >= (segment.getStartMs() - seekShift) && positionMs <= (segment.getEndMs() + seekShift);
 
         val speed = playerProp?.speedValue ?: return false
         val windowSizeMs = (2_000 * speed).toLong()

@@ -268,7 +268,6 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
             updateAccountManagerData(Helpers.mergeArray(*accountsValue.toTypedArray()))
         }
 
-        // notifyListeners();
     }
 
     private fun updateAccountManagerData(data: String?) {

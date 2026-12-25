@@ -270,15 +270,6 @@ class VideoInfo {
      */
     fun isSabrFormats(): Boolean = adaptiveFormatsValue != null && requireNotNull(adaptiveFormatsValue).isNotEmpty() && requireNotNull(adaptiveFormatsValue)[0].isBroken()
 
-    // public fun hasExtendedHlsFormats(): Boolean {
-    //    if (!isLive() && getHlsManifestUrl() != null && isAdaptiveFullHD()) {
-    //        long uploadTimeMs = DateHelper.toUnixTimeMs(getUploadDate());
-    //        // Extended formats may not work during 3 days after publication
-    //        return uploadTimeMs > 0 && System.currentTimeMillis() - uploadTimeMs > 4*24*60*60*1_000;
-    //    }
-    //
-    //    return false;
-    // }
 
     fun hasExtendedHlsFormats(): Boolean {
         // Need upload date check?

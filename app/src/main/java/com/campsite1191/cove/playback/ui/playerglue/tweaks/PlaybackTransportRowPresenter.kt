@@ -270,7 +270,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                             return true
                         }
 
-                        // case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: // MOD: act as OK? (handled somewhere else, inside player glue)
+                        // MOD: KEYCODE_MEDIA_PLAY_PAUSE is handled inside the player glue
                         KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
                             if (!inSeek) {
                                 return false // use pause toggle handler

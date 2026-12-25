@@ -238,7 +238,6 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     // doesn't say otherwise: a private video is refused so to a client with no account. YYPVQBK7 #1: TV, TV_SAMSUNG and TV_DOWNGRADED
     // said "This video is private", VISIONOS "Please sign in", and the fetch asked all 11 clients for 4.7 s, 3.4 s of it WEB's poToken.
     // At least one of them said it's gone.
-    //
     // @param answers of the clients asked, null for one whose request got none
 
     // The TV clients of the order (see isGoneOnTvClients) were all asked, and each refused the video for the viewer's age (see
@@ -246,7 +245,6 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     // way, those that send it (WEB) and those that don't (they ask for a sign-in). 38SJBX4C #2: TV, TV_SAMSUNG and TV_DOWNGRADED said
     // "Sign in to your primary account to confirm your age", and the fetch asked all 11 clients, each refusing it for the age, in 4.0 s,
     // WEB's poToken 2.8 s of it. None of them in the order: the others are asked as before.
-    //
     // @param answers of the clients asked, null for one whose request got none
 
     /**
@@ -259,7 +257,6 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
 
     // The nonce its request went with is kept with a client's answer: each client asked has its own (see firstInfoWith), and the
     // playback's is the one of the answer played (see usePlaybackNonceOf).
-    //
     // @param answer null for none
 
     // An answer got before the last request is the one played (see firstPlayable's second round): the playback's nonce is its
@@ -279,7 +276,6 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         webPoTokenFailure: WebPoTokenFailure
     ): VideoInfo? {
         val types = videoInfoTypes
-        // val beginType = getDefaultClient()
         val beginType = getFirstClient(videoId, types)
 
         for (type in getAskOrder(videoId, types, beginType)) {
@@ -380,7 +376,6 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     // VISIONOS and TV_DOWNGRADED said the video is blocked in the country, WEB's poToken failed TLS to www.google.com, and the clients
     // after it (GEO among them) were never asked: the app waited for a network that was there, and reloaded every 2-30 s. With no answer
     // yet, the network may be down: the fetch fails with it, as before, not asking every client in turn.
-    //
     // @param answers of the clients asked, null for one whose request got none
 
     /**
@@ -650,7 +645,6 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     // ("Video unavailable"). An ERROR may be the video's own (e.g. removed), and then no client plays it: it's never counted. DuneHD's
     // WEB_EMBED, first in the user's own order, answered "Видео недоступно" ("Video unavailable") 8 times of 8, each video played by WEB
     // after it, about 19 s in all, one request 8.0 s (R71TW3F4, 65FDWR9C, KK7V463C).
-    //
     // @param answer of the order's first client, null when it wasn't asked or gave none
 
     /**
@@ -848,7 +842,6 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     }
 
     // Waits no longer than that: the check goes on without the caller, and keeps the languages for the next fetch
-    //
     // @return false when it hadn't ended by then
 
     /**

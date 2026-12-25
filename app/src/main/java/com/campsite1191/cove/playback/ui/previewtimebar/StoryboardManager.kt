@@ -142,7 +142,6 @@ class StoryboardManager(private val context: Context) {
             size.durationEachMS
         )
 
-        // Log.d(TAG, "Loading preview. Position: %s, groupNum: %s, groupDurationMS: %s, groupSize", currentPosition, groupNum, mStoryboard.getGroupDurationMS(), size);
 
         context.imageLoader.enqueue(
             ImageRequest.Builder(context)
@@ -153,7 +152,6 @@ class StoryboardManager(private val context: Context) {
                 .memoryCachePolicy(CachePolicy.DISABLED)
                 .target(
                     onSuccess = { image ->
-                        // Log.d(TAG, "onPreviewLoaded: image hashCode: %s", resource.hashCode());
                         callback.onBitmapLoaded(image.toBitmap())
                     }
                 )

@@ -71,7 +71,5 @@ class YTSignInPresenter @Inject constructor(
         private const val TAG = "YTSignInPresenter"
         const val SIGN_IN_URL = "https://yt.be/activate" // 18+, no search history
         private const val QR_SIGN_IN_URL = "https://youtube.com/qr/activate/"
-        // private static final String SIGN_IN_URL = "https://youtube.com/tv/activate"; // 18+, no search history
-        // private static final String SIGN_IN_URL = "https://youtube.com/activate"; // age restricted, supports search history
     }
 }

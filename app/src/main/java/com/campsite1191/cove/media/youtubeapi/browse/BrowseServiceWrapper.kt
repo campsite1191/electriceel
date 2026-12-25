@@ -133,7 +133,6 @@ internal object BrowseServiceWrapper : BrowseService() {
                         updateCardImageUrl(group.items?.firstOrNull()?.iconUrl ?: group.iconUrl)
                         updatePlaylistId(group.id)
                         updateChannelId(group.id)
-                        // reloadPageKey = group.getId()
                         updateBadgeText(group.badge ?: "${group.items.size} videos")
                     }
                 )

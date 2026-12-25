@@ -74,8 +74,6 @@ internal object ViewUtil {
                 textView.marqueeRepeatLimit = -1
                 textView.setHorizontallyScrolling(true)
 
-                // App dialog title fix.
-                // textView.setSelected(true);
 
                 applyMarqueeRtlParams(textView, true)
             }
@@ -85,11 +83,8 @@ internal object ViewUtil {
     fun applyMarqueeRtlParams(textView: TextView, scroll: Boolean) {
         if (!Helpers.isTextRTL(textView.text)) {
             // TextView may be reused from rtl context. Do reset.
-            // NOTE: don't enable commented options because Setting item's text won't be centered.
-            // textView.setTextAlignment(View.TEXT_ALIGNMENT_GRAVITY);
             textView.textDirection = View.TEXT_DIRECTION_LTR
             textView.layoutDirection = View.LAYOUT_DIRECTION_LTR
-            // textView.setGravity(Gravity.TOP | Gravity.START);
             return
         }
 

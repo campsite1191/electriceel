@@ -86,7 +86,6 @@ internal class TvPoTokenWebView4 private constructor(
     @Volatile
     private var request: String? = null
 
-    //region Initialization
     init {
         val webViewSettings = webView.settings
         //noinspection SetJavaScriptEnabled we want to use JavaScript!
@@ -404,9 +403,7 @@ internal class TvPoTokenWebView4 private constructor(
         Log.d(TAG, "initialization finished, expiration=${expirationTimeInSeconds}s")
         onInitDone()
     }
-    //endregion
 
-    //region Obtaining poTokens
     override fun generatePoToken(identifier: String): String {
         Log.d(TAG, "generatePoToken() called with identifier $identifier")
 
@@ -474,9 +471,7 @@ internal class TvPoTokenWebView4 private constructor(
         popPoTokenEmitter(identifier)?.invoke(poToken)
     }
 
-    //endregion
 
-    //region Handling multiple emitters
 
     /**
      * Adds the ([identifier], [emitter]) pair to the [poTokenEmitters] list. This makes it so that
@@ -509,9 +504,7 @@ internal class TvPoTokenWebView4 private constructor(
         poTokenEmitters.clear()
         result
     }
-    //endregion
 
-    //region Utils
 
     /**
      * Makes a POST request to [url] with the given [data] by setting the correct headers. Calls
@@ -626,7 +619,6 @@ internal class TvPoTokenWebView4 private constructor(
         popAllPoTokenEmitters().forEach { (_, emitter) -> emitter("") }
         runOnMainThread {
             close()
-            // throw error
             onInitDone()
         }
     }
@@ -643,7 +635,6 @@ internal class TvPoTokenWebView4 private constructor(
         isClosed = true
         webView.destroyBotGuard(isRendererGone)
     }
-    //endregion
 
     companion object : PoTokenGenerator.Factory {
         private val TAG = TvPoTokenWebView4::class.simpleName

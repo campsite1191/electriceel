@@ -255,7 +255,6 @@ class CommentsController : BasePlayerController {
         val appDialogPresenter = appDialogPresenter
 
         appDialogPresenter.appendCommentsCategory(title, commentCountText, UiOptionItem.from(title, receiver))
-        // appDialogPresenter.enableTransparent(true);
         appDialogPresenter.showDialog()
     }
 

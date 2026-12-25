@@ -24,8 +24,6 @@ class TranslatedCaptionTrack(private val originTrack: CaptionTrack, private val 
     override val vssIdProp: String? get() = originTrack.vssIdProp
 
     override val nameProp: String get() {
-        // NOTE: tag contain weird chars: (simplified) - chinese (simplified)
-        // return mLanguage.languageName + (mTag != null ? " " + mTag : "") + TRANSLATE_MARKER;
         return YouTubeHelper.exoNameFix(language.languageName) + TRANSLATE_MARKER
     }
 

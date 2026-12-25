@@ -586,7 +586,6 @@ internal object TvPoTokenProvider {
             { runOnMainThreadSync(3) { it.first.close() } }
         )
 
-        // Log.d(TAG, "TV poToken: livingRoomId=$livingRoomId, pot=$sessionPot, visitor_data=$visitorData")
 
         val expirationMs = madeGenerator.expirationMs
         closeMinted(madeGenerator)

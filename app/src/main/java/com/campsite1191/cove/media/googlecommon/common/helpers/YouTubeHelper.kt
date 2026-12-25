@@ -325,8 +325,6 @@ internal object YouTubeHelper {
     }
 
     fun isGridChannel(channelId: String?): Boolean {
-        // return Helpers.equalsAny(channelId, LIKED_MUSIC_BROWSE_ID, SUBSCRIBED_MUSIC_BROWSE_ID, PLAYED_MUSIC_BROWSE_ID);
-        // NOTE: user channel starts with 'UC'
         return channelId != null && channelId.startsWith("FE")
     }
 

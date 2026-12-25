@@ -507,7 +507,6 @@ open class SabrManifestBuilder {
 
         val format =
             buildFormat(
-                // id,
                 // use vssId as id to make it unique
                 sub.vssId,
                 label,

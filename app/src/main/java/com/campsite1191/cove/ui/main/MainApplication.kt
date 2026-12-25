@@ -99,7 +99,6 @@ class MainApplication :
             }
 
             applyCrashFixes(e)
-            // e = wrapWithAdditionalInfo(e);
 
             defaultHandler.uncaughtException(t, e)
         }
@@ -176,12 +175,6 @@ class MainApplication :
             // fix YouTube bandwidth throttling (best - false)???
             // false is better for streams (less buffering)
             System.setProperty("http.keepAlive", "false")
-            // fix ipv6 infinite video buffering???
-            // Better to remove this fix at all. Users complain about infinite loading.
-            // System.setProperty("java.net.preferIPv6Addresses", "true");
-            // Another IPv6 fix (no effect)
-            // https://stackoverflow.com/questions/1920623/sometimes-httpurlconnection-getinputstream-executes-too-slowly
-            // System.setProperty("java.net.preferIPv4Stack" , "true");
         }
     }
 }

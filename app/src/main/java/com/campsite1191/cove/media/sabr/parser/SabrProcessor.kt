@@ -443,7 +443,6 @@ class SabrProcessor(
 
         // Guard: Check if the format selector is already in use by another initialized format.
         // This can happen when the server changes the format to use (e.g. changing quality).
-        //
         // Changing a format will require adding some logic to handle inactive formats.
         // Given we only provide one FormatId currently, and this should not occur in this case,
         // we will mark this as not currently supported and bail.

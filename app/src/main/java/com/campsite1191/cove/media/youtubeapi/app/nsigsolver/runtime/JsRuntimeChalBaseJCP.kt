@@ -116,8 +116,6 @@ internal abstract class JsRuntimeChalBaseJCP : JsChallengeProvider() {
      */
     protected fun toJsonRequests(requests: List<JsChallengeRequest>): List<JsonChallengeRequest> = requests.map { request ->
         JsonChallengeRequest(
-            // TODO: i despise nsig name
-            // type = if (request.type.value == "n") "nsig" else request.type.value,
             type = request.type.value,
             challenges = request.input.challenges
         )
@@ -170,7 +168,6 @@ internal abstract class JsRuntimeChalBaseJCP : JsChallengeProvider() {
         "";
         """
 
-    // region: challenge solver script
 
     private val libScript: Script by lazy {
         getScript(ScriptType.LIB)
@@ -248,5 +245,4 @@ internal abstract class JsRuntimeChalBaseJCP : JsChallengeProvider() {
         return Script(scriptType, ScriptVariant.MINIFIED, ScriptSource.WEB, scriptVersion, code)
     }
 
-    // endregion: challenge solver script
 }

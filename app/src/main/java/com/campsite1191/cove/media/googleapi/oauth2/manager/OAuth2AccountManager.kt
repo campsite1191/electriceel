@@ -108,26 +108,6 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
         val tempAccount = YouTubeAccount.fromToken(refreshToken)
         addAccount(tempAccount)
 
-        // // Use initial account to create auth header
-        // checkAuth()
-        //
-        // // Remove initial account (with only refresh key)
-        // removeAccount(tempAccount)
-        //
-        // List<AccountInt> accountsInt = mOAuth2Service.getAccounts(); // runs under auth header from above
-        //
-        // if (accountsInt != null) {
-        //    for (AccountInt accountInt : accountsInt) {
-        //        AccountImpl account = AccountImpl.from(accountInt);
-        //        account.setRefreshToken(refreshToken);
-        //        addAccount(account);
-        //    }
-        // }
-        //
-        // fixSelectedAccount()
-        //
-        // // Apply merged tokens
-        // checkAuth()
 
         Log.d(TAG, "Success. Refresh token stored successfully in registry")
     }

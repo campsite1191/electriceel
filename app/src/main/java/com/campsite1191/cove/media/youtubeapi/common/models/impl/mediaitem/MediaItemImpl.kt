@@ -153,7 +153,6 @@ internal open class WrapperMediaItem(internal val itemWrapper: ItemWrapper) : Ba
     override val startTimeSecondsItem by lazy { itemWrapper.startTimeSecondsProp }
     override val searchQueryItem by lazy { itemWrapper.query }
 
-    // override val playlistParamsItem by lazy { itemWrapper.getParams() }
     val descriptionText by lazy { itemWrapper.descriptionText }
 }
 
@@ -202,10 +201,8 @@ internal class TabMediaItem(private val tabItem: TabRenderer, private val groupT
     override val titleItem by lazy { tabItem.titleProp }
     override val reloadPageKeyItem by lazy { tabItem.reloadToken }
 
-    // override val channelIdItem by lazy { tabItem.getBrowseId() }
     override val channelIdItem by lazy { if (withChannelId) tabItem.subscribedChannelId else null }
 
-    // override val playlistParamsItem by lazy { tabItem.getBrowseParams() }
     override val cardThumbImageUrl by lazy { tabItem.thumbnailsProp?.optimalResThumbnailUrl }
     override val backgroundThumbImageUrl by lazy { tabItem.thumbnailsProp?.highResThumbnailUrl }
     override val hasNewContentItem by lazy { tabItem.hasNewContent() }

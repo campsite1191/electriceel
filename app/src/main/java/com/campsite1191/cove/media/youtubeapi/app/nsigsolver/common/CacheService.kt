@@ -84,7 +84,6 @@ internal object CacheService {
         val prefs = getSharedPrefs(getPrefsName(section))
 
         prefs.clear() // free some RAM (one value per file)
-        // prefs.putString(getCodeKey(key), content.code)
         val fileName = "$section/${key.substringBefore(":")}"
         prefs.putString(getCodeKey(key), fileName)
         prefs.putString(getVersionKey(key), content.version)

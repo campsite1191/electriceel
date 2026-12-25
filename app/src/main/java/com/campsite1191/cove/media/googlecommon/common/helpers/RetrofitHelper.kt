@@ -69,13 +69,6 @@ internal object RetrofitHelper {
 
     private fun <T> withRegExp(clazz: Class<T>): T = buildRetrofit(RegExpConverterFactory.create()).create(clazz)
 
-    // public static <T> T get(Call<T> wrapper) {
-    //    Response<T> response = getResponse(wrapper);
-    //
-    //    //handleResponseErrors(response);
-    //
-    //    return response != null ? response.body() : null;
-    // }
 
     fun <T> get(wrapper: Call<T>?): T? = get(wrapper, true)
 

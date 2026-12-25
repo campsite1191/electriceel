@@ -144,10 +144,6 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
                 newModes.add(mode)
             }
 
-            // Strict match
-            // if (Math.abs(width - videoWidth) < 100) {
-            //    newModes.add(mode);
-            // }
         }
 
         if (newModes.isEmpty()) {

@@ -70,8 +70,8 @@ class OAuth2Service private constructor() {
         val msg = String.format(
             "Error. Refresh token is empty!\nDebug data: device code: %s, client id: %s, client secret: %s\nError msg: %s",
             deviceCode,
-            null, // mAppService.getClientId()
-            null, // mAppService.getClientSecret()
+            null,
+            null,
             result?.errorProp ?: ""
         )
 
@@ -79,13 +79,6 @@ class OAuth2Service private constructor() {
         throw IllegalStateException(msg)
     }
 
-    // fun getAccounts(): List<AccountInt> {
-    //    val wrapper: Call<AccountsList> = mOAuth2Api.getAccountsList(OAuth2ApiHelper.getAccountsListQuery())
-    //
-    //    val accountsList: AccountsList? = RetrofitHelper.get(wrapper)
-    //
-    //    return accountsList?.getAccounts()
-    // }
 
     private val clientId: String? get() = ConstantsService.constants?.clientId
 

@@ -239,7 +239,6 @@ class BlockedChannelData @Inject constructor(
 
             channels.clear()
             channels.addAll(Helpers.parseList(split, 0) { spec -> Channel.fromString(spec) })
-            // null
 
             restoreOldData(split)
         }

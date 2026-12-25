@@ -343,7 +343,6 @@ class AppDialogUtil private constructor() {
 
         fun createAudioVolumeCategory(context: Context, onSetCallback: Runnable): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
-            // val playerTweaksData = PlayerTweaksDataEntryPoint.from(context)
             val title = context.getString(R.string.player_volume)
 
             val options: MutableList<OptionItem> = ArrayList()
@@ -355,7 +354,6 @@ class AppDialogUtil private constructor() {
                         String.format("%s%%", scalePercent),
                         { _ ->
                             playerData.playerVolume = scale
-                            // playerTweaksData.setPlayerAutoVolumeEnabled(scalePercent == 100);
 
                             if (scalePercent > 100) {
                                 MessageHelpers.showLongMessage(context, R.string.volume_boost_warning)
@@ -530,7 +528,6 @@ class AppDialogUtil private constructor() {
                         speed.toString(),
                         { _ ->
                             if (playbackController != null) {
-                                // playerData.setSpeed(playbackController.getVideo().channelId, speed);
                                 playbackController.updateSpeed(speed)
                             } else {
                                 playerData.applySpeed(speed)
@@ -1048,7 +1045,6 @@ class AppDialogUtil private constructor() {
             for (video in playlist.all) {
                 val title = video.displayTitle()
                 val author = video.displayAuthor()
-                // options.add(0, UiOptionItem.from( // Add to start (recent videos on top)
                 options.add(
                     UiOptionItem.from( // Add to end (like on mobile client)
                         String.format("%s - %s", title ?: "...", author ?: "..."),

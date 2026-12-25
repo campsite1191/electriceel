@@ -997,7 +997,6 @@ internal object FormatInfoWrapper {
     private fun getSecondaryProvider(isInnertubeFirst: Boolean): (String, String?) -> MediaItemFormatInfo? = if (isInnertubeFirst) legacyProvider else innertubeProvider
 
     private fun getFormatInfoInnertube(videoId: String, clickTrackingParams: String?): MediaItemFormatInfo? {
-        // videoId = "K04WmBtVsOs"; // the testing video: Memories of Memories
 
         val cachedFormatInfo: MediaItemFormatInfo? = getCachedFormatInfo(videoId)
 

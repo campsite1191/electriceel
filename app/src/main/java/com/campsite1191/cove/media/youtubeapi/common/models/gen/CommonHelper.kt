@@ -31,7 +31,6 @@ private const val STATUS_STYLE_LIVE = "BADGE_STYLE_TYPE_LIVE_NOW"
 private const val STATUS_STYLE_MEMBERS = MetadataBadge.STYLE_MEMBERS
 private const val LOCKUP_BADGE_STYLE_MEMBERS = "BADGE_MEMBERS_ONLY"
 
-///////////
 
 internal val TextItem.textValue get() = runs?.joinToString("") { it?.text ?: it?.emoji?.textValue ?: "" } ?: simpleText ?: content
 internal val TextItem.accessibilityLabel get() = accessibility?.accessibilityData?.label
@@ -39,7 +38,6 @@ internal val TextItem.accessibilityLabel get() = accessibility?.accessibilityDat
 /**
  * Use shortcut name as workaround to display custom emoji. Custom emoji are images.
  */
-//fun LiveChatEmoji.getText() = if (isCustomEmoji == true) shortcuts?.getOrElse(0) { "" } else emojiId
 /**
  * Use empty string as workaround to display custom emoji. Custom emoji are images.
  */
@@ -68,7 +66,6 @@ internal val ThumbnailItem.Thumbnail.urlProp: String? get() {
     return newUrl
 }
 
-////////
 
 // A show (podcast). Unlike its "N episodes" badge, these aren't translated.
 private const val GHOST_STATE_SHOW_PAGE = "GHOST_STATE_EPISODIC_SHOW_PAGE" // the show page it opens
@@ -112,7 +109,6 @@ private val NavigationEndpointItem.overlayItems get() = overlayContent?.overlayP
 private val NavigationEndpointItem.engagementContents get() = engagementPanel?.content?.sectionListRenderer?.contents
 private val NavigationEndpointItem.query get() = searchEndpoint?.query
 
-////////
 
 private const val MENU_ICON_TYPE_NOT_INTERESTED = "NOT_INTERESTED"
 private const val MENU_ICON_TYPE_REMOVE = "REMOVE"
@@ -131,7 +127,6 @@ internal val MenuWrapper.channelToken get() = menuRenderer?.items?.firstOrNull {
         it?.iconType == MENU_ICON_TYPE_REMOVE
     }?.feedbackTokenProp
 
-//////////
 
 // gridVideoRenderer
 internal val VideoItem.titleProp get() = title?.textValue ?: headline?.textValue
@@ -173,7 +168,6 @@ private val TileMetadataRenderer.Line.LineRenderer.Item.LineItemRenderer.Badge.M
     takeIf { it.style == STATUS_STYLE_MEMBERS }?.let { it.label ?: "" }
 private val VideoItem.badgeStyle get() = thumbnailOverlays?.firstNotNullOfOrNull { it?.thumbnailOverlayTimeStatusRenderer?.style }
 
-////////////
 
 internal val MusicItem.titleProp get() = primaryText?.textValue
 internal val MusicItem.userName get() = secondaryText?.textValue
@@ -191,7 +185,6 @@ internal val MusicItem.upcomingEventTextProp get() = null
 internal fun MusicItem.isLive() = false
 internal fun MusicItem.isUpcoming() = false
 
-////////////
 
 internal val RadioItem.titleProp get() = title?.textValue
 internal val RadioItem.userName get() = subtitle?.textValue
@@ -201,7 +194,6 @@ internal val RadioItem.playlistIdProp get() = navigationEndpoint?.playlistIdProp
 internal val RadioItem.badgeText get() = null
 internal val RadioItem.lengthTextProp get() = null
 internal val RadioItem.viewsAndPublishedProp get() = null
-//internal fun RadioItem.getChannelId() = navigationEndpoint?.getBrowseId() ?: menu?.getBrowseId()
 internal val RadioItem.channelIdProp get() = menu?.browseId
 internal val RadioItem.playlistIndex get() = navigationEndpoint?.indexProp
 internal val RadioItem.subTitle get() = null
@@ -210,7 +202,6 @@ internal val RadioItem.upcomingEventTextProp get() = null
 internal fun RadioItem.isLive() = false
 internal fun RadioItem.isUpcoming() = false
 
-///////////
 
 // 'tileRenderer.style' values:
 private const val TILE_CONTENT_TYPE_UNDEFINED = "UNDEFINED"
@@ -424,14 +415,12 @@ private val TileItem.badgeStyle get() = header?.badgeStyle
 private val TileItem.statusStyle get() = metadata?.statusStyle
 private val TileItem.showMenuCommand get() = onLongPressCommand?.showMenuCommand
 
-////////////
 
 internal val PlaylistItem.titleProp get() = title?.textValue
 internal val PlaylistItem.playlistIdProp get() = playlistId
 internal val PlaylistItem.thumbnailsProp get() = thumbnail ?: thumbnails?.getOrNull(0)
 internal val PlaylistItem.badgeText get() = videoCountText?.textValue
 
-////////////
 
 internal val ChannelItem.titleProp get() = title?.textValue
 internal val ChannelItem.thumbnailsProp get() = thumbnail
@@ -439,14 +428,12 @@ internal val ChannelItem.channelIdProp get() = channelId
 internal val ChannelItem.badgeText get() = videoCountText?.textValue
 internal val ChannelItem.subTitle get() = subscriberCountText?.textValue
 
-////////////
 
 internal val ShortsItem.titleProp get() = overlayMetadata?.primaryText?.textValue
 internal val ShortsItem.subTitle get() = overlayMetadata?.secondaryText?.textValue
 internal val ShortsItem.videoIdProp get() = onTap?.innertubeCommand?.videoIdProp
 internal val ShortsItem.thumbnailsProp get() = onTap?.innertubeCommand?.thumbnailsProp
 
-////////////
 
 internal const val LOCKUP_BADGE_STYLE_LIVE = "THUMBNAIL_OVERLAY_BADGE_STYLE_LIVE"
 private const val LOCKUP_CONTENT_TYPE_CHANNEL = "LOCKUP_CONTENT_TYPE_CHANNEL"
@@ -499,7 +486,6 @@ private val LockupItem.overlays get() = thumbnailView?.overlays
 private val LockupItem.metadataRows get() = metadata?.lockupMetadataViewModel?.metadata?.contentMetadataViewModel?.metadataRows
 private val LockupItem.thumbnailView get() = contentImage?.thumbnailViewModel ?: contentImage?.collectionThumbnailViewModel?.primaryThumbnail?.thumbnailViewModel
 
-////////////
 
 private val ItemWrapper.videoItem get() = gridVideoRenderer ?: videoRenderer ?: pivotVideoRenderer ?: compactVideoRenderer ?: reelItemRenderer ?: playlistVideoRenderer
 private val ItemWrapper.musicItem get() = tvMusicVideoRenderer
@@ -630,35 +616,28 @@ internal fun ItemWrapper.isEmpty() = lockupItem?.isEmpty() ?: false
 internal val ItemWrapper.query get() = tileItem?.query
 private val ItemWrapper.feedbackTokens get() = videoItem?.feedbackTokens ?: tileItem?.feedbackTokens ?: lockupItem?.feedbackTokens
 
-/////
 
 internal val DefaultServiceEndpoint.channelIdsValue get() = subscribeEndpoint?.channelIds
 internal val DefaultServiceEndpoint.paramsProp get() = subscribeEndpoint?.params
 private val DefaultServiceEndpoint.subscribeEndpoint get() = authDeterminedCommand?.authenticatedCommand?.subscribeEndpoint
 
-/////
 
 internal val ToggledServiceEndpoint.paramsProp get() = subscribeEndpoint?.params ?: unsubscribeEndpoint?.params ?: performCommentActionEndpoint?.action
 
-/////
 
 internal val ToggleButtonRenderer.paramsProp get() = defaultServiceEndpoint?.paramsProp ?: toggledServiceEndpoint?.paramsProp
 internal val ToggleButtonRenderer.defaultParams get() = defaultServiceEndpoint?.paramsProp
 internal val ToggleButtonRenderer.toggleParams get() = toggledServiceEndpoint?.paramsProp
 
-//////
 
 internal val SubscribeButtonRenderer.paramsProp get() = serviceEndpoints?.firstNotNullOfOrNull { it?.paramsProp } ?: onSubscribeEndpoints?.firstNotNullOfOrNull { it?.paramsProp }
 
-//////
 
 internal val VideoItem.UpcomingEvent.startTimeMsValue get() = startTime?.toLong()?.let { it * 1_000 } ?: -1
 
-//////
 
 internal val IconItem.typeValue get() = iconType
 
-//////
 
 internal val MenuItem.iconType get() = menuServiceItemRenderer?.icon?.typeValue
 internal val MenuItem.feedbackTokenProp get() = menuServiceItemRenderer?.serviceEndpoint?.feedbackEndpoint?.feedbackToken
@@ -668,7 +647,6 @@ internal val MenuItem.browseId get() = menuNavigationItemRenderer?.navigationEnd
 internal val MenuItem.playlistIdProp get() = menuNavigationItemRenderer?.navigationEndpoint?.playlistIdProp
 internal val MenuItem.videoIdProp get() = menuNavigationItemRenderer?.navigationEndpoint?.videoIdProp
 
-//////
 
 internal val NotificationPreferenceButton.items get() = subscriptionNotificationToggleButtonRenderer?.states?.filter { it?.stateParams != null }
 internal val NotificationPreferenceButton.currentStateId get() = subscriptionNotificationToggleButtonRenderer?.currentStateId ?: -1
@@ -680,7 +658,6 @@ internal val NotificationStateItem.titleProp get() = inlineMenuButton?.buttonRen
 internal val NotificationStateItem.stateId get() = stateId
 internal val NotificationStateItem.stateParams get() = inlineMenuButton?.buttonRenderer?.serviceEndpoint?.modifyChannelNotificationPreferenceEndpoint?.params
 
-//////
 
 private const val SERVICE_SUGGEST = "SUGGEST"
 private const val SERVICE_GFEEDBACK = "GFEEDBACK"
@@ -703,7 +680,6 @@ internal fun ResponseContext.isLoggedIn(): Boolean = serviceTrackingParams?.any 
     it?.service == SERVICE_GFEEDBACK && it.params?.any { param -> param?.key == KEY_LOGGED_IN && param.value == "1" } == true
 } == true
 
-//////
 
 internal val RendererContext.videoIdProp get() = onTapCommand?.videoIdProp
 internal val RendererContext.playlistIdProp get() = onTapCommand?.playlistIdProp
@@ -713,7 +689,6 @@ internal val RendererContext.feedbackTokenProp get() = onTapCommand?.feedbackTok
 private val RendererContext.onTapCommand get() = commandContext?.onTap?.innertubeCommand
 private val RendererContext.showMenuCommand get() = commandContext?.onLongPress?.innertubeCommand?.showMenuCommand
 
-///////
 
 internal val InnertubeCommand.videoIdProp get() = watchEndpoint?.videoId ?: reelWatchEndpoint?.videoId
 internal val InnertubeCommand.playlistIdProp get() = watchEndpoint?.playlistId
@@ -725,11 +700,9 @@ internal val InnertubeCommand.feedbackTokenProp get() = feedbackEndpoint?.feedba
 internal val InnertubeCommand.feedbackTokens get() = showSheetCommand?.feedbackTokens
 internal val InnertubeCommand.items get() = showSheetCommand?.items
 
-///////
 
 internal val PopupActionItem.overlayPanelRenderer get() = popup?.overlaySectionRenderer?.overlay?.overlayTwoPanelRenderer?.actionPanel?.overlayPanelRenderer
 
-///////
 
 internal val OverlayPanelRenderer.commandExecutorCommand get() = 
     content?.overlayPanelItemListRenderer?.items?.firstNotNullOfOrNull { it?.compactLinkRenderer?.serviceEndpoint?.commandExecutorCommand }

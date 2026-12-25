@@ -404,7 +404,6 @@ class EmbedPlayerView :
         val player = requireNotNull(playerInitializer).createPlayer(context, renderersFactory, trackSelector)
         exoPlayer = player
         player.setPlayWhenReady(true)
-        // mPlayer.setRepeatMode(Player.REPEAT_MODE_ONE);
 
         requireNotNull(exoPlayerController).updatePlayer(player)
         // Its frames as counted: a tunneled decoder that doesn't report each one isn't a frozen picture (see isRenderedCountKnown)

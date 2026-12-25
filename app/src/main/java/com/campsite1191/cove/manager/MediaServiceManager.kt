@@ -522,10 +522,6 @@ class MediaServiceManager @Inject constructor(
                         return@subscribe
                     }
 
-                    // BUG: YT not marked Watch later as selected
-                    // if (watchLater.isSelected() == isAdd) {
-                    //    return
-                    // }
 
                     val editObserve: Flow<Unit> = if (isAdd) {
                         itemService.addToPlaylistObserve(watchLater.playlistId, video.videoId)

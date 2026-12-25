@@ -3376,7 +3376,6 @@ open class ErrorFixerController :
     // 30 s); or each one asked for a sign-in, the client a video played on minutes ago too (see isSignInRefusedByPlayingClient). A bot
     // check (a sign-in asked for not for the age, of every video) or an upcoming stream isn't one of them, nor an UNPLAYABLE while a
     // client tried didn't answer (e.g. it couldn't connect, N888ND4C #25-#36): that one may play it.
-    //
     // @param playedClient the client a video played on lately (see getPlayedClient), null for none
 
     /**

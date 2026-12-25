@@ -108,10 +108,6 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
     }
 
     override fun onViewDestroyed() {
-        // Multiple views with same presenter fix?
-        // View stays in RAM after has been destroyed. Is it a bug?
-        // mView = new WeakReference<>(null);
-        // mActivity = new WeakReference<>(null);
     }
 
     override fun onViewPaused() {
@@ -132,7 +128,6 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
             onFiltersApplied(context?.let { ShownVideoFilterEntryPoint.from(it).apply() } ?: emptyList())
         }
 
-        // showBootDialogs();
     }
 
     override fun onFinish() {

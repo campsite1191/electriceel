@@ -95,13 +95,6 @@ internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance.co
         (listenersLock).withLock { listeners.add(listener) }
     }
 
-    // fun getData(key: String): String? {
-    //    return getString(getProfileDataKey(key), null)
-    // }
-    //
-    // fun setData(key: String, data: String?) {
-    //    putString(getProfileDataKey(key), data)
-    // }
 
     fun getProfileData(key: String): String? = getData(getProfileDataKey(key))
 

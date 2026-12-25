@@ -150,7 +150,6 @@ class SectionMenuPresenter @Inject constructor(
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.move_section_up)) {
-                // dialogPresenter.closeDialog();
                 BrowseEntryPoint.from(context).moveSectionUp(section)
             }
         )
@@ -163,7 +162,6 @@ class SectionMenuPresenter @Inject constructor(
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.move_section_down)) {
-                // dialogPresenter.closeDialog();
                 BrowseEntryPoint.from(context).moveSectionDown(section)
             }
         )
@@ -300,7 +298,6 @@ class SectionMenuPresenter @Inject constructor(
     }
 
     private fun disposeActions() {
-        // RxUtils.disposeActions(mPlaylistAction);
     }
 
     override fun updateEnabledMenuItems() {

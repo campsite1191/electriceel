@@ -45,7 +45,6 @@ internal class HTTPClient(val session: Session) {
 
         setupCommonHeaders(requestHeaders, session, url.toUri())
 
-        // val isInnertubeReq = baseURL == innertubeUrl || baseURL == URLS.YT_UPLOAD
 
         var requestBody: RequestInitBody? = null
         var isWebKids: Boolean? = false
@@ -84,34 +83,6 @@ internal class HTTPClient(val session: Session) {
             requestHeaders.remove("X-Youtube-Client-Version")
         }
 
-        // TODO: not implemented
-        // Authenticate (NOTE: YouTube Kids does not support regular bearer tokens)
-        // if (session.logged_in && is_innertube_req && !is_web_kids) {
-        //    const oauth = session.oauth;
-        //
-        //    if (oauth.oauth2_tokens) {
-        //        if (oauth.shouldRefreshToken()) {
-        //            await oauth.refreshAccessToken();
-        //        }
-        //
-        //        request_headers.set('Authorization', `Bearer ${oauth.oauth2_tokens.access_token}`);
-        //    }
-        //
-        //    const cookie = this.#cookie;
-        //
-        //    if (cookie) {
-        //        const sapisid = getCookie(cookie, 'SAPISID');
-        //
-        //        if (sapisid) {
-        //            request_headers.set('Authorization', await generateSidAuth(sapisid));
-        //            request_headers.set('X-Goog-Authuser', session.account_index.toString());
-        //            if (session.context.user.onBehalfOfUser)
-        //                request_headers.set('X-Goog-PageId', session.context.user.onBehalfOfUser);
-        //        }
-        //
-        //        request_headers.set('Cookie', cookie);
-        //    }
-        // }
 
         if (requestBody == null) {
             return null
@@ -291,17 +262,12 @@ internal class RequestInitBody(
         @Transient val session: Session? = null,
         @Transient val videoId: String = ""
     ) {
-        // MOD: sabr-shaka-example error: this parameter prevented playback from starting
-        // val adPlaybackContext: AdPlaybackContext = AdPlaybackContext()
         val contentPlaybackContext: ContentPlaybackContext = ContentPlaybackContext(session)
 
         // Token from SABR ReloadPlayerResponse. Null values are omitted.
         val reloadPlaybackContext: ReloadPlaybackContext? =
             ReloadPlaybackGate.getToken(videoId)?.let { ReloadPlaybackContext(ReloadPlaybackParams(it)) }
 
-        // class AdPlaybackContext {
-        //    val pyv: Boolean = true
-        // }
 
         @Serializable
         class ContentPlaybackContext(@Transient val session: Session? = null) {

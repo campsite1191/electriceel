@@ -86,7 +86,6 @@ class YouTubeServiceManager private constructor() : ServiceManager {
         LocaleManager.unhold()
         youTubeSignInService.invalidateCache() // sections infinite loading fix (request timed out fix)
         appService.invalidateCache()
-        // AppService.instance().invalidateVisitorData();
         FormatInfoWrapper.invalidateCache()
         FormatInfoWrapper.resetFormat()
     }

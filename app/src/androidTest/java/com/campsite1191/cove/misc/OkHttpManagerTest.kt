@@ -62,7 +62,6 @@ class OkHttpManagerTest {
         }
 
         builder.proxy(Proxy(proxyType, InetSocketAddress(host, Helpers.parseInt(port))))
-        // builder.proxyAuthenticator(proxyAuthenticator);
     }
 
     private companion object {

@@ -67,7 +67,6 @@ internal class PoToken {
      */
     private fun invokeBotGuard(privateScript: String?, program: String?, globalName: String?, bgConfig: BotGuardConfig): BotGuardResult? {
         val script = listOf(
-            // DOM_WRAPPER.trimIndent(),
 
             TestHelpers.readResource("potoken/jsdom_browserify.js"),
             "var mydom = new jsdom.JSDOM(); window = mydom.window; document = mydom.window.document; " +
@@ -75,10 +74,6 @@ internal class PoToken {
                 "removeEventListener = function(type, listener, options) {document.removeEventListener(type, listener, options);};" +
                 "dispatchEvent = function(event) {document.dispatchEvent(event);};",
 
-            // "var setTimeout = () => {}; var clearInterval = () => {}; var setInterval = () => {}; var clearTimeout = () => {};",
-            // TestHelpers.readResource("potoken/domino_browserify.js"),
-            // "var window1 = domino.createWindow('<h1>Hello world</h1>', 'http://example.com'); var window = window1.window; var document = window1.document; var addEventListener = window.addEventListener;",
-            // "var window1 = domino.createWindow('<h1>Hello world</h1>', 'http://example.com'); Object.assign(this, window1);",
 
             requireNotNull(privateScript),
             """
@@ -110,7 +105,6 @@ internal class PoToken {
         )
 
         val result = V8Runtime.instance.evaluate(script) ?: return null
-        // val result = V8Runtime.instance().evaluate(script.joinToString(""))
 
         val (postProcessFunction, payload) = result.split(RESULT_DELIM)
 

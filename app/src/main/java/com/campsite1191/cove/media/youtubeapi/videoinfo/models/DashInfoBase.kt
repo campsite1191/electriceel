@@ -17,21 +17,12 @@ abstract class DashInfoBase : DashInfo {
 
     override val segmentDurationUsProp: Int get() {
         if (segmentDurationUsValue == -1) {
-            // mSegmentDurationMs = (int) (getStreamDurationMs() / getLastSegmentNum());
             segmentDurationUsValue = (streamDurationMs / lastSegmentNum.toFloat() * 1_000).toInt()
         }
 
         return segmentDurationUsValue
     }
 
-    // override fun getStartTimeMs(): Long {
-    //    if (mStartTimeMs == -1) {
-    //        int segmentCount = getLastSegmentNum() - getStartSegmentNum();
-    //        mStartTimeMs = getLastSegmentTimeMs() - ((long) segmentCount * getSegmentDurationUs() / 1_000);
-    //    }
-    //
-    //    return mStartTimeMs;
-    // }
 
     override val startTimeMsValue: Long get() {
         // stream ahead of time fix (in case system time incorrect)

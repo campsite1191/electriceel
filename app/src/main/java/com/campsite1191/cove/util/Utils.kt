@@ -162,14 +162,12 @@ class Utils {
             val intent = Intent(Intent.ACTION_VIEW)
             intent.setData(url)
             intent.setPackage(context.packageName)
-            // intent.setClass(context, ViewManagerEntryPoint.from(context).getActivity(SplashView.class));
             val packageManager = context.packageManager
             if (intent.resolveActivity(packageManager) != null) {
                 val splashPresenter = SplashEntryPoint.from(context)
                 // The removed instance(context) accessor also kept the caller's context for the presenter's dialogs
                 splashPresenter.context = context
                 splashPresenter.applyNewIntent(intent)
-                // context.startActivity(intent);
             } else {
                 // Fallback to the chooser dialog
                 showMultiChooser(context, url)
@@ -905,11 +903,6 @@ class Utils {
                 return false
             }
 
-            // There's a bug. The player hangs at the black screen.
-            // opus and others audio codecs require hardware acceleration
-            // if (mediaTrack instanceof AudioTrack && !mediaTrack.isMP4ACodec() && !Helpers.isVP9Supported()) {
-            //    return false;
-            // }
 
             return true
         }

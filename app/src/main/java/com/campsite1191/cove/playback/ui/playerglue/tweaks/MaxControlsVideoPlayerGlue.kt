@@ -50,8 +50,6 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
                     val glue = obj as PlaybackBaseControlGlue<*>
                     viewHolder.title.text = glue.title
                     viewHolder.subtitle.text = glue.subtitle
-                    // MOD: add extra title line
-                    // viewHolder.getBody().setText(glue.getBody());
                 }
 
                 /**
@@ -84,11 +82,6 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
                 viewHolder.updateQualityInfo(qualityInfo)
                 viewHolder.updatePlayerPlaying(isPlaying())
                 viewHolder.applyLiveState(liveState)
-                // Don't uncomment
-                // Reset to defaults
-                // viewHolder.setSeekPreviewTitle(null);
-                // Don't uncomment
-                // viewHolder.setSeekBarSegments(null);
             }
 
             override fun onUnbindRowViewHolder(vh: PlaybackRowPresenter.ViewHolder) {

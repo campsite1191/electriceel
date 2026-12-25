@@ -30,7 +30,6 @@ internal class WebPlayerDataExtractor(override val playerUrl: String) : PlayerDa
         // tv url: https://www.youtube.com/s/player/69b31e11/tv-player-es6-tce.vflset/tv-player-es6-tce.js
         // web url: https://www.youtube.com/s/player/e12fbea4/player_ias_tce.vflset/en_US/base.js
         playerUrl
-        // .replace("-tcl", "") // (403 fix, incompatible nParam, e.g. /tv-player-es6-tcl.vflset/tv-player-es6-tcl.js)
     }
 
     init {
@@ -78,8 +77,6 @@ internal class WebPlayerDataExtractor(override val playerUrl: String) : PlayerDa
     override fun isPlayerMissing(): Boolean = isMissing
 
     override fun validate(): Boolean {
-        // TODO: fix cpn code
-        // return mNFuncCode && mSigFuncCode && mCPNCode != null && mSignatureTimestamp != null
         return nFuncCode && funcCode && signatureTimestamp != null
     }
 

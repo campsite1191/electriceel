@@ -128,7 +128,6 @@ class AppDataSourceManager private constructor() {
                 VideoPreset("(8K) 4320p    60fps    av01", "7680,4320,60,av01"),
                 VideoPreset("(8K) 4320p    30fps    av01+hdr", "7680,4320,30,av01.hdr"),
                 VideoPreset("(8K) 4320p    60fps    av01+hdr", "7680,4320,60,av01.hdr")
-                // VideoPreset("Adaptive", null)
             )
 
             return presets

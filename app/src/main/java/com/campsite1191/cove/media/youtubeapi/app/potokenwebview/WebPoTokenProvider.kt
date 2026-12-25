@@ -84,8 +84,6 @@ internal object WebPoTokenProvider {
                     forceRecreate || isPotExpired()
 
                 if (shouldRecreate) {
-                    // MOD: my visitor data
-                    // webPoTokenVisitorData = AppService.instance().getVisitorData()
                     webPoTokenVisitorData = VisitorService.visitorDataProp
 
                     // close the current webPoTokenGenerator on the main thread

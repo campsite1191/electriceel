@@ -27,7 +27,6 @@ class VideoStateService @Inject constructor(private val prefsValue: AppPrefs) : 
 
     // Don't store state inside Video object.
     // As one video might correspond to multiple Video objects.
-    // private final Map<String, State> mStates = Helpers.createLRUMap(MAX_PERSISTENT_STATE_SIZE);
     private val statesValue: MutableList<State>
     private var isHistoryBrokenValue = false
 

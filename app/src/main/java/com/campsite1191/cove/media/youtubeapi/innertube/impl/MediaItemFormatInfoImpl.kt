@@ -254,8 +254,6 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
             // Low test - R.E.M. and high test - Lindemann
             var normalLevel = 10.0.pow((loudnessDbValue / 20.0f).toDouble()).toFloat()
             if (normalLevel > 1.95) { // don't normalize?
-                // System of a Down - Lonely Day
-                // normalLevel = 1.0f;
                 normalLevel = 1.5f
             }
             // Calculate the result as subtract of the video volume and the max volume
@@ -426,7 +424,6 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
         val result = Helpers.runMultiMatcher(url, durationPattern1, durationPattern2)
 
         if (result == null) {
-            // throw new IllegalStateException("Videos in the list doesn't have a duration. Content: " + mMP4Videos);
             Log.e(tag, "Videos in the list doesn't have a duration. Content: $videos")
         }
 

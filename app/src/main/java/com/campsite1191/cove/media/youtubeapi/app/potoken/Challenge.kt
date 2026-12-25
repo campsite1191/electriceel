@@ -60,7 +60,6 @@ internal class Challenge {
             )
         } else if (rawData.getOrNull(0)?.isNotEmpty() == true) {
             TODO("Not yet implemented")
-            // challengeData = rawData[0];
         }
 
         val privateDoNotAccessOrElseSafeScriptWrappedValue = challengeData?.wrappedScript?.firstNotNullOfOrNull { it }

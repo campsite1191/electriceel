@@ -737,7 +737,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         releasePlayer()
         playerView = null
         // Don't destroy it (needed inside the bridge)!
-        // eventListener = null;
     }
 
     fun updatePlayer(player: ExoPlayer) {
@@ -1013,9 +1012,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
 
         updateQualityInfo(trackFormatter.qualityLabelValue)
 
-        // Manage audio focus. E.g. use Spotify when audio is disabled. (NOT NEEDED!!!)
-        // MediaTrack audioTrack = mTrackSelectorManager.getAudioTrack();
-        // PlayerFactory.enableAudioFocus(mPlayer, audioTrack != null && !audioTrack.isEmpty());
     }
 
     private fun notifyOnVideoLoad() {

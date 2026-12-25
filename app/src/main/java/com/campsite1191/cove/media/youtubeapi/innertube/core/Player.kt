@@ -52,10 +52,8 @@ internal class Player private constructor(
         }
 
         formatInfo.updateVisitorCookie(MediaServiceData.instance.visitorCookie)
-        // formatInfo.setClient(getClient())
     }
 
-    // ////////////// DECIPHER //////////////////
 
     private fun decipherFormats(formatInfo: MediaItemFormatInfoImpl) {
         val adaptiveFormats: List<MediaFormatImpl>? = formatInfo.adaptiveFormats
@@ -153,7 +151,6 @@ internal class Player private constructor(
         }
     }
 
-    // ////////// DASH INFO ///////////////
 
     private fun getDashInfo(formatInfo: MediaItemFormatInfoImpl): DashInfo? {
         if (formatInfo.adaptiveFormats.isNullOrEmpty()) {
@@ -272,8 +269,6 @@ internal class Player private constructor(
             return null
         }
 
-        // Range doesn't work???
-        // return RetrofitHelper.getHeaders(mFileApi.getHeaders(url + SMALL_RANGE));
         val response = RetrofitHelper.getResponse(fileApi.getHeaders(url))
 
         if (response?.code() == 403) {
@@ -300,7 +295,6 @@ internal class Player private constructor(
         fun create(poToken: String?, playerId: String?): Player {
             val realPLayerId = playerId ?: playerId
             val playerUrl = realPLayerId?.let { getPlayerUrl(it) }
-            // val js = getPlayerJs(playerUrl)
 
             return Player(playerUrl)
         }

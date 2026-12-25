@@ -1413,7 +1413,6 @@ class VideoMenuPresenter @Inject constructor(
     private fun toggleSubscribe() {
         val video = video ?: return
 
-        // mVideo.isSynced = true; // default to subscribe
 
         // Until synced we won't really know weather we subscribed to a channel.
         // Exclusion: channel item (can't be synced)

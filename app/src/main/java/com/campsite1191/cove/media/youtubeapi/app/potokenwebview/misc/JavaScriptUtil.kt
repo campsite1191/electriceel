@@ -201,7 +201,6 @@ private fun quoteJson(value: String): String = buildString {
             else -> {
                 if (char.code < 0x20) {
                     // Securely escape raw control chars to match RFC spec
-                    // append("\\u%04x".format(char.code))
                     append("\\u00")
                     // Fast hex conversion for values 0-31 without allocations
                     append("0123456789abcdef"[char.code ushr 4])

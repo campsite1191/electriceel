@@ -17,7 +17,6 @@ class RepresentationHolder internal constructor(
     internal val extractorWrapper: ChunkExtractorWrapper?
 ) {
 
-    /* package */
     internal constructor(
         periodDurationUs: Long,
         trackType: Int,
@@ -30,7 +29,6 @@ class RepresentationHolder internal constructor(
     )
 
     @CheckResult
-    /* package */
     internal open fun copyWithNewRepresentation(
         newPeriodDurationUs: Long,
         newRepresentation: Representation

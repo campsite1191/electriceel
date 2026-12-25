@@ -60,8 +60,6 @@ class ChannelUploadsMenuPresenter @Inject constructor(
     }
 
     private fun prepareAndShowDialog() {
-        // Doesn't need this since this is the main action.
-        // appendOpenChannelUploadsButton();
         appendOpenChannelButton()
         appendUnsubscribeButton()
         appendMarkAsWatched()

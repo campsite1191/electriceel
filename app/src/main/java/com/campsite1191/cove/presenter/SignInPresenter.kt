@@ -33,7 +33,6 @@ open class SignInPresenter @Inject constructor(
         } else if (googlePresenter.isWaiting()) {
             googlePresenter
         } else {
-            // throw new IllegalStateException("At least one nested sign in presenter should be initialized.");
             ytPresenter
         }
 

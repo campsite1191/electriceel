@@ -52,9 +52,6 @@ class SearchSettingsPresenter @Inject constructor(
     fun appendGeneralRows(rows: SettingsRows) {
         val options = mutableListOf<OptionItem>()
 
-        // options.add(UiOptionItem.from(getContext().getString(R.string.disable_popular_searches),
-        //        option -> searchData.disablePopularSearches(option.isSelected()),
-        //        searchData.isPopularSearchesDisabled));
 
         options.add(
             UiOptionItem.from(

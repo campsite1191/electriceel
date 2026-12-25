@@ -243,9 +243,6 @@ enum class AppClient(
     val isEmbedded by lazy { Helpers.equalsAny(this, WEB_EMBED, TV_EMBED) }
 
     private fun extractBrowserInfo(userAgent: String): Pair<String, String>? {
-        // Include Shorts: "browserName":"Cobalt"
-        // val browserName = "Cobalt"
-        // val browserVersion = "22.lts.3.306369-gold"
 
         for (name in listOf("SamsungBrowser", "LG Browser", "Cobalt", "Chrome", "Safari")) {
             val version = extractBrowserVersion(userAgent, name)
@@ -254,7 +251,6 @@ enum class AppClient(
             }
         }
 
-        // return Pair(browserName, browserVersion)
         return null
     }
 
