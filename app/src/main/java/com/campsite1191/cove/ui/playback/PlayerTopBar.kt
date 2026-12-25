@@ -46,6 +46,7 @@ import com.campsite1191.cove.ui.components.CoveTheme
  * State of the Compose top bar over the Cove player, updated by ComposePlaybackController with what
  * the player glue holds: the title and the metadata line (with its icon spans).
  */
+@androidx.compose.runtime.Stable
 class PlayerTopBarState {
     var title by mutableStateOf("")
     var subtitle by mutableStateOf<CharSequence?>(null)

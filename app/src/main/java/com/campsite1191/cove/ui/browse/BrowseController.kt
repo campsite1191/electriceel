@@ -1,5 +1,6 @@
 package com.campsite1191.cove.ui.browse
 
+import kotlinx.collections.immutable.toImmutableList
 import android.content.Context
 import android.os.Bundle
 import android.os.Handler
@@ -845,7 +846,7 @@ class BrowseController(context: Context) :
             sections.add(ShellSection(section.id, section.title ?: ""))
         }
 
-        shellState.sections = sections
+        shellState.sections = sections.toImmutableList()
     }
 
     private companion object {

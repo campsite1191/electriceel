@@ -1,17 +1,22 @@
 package com.campsite1191.cove.ui.search
 
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import com.campsite1191.cove.model.search.SearchFilterSelection
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
 /**
  * State of the Compose Search screen. One immutable snapshot for the whole screen: query, suggestions,
  * listening/loading/search state, active filter summary, the filter dialog and the one-shot request to
  * focus the results.
  */
+@Immutable
 data class SearchUiState(
     val query: String = "",
-    val suggestions: List<String> = emptyList(),
+    val suggestions: ImmutableList<String> = persistentListOf(),
     val showSuggestions: Boolean = true,
     val isListening: Boolean = false,
     val isLoading: Boolean = false,
@@ -59,6 +64,7 @@ interface SearchScreenCallbacks {
  * Focus/keyboard hooks of the Search screen. Requests made before the Compose tree is attached
  * (e.g. initial focus from the destination) are held and applied once it is.
  */
+@Stable
 class SearchScreenController {
     private enum class Target { FIELD, MIC, FILTER }
 

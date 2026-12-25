@@ -1,5 +1,6 @@
 package com.campsite1191.cove.ui.components
 
+import kotlinx.collections.immutable.toImmutableList
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -67,7 +68,7 @@ class BrowseShellAlignmentTest {
             composeView,
             ViewGroup.LayoutParams(960, 540),
         )
-        shadowOf(Looper.getMainLooper()).idle()
+        shadowOf(Looper.getMainLooper()).toImmutableList().idle()
 
         controller.focusSelected(1)
         shadowOf(Looper.getMainLooper()).idle()
@@ -136,7 +137,7 @@ class BrowseShellAlignmentTest {
 
         val controller = ShellController()
         val state = ShellState().apply {
-            sections = listOf(ShellSection(id = 1, title = "Home"))
+            sections = listOf(ShellSection(id = 1, title = "Home")).toImmutableList()
             selectedId = 1
             activeShelfTitle = longTitle
             searchGroupVisible = true
@@ -231,7 +232,7 @@ class BrowseShellAlignmentTest {
                 }
             }
         }
-        activity.setContentView(composeView, ViewGroup.LayoutParams(960, 540))
+        activity.setContentView(composeView, ViewGroup.LayoutParams(960, 540)).toImmutableList()
         shadowOf(Looper.getMainLooper()).idle()
 
         val root = activity.window.decorView
@@ -266,7 +267,7 @@ class BrowseShellAlignmentTest {
 
             val controller = ShellController()
             val state = ShellState().apply {
-                sections = listOf(ShellSection(id = 1, title = "Home"))
+                sections = listOf(ShellSection(id = 1, title = "Home")).toImmutableList()
                 selectedId = 1
                 searchGroupVisible = true
                 channelsFilterVisible = true

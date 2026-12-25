@@ -20,7 +20,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,23 +49,26 @@ import com.campsite1191.cove.ui.components.VideoCard
  * One suggestions row as the Compose host draws it: the row's title and its cards, with the size of
  * the cards (chapters are smaller, see ComposePlaybackController).
  */
+@Immutable
 data class SuggestionRowModel(
     val title: String,
-    val videos: List<Video>,
+    val videos: ImmutableList<Video>,
     val cardWidthPx: Int,
     val thumbHeightPx: Int,
     val textAreaPx: Int
 )
 
 /** A focus to give a card on the next frame: its row and index, and which request it is. */
+@Immutable
 data class SuggestionFocusRequest(val row: Int, val item: Int, val generation: Long)
 
 /**
  * The suggestions shown over the Cove player, read by Compose and written by ComposePlaybackController
  * as the player's VideoGroupObjectAdapters change.
  */
+@Stable
 class PlaybackSuggestionsState {
-    var rows by mutableStateOf<List<SuggestionRowModel>>(emptyList())
+    var rows by mutableStateOf<ImmutableList<SuggestionRowModel>>(persistentListOf())
 
     /** Bumped whenever a row's cards change in place (a continuation, a sync). */
     var revision by mutableLongStateOf(0L)

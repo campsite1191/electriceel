@@ -146,7 +146,7 @@ fun VideoCard(
     var dominantColor by remember(video) { mutableStateOf(Color.Transparent) }
     var showPreview by remember(video) { mutableStateOf(false) }
     var wasFocused by remember(video) { mutableStateOf(false) }
-    val channelShape = MaterialShapes.Circle.toShape()
+    val channelShape = CircleShape
     val isOled = LocalIsOledScheme.current
 
     val ringAlpha by animateFloatAsState(

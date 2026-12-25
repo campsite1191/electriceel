@@ -24,6 +24,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import com.campsite1191.cove.R
+import kotlinx.collections.immutable.toImmutableList
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.browse.ui.video.GridHelper
 import com.campsite1191.cove.model.Video
@@ -477,12 +478,12 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
         suggestionsState.rows = suggestionRows.map { row ->
             SuggestionRowModel(
                 title = row.title,
-                videos = ArrayList(row.adapter.all),
+                videos = row.adapter.all.toImmutableList(),
                 cardWidthPx = resources.getDimensionPixelSize(row.cardWidthResId),
                 thumbHeightPx = resources.getDimensionPixelSize(row.thumbHeightResId),
                 textAreaPx = resources.getDimensionPixelSize(R.dimen.tile_text_area)
             )
-        }
+        }.toImmutableList()
         suggestionsState.revision++
 
         focusPendingSuggestion()

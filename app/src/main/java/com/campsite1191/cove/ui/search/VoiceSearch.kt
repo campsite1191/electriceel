@@ -21,6 +21,7 @@ enum class VoiceError {
     BUSY
 }
 
+@androidx.compose.runtime.Immutable
 sealed interface VoiceState {
     data object Idle : VoiceState
     data object Starting : VoiceState

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.ui.search
 
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
@@ -350,12 +352,12 @@ private class SearchViewHost(
     }
 
     override fun clearSearchTags() {
-        mutableState.update { it.copy(suggestions = emptyList()) }
+        mutableState.update { it.copy(suggestions = persistentListOf()) }
     }
 
     override fun removeSearchTag(tag: Tag) {
         val text = tag.tag ?: return
-        mutableState.update { state -> state.copy(suggestions = state.suggestions.filterNot { it == text }) }
+        mutableState.update { state -> state.copy(suggestions = state.suggestions.filterNot { it == text }.toImmutableList()) }
     }
 
     override fun updateTagsProvider(provider: MediaServiceSearchTagProvider) {
@@ -638,7 +640,7 @@ private class SearchViewHost(
                 }
 
                 val suggestions = results?.mapNotNull { it.tag }?.filter { it.isNotEmpty() }?.distinct().orEmpty()
-                mutableState.update { it.copy(suggestions = suggestions) }
+                mutableState.update { it.copy(suggestions = suggestions.toImmutableList()) }
             }
         }
         suggestionsRunnable = runnable
@@ -662,7 +664,7 @@ private class SearchViewHost(
     }
 
     private fun updateShellSections() {
-        shellState.sections = browsePresenter.railSections.map { ShellSection(it.id, it.title ?: "") }
+        shellState.sections = browsePresenter.railSections.map { ShellSection(it.id, it.title ?: "") }.toImmutableList()
     }
 
     private fun updateShellChrome() {

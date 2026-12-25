@@ -39,7 +39,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -103,11 +106,12 @@ import kotlin.math.sin
  * What the Compose transport row shows, fed by [ComposePlaybackController] and the player glue:
  * the player (null while none is made), the quality line and the seek bar segments.
  */
+@Stable
 class TransportState {
     var player by mutableStateOf<Player?>(null)
     var quality by mutableStateOf("")
-    var segments by mutableStateOf<List<SeekBarSegment>>(emptyList())
-    var chapters by mutableStateOf<List<ChapterItem>>(emptyList())
+    var segments by mutableStateOf<ImmutableList<SeekBarSegment>>(persistentListOf())
+    var chapters by mutableStateOf<ImmutableList<ChapterItem>>(persistentListOf())
     var isVisible by mutableStateOf(false)
 
     /** The storyboard preview above the seek bar while scrubbing, null when there is none. */
@@ -115,7 +119,7 @@ class TransportState {
     var focusRequest by mutableStateOf(TransportFocus.NONE)
 
     /** The action pills, in the player's action order (see [CoveVideoPlayerGlue]). */
-    var pills by mutableStateOf<List<TransportPill>>(emptyList())
+    var pills by mutableStateOf<ImmutableList<TransportPill>>(persistentListOf())
 
     /** The pill to focus on the next frame, if any. */
     internal var pillFocusRequest by mutableStateOf<Int?>(null)

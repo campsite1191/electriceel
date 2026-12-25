@@ -18,6 +18,7 @@ import com.campsite1191.cove.playback.ui.previewtimebar.StoryboardManager
  * preview used): the frame index is binary-searched in its seek positions, a frame is requested
  * only when the index changes, and the loaded bitmaps are kept in an LRU cache.
  */
+@androidx.compose.runtime.Stable
 class SeekPreviewState(context: Context) {
     private val storyboardManager = StoryboardManager(context)
     private val cache = object : LruCache<Int, Bitmap>(MAX_CACHED_FRAMES) {}

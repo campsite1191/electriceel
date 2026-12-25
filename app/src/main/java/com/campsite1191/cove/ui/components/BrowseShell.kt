@@ -80,20 +80,26 @@ import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.ui.components.CoveIcons
 import com.campsite1191.cove.ui.components.sentenceCase
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
 import com.campsite1191.cove.ui.widgets.time.CornerClocksUpdater
 import com.campsite1191.cove.ui.widgets.time.TitleClocks
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
 
 private const val FOCUSED_CONTROL_SCALE = 1.06f
 
+@Immutable
 data class ShellSection(val id: Int, val title: String)
 
 /**
  * State of the Compose Cove shell, updated by the host (BrowseController or SearchViewHost)
  * as its sections, Search state and top-bar buttons change.
  */
+@Stable
 class ShellState {
-    var sections by mutableStateOf<List<ShellSection>>(emptyList())
+    var sections by mutableStateOf<ImmutableList<ShellSection>>(persistentListOf())
     var selectedId by mutableIntStateOf(-1)
     var activeShelfTitle by mutableStateOf<String?>(null)
     var accountName by mutableStateOf("")
@@ -141,6 +147,7 @@ interface ShellHost {
  * Imperative hooks of the shell for the View layer: focus the rail/selected section and the
  * top bar, and tell whether the rail has the focus.
  */
+@Stable
 class ShellController {
     internal val sectionRequesters = mutableMapOf<Int, FocusRequester>()
     internal var topBarRequester: FocusRequester? = null

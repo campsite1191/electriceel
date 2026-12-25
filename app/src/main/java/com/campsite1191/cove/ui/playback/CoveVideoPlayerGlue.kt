@@ -16,6 +16,9 @@ import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter
 import com.campsite1191.cove.ui.components.ColorScheme
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 
 /**
  * Player glue of the Cove interface: single controls row with Cove layouts.
@@ -39,8 +42,8 @@ class CoveVideoPlayerGlue(
         }
 
     private var qualityInfo: String? = null
-    private var seekSegments: List<SeekBarSegment> = emptyList()
-    private var chaptersList: List<ChapterItem> = emptyList()
+    private var seekSegments: ImmutableList<SeekBarSegment> = persistentListOf()
+    private var chaptersList: ImmutableList<ChapterItem> = persistentListOf()
     private var shownActions: List<PlaybackAction> = emptyList()
 
     override fun onCreateRowPresenter(): PlaybackRowPresenter {
@@ -104,7 +107,7 @@ class CoveVideoPlayerGlue(
             )
         }
 
-        state.pills = pills
+        state.pills = pills.toImmutableList()
     }
 
     override fun invalidatePlaybackAction(action: PlaybackAction?) {
@@ -121,12 +124,12 @@ class CoveVideoPlayerGlue(
 
     override fun updateSeekBarSegments(segments: List<SeekBarSegment>?) {
         super.updateSeekBarSegments(segments)
-        seekSegments = segments.orEmpty()
+        seekSegments = segments.orEmpty().toImmutableList()
         transportState?.segments = seekSegments
     }
 
     fun updateChapters(chapters: List<ChapterItem>?) {
-        chaptersList = chapters.orEmpty()
+        chaptersList = chapters.orEmpty().toImmutableList()
         transportState?.chapters = chaptersList
     }
 }

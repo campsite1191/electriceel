@@ -4,6 +4,9 @@ package com.campsite1191.cove.model.search
  * The filter and sort choices of a search, one field per category of the filter dialog: upload date,
  * duration, type and sort are single choices. Zero is the default of every category (any, relevance).
  */
+import androidx.compose.runtime.Immutable
+
+@Immutable
 data class SearchFilterSelection(
     val uploadDate: Int = 0,
     val duration: Int = 0,
