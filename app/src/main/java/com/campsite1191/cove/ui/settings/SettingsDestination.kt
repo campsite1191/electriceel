@@ -1,22 +1,30 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.campsite1191.cove.ui.settings
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -28,10 +36,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.campsite1191.cove.di.AppDialogEntryPoint
@@ -40,6 +47,7 @@ import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.ui.components.CoveIcons
 import com.campsite1191.cove.ui.components.CoveTheme
+import com.campsite1191.cove.ui.components.ExpressiveSegmentedRow
 import com.campsite1191.cove.ui.components.sentenceCase
 import com.campsite1191.cove.ui.dialogs.DialogPageRequest
 import com.campsite1191.cove.ui.navigation.DestinationHandle
@@ -146,72 +154,97 @@ fun SettingsDestination(
                 LazyColumn(
                     modifier = Modifier
                         .weight(0.45f)
-                        .fillMaxHeight()
+                        .fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     itemsIndexed(state.items) { index, item ->
-                        val focused = state.items.getOrNull(state.focusIndex) === item
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp)
-                                .focusRequester(focusRequesters[index])
-                                .onFocusChanged { if (it.isFocused) state.focusIndex = index }
-                                .background(
-                                    color = if (focused) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                                    shape = RoundedCornerShape(8.dp)
-                                )
-                                .clickable { openItem(context, presenter, dialogPresenter, state, item) }
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            val icon = CoveIcons.forSettings(item.imageResId).let { if (it == 0) item.imageResId else it }
-                            if (icon > 0) {
-                                Icon(
-                                    painter = painterResource(icon),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(24.dp)
-                                )
+                        val icon = CoveIcons.forSettings(item.imageResId).let { if (it == 0) item.imageResId else it }
+                        ExpressiveSegmentedRow(
+                            title = item.title.sentenceCase() ?: item.title,
+                            indexInGroup = index,
+                            groupSize = state.items.size,
+                            selected = state.items.getOrNull(state.focusIndex) === item,
+                            focusRequester = focusRequesters[index],
+                            onFocused = { if (it) state.focusIndex = index },
+                            onClick = { openItem(context, presenter, dialogPresenter, state, item) },
+                            leadingContent = if (icon > 0) {
+                                { focused ->
+                                    Icon(
+                                        painter = painterResource(icon),
+                                        contentDescription = null,
+                                        tint = if (focused) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                            } else {
+                                null
                             }
-                            Text(
-                                text = item.title,
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(start = if (icon > 0) 12.dp else 0.dp)
-                            )
-                        }
+                        )
                     }
                 }
                 val focusedItem = state.items.getOrNull(state.focusIndex)
-                Column(
+                Surface(
                     modifier = Modifier
                         .weight(0.55f)
-                        .fillMaxHeight(),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .fillMaxHeight()
+                        .padding(bottom = 36.dp),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
-                    if (focusedItem != null) {
-                        val icon = CoveIcons.forSettings(focusedItem.imageResId).let { if (it == 0) focusedItem.imageResId else it }
-                        if (icon > 0) {
-                            Icon(
-                                painter = painterResource(icon),
-                                contentDescription = null,
-                                modifier = Modifier.size(72.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        Text(
-                            text = focusedItem.title.sentenceCase() ?: focusedItem.title,
-                            style = MaterialTheme.typography.headlineSmall,
-                            modifier = Modifier.padding(top = 16.dp),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        val description = focusedItem.description
-                        if (!description.isNullOrEmpty()) {
-                            Text(
-                                text = description,
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(top = 8.dp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                    val motionScheme = MaterialTheme.motionScheme
+                    AnimatedContent(
+                        targetState = focusedItem,
+                        transitionSpec = {
+                            (fadeIn(motionScheme.fastEffectsSpec()) + scaleIn(initialScale = 0.94f, animationSpec = motionScheme.fastSpatialSpec())) togetherWith
+                                fadeOut(motionScheme.fastEffectsSpec())
+                        },
+                        label = "settingsPreview"
+                    ) { item ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(36.dp),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            if (item != null) {
+                                val icon = CoveIcons.forSettings(item.imageResId).let { if (it == 0) item.imageResId else it }
+                                if (icon > 0) {
+                                    Surface(
+                                        shape = MaterialShapes.Cookie9Sided.toShape(),
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.size(128.dp)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                painter = painterResource(icon),
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                modifier = Modifier.size(56.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                                Text(
+                                    text = item.title.sentenceCase() ?: item.title,
+                                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                                    modifier = Modifier.padding(top = 24.dp),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    textAlign = TextAlign.Center
+                                )
+                                val description = item.description
+                                if (!description.isNullOrEmpty()) {
+                                    Text(
+                                        text = description,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        modifier = Modifier.padding(top = 10.dp),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            }
                         }
                     }
                 }

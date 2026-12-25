@@ -33,8 +33,9 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
 import com.campsite1191.cove.R
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
@@ -45,7 +46,6 @@ import com.campsite1191.cove.ui.components.Theme
 import com.campsite1191.cove.ui.components.Tiles
 import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.VideoCard
-import com.campsite1191.cove.ui.components.rememberPalette
 import com.campsite1191.cove.ui.components.videoKeys
 import com.campsite1191.cove.ui.components.VideoCardView as LegacyCard
 import com.campsite1191.cove.util.ViewUtil
@@ -103,6 +103,7 @@ class GridView(
 
     internal var selectedIndex by mutableIntStateOf(0)
         private set
+    internal var onAmbientColorChanged: (androidx.compose.ui.graphics.Color) -> Unit = {}
     private var gridFocused = false
     internal var contentStartPx by mutableIntStateOf(contentLeftPx)
         private set
@@ -396,7 +397,6 @@ private fun GridContent(section: GridView) {
     val state by section.state.collectAsState()
     val focusRequest by section.focusRequests.collectAsState()
     val scrollRequest by section.scrollRequests.collectAsState()
-    val palette = rememberPalette()
     val density = LocalDensity.current
     val resources = LocalResources.current
     val gridState = rememberLazyGridState()
@@ -456,7 +456,7 @@ private fun GridContent(section: GridView) {
                 Text(
                     text = message,
                     style = MaterialTheme.typography.titleLarge,
-                    color = palette.secondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
@@ -473,7 +473,7 @@ private fun GridContent(section: GridView) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
                 state = gridState,
-                contentPadding = PaddingValues(start = startDp, end = endDp, top = topMarginDp),
+                contentPadding = PaddingValues(start = startDp, end = endDp, top = maxOf(topMarginDp, 12.dp), bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(with(density) { gapPx.toDp() }),
                 verticalArrangement = Arrangement.spacedBy(shelfSpacingDp),
                 modifier = Modifier.fillMaxSize()
@@ -510,7 +510,8 @@ private fun GridContent(section: GridView) {
                         onClick = { section.onCardClicked(video) },
                         onLongClick = { section.onCardLongClicked(video) },
                         onFocusChanged = { focused -> section.onCardFocusChanged(index, focused) },
-                        focusRequester = requester
+                        focusRequester = requester,
+                        onDominantColor = section.onAmbientColorChanged
                     )
                 }
             }

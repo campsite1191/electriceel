@@ -4,17 +4,16 @@ import android.content.Context
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.ProgressBar
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -22,27 +21,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
-import com.campsite1191.cove.ui.components.ColorScheme
-import com.campsite1191.cove.ui.components.Spinner
-import com.campsite1191.cove.ui.components.StatePage
-import com.campsite1191.cove.ui.components.Theme
-import com.campsite1191.cove.ui.components.sentenceCase
 import com.campsite1191.cove.ui.components.CoveTheme
+import com.campsite1191.cove.ui.components.ExpressiveLoadingIndicator
+import com.campsite1191.cove.ui.components.StatePage
+import com.campsite1191.cove.ui.components.sentenceCase
 
 
 /**
@@ -62,7 +56,6 @@ abstract class SideListView(
     // Kept a field: the Java subclasses of this class read it
     protected val grid: GridView
     private val column: FrameLayout
-    private val spinner: ProgressBar
     private val gridShift: Int
     private val columnShift: Int
     private val gridLeft: Int
@@ -71,7 +64,8 @@ abstract class SideListView(
     private var state: View? by mutableStateOf(null)
     private var columnReady: Boolean by mutableStateOf(false)
     private var collapsed: Boolean by mutableStateOf(false)
-    private val showSpinnerRunnable: Runnable = { spinner.visibility = View.VISIBLE }
+    private var isLoading: Boolean by mutableStateOf(false)
+    private val showSpinnerRunnable: Runnable = { isLoading = true }
 
     init {
         clipChildren = false
@@ -95,9 +89,6 @@ abstract class SideListView(
         gridWidth = gridLeft + grid.columnsWidth + res.getDimensionPixelSize(R.dimen.tile_gap)
 
         // Centered on the grid columns
-        spinner = Spinner.create(context)
-        spinner.visibility = View.GONE
-
         this.gridLeft = gridLeft
         columnsWidth = gridWidth - gridLeft - res.getDimensionPixelSize(R.dimen.tile_gap)
 
@@ -185,7 +176,7 @@ abstract class SideListView(
         if (show) {
             postDelayed(showSpinnerRunnable, SPINNER_DELAY_MS)
         } else {
-            spinner.visibility = View.GONE
+            isLoading = false
             grid.onLoadFinished()
         }
     }
@@ -218,11 +209,14 @@ abstract class SideListView(
      * The page chrome in Compose: title, column and divider (sliding out while the grid is focused) and
      * the spinner over the grid. Sizes are the XML dimensions, converted to dp.
      */
+    @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
     @Composable
     private fun SideListContent() {
         val density = LocalDensity.current
         val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         val resources = LocalResources.current
+        val motionScheme = MaterialTheme.motionScheme
+        val colorScheme = MaterialTheme.colorScheme
 
         fun dimen(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
 
@@ -232,12 +226,12 @@ abstract class SideListView(
 
         val columnAlpha by animateFloatAsState(
             targetValue = if (collapsed || !columnReady) 0f else 1f,
-            animationSpec = tween(durationMillis = if (collapsed) Theme.ANIM_SCROLL_MS else Theme.ANIM_FAST_MS),
+            animationSpec = motionScheme.fastEffectsSpec(),
             label = "columnAlpha"
         )
         val shift by animateFloatAsState(
             targetValue = if (collapsed) 1f else 0f,
-            animationSpec = tween(durationMillis = Theme.ANIM_SCROLL_MS),
+            animationSpec = motionScheme.defaultSpatialSpec(),
             label = "columnShift"
         )
         // The shifts are toward the start: to the right in a right-to-left language
@@ -247,11 +241,11 @@ abstract class SideListView(
         Box(Modifier.fillMaxSize()) {
             Text(
                 text = title.sentenceCase() ?: "",
-                style = MaterialTheme.typography.titleLarge.copy(
+                style = MaterialTheme.typography.headlineSmallEmphasized.copy(
                     fontSize = with(density) { resources.getDimension(R.dimen.subs_title_size).toSp() },
                     fontWeight = FontWeight.Bold
                 ),
-                color = Color(ColorScheme.textPrimary(context)),
+                color = colorScheme.onSurface,
                 maxLines = 1,
                 modifier = Modifier
                     .offset(y = contentOffset + dimen(R.dimen.subs_title_top))
@@ -282,7 +276,7 @@ abstract class SideListView(
                         translationX = columnTranslation
                         alpha = columnAlpha
                     }
-                    .background(Color(ColorScheme.surface10(context)))
+                    .background(colorScheme.outlineVariant)
             )
 
             Box(
@@ -309,18 +303,20 @@ abstract class SideListView(
                 }
             }
 
-            AndroidView(
-                factory = { spinner },
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(
-                        start = with(density) {
-                            (gridLeft + (columnsWidth - resources.getDimensionPixelSize(R.dimen.spinner_size)) / 2).toDp()
-                        }
-                    )
-                    .size(with(density) { resources.getDimensionPixelSize(R.dimen.spinner_size).toDp() })
-                    .graphicsLayer { translationX = gridTranslation }
-            )
+            if (isLoading) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(
+                            start = with(density) {
+                                (gridLeft + (columnsWidth - resources.getDimensionPixelSize(R.dimen.spinner_size)) / 2).toDp()
+                            }
+                        )
+                        .graphicsLayer { translationX = gridTranslation }
+                ) {
+                    ExpressiveLoadingIndicator(contained = false)
+                }
+            }
         }
     }
 

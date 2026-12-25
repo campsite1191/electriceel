@@ -3,12 +3,12 @@
 <!-- Base dim plus a bottom gradient: transparent until 45%, 44% at 63%, opaque at the bottom -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
-        <shape android:shape="rectangle">
+        <shape android:shape="rectangle" android:dither="true">
             <solid android:color="@color/player_scrim_base" />
         </shape>
     </item>
     <item android:height="@dimen/player_top_scrim_height" android:gravity="top|fill_horizontal">
-        <shape android:shape="rectangle">
+        <shape android:shape="rectangle" android:dither="true">
             <gradient
                 android:angle="90"
                 android:centerY="0.5"
@@ -18,7 +18,7 @@
         </shape>
     </item>
     <item android:top="@dimen/player_scrim_top">
-        <shape android:shape="rectangle">
+        <shape android:shape="rectangle" android:dither="true">
             <gradient
                 android:angle="270"
                 android:centerY="0.33"

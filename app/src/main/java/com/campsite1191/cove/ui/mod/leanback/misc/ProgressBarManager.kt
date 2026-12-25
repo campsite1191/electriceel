@@ -8,6 +8,7 @@ import android.widget.ProgressBar
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.getDrawableOrThrow
 import com.campsite1191.cove.R
+import com.campsite1191.cove.ui.components.Spinner
 import com.campsite1191.cove.util.Utils
 
 /**
@@ -116,11 +117,7 @@ class ProgressBarManager {
         }
 
         private fun createProgressBar(rootView: ViewGroup, position: Int): View {
-            val progressBarView = ProgressBar(rootView.context, null, android.R.attr.progressBarStyleLarge)
-            progressBarView.isIndeterminate = true
-            progressBarView.indeterminateDrawable =
-                ContextCompat.getDrawable(rootView.context, com.campsite1191.cove.R.drawable.progress_large_holo)
-
+            val progressBarView = Spinner.createView(rootView.context, contained = true)
             val progressBarParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT

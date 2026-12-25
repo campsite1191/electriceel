@@ -41,7 +41,6 @@
     <dimen name="tile_text_area">97.5dp</dimen>
     <dimen name="focus_ring_width">4.5dp</dimen>
     <dimen name="focus_ring_inset">4.2dp</dimen>
-    <dimen name="focus_ring_radius">13.2dp</dimen>
     <dimen name="tile_title_top">10dp</dimen>
     <dimen name="tile_title_bottom">3dp</dimen>
     <dimen name="tile_meta_size">13sp</dimen>
@@ -50,7 +49,6 @@
     <dimen name="badge_padding_h">3dp</dimen>
     <dimen name="badge_height">17dp</dimen>
     <dimen name="duration_margin">6dp</dimen>
-    <dimen name="resume_bar_height">3dp</dimen>
     <dimen name="channel_tile_size">148.5dp</dimen>
     <!-- A tab of a channel's page (Videos, Shorts, Live...): YouTube's tile, its icon and its name in it, no text below -->
     <dimen name="tab_tile_width">150dp</dimen>
@@ -68,20 +66,11 @@
     <dimen name="settings_title_x">73.5dp</dimen>
     <!-- Titles line up with the text of the rows below, not with their pill -->
     <dimen name="settings_title_text_x">82.5dp</dimen>
-    <dimen name="settings_title_size">24sp</dimen>
     <dimen name="settings_title_top">33dp</dimen>
-    <dimen name="settings_list_top">96dp</dimen>
     <!-- The settings page's list under the search bar under its title: settings_list_top, plus the gap above the bar
          (settings_search_title_gap, 12dp) and its field (32dp) -->
-    <dimen name="settings_list_top_under_search">140dp</dimen>
     <dimen name="settings_row_height">40.5dp</dimen>
-    <dimen name="settings_row_gap">-1.5dp</dimen>
-    <dimen name="settings_row_padding">9dp</dimen>
-    <dimen name="settings_preview_icon">72dp</dimen>
-    <dimen name="settings_preview_circle">120dp</dimen>
-    <dimen name="settings_preview_title">30sp</dimen>
     <!-- Between the title and the description of the focused card, as in a dialog page preview -->
-    <dimen name="settings_preview_description_top">12dp</dimen>
 
     <!-- Player -->
     <dimen name="player_margin">48dp</dimen>
@@ -112,8 +101,6 @@
     <!-- Between the elapsed time and the remaining one -->
     <dimen name="player_time_gap">8dp</dimen>
     <dimen name="player_center_gap">9dp</dimen>
-    <dimen name="player_pill_padding">18dp</dimen>
-    <dimen name="player_pill_text">14sp</dimen>
     <dimen name="player_label_top">7dp</dimen>
     <dimen name="player_scrim_top">243dp</dimen>
     <!-- Height of the top gradient of the player scrims -->
@@ -123,7 +110,6 @@
     <dimen name="player_seek_bottom">6.5dp</dimen>
     <!-- The storyboard preview above the seek bar: the frame and its time -->
     <dimen name="player_seek_preview_width">160dp</dimen>
-    <dimen name="player_seek_preview_corner">4dp</dimen>
     <dimen name="player_seek_preview_gap">4dp</dimen>
     <!-- The Compose transport: time line, seek bar and play/pause (90dp), plus the label under it -->
     <dimen name="player_transport_height">120dp</dimen>
@@ -133,23 +119,8 @@
     <dimen name="player_chapter_thumb_height">103.5dp</dimen>
 
     <!-- Account picker -->
-    <dimen name="picker_title_top">84dp</dimen>
-    <dimen name="picker_title_size">30sp</dimen>
-    <dimen name="picker_row_top">156dp</dimen>
     <!-- The account tiles: half the PR's size (148.5dp avatars, 18sp names), in a row that scrolls -->
-    <dimen name="picker_avatar">74.25dp</dimen>
-    <dimen name="picker_gap">15.75dp</dimen>
-    <dimen name="picker_name_top">6.75dp</dimen>
-    <dimen name="picker_name_size">16sp</dimen>
-    <dimen name="picker_handle_top">1.125dp</dimen>
-    <dimen name="picker_handle_size">13sp</dimen>
-    <dimen name="picker_gear_top">10dp</dimen>
-    <dimen name="picker_gear">18dp</dimen>
-    <dimen name="picker_gear_padding">4.5dp</dimen>
-    <dimen name="picker_add_icon">20dp</dimen>
     <!-- 32.5dp below the account row, as before the tiles were halved -->
-    <dimen name="picker_guest_top">316.5dp</dimen>
-    <dimen name="picker_guest_width">144dp</dimen>
 
     <!-- Sign in -->
     <dimen name="signin_left">72dp</dimen>
@@ -164,10 +135,7 @@
     <dimen name="signin_qr_top">77dp</dimen>
     <dimen name="signin_qr_size">270dp</dimen>
     <dimen name="signin_qr_padding">13.5dp</dimen>
-    <dimen name="signin_qr_radius">18dp</dimen>
     <dimen name="signin_text_width">291dp</dimen>
-    <dimen name="signin_text_left">532.5dp</dimen>
-    <dimen name="signin_text_top">365.5dp</dimen>
 
     <!-- Search -->
     <dimen name="search_field_text">18sp</dimen>
@@ -177,13 +145,9 @@
     <!-- Channel -->
     <dimen name="channel_left">48dp</dimen>
     <dimen name="channel_header_top">261dp</dimen>
-    <dimen name="channel_avatar">27dp</dimen>
-    <dimen name="channel_name_size">18sp</dimen>
-    <dimen name="channel_actions_top">24dp</dimen>
     <dimen name="channel_rows_top">444dp</dimen>
     <dimen name="channel_rows_focused_top">105dp</dimen>
     <dimen name="channel_rows_height">435dp</dimen>
-    <dimen name="channel_pill_icon_gap">9dp</dimen>
 
     <!-- Subscriptions. The title is below the search group of the top bar (top_bar), whose mic and box search the
          channels (see ChannelsView): where the content of the other pages starts (first_shelf_y), shown or not.
@@ -220,13 +184,9 @@
     <dimen name="shorts_time_padding_v">3dp</dimen>
     <!-- Settings pages (dialogs opened from settings) -->
     <dimen name="dialog_page_list_width">260dp</dimen>
-    <dimen name="dialog_page_divider_x">345dp</dimen>
-    <dimen name="dialog_page_preview_summary_size">15sp</dimen>
     <!-- Loading spinner, the same everywhere -->
     <dimen name="spinner_size">48dp</dimen>
     <!-- Page states (empty, error, sign in): StatePage -->
-    <dimen name="state_icon_size">48dp</dimen>
-    <dimen name="state_gap">18dp</dimen>
     <dimen name="state_text_gap">9dp</dimen>
     <dimen name="state_actions_gap">24dp</dimen>
     <dimen name="state_action_gap">6dp</dimen>
@@ -234,7 +194,6 @@
     <dimen name="state_action_min_width">120dp</dimen>
     <dimen name="state_text_width">560dp</dimen>
     <dimen name="state_title_size">21sp</dimen>
-    <dimen name="state_text_size">15sp</dimen>
     <!-- The app's own dialogs in the Cove skins (CoveEditDialog, DialogLook: SimpleEditDialog, WebProxyDialog) on a
          floating panel. At the top of the screen, this far down: a TV's keyboard covers the bottom of the screen without saying so
          (no insets, Gboard's is from 300dp down on a Shield), the windows aren't moved out of its way. As wide as AppDialog's were

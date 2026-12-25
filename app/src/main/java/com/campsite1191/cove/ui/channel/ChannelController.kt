@@ -2,23 +2,77 @@ package com.campsite1191.cove.ui.channel
 
 import android.content.Context
 import android.os.Bundle
-import android.text.Layout
 import android.text.TextUtils
 import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.TextView
-import coil3.dispose
-import coil3.load
-import coil3.request.ErrorResult
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Button as TvButton
+import androidx.tv.material3.ButtonDefaults as TvButtonDefaults
+import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.tv.material3.Icon as TvIcon
+import androidx.tv.material3.IconButton as TvIconButton
+import androidx.tv.material3.IconButtonDefaults as TvIconButtonDefaults
+import androidx.tv.material3.Text as TvText
+import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
-import coil3.request.SuccessResult
 import coil3.request.transformations
 import coil3.transform.CircleCropTransformation
 import com.campsite1191.cove.R
@@ -29,25 +83,16 @@ import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
 import com.campsite1191.cove.ui.browse.RowsView
-import com.campsite1191.cove.ui.components.ColorScheme
+import com.campsite1191.cove.ui.components.CoveTheme
+import com.campsite1191.cove.ui.components.LocalIsOledScheme
 import com.campsite1191.cove.ui.components.Spinner
 import com.campsite1191.cove.ui.common.ScreenController
-import com.campsite1191.cove.ui.components.SearchBoxViews
-import androidx.appcompat.widget.AppCompatImageView
-import androidx.core.content.ContextCompat
-import androidx.core.view.isVisible
-import androidx.core.widget.ImageViewCompat
-import android.content.res.ColorStateList
-import android.util.TypedValue
-import android.widget.ImageView.ScaleType
 import com.campsite1191.cove.ui.components.Theme
 import com.campsite1191.cove.ui.search.VoiceMic
 import com.campsite1191.cove.ui.search.VoiceSearch
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.view.ChannelView
-import kotlin.math.ceil
-import kotlin.math.max
 import kotlin.properties.Delegates
 
 
@@ -63,10 +108,6 @@ class ChannelController(context: Context) :
     var mainUIData: MainUIData
         get() = requireNotNull(mainUIDataBacking)
         set(value) { mainUIDataBacking = value }
-    private var actionsBacking: LinearLayout? = null
-    private var actions: LinearLayout
-        get() = requireNotNull(actionsBacking)
-        set(value) { actionsBacking = value }
 
     private var presenterBacking: ChannelPresenter? = null
     var presenter: ChannelPresenter
@@ -82,33 +123,30 @@ class ChannelController(context: Context) :
     private var page: View
         get() = requireNotNull(pageBacking)
         set(value) { pageBacking = value }
-    private var header: View by Delegates.notNull()
-    private var art: ImageView by Delegates.notNull()
-    private var scrim: View by Delegates.notNull()
-    private var avatar: ImageView by Delegates.notNull()
-    private var name: TextView by Delegates.notNull()
-    private var info: TextView by Delegates.notNull()
     private var rowsBacking: RowsView? = null
     private var rows: RowsView
         get() = requireNotNull(rowsBacking)
         set(value) { rowsBacking = value }
     private var progress: View? = null
-    private var searchGroup: View by Delegates.notNull()
-    private var mic: View by Delegates.notNull()
-    private var voiceMic: VoiceMic by Delegates.notNull()
-    private var searchBox: TextView by Delegates.notNull()
     private var voiceBacking: VoiceSearch? = null
     private var voice: VoiceSearch
         get() = requireNotNull(voiceBacking)
         set(value) { voiceBacking = value }
-    private var subscribe: View by Delegates.notNull()
-    private var subscribeTextBacking: TextView? = null
-    private var subscribeText: TextView
-        get() = requireNotNull(subscribeTextBacking)
-        set(value) { subscribeTextBacking = value }
     private var firstVideo: Video? = null
     private var artUrl: String? = null
     private var avatarUrl: String? = null
+
+    private var uiArtUrl by mutableStateOf<String?>(null)
+    private var uiAvatarUrl by mutableStateOf<String?>(null)
+    private var uiName by mutableStateOf<String?>(null)
+    private var uiInfo by mutableStateOf<String?>(null)
+    private var uiSubscribed by mutableStateOf(false)
+    private var uiSearchVisible by mutableStateOf(false)
+    private var uiListening by mutableStateOf(false)
+    private var uiSearchText by mutableStateOf("")
+    private var uiInRows by mutableStateOf(false)
+    private var uiPageVisible by mutableStateOf(true)
+    private var uiActionFocusGen by mutableIntStateOf(0)
 
     // What the page waits for, so it shows complete at once (see showPageIfLoaded): its rows, its art, its avatar, the images of its
     // first cards
@@ -136,23 +174,30 @@ class ChannelController(context: Context) :
     override fun onCreateView(savedInstanceState: Bundle?): View {
         val res = resources
         val root = FrameLayout(context).apply { clipChildren = false }
+        uiSearchVisible = mainUIData.isChannelSearchBarEnabled
+        uiSearchText = context.getString(R.string.settings_search)
 
-        art = ImageView(context).apply {
-            id = R.id.channel_art
-            scaleType = ScaleType.CENTER_CROP
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            visibility = View.INVISIBLE
-            layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+        val backdropCompose = ComposeView(context).apply {
+            isFocusable = false
+            isFocusableInTouchMode = false
+            setContent {
+                CoveTheme {
+                    ChannelBackdrop(
+                        artUrl = uiArtUrl,
+                        inRows = uiInRows,
+                        pageVisible = uiPageVisible,
+                        onArtFinished = { hasArt ->
+                            if (isArtLoading) {
+                                isArtLoading = false
+                                this@ChannelController.hasArt = hasArt
+                                showPageIfLoaded()
+                            }
+                        }
+                    )
+                }
+            }
         }
-        root.addView(art)
-
-        scrim = View(context).apply {
-            id = R.id.channel_scrim
-            setBackgroundColor(ColorScheme.shelfBackground(context))
-            visibility = View.INVISIBLE
-            layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
-        }
-        root.addView(scrim)
+        root.addView(backdropCompose, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
 
         val page = FrameLayout(context).apply {
             id = R.id.channel_page
@@ -160,77 +205,6 @@ class ChannelController(context: Context) :
             layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         }
         this.page = page
-
-        val header = LinearLayout(context).apply {
-            id = R.id.channel_header
-            orientation = LinearLayout.VERTICAL
-            layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT).apply {
-                marginStart = res.getDimensionPixelSize(R.dimen.channel_left)
-                topMargin = res.getDimensionPixelSize(R.dimen.channel_header_top)
-            }
-        }
-        this.header = header
-
-        val headerRow = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        avatar = ImageView(context).apply {
-            id = R.id.channel_avatar
-            val size = res.getDimensionPixelSize(R.dimen.channel_avatar)
-            layoutParams = LinearLayout.LayoutParams(size, size).apply { marginEnd = res.getDimensionPixelSize(R.dimen.channel_pill_icon_gap) }
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }
-        headerRow.addView(avatar)
-        val titles = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        name = TextView(context).apply {
-            id = R.id.channel_name
-            includeFontPadding = false
-            isSingleLine = true
-            setTextColor(ColorScheme.textPrimary(context))
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.channel_name_size))
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        }
-        info = TextView(context).apply {
-            id = R.id.channel_info
-            includeFontPadding = false
-            isSingleLine = true
-            setTextColor(ColorScheme.textPrimary(context))
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.tile_meta_size))
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = res.getDimensionPixelSize(R.dimen.tile_meta_line_gap)
-            }
-        }
-        titles.addView(name)
-        titles.addView(info)
-        headerRow.addView(titles)
-        header.addView(headerRow)
-
-        val actions = LinearLayout(context).apply {
-            id = R.id.channel_actions
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = res.getDimensionPixelSize(R.dimen.channel_actions_top)
-            }
-        }
-        this.actions = actions
-        header.addView(actions)
-        page.addView(header)
-        addAction(actions, R.drawable.ic_play_arrow_filled, com.campsite1191.cove.R.string.play_video).setOnClickListener {
-            firstVideo?.let { presenter.onVideoItemClicked(it) }
-        }
-        subscribe = addAction(actions, R.drawable.ic_notifications, com.campsite1191.cove.R.string.action_subscribe)
-        subscribeText = subscribe.findViewById(R.id.pill_text)
-        reserveSubscribeWidth()
-        subscribe.setOnClickListener {
-            presenter.toggleSubscribe()
-            updateSubscribeButton()
-        }
-        subscribe.setOnFocusChangeListener { _, _ -> updateSubscribeButton() }
-        subscribe.setOnLongClickListener {
-            presenter.channelProp?.let { videoMenuPresenter.also { menu -> menu.context = context }.showMenu(it) }
-            true
-        }
 
         val rowsContainer = FrameLayout(context).apply {
             id = R.id.channel_rows
@@ -243,38 +217,56 @@ class ChannelController(context: Context) :
         rows.updateEnlargeFocusedShelf(false)
         rowsContainer.addView(rows)
         page.addView(rowsContainer)
+
+        val headerCompose = ComposeView(context).apply {
+            setContent {
+                CoveTheme {
+                    ChannelChromeOverlay(
+                        name = uiName,
+                        info = uiInfo,
+                        avatarUrl = uiAvatarUrl,
+                        subscribed = uiSubscribed,
+                        searchVisible = uiSearchVisible,
+                        listening = uiListening,
+                        searchText = uiSearchText,
+                        inRows = uiInRows,
+                        pageVisible = uiPageVisible,
+                        actionFocusGen = uiActionFocusGen,
+                        onAvatarFinished = {
+                            if (isAvatarLoading) {
+                                isAvatarLoading = false
+                                showPageIfLoaded()
+                            }
+                        },
+                        onPlay = { firstVideo?.let { presenter.onVideoItemClicked(it) } },
+                        onToggleSubscribe = {
+                            presenter.toggleSubscribe()
+                            updateSubscribeButton()
+                        },
+                        onLongSubscribe = {
+                            presenter.channelProp?.let { videoMenuPresenter.also { menu -> menu.context = context }.showMenu(it) }
+                        },
+                        onSort = { presenter.onSearchSettingsClicked() },
+                        onSearchClick = { showSearchKeyboard() },
+                        onVoiceClick = { voice.start() },
+                        onDownToRows = { rows.focusContent() }
+                    )
+                }
+            }
+        }
+        page.addView(headerCompose, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         root.addView(page)
 
-        val searchGroup = LinearLayout(context).apply {
-            id = R.id.channel_search_group
-            orientation = LinearLayout.HORIZONTAL
-            clipChildren = false
-            visibility = if (mainUIData.isChannelSearchBarEnabled) View.VISIBLE else View.INVISIBLE
-            layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, res.getDimensionPixelSize(R.dimen.search_box_height)).apply {
-                marginStart = res.getDimensionPixelSize(R.dimen.content_left)
-                topMargin = res.getDimensionPixelSize(R.dimen.topbar_top)
-            }
-            addView(SearchBoxViews.createMic(context))
-            addView(SearchBoxViews.createSearchField(context))
-        }
-        this.searchGroup = searchGroup
-        root.addView(searchGroup)
-
-        searchBox = searchGroup.findViewById(R.id.top_bar_search)
-        searchBox.setOnClickListener { showSearchKeyboard() }
-        mic = searchGroup.findViewById(R.id.top_bar_mic)
-        voiceMic = VoiceMic(mic as ImageView)
-        mic.setOnClickListener { voice.start() }
         voice = VoiceSearch(
             requireContext(),
             object : VoiceSearch.Callback {
                 override fun onListening(listening: Boolean) {
-                    voiceMic.updateListening(listening)
-                    searchBox.setText(if (listening) com.campsite1191.cove.R.string.search_speak_now else com.campsite1191.cove.R.string.settings_search)
+                    uiListening = listening
+                    uiSearchText = context.getString(if (listening) R.string.search_speak_now else R.string.settings_search)
                 }
 
                 override fun onPartialResult(text: String) {
-                    searchBox.text = text
+                    uiSearchText = text
                 }
 
                 override fun onResult(text: String) {
@@ -289,17 +281,12 @@ class ChannelController(context: Context) :
             }
         )
 
-        if (mainUIData.isChannelSearchBarEnabled) {
-            addAction(actions, R.drawable.ic_swap_vert, com.campsite1191.cove.R.string.search_sorting).setOnClickListener { presenter.onSearchSettingsClicked() }
-        }
-
-        val spinner = ProgressBar(context, null, android.R.attr.progressBarStyleLarge).apply {
+        val spinner = Spinner.createView(context, contained = false).apply {
             id = R.id.channel_progress
             visibility = View.GONE
-            layoutParams = FrameLayout.LayoutParams(res.getDimensionPixelSize(R.dimen.spinner_size), res.getDimensionPixelSize(R.dimen.spinner_size), Gravity.CENTER)
+            layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER)
         }
         progress = spinner
-        Spinner.apply(spinner)
         root.addView(spinner)
         rootView = root
         return root
@@ -395,12 +382,8 @@ class ChannelController(context: Context) :
         isCardsLoading = true
         cardsWait = null
         rows.clear()
-        // Nor the images of the channel before, if they're still loading
-        art.dispose()
-        art.setImageDrawable(null)
-        avatar.dispose()
-        avatar.setImageDrawable(null)
-        showArt(false)
+        uiArtUrl = null
+        uiAvatarUrl = null
         // Till all of it is in (see showPageIfLoaded)
         showPage(false)
         updateSubscribeButton()
@@ -429,11 +412,8 @@ class ChannelController(context: Context) :
         }
 
         isPageShown = show
-        val alpha = if (show) 1f else 0f
-        page.alpha = alpha
-        searchGroup.alpha = alpha
-        // The art with the page, not behind the spinner before it
-        showArt(show && hasArt)
+        uiPageVisible = show
+        page.alpha = if (show) 1f else 0f
         updateProgressBar()
     }
 
@@ -478,25 +458,7 @@ class ChannelController(context: Context) :
 
     private fun loadArt(url: String) {
         isArtLoading = true
-
-        art.load(url) {
-            listener(
-                pageImage { isLoaded ->
-                    // Not the art of a channel opened before (see clear)
-                    if (isArtLoading && url == artUrl) {
-                        isArtLoading = false
-                        hasArt = isLoaded
-
-                        // Otherwise it shows with the page (see showPage)
-                        if (isPageShown) {
-                            showArt(isLoaded)
-                        }
-
-                        showPageIfLoaded()
-                    }
-                }
-            )
-        }
+        uiArtUrl = url
     }
 
     /**
@@ -509,59 +471,11 @@ class ChannelController(context: Context) :
 
         avatarUrl = url
         isAvatarLoading = true
-
-        avatar.load(url) {
-            transformations(CircleCropTransformation())
-            listener(
-                pageImage { _ ->
-                    // Not the avatar of a channel opened before (see clear)
-                    if (isAvatarLoading && url == avatarUrl) {
-                        isAvatarLoading = false
-                        showPageIfLoaded()
-                    }
-                }
-            )
-        }
-    }
-
-    private fun interface OnPageImage {
-        fun onPageImage(isLoaded: Boolean)
+        uiAvatarUrl = url
     }
 
     private fun updateSubscribeButton() {
-        if (!(subscribeTextBacking != null)) {
-            return
-        }
-
-        subscribeText.setText(
-            if (!presenter.isSubscribed) {
-                com.campsite1191.cove.R.string.action_subscribe
-            } else if (subscribe.isFocused) {
-                com.campsite1191.cove.R.string.action_unsubscribe
-            } else {
-                com.campsite1191.cove.R.string.subscribed_to_channel
-            }
-        )
-    }
-
-    /**
-     * The button as wide as the longest of its labels, whichever it shows: the actions after it never move
-     */
-    private fun reserveSubscribeWidth() {
-        var textWidth = 0f
-
-        for (labelResId in intArrayOf(
-            com.campsite1191.cove.R.string.action_subscribe,
-            com.campsite1191.cove.R.string.subscribed_to_channel,
-            com.campsite1191.cove.R.string.action_unsubscribe
-        )) {
-            textWidth = max(textWidth, Layout.getDesiredWidth(getString(labelResId), subscribeText.paint))
-        }
-
-        val params = subscribeText.layoutParams
-        params.width = ceil(textWidth.toDouble()).toInt() + subscribeText.compoundPaddingLeft + subscribeText.compoundPaddingRight
-        subscribeText.layoutParams = params
-        subscribeText.gravity = Gravity.CENTER
+        uiSubscribed = presenter.isSubscribed
     }
 
     private fun showSearchKeyboard() {
@@ -573,30 +487,18 @@ class ChannelController(context: Context) :
         }
     }
 
-    /**
-     * The art and its scrim together: a channel without art keeps the background of the skin as it is
-     */
-    private fun showArt(show: Boolean) {
-        val visibility = if (show) View.VISIBLE else View.INVISIBLE
-        art.visibility = visibility
-        scrim.visibility = visibility
-    }
-
     private fun updateHeader() {
         val channel = presenter.channelProp
 
         if (channel == null) {
             val id = presenter.channelIdProp
-            name.text = if (Helpers.startsWith(id, "@")) id else null
-            // No subscriber count, as below for a channel without one: the actions on the same pixels whichever way it was opened
-            info.text = null
-            info.visibility = View.GONE
+            uiName = if (Helpers.startsWith(id, "@")) id else null
+            uiInfo = null
             return
         }
 
-        name.setText(channel.displayAuthor() ?: channel.displayTitle())
-        info.text = channel.subscriberCount
-        info.visibility = if (TextUtils.isEmpty(channel.subscriberCount)) View.GONE else View.VISIBLE
+        uiName = (channel.displayAuthor() ?: channel.displayTitle())?.toString()
+        uiInfo = channel.subscriberCount?.takeIf { it.isNotEmpty() }
 
         loadAvatar(channel.preferredImageUrl())
     }
@@ -606,79 +508,32 @@ class ChannelController(context: Context) :
      * @return true if consumed
      */
     fun onUpKey(): Boolean {
-        if (!(rowsBacking != null) || !(actionsBacking != null) || !rows.view.hasFocus() || rows.positionValue > 0) {
+        if (rowsBacking == null || !rows.view.hasFocus() || rows.positionValue > 0) {
             return false
         }
 
-        for (i in 0 until actions.childCount) {
-            val action = actions.getChildAt(i)
-            if (action.isVisible && action.requestFocus()) {
-                return true
-            }
-        }
-
-        return false
+        uiActionFocusGen++
+        return true
     }
 
     /**
      * Shelves scroll the page up and the header fades out, like the reference.
      */
     private fun onFocusMoved(focused: View?) {
-        if (!(pageBacking != null) || focused == null) {
+        if (pageBacking == null || focused == null) {
             return
         }
 
         val inRows = isInside(focused, rows)
+        uiInRows = inRows
         val target = if (inRows) resources.getDimension(R.dimen.channel_rows_focused_top) - resources.getDimension(R.dimen.channel_rows_top) else 0f
 
         if (page.translationY != target) {
             page.animate().translationY(target).setDuration(Theme.ANIM_SCROLL_MS.toLong()).interpolator = Theme.scrollInterpolator()
-            header.animate().alpha(if (inRows) 0f else 1f).setDuration(Theme.ANIM_FAST_MS.toLong())
-            art.animate().alpha(if (inRows) 0.4f else 1f).setDuration(Theme.ANIM_SCROLL_MS.toLong())
         }
     }
 
     private companion object {
-        private fun addAction(parent: LinearLayout, iconResId: Int, textResId: Int): View {
-            val context = parent.context
-            val res = context.resources
-            val pill = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                isFocusable = true
-                isFocusableInTouchMode = true
-                setBackgroundResource(R.drawable.player_pill_bg)
-                val pad = res.getDimensionPixelSize(R.dimen.player_pill_padding)
-                setPadding(pad, 0, pad, 0)
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, res.getDimensionPixelSize(R.dimen.player_button)).apply {
-                    marginEnd = res.getDimensionPixelSize(R.dimen.player_group_gap)
-                }
-            }
-            val icon = AppCompatImageView(context).apply {
-                id = R.id.pill_icon
-                val size = res.getDimensionPixelSize(R.dimen.player_button_icon)
-                layoutParams = LinearLayout.LayoutParams(size, size).apply { marginEnd = res.getDimensionPixelSize(R.dimen.channel_pill_icon_gap) }
-                isDuplicateParentStateEnabled = true
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                setImageResource(iconResId)
-                ImageViewCompat.setImageTintList(this, ColorStateList.valueOf(ContextCompat.getColor(context, R.color.pill_text)))
-            }
-            pill.addView(icon)
-            val text = TextView(context).apply {
-                id = R.id.pill_text
-                isDuplicateParentStateEnabled = true
-                setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL))
-                includeFontPadding = false
-                isSingleLine = true
-                setTextColor(ContextCompat.getColor(context, R.color.pill_text))
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.player_pill_text))
-                setText(textResId)
-            }
-            pill.addView(text)
-            parent.addView(pill)
-            return pill
-        }
-
         private fun isInside(view: View, parent: View): Boolean {
             var current: View? = view
             while (current != null) {
@@ -689,18 +544,356 @@ class ChannelController(context: Context) :
             }
             return false
         }
+    }
+}
 
-        /**
-         * An image the page waits for: in, or failed for good. Called before the image is set on its view, in the same pass: the first
-         * frame of the page has it. One in the cache is in at once.
-         */
-        private fun pageImage(callback: OnPageImage): ImageRequest.Listener = object : ImageRequest.Listener {
-            override fun onError(request: ImageRequest, result: ErrorResult) {
-                callback.onPageImage(false)
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ChannelBackdrop(
+    artUrl: String?,
+    inRows: Boolean,
+    pageVisible: Boolean,
+    onArtFinished: (Boolean) -> Unit
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
+    val isOled = LocalIsOledScheme.current
+    val artAlpha by animateFloatAsState(
+        targetValue = if (!pageVisible) 0f else if (inRows) 0.35f else 1f,
+        animationSpec = motionScheme.slowEffectsSpec(),
+        label = "channelArtAlpha"
+    )
+
+    if (!artUrl.isNullOrEmpty()) {
+        Box(Modifier.fillMaxSize()) {
+            AsyncImage(
+                model = ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
+                    .data(artUrl)
+                    .listener(
+                        onSuccess = { _, _ -> onArtFinished(true) },
+                        onError = { _, _ -> onArtFinished(false) }
+                    )
+                    .build(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = artAlpha }
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            0.42f to (if (isOled) Color.Black else colorScheme.background).copy(alpha = 0.65f),
+                            0.78f to (if (isOled) Color.Black else colorScheme.background)
+                        )
+                    )
+            )
+        }
+    }
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, ExperimentalTvMaterial3Api::class)
+@Composable
+private fun ChannelChromeOverlay(
+    name: String?,
+    info: String?,
+    avatarUrl: String?,
+    subscribed: Boolean,
+    searchVisible: Boolean,
+    listening: Boolean,
+    searchText: String,
+    inRows: Boolean,
+    pageVisible: Boolean,
+    actionFocusGen: Int,
+    onAvatarFinished: () -> Unit,
+    onPlay: () -> Unit,
+    onToggleSubscribe: () -> Unit,
+    onLongSubscribe: () -> Unit,
+    onSort: () -> Unit,
+    onSearchClick: () -> Unit,
+    onVoiceClick: () -> Unit,
+    onDownToRows: () -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val density = LocalDensity.current
+    val resources = LocalResources.current
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
+    val playRequester = remember { FocusRequester() }
+
+    val headerAlpha by animateFloatAsState(
+        targetValue = if (!pageVisible || inRows) 0f else 1f,
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "channelHeaderAlpha"
+    )
+
+    androidx.compose.runtime.LaunchedEffect(actionFocusGen) {
+        if (actionFocusGen > 0) {
+            try {
+                playRequester.requestFocus()
+            } catch (_: IllegalStateException) {
+            }
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        if (searchVisible) {
+            val topPad = with(density) { resources.getDimension(R.dimen.topbar_top).toDp() }
+            val startPad = with(density) { resources.getDimension(R.dimen.content_left).toDp() }
+            val transition = rememberInfiniteTransition(label = "channelVoicePulse")
+            val phase by transition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = VoiceMic.THROB_MS.toInt(), easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart
+                ),
+                label = "channelVoicePhase"
+            )
+            val pulseScale = if (listening) VoiceMic.scaleAt(phase) else 1f
+
+            Row(
+                modifier = Modifier
+                    .padding(start = startPad, top = topPad)
+                    .graphicsLayer { alpha = if (pageVisible) 1f else 0f },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                TvIconButton(
+                    onClick = onVoiceClick,
+                    modifier = Modifier
+                        .size(36.dp)
+                        .graphicsLayer {
+                            scaleX = pulseScale
+                            scaleY = pulseScale
+                        },
+                    shape = TvIconButtonDefaults.shape(shape = CircleShape),
+                    colors = TvIconButtonDefaults.colors(
+                        containerColor = if (listening) colorScheme.primary else colorScheme.surfaceContainerHigh,
+                        contentColor = if (listening) colorScheme.onPrimary else colorScheme.onSurfaceVariant,
+                        focusedContainerColor = if (listening) colorScheme.primary else colorScheme.inverseSurface,
+                        focusedContentColor = if (listening) colorScheme.onPrimary else colorScheme.inverseOnSurface
+                    ),
+                    scale = TvIconButtonDefaults.scale(focusedScale = 1.06f)
+                ) {
+                    TvIcon(
+                        painter = painterResource(R.drawable.ic_mic),
+                        contentDescription = stringResource(R.string.search_by_voice),
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+
+                TvButton(
+                    onClick = onSearchClick,
+                    modifier = Modifier
+                        .width(315.dp)
+                        .height(36.dp),
+                    shape = TvButtonDefaults.shape(shape = CircleShape),
+                    colors = TvButtonDefaults.colors(
+                        containerColor = colorScheme.surfaceContainerHigh,
+                        contentColor = colorScheme.onSurfaceVariant,
+                        focusedContainerColor = colorScheme.inverseSurface,
+                        focusedContentColor = colorScheme.inverseOnSurface
+                    ),
+                    contentPadding = PaddingValues(horizontal = 16.dp)
+                ) {
+                    TvText(
+                        text = searchText,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .padding(
+                    start = with(density) { resources.getDimension(R.dimen.channel_left).toDp() },
+                    top = with(density) { resources.getDimension(R.dimen.channel_header_top).toDp() }
+                )
+                .graphicsLayer { alpha = headerAlpha }
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AsyncImage(
+                    model = ImageRequest.Builder(context)
+                        .data(avatarUrl)
+                        .transformations(CircleCropTransformation())
+                        .listener(
+                            onSuccess = { _, _ -> onAvatarFinished() },
+                            onError = { _, _ -> onAvatarFinished() }
+                        )
+                        .build(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .border(1.5.dp, colorScheme.outlineVariant, CircleShape)
+                        .background(colorScheme.surfaceContainerHigh)
+                )
+                Spacer(Modifier.width(14.dp))
+                Column {
+                    Text(
+                        text = name.orEmpty(),
+                        style = MaterialTheme.typography.headlineMediumEmphasized,
+                        color = colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (!info.isNullOrEmpty()) {
+                        Spacer(Modifier.height(4.dp))
+                        Surface(
+                            shape = CircleShape,
+                            color = colorScheme.surfaceContainerHigh,
+                            contentColor = colorScheme.onSurfaceVariant
+                        ) {
+                            Text(
+                                text = info,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                }
             }
 
-            override fun onSuccess(request: ImageRequest, result: SuccessResult) {
-                callback.onPageImage(true)
+            Spacer(Modifier.height(20.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TvButton(
+                    onClick = onPlay,
+                    modifier = Modifier
+                        .heightIn(min = 42.dp)
+                        .focusRequester(playRequester)
+                        .onPreviewKeyEvent { event ->
+                            if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown) {
+                                onDownToRows()
+                                true
+                            } else {
+                                false
+                            }
+                        },
+                    shape = TvButtonDefaults.shape(shape = CircleShape),
+                    colors = TvButtonDefaults.colors(
+                        containerColor = colorScheme.primary,
+                        contentColor = colorScheme.onPrimary,
+                        focusedContainerColor = colorScheme.inverseSurface,
+                        focusedContentColor = colorScheme.inverseOnSurface
+                    ),
+                    scale = TvButtonDefaults.scale(focusedScale = 1.05f),
+                    contentPadding = PaddingValues(horizontal = 20.dp)
+                ) {
+                    TvIcon(
+                        painter = painterResource(R.drawable.ic_play_arrow_filled),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    TvText(
+                        text = stringResource(R.string.play_video),
+                        style = MaterialTheme.typography.labelLargeEmphasized
+                    )
+                }
+
+                var subFocused by remember { mutableStateOf(false) }
+                val subContainer by animateColorAsState(
+                    targetValue = if (subscribed) colorScheme.primaryContainer else colorScheme.surfaceContainerHigh,
+                    animationSpec = motionScheme.fastEffectsSpec(),
+                    label = "channelSubBg"
+                )
+                val subContent by animateColorAsState(
+                    targetValue = if (subscribed) colorScheme.onPrimaryContainer else colorScheme.onSurface,
+                    animationSpec = motionScheme.fastEffectsSpec(),
+                    label = "channelSubFg"
+                )
+                val subLabel = stringResource(
+                    when {
+                        !subscribed -> R.string.action_subscribe
+                        subFocused -> R.string.action_unsubscribe
+                        else -> R.string.subscribed_to_channel
+                    }
+                )
+                TvButton(
+                    onClick = onToggleSubscribe,
+                    onLongClick = onLongSubscribe,
+                    modifier = Modifier
+                        .heightIn(min = 42.dp)
+                        .animateContentSize(motionScheme.fastSpatialSpec())
+                        .onFocusChanged { subFocused = it.isFocused }
+                        .onPreviewKeyEvent { event ->
+                            if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown) {
+                                onDownToRows()
+                                true
+                            } else {
+                                false
+                            }
+                        },
+                    shape = TvButtonDefaults.shape(shape = CircleShape),
+                    colors = TvButtonDefaults.colors(
+                        containerColor = subContainer,
+                        contentColor = subContent,
+                        focusedContainerColor = colorScheme.inverseSurface,
+                        focusedContentColor = colorScheme.inverseOnSurface
+                    ),
+                    scale = TvButtonDefaults.scale(focusedScale = 1.05f),
+                    contentPadding = PaddingValues(horizontal = 20.dp)
+                ) {
+                    TvIcon(
+                        painter = painterResource(if (subscribed) R.drawable.ic_notifications_filled else R.drawable.ic_notifications),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    TvText(
+                        text = subLabel,
+                        style = MaterialTheme.typography.labelLargeEmphasized
+                    )
+                }
+
+                if (searchVisible) {
+                    TvButton(
+                        onClick = onSort,
+                        modifier = Modifier
+                            .heightIn(min = 42.dp)
+                            .onPreviewKeyEvent { event ->
+                                if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown) {
+                                    onDownToRows()
+                                    true
+                                } else {
+                                    false
+                                }
+                            },
+                        shape = TvButtonDefaults.shape(shape = CircleShape),
+                        colors = TvButtonDefaults.colors(
+                            containerColor = colorScheme.surfaceContainerHigh,
+                            contentColor = colorScheme.onSurface,
+                            focusedContainerColor = colorScheme.inverseSurface,
+                            focusedContentColor = colorScheme.inverseOnSurface
+                        ),
+                        scale = TvButtonDefaults.scale(focusedScale = 1.05f),
+                        contentPadding = PaddingValues(horizontal = 20.dp)
+                    ) {
+                        TvIcon(
+                            painter = painterResource(R.drawable.ic_swap_vert),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        TvText(
+                            text = stringResource(R.string.search_sorting),
+                            style = MaterialTheme.typography.labelLargeEmphasized
+                        )
+                    }
+                }
             }
         }
     }

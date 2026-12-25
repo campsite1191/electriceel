@@ -2,6 +2,12 @@ package com.campsite1191.cove.ui.navigation
 
 import android.os.Handler
 import android.os.Looper
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -184,7 +190,16 @@ fun CoveNavHost(
     NavHost(
         navController = navController,
         startDestination = BrowseRoute,
-        modifier = modifier
+        modifier = modifier,
+        enterTransition = {
+            fadeIn(tween(220)) + scaleIn(
+                initialScale = 0.96f,
+                animationSpec = spring(dampingRatio = 0.85f, stiffness = 500f)
+            )
+        },
+        exitTransition = { fadeOut(tween(150)) + scaleOut(targetScale = 1.02f) },
+        popEnterTransition = { fadeIn(tween(200)) + scaleIn(initialScale = 1.02f) },
+        popExitTransition = { fadeOut(tween(150)) + scaleOut(targetScale = 0.96f) }
     ) {
         composable<BrowseRoute> {
             var browseHandle by remember { mutableStateOf<BrowseHandle?>(null) }
@@ -315,7 +330,12 @@ fun CoveNavHost(
             WebBrowserDestination(onClose = { navController.popBackStack() })
         }
 
-        composable<PlaybackRoute> {
+        composable<PlaybackRoute>(
+            enterTransition = { fadeIn(tween(180)) },
+            exitTransition = { fadeOut(tween(140)) },
+            popEnterTransition = { fadeIn(tween(180)) },
+            popExitTransition = { fadeOut(tween(140)) }
+        ) {
             var playbackHandle by remember { mutableStateOf<PlaybackHandle?>(null) }
             val handle = remember {
                 object : DestinationHandle {

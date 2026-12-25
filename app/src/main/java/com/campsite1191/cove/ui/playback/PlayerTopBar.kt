@@ -34,13 +34,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.Icon
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.ui.PlaybackController
 import com.campsite1191.cove.ui.components.CoveTheme
-import com.campsite1191.cove.ui.components.rememberPalette
 
 /**
  * State of the Compose top bar over the Cove player, updated by ComposePlaybackController with what
@@ -64,11 +63,11 @@ fun ComposeView.setPlayerTopBarContent(state: PlayerTopBarState) {
  * The top bar of the Cove player: title over the metadata line, at the player's margin. The
  * corner clock isn't here: it keeps its own view over the scrim (see playback_host.xml).
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PlayerTopBar(state: PlayerTopBarState) {
-    val palette = rememberPalette()
-    // The TV scale's roles: the 24sp headline of the title, the 16sp body of the metadata line
-    val titleStyle = MaterialTheme.typography.headlineSmall
+    val colorScheme = MaterialTheme.colorScheme
+    val titleStyle = MaterialTheme.typography.headlineSmallEmphasized
     val metaStyle = MaterialTheme.typography.bodyLarge
 
     Column(
@@ -83,6 +82,7 @@ fun PlayerTopBar(state: PlayerTopBarState) {
         Text(
             text = state.title,
             style = titleStyle,
+            color = colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -91,7 +91,7 @@ fun PlayerTopBar(state: PlayerTopBarState) {
 
         if (subtitle != null) {
             Spacer(Modifier.height(dimensionResource(R.dimen.player_meta_top)))
-            MetaLineText(subtitle, metaStyle, palette.secondary)
+            MetaLineText(subtitle, metaStyle, colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -2,6 +2,7 @@ package com.campsite1191.cove.ui.components
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.view.View
 import android.widget.ProgressBar
 import com.campsite1191.cove.R
 
@@ -9,6 +10,8 @@ import com.campsite1191.cove.R
  * The loading spinner of the Cove interface: the same look and size on every screen.
  */
 internal object Spinner {
+    fun createView(context: Context, contained: Boolean = false): View = ExpressiveSpinnerView(context, contained)
+
     fun create(context: Context): ProgressBar {
         val spinner = ProgressBar(context, null, android.R.attr.progressBarStyleLarge)
         apply(spinner)

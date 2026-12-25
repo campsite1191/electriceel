@@ -25,13 +25,13 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.VideoCard
-import com.campsite1191.cove.ui.components.rememberPalette
 
 /**
  * One suggestions row as the Compose host draws it: the row's title and its cards, with the size of
@@ -93,9 +93,10 @@ fun ComposeView.setPlaybackSuggestionsContent(
  * The suggestions rows in Compose: a column of titled rows, each a horizontal list of the existing
  * [VideoCard]s. Same rows, titles and card sizes as the Leanback rows it replaces.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PlaybackSuggestions(state: PlaybackSuggestionsState, callbacks: PlaybackSuggestionsCallbacks) {
-    val palette = rememberPalette()
+    val colorScheme = MaterialTheme.colorScheme
     val density = LocalDensity.current
     val rows = state.rows
     val revision = state.revision
@@ -126,8 +127,8 @@ fun PlaybackSuggestions(state: PlaybackSuggestionsState, callbacks: PlaybackSugg
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = row.title,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = palette.primary,
+                        style = MaterialTheme.typography.titleLargeEmphasized,
+                        color = colorScheme.onSurface,
                         modifier = Modifier.padding(
                             start = dimensionResource(R.dimen.player_margin),
                             end = dimensionResource(R.dimen.player_margin),
@@ -135,7 +136,10 @@ fun PlaybackSuggestions(state: PlaybackSuggestionsState, callbacks: PlaybackSugg
                         )
                     )
                     LazyRow(
-                        contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.player_margin)),
+                        contentPadding = PaddingValues(
+                            horizontal = dimensionResource(R.dimen.player_margin),
+                            vertical = 12.dp
+                        ),
                         horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.tile_gap))
                     ) {
                         itemsIndexed(row.videos) { itemIndex, video ->

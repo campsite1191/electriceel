@@ -1,0 +1,11 @@
+<!-- Material Symbols Rounded, Apache License 2.0 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:autoMirrored="true"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+  <path
+      android:fillColor="?attr/Foreground"
+      android:pathData="M504,480L348,324Q337,313 337,296.5Q337,280 348,268Q360,256 376.5,256Q393,256 405,268L588,452Q594,458 597,465Q600,472 600,480Q600,488 597,495Q594,502 588,508L405,692Q394,703 377.5,703Q361,703 349,692Q337,680 337,663.5Q337,647 349,635L504,480Z"/>
+</vector>

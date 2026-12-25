@@ -5,6 +5,8 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -21,7 +23,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -38,6 +41,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
@@ -50,8 +54,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.transformations
@@ -65,8 +67,6 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
 import com.campsite1191.cove.ui.components.CoveTheme
-import com.campsite1191.cove.ui.components.Palette
-import com.campsite1191.cove.ui.components.rememberPalette
 import com.campsite1191.cove.ui.components.videoKeys
 import com.campsite1191.cove.util.ViewUtil
 import kotlinx.coroutines.CoroutineScope
@@ -411,14 +411,12 @@ private fun ChannelsContent(section: ChannelsView) {
     val listState = rememberLazyListState()
     val density = LocalDensity.current
     val resources = LocalResources.current
-    val palette = rememberPalette()
 
     fun dimenDp(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
 
     val itemHeight = dimenDp(R.dimen.subs_item_height)
     val itemPadding = dimenDp(R.dimen.search_suggestion_icon_start)
     val avatarSize = dimenDp(R.dimen.subs_avatar)
-    val itemRadius = dimenDp(R.dimen.rail_item_radius)
 
     // Stable keys: an index would hand one channel's state to another when the list changes
     // One snapshot for the keys and the items (see GridView)
@@ -466,8 +464,6 @@ private fun ChannelsContent(section: ChannelsView) {
                 height = itemHeight,
                 padding = itemPadding,
                 avatarSize = avatarSize,
-                radius = itemRadius,
-                palette = palette,
                 onClick = { section.onChannelClicked(channel) },
                 onLongClick = { section.onChannelLongClicked(channel) },
                 onFocusChanged = { focused -> section.onChannelFocusChanged(index, focused) },
@@ -480,7 +476,7 @@ private fun ChannelsContent(section: ChannelsView) {
 /**
  * One channel of the side list: round avatar and name, the focused pill or the shown channel's background.
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ChannelRow(
     channel: Video,
@@ -489,28 +485,49 @@ private fun ChannelRow(
     height: Dp,
     padding: Dp,
     avatarSize: Dp,
-    radius: Dp,
-    palette: Palette,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onFocusChanged: (Boolean) -> Unit,
     focusRequester: FocusRequester
 ) {
     val context = LocalContext.current
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
     var focused by remember { mutableStateOf(false) }
     val name = remember(channel.title, channel.aiMarkList, revision) { channelName(context, channel) }
-    val background = when {
-        focused -> palette.focusedPill
-        shown -> palette.surface10
-        else -> Color.Transparent
-    }
-    val contentColor = if (focused) palette.onFocusedPill else palette.primary
+    val background by animateColorAsState(
+        targetValue = when {
+            focused -> colorScheme.inverseSurface
+            shown -> colorScheme.secondaryContainer
+            else -> Color.Transparent
+        },
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "channelRowBg"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = when {
+            focused -> colorScheme.inverseOnSurface
+            shown -> colorScheme.onSecondaryContainer
+            else -> colorScheme.onSurface
+        },
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "channelRowFg"
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (focused) 1.02f else 1f,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "channelRowScale"
+    )
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(radius))
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(CircleShape)
             .background(background)
             .focusRequester(focusRequester)
             .onFocusChanged {

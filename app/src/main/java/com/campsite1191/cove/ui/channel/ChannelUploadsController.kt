@@ -11,7 +11,6 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.TextView
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.VideoGroup
@@ -80,10 +79,10 @@ class ChannelUploadsController(context: Context) :
 
         addSearchGroup(root)
 
-        val progress = Spinner.create(requireContext())
-        progress.visibility = View.GONE
-        val spinnerSize = res.getDimensionPixelSize(R.dimen.spinner_size)
-        root.addView(progress, FrameLayout.LayoutParams(spinnerSize, spinnerSize, Gravity.CENTER))
+        val progress = Spinner.createView(requireContext(), contained = false).apply {
+            visibility = View.GONE
+        }
+        root.addView(progress, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         this.progress = progress
         rootView = root
         return root

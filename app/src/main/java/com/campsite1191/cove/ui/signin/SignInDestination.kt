@@ -1,10 +1,16 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.campsite1191.cove.ui.signin
 
 import android.content.Context
 import android.text.TextUtils
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +20,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,26 +44,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.core.content.ContextCompat
-import androidx.tv.material3.LocalContentColor
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.di.SignInPresenterEntryPoint
 import com.campsite1191.cove.presenter.YTSignInPresenter
 import com.campsite1191.cove.ui.components.CoveTheme
-import com.campsite1191.cove.ui.components.rememberPalette
+import com.campsite1191.cove.ui.components.tabularNumerals
 import com.campsite1191.cove.util.QrCodeEncoder
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.view.SignInView
@@ -176,12 +185,10 @@ private fun SignInScreen(
     onDone: () -> Unit,
     onOpenBrowser: (String) -> Unit
 ) {
-    val context = LocalContext.current
     val density = LocalDensity.current
-    val palette = rememberPalette()
+    val colorScheme = MaterialTheme.colorScheme
     val resources = LocalResources.current
     fun dimenDp(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
-    val redColor = Color(ContextCompat.getColor(context, CommonR.color.red))
     val doneRequester = remember { FocusRequester() }
     val qrSizePx = resources.getDimensionPixelSize(R.dimen.signin_qr_size)
     var qrBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -231,9 +238,6 @@ private fun SignInScreen(
             SignInAction(
                 iconRes = R.drawable.ic_smartphone,
                 text = stringResource(CommonR.string.signin_view_action_text),
-                radius = dimenDp(R.dimen.rail_item_radius),
-                focusedPill = palette.focusedPill,
-                onFocusedPill = palette.onFocusedPill,
                 width = dimenDp(R.dimen.signin_item_width),
                 height = dimenDp(R.dimen.signin_item_height),
                 itemGap = dimenDp(R.dimen.signin_item_gap),
@@ -247,9 +251,6 @@ private fun SignInScreen(
             SignInAction(
                 iconRes = R.drawable.ic_open_in_browser,
                 text = stringResource(CommonR.string.login_from_browser),
-                radius = dimenDp(R.dimen.rail_item_radius),
-                focusedPill = palette.focusedPill,
-                onFocusedPill = palette.onFocusedPill,
                 width = dimenDp(R.dimen.signin_item_width),
                 height = dimenDp(R.dimen.signin_item_height),
                 itemGap = dimenDp(R.dimen.signin_item_gap),
@@ -260,55 +261,69 @@ private fun SignInScreen(
             )
         }
 
-        Box(
+        Surface(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = dimenDp(R.dimen.signin_qr_left), top = dimenDp(R.dimen.signin_qr_top))
-                .size(dimenDp(R.dimen.signin_qr_size))
-                .clip(RoundedCornerShape(dimenDp(R.dimen.signin_qr_radius)))
-                .background(Color.White)
-                .padding(dimenDp(R.dimen.signin_qr_padding))
+                .padding(start = dimenDp(R.dimen.signin_qr_left) - 20.dp, top = dimenDp(R.dimen.signin_qr_top) - 20.dp),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, colorScheme.outlineVariant)
         ) {
-            val bitmap = qrBitmap
-            if (bitmap != null) {
-                Image(
-                    bitmap = bitmap,
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-        }
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(dimenDp(R.dimen.signin_qr_size))
+                        .clip(MaterialTheme.shapes.largeIncreased)
+                        .background(Color(0xFFDDE1E8))
+                        .padding(dimenDp(R.dimen.signin_qr_padding))
+                ) {
+                    val bitmap = qrBitmap
+                    if (bitmap != null) {
+                        Image(
+                            bitmap = bitmap,
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                }
 
-        Column(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = dimenDp(R.dimen.signin_text_left), top = dimenDp(R.dimen.signin_text_top))
-                .width(dimenDp(R.dimen.signin_text_width)),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            val description = if (state.highlight.isNotEmpty() && state.description.contains(state.highlight)) {
-                val start = state.description.indexOf(state.highlight)
-                val end = start + state.highlight.length
-                AnnotatedString.Builder(state.description).apply {
-                    addStyle(SpanStyle(color = redColor), start, end)
-                }.toAnnotatedString()
-            } else {
-                AnnotatedString(state.description)
+                Spacer(Modifier.height(16.dp))
+
+                val description = if (state.highlight.isNotEmpty() && state.description.contains(state.highlight)) {
+                    val start = state.description.indexOf(state.highlight)
+                    val end = start + state.highlight.length
+                    AnnotatedString.Builder(state.description).apply {
+                        addStyle(SpanStyle(color = colorScheme.primary), start, end)
+                    }.toAnnotatedString()
+                } else {
+                    AnnotatedString(state.description)
+                }
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.width(dimenDp(R.dimen.signin_text_width))
+                )
+                Spacer(Modifier.height(12.dp))
+                Surface(
+                    shape = CircleShape,
+                    color = colorScheme.primaryContainer,
+                    contentColor = colorScheme.onPrimaryContainer
+                ) {
+                    Text(
+                        text = state.userCode,
+                        style = MaterialTheme.typography.headlineMediumEmphasized.tabularNumerals().copy(letterSpacing = 2.sp),
+                        color = colorScheme.onPrimaryContainer,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                    )
+                }
             }
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(dimenDp(R.dimen.signin_item_gap)))
-            Text(
-                text = state.userCode,
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
         }
     }
 }
@@ -317,9 +332,6 @@ private fun SignInScreen(
 private fun SignInAction(
     iconRes: Int,
     text: String,
-    radius: Dp,
-    focusedPill: Color,
-    onFocusedPill: Color,
     width: Dp,
     height: Dp,
     itemGap: Dp,
@@ -329,20 +341,44 @@ private fun SignInAction(
     onClick: () -> Unit,
     focusRequester: FocusRequester? = null
 ) {
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
     var focused by remember { mutableStateOf(false) }
-    // As pill_text: the content color, the focused pill's while focused
-    val contentColor = if (focused) onFocusedPill else LocalContentColor.current
+    val container by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseSurface else colorScheme.surfaceContainerHigh,
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "signInActionBg"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseOnSurface else colorScheme.onSurface,
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "signInActionFg"
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (focused) 1.04f else 1f,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "signInActionScale"
+    )
 
     Box(
         modifier = Modifier
             .padding(bottom = itemGap)
             .width(width)
             .height(height)
-            .clip(RoundedCornerShape(radius))
-            .background(if (focused) focusedPill else Color.Transparent)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(CircleShape)
+            .background(container)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Button,
+                onClick = onClick
+            )
     ) {
         Image(
             painter = painterResource(iconRes),

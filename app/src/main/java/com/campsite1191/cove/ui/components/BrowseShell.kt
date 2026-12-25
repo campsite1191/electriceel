@@ -6,9 +6,16 @@
 package com.campsite1191.cove.ui.components
 
 import android.content.Context
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -29,6 +36,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
@@ -47,9 +55,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -66,6 +76,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Button as TvButton
 import androidx.tv.material3.ButtonDefaults as TvButtonDefaults
 import androidx.tv.material3.Icon as TvIcon
@@ -109,6 +120,7 @@ class ShellState {
 
     /** The Search destination is the one shown: its rail entry is selected and content edges go to its field. */
     var searchActive by mutableStateOf(false)
+    var ambientColor by mutableStateOf(Color.Transparent)
 }
 
 /**
@@ -263,7 +275,11 @@ fun BrowseShell(
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .then(if (content != null) Modifier.ambientBackdropGlow(state.ambientColor) else Modifier)
+    ) {
         val shift = Tokens.Rail.expandShift.value * density * expandFraction
 
         if (content != null) {
@@ -379,15 +395,25 @@ private fun TopBar(
             if (leadingTopBar != null) {
                 leadingTopBar()
             } else {
-                if (!selectedTitle.isNullOrEmpty()) {
-                    Text(
-                        text = selectedTitle,
-                        style = MaterialTheme.typography.titleLargeEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = Tokens.Control.maxWidth)
-                    )
+                val motionScheme = MaterialTheme.motionScheme
+                AnimatedContent(
+                    targetState = selectedTitle,
+                    transitionSpec = {
+                        (fadeIn(motionScheme.fastEffectsSpec()) + slideInVertically(motionScheme.fastSpatialSpec()) { it / 3 }) togetherWith
+                            (fadeOut(motionScheme.fastEffectsSpec()) + slideOutVertically(motionScheme.fastSpatialSpec()) { -it / 3 })
+                    },
+                    label = "topBarTitle"
+                ) { title ->
+                    if (!title.isNullOrEmpty()) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.headlineSmallEmphasized,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.widthIn(max = Tokens.Control.maxWidth)
+                        )
+                    }
                 }
 
                 if (kindVisible) {
@@ -582,18 +608,27 @@ private fun Rail(
         }
     }
 
+    val colorScheme = MaterialTheme.colorScheme
+    val isOled = LocalIsOledScheme.current
+    val scrimColor = if (isOled) Color.Black.copy(alpha = 0.92f * expandFraction) else colorScheme.surfaceContainerLow.copy(alpha = 0.94f * expandFraction)
+
     Box(
         modifier = Modifier
             .fillMaxHeight()
             .width(Tokens.Rail.width)
     ) {
-        // Keep the rail background transparent in both collapsed and expanded states
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer { alpha = expandFraction },
-            color = Color.Transparent
-        ) {
+        if (expandFraction > 0.005f) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.horizontalGradient(
+                            0f to scrimColor,
+                            0.72f to scrimColor.copy(alpha = scrimColor.alpha * 0.7f),
+                            1f to Color.Transparent
+                        )
+                    )
+            )
         }
 
         // Account item: avatar 36dp at rail top, name beside it
@@ -630,6 +665,7 @@ private fun Rail(
         // Sections list: 78dp expanded, 97.5dp collapsed (see rail_first_item_y_*)
         val listTop = Tokens.Rail.listTop + Tokens.Rail.listCollapsedExtra * (1 - expandFraction)
         Column(
+            verticalArrangement = Arrangement.spacedBy(2.dp),
             modifier = Modifier
                 .padding(
                     start = Tokens.Rail.itemStart,
@@ -740,14 +776,43 @@ private fun RailItem(
     requester: FocusRequester? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val baseContent = if (expanded || filled) colorScheme.onSurface else colorScheme.onSurfaceVariant
-    val pillContainer = if (pill) colorScheme.inverseSurface else Color.Transparent
-    val pillContent = if (pill) colorScheme.inverseOnSurface else baseContent
+    val motionScheme = MaterialTheme.motionScheme
+    val collapsedSelected = !expanded && filled
+    val baseContent = when {
+        pill -> colorScheme.inverseOnSurface
+        filled -> colorScheme.onSecondaryContainer
+        expanded -> colorScheme.onSurface
+        else -> colorScheme.onSurfaceVariant
+    }
+    val targetContainer = when {
+        pill -> colorScheme.inverseSurface
+        expanded && filled -> colorScheme.secondaryContainer.copy(alpha = 0.72f)
+        else -> Color.Transparent
+    }
+    val containerColor by animateColorAsState(
+        targetValue = targetContainer,
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "railItemContainer"
+    )
+    val collapsedPillAlpha by animateFloatAsState(
+        targetValue = if (collapsedSelected) 1f else 0f,
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "railCollapsedPill"
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (pill) 1.02f else 1f,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "railItemScale"
+    )
 
     TvSurface(
         selected = filled,
         onClick = onClick,
         modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .onFocusChanged { onFocusChanged(it.isFocused) }
             .onKeyEvent { event ->
@@ -770,20 +835,30 @@ private fun RailItem(
                     else -> false
                 }
             },
-        shape = SelectableSurfaceDefaults.shape(shape = MaterialTheme.shapes.small),
+        shape = SelectableSurfaceDefaults.shape(shape = CircleShape),
         colors = SelectableSurfaceDefaults.colors(
-            containerColor = Color.Transparent,
+            containerColor = containerColor,
             contentColor = baseContent,
-            focusedContainerColor = pillContainer,
-            focusedContentColor = pillContent,
-            selectedContainerColor = Color.Transparent,
-            selectedContentColor = colorScheme.onSurface,
-            focusedSelectedContainerColor = pillContainer,
-            focusedSelectedContentColor = if (pill) colorScheme.inverseOnSurface else colorScheme.onSurface
+            focusedContainerColor = containerColor,
+            focusedContentColor = baseContent,
+            selectedContainerColor = containerColor,
+            selectedContentColor = baseContent,
+            focusedSelectedContainerColor = containerColor,
+            focusedSelectedContentColor = baseContent
         ),
         scale = SelectableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
-        Box {
+        Box(modifier = Modifier.fillMaxWidth().heightIn(min = Tokens.Rail.itemHeight)) {
+            if (collapsedPillAlpha > 0.01f) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(start = (iconStart - 10.dp).coerceAtLeast(0.dp))
+                        .size(width = iconSize + 20.dp, height = 34.dp)
+                        .clip(CircleShape)
+                        .background(colorScheme.secondaryContainer.copy(alpha = collapsedPillAlpha))
+                )
+            }
             TvIcon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
@@ -791,6 +866,13 @@ private fun RailItem(
                     .align(Alignment.CenterStart)
                     .padding(start = iconStart)
                     .size(iconSize)
+                    .then(
+                        if (iconSize == Tokens.Icon.avatar) {
+                            Modifier.clip(if (focused) CircleShape else MaterialShapes.Cookie12Sided.toShape())
+                        } else {
+                            Modifier
+                        }
+                    )
             )
 
             TvText(

@@ -1,42 +1,62 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.campsite1191.cove.ui.dialogs
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.campsite1191.cove.R
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.ui.components.CoveTheme
+import com.campsite1191.cove.ui.components.ExpressiveSegmentedRow
+import com.campsite1191.cove.ui.components.SegmentedPosition
+import com.campsite1191.cove.ui.components.partitionSegmentedGroups
 import com.campsite1191.cove.ui.components.sentenceCase
 import com.campsite1191.cove.ui.navigation.CoveNavigationState
 import com.campsite1191.cove.ui.navigation.DestinationHandle
@@ -242,38 +262,140 @@ fun AppDialogHost(state: CoveNavigationState) {
 private fun DialogPage(view: ComposeDialogView) {
     val page = view.pages.lastOrNull() ?: return
     val revision = view.currentRevision()
-    val titleText = dialogTitle(view, page)
+    val fullTitle = dialogTitle(view, page)
+    val parts = fullTitle.split(" - ").filter { it.isNotBlank() }
+    val leafTitle = parts.lastOrNull() ?: fullTitle
+    val breadcrumb = if (parts.size > 1) parts.dropLast(1).joinToString(" • ") else null
+    val isSideSheet = view.isOverlay || view.isTransparent
+
     CoveTheme {
-        Box(
+        val colorScheme = MaterialTheme.colorScheme
+        val motionScheme = MaterialTheme.motionScheme
+        var shown by remember { mutableStateOf(false) }
+        val scrimAlpha by animateFloatAsState(
+            targetValue = if (shown) 0.72f else 0f,
+            animationSpec = motionScheme.defaultEffectsSpec(),
+            label = "dialogScrimAlpha"
+        )
+        val sheetAlpha by animateFloatAsState(
+            targetValue = if (shown) 1f else 0f,
+            animationSpec = motionScheme.defaultEffectsSpec(),
+            label = "dialogSheetAlpha"
+        )
+        val sheetScale by animateFloatAsState(
+            targetValue = if (shown) 1f else 0.94f,
+            animationSpec = motionScheme.defaultSpatialSpec(),
+            label = "dialogSheetScale"
+        )
+
+        LaunchedEffect(Unit) {
+            shown = true
+        }
+
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .background(if (view.isTransparent) Color.Black.copy(alpha = 0.72f) else MaterialTheme.colorScheme.background)
+                .background(colorScheme.scrim.copy(alpha = scrimAlpha))
+                .padding(24.dp)
         ) {
-            Column(modifier = Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 36.dp)) {
-                Text(
-                    text = titleText,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                val list = page.list
-                if (list?.type == OptionCategory.TYPE_LONG_TEXT) {
-                    val item = list.options?.firstOrNull()
+            val sheetModifier = if (isSideSheet) {
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .width(minOf(560.dp, maxWidth * 0.62f))
+                    .fillMaxHeight()
+            } else {
+                Modifier
+                    .align(Alignment.Center)
+                    .width(minOf(760.dp, maxWidth * 0.82f))
+                    .heightIn(max = maxHeight * 0.9f)
+            }
+
+            Surface(
+                modifier = sheetModifier.graphicsLayer {
+                    alpha = sheetAlpha
+                    if (!isSideSheet) {
+                        scaleX = sheetScale
+                        scaleY = sheetScale
+                    }
+                },
+                shape = MaterialTheme.shapes.extraLarge,
+                color = colorScheme.surfaceContainerLow,
+                contentColor = colorScheme.onSurface,
+                border = BorderStroke(1.dp, colorScheme.outlineVariant)
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 28.dp, vertical = 24.dp)) {
+                    if (!breadcrumb.isNullOrEmpty()) {
+                        Text(
+                            text = breadcrumb,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(Modifier.height(4.dp))
+                    }
                     Text(
-                        text = (item?.description ?: item?.titleProp ?: "").toString(),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 24.dp)
+                        text = leafTitle,
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                        color = colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
-                } else {
-                    val rows = pageRows(view, page)
-                    LazyColumn(
-                        modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        itemsIndexed(rows) { _, entry ->
-                            DialogRow(view, page, entry, revision)
+
+                    val list = page.list
+                    if (list?.type == OptionCategory.TYPE_LONG_TEXT) {
+                        val item = list.options?.firstOrNull()
+                        Text(
+                            text = (item?.description ?: item?.titleProp ?: "").toString(),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 18.dp)
+                        )
+                    } else {
+                        val rows = pageRows(view, page)
+                        val segments = remember(rows) {
+                            partitionSegmentedGroups(rows) { entry ->
+                                entry is RowEntry.ItemRow && entry.role in setOf(RowRole.SEPARATOR, RowRole.LABEL, RowRole.NOTE, RowRole.TEXT)
+                            }
+                        }
+                        val initialIndex = remember(rows, revision) {
+                            rows.indexOfFirst { entry ->
+                                entry is RowEntry.MenuCategoryRow || (entry is RowEntry.ItemRow && entry.role !in setOf(RowRole.SEPARATOR, RowRole.LABEL, RowRole.NOTE, RowRole.TEXT) && entry.item.isSelected())
+                            }.takeIf { it >= 0 } ?: rows.indexOfFirst { entry ->
+                                entry is RowEntry.MenuCategoryRow || (entry is RowEntry.ItemRow && entry.role !in setOf(RowRole.SEPARATOR, RowRole.LABEL, RowRole.NOTE, RowRole.TEXT))
+                            }
+                        }
+                        val initialRequester = remember(page) { FocusRequester() }
+                        var initialFocused by remember(page) { mutableStateOf(false) }
+
+                        LaunchedEffect(page, initialIndex) {
+                            if (initialIndex < 0) return@LaunchedEffect
+                            repeat(20) {
+                                withFrameNanos { }
+                                if (initialFocused) return@LaunchedEffect
+                                try {
+                                    initialRequester.requestFocus()
+                                } catch (_: IllegalStateException) {
+                                }
+                            }
+                        }
+
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 18.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            itemsIndexed(rows) { index, entry ->
+                                DialogRow(
+                                    view = view,
+                                    entry = entry,
+                                    segment = segments[index],
+                                    revision = revision,
+                                    requester = if (index == initialIndex) initialRequester else null,
+                                    onFocused = if (index == initialIndex) { { if (it) initialFocused = true } } else null
+                                )
+                            }
                         }
                     }
                 }
@@ -374,151 +496,180 @@ private fun categorySummary(category: OptionCategory): String? =
         ?: category.options?.firstOrNull()?.description?.toString()
 
 @Composable
-private fun DialogRow(view: ComposeDialogView, page: PageState, entry: RowEntry, revision: Int) {
-    var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(8.dp)
-    val container = if (focused) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+private fun DialogRow(
+    view: ComposeDialogView,
+    entry: RowEntry,
+    segment: SegmentedPosition?,
+    revision: Int,
+    requester: FocusRequester? = null,
+    onFocused: ((Boolean) -> Unit)? = null
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val pos = segment ?: SegmentedPosition(0, 1)
 
     when (entry) {
         is RowEntry.MenuCategoryRow -> {
             val derivedTitle = categoryTitle(entry.category)
             val derivedSummary = categorySummary(entry.category)
-            DialogRowContent(
+            ExpressiveSegmentedRow(
                 title = derivedTitle,
                 summary = derivedSummary,
-                enabled = true,
-                focusable = true,
-                focused = focused,
-                container = container,
-                shape = shape,
-                onFocused = { focused = it },
-                onClick = { view.openList(entry.category) }
+                indexInGroup = pos.indexInGroup,
+                groupSize = pos.groupSize,
+                focusRequester = requester,
+                onFocused = onFocused,
+                onClick = { view.openList(entry.category) },
+                trailingContent = { focused ->
+                    Icon(
+                        painter = painterResource(R.drawable.ic_chevron_right),
+                        contentDescription = null,
+                        tint = if (focused) colorScheme.inverseOnSurface else colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             )
         }
+
         is RowEntry.ItemRow -> {
             val item = entry.item
             val disabled = !item.isEnabled() || (item.disabledBy != null && requireNotNull(item.disabledBy).isSelected())
             val title = item.titleProp?.toString().orEmpty()
             val summary = item.description?.toString()
-            val focusable = entry.role !in setOf(RowRole.NOTE, RowRole.LABEL, RowRole.SEPARATOR, RowRole.TEXT)
-            val checked = when (entry.role) {
-                RowRole.RADIO -> if (entry.category.type == OptionCategory.TYPE_RADIO_LIST) {
-                    view.radioSelected(entry.category) === item
-                } else item.isSelected()
-                RowRole.CHECKBOX, RowRole.SWITCH -> item.isSelected()
-                else -> false
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 2.dp)
-                    .background(
-                        color = if (focusable) container else Color.Transparent,
-                        shape = shape
-                    )
-                    .then(if (focused) Modifier.border(1.dp, MaterialTheme.colorScheme.primary, shape) else Modifier)
-                    .then(
-                        if (focusable) Modifier
-                            .onFocusChanged { focused = it.isFocused }
-                            .focusable(disabled.not())
-                            .clickable(enabled = !disabled) {
-                                when (entry.role) {
-                                    RowRole.RADIO -> {
-                                        if (entry.category.type == OptionCategory.TYPE_RADIO_LIST) {
-                                            view.selectRadio(entry.category, item)
-                                        } else {
-                                            item.onSelect(true)
-                                            view.onChanged()
-                                        }
-                                    }
-                                    RowRole.CHECKBOX, RowRole.SWITCH -> view.toggleItem(entry.category, item)
-                                    RowRole.MENU -> {
-                                        item.onSelect(false)
-                                        view.onChanged()
-                                    }
-                                    RowRole.BUTTON -> {
-                                        item.onSelect(true)
-                                        view.onChanged()
-                                    }
-                                    else -> Unit
-                                }
-                            } else Modifier
-                    )
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                if (entry.role == RowRole.SEPARATOR) {
-                    Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).background(MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)).padding(top = 1.dp))
-                } else {
-                    if (entry.role !in setOf(RowRole.NOTE, RowRole.LABEL, RowRole.TEXT)) {
-                        when (entry.role) {
-                            RowRole.SWITCH -> Switch(checked = checked, onCheckedChange = { view.toggleItem(entry.category, item) })
-                            RowRole.RADIO, RowRole.CHECKBOX -> Text(if (checked) "◉" else if (entry.role == RowRole.RADIO) "○" else "☐", style = MaterialTheme.typography.titleMedium)
-                            RowRole.MENU -> Text("›", style = MaterialTheme.typography.titleMedium)
-                            else -> Text("▶", style = MaterialTheme.typography.titleSmall)
-                        }
+            val checked = remember(revision, entry.role, item) {
+                when (entry.role) {
+                    RowRole.RADIO -> if (entry.category.type == OptionCategory.TYPE_RADIO_LIST) {
+                        view.radioSelected(entry.category) === item
+                    } else {
+                        item.isSelected()
                     }
-                    Column(modifier = Modifier.weight(1f)) {
-                        if (entry.role != RowRole.SEPARATOR) {
+                    RowRole.CHECKBOX, RowRole.SWITCH -> item.isSelected()
+                    else -> false
+                }
+            }
+
+            when (entry.role) {
+                RowRole.SEPARATOR -> {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = colorScheme.outlineVariant.copy(alpha = 0.55f)
+                    )
+                }
+
+                RowRole.LABEL -> {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.labelLargeEmphasized,
+                        color = colorScheme.primary,
+                        modifier = Modifier.padding(start = 6.dp, top = 12.dp, bottom = 4.dp)
+                    )
+                }
+
+                RowRole.NOTE, RowRole.TEXT -> {
+                    Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
+                        if (title.isNotEmpty()) {
                             Text(
                                 text = title,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = if (entry.role == RowRole.LABEL) FontWeight.Bold else FontWeight.Normal,
+                                style = MaterialTheme.typography.bodyMedium,
                                 fontStyle = if (entry.role == RowRole.NOTE) FontStyle.Italic else FontStyle.Normal,
-                                color = if (disabled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f) else MaterialTheme.colorScheme.onSurface,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
+                                color = colorScheme.onSurfaceVariant
                             )
                         }
                         if (!summary.isNullOrEmpty()) {
                             Text(
                                 text = summary,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 2.dp),
-                                maxLines = 3,
-                                overflow = TextOverflow.Ellipsis
+                                color = colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                modifier = Modifier.padding(top = 2.dp)
                             )
                         }
                     }
                 }
-            }
-        }
-    }
-}
 
-@Composable
-private fun DialogRowContent(
-    title: String,
-    summary: String?,
-    enabled: Boolean,
-    focusable: Boolean,
-    focused: Boolean,
-    container: Color,
-    shape: RoundedCornerShape,
-    onFocused: (Boolean) -> Unit,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp)
-            .background(container, shape)
-            .then(if (focused) Modifier.border(1.dp, MaterialTheme.colorScheme.primary, shape) else Modifier)
-            .onFocusChanged { onFocused(it.isFocused) }
-            .focusable(enabled)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (!summary.isNullOrEmpty()) {
-                Text(text = summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                else -> {
+                    ExpressiveSegmentedRow(
+                        title = title,
+                        summary = summary,
+                        indexInGroup = pos.indexInGroup,
+                        groupSize = pos.groupSize,
+                        selected = checked,
+                        enabled = !disabled,
+                        focusRequester = requester,
+                        onFocused = onFocused,
+                        onClick = {
+                            when (entry.role) {
+                                RowRole.RADIO -> {
+                                    if (entry.category.type == OptionCategory.TYPE_RADIO_LIST) {
+                                        view.selectRadio(entry.category, item)
+                                    } else {
+                                        item.onSelect(true)
+                                        view.onChanged()
+                                    }
+                                }
+                                RowRole.CHECKBOX, RowRole.SWITCH -> view.toggleItem(entry.category, item)
+                                RowRole.MENU -> {
+                                    item.onSelect(false)
+                                    view.onChanged()
+                                }
+                                RowRole.BUTTON -> {
+                                    item.onSelect(true)
+                                    view.onChanged()
+                                }
+                                else -> Unit
+                            }
+                        },
+                        leadingContent = when (entry.role) {
+                            RowRole.RADIO -> { focused ->
+                                RadioButton(
+                                    selected = checked,
+                                    onClick = null,
+                                    enabled = !disabled,
+                                    colors = RadioButtonDefaults.colors(
+                                        selectedColor = if (focused) colorScheme.inverseOnSurface else colorScheme.primary,
+                                        unselectedColor = if (focused) colorScheme.inverseOnSurface.copy(alpha = 0.7f) else colorScheme.onSurfaceVariant
+                                    )
+                                )
+                            }
+                            RowRole.CHECKBOX -> { focused ->
+                                Checkbox(
+                                    checked = checked,
+                                    onCheckedChange = null,
+                                    enabled = !disabled,
+                                    colors = CheckboxDefaults.colors(
+                                        checkedColor = if (focused) colorScheme.inverseOnSurface else colorScheme.primary,
+                                        uncheckedColor = if (focused) colorScheme.inverseOnSurface.copy(alpha = 0.7f) else colorScheme.onSurfaceVariant,
+                                        checkmarkColor = if (focused) colorScheme.inverseSurface else colorScheme.onPrimary
+                                    )
+                                )
+                            }
+                            else -> null
+                        },
+                        trailingContent = when (entry.role) {
+                            RowRole.SWITCH -> { focused ->
+                                Switch(
+                                    checked = checked,
+                                    onCheckedChange = null,
+                                    enabled = !disabled,
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = if (focused) colorScheme.inverseSurface else colorScheme.onPrimary,
+                                        checkedTrackColor = if (focused) colorScheme.inverseOnSurface else colorScheme.primary,
+                                        uncheckedThumbColor = if (focused) colorScheme.inverseOnSurface else colorScheme.outline,
+                                        uncheckedTrackColor = if (focused) colorScheme.inverseOnSurface.copy(alpha = 0.25f) else colorScheme.surfaceContainerHighest
+                                    )
+                                )
+                            }
+                            RowRole.MENU -> { focused ->
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_chevron_right),
+                                    contentDescription = null,
+                                    tint = if (focused) colorScheme.inverseOnSurface else colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            else -> null
+                        }
+                    )
+                }
             }
         }
-        Text("›", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

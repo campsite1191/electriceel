@@ -45,43 +45,14 @@
     <item name="player_details_title" type="id" />
     <item name="player_details_subtitle" type="id" />
     <item name="player_details_body" type="id" />
-    <item name="channel_art" type="id" />
-    <item name="channel_scrim" type="id" />
     <item name="channel_page" type="id" />
-    <item name="channel_header" type="id" />
-    <item name="channel_avatar" type="id" />
-    <item name="channel_name" type="id" />
-    <item name="channel_info" type="id" />
-    <item name="channel_actions" type="id" />
     <item name="channel_rows" type="id" />
-    <item name="channel_search_group" type="id" />
     <item name="channel_progress" type="id" />
-    <item name="pill_icon" type="id" />
-    <item name="pill_text" type="id" />
     <item name="top_bar_mic" type="id" />
     <item name="top_bar_search" type="id" />
     <item name="top_bar_kind_toggle" type="id" />
     <item name="browse_content" type="id" />
     <item name="browse_progress" type="id" />
-    <item name="picker_title" type="id" />
-    <item name="picker_scroll" type="id" />
-    <item name="picker_accounts" type="id" />
-    <item name="picker_guest" type="id" />
-    <item name="account_avatar_frame" type="id" />
-    <item name="account_avatar" type="id" />
-    <item name="account_add" type="id" />
-    <item name="account_name" type="id" />
-    <item name="account_handle" type="id" />
-    <item name="account_settings" type="id" />
-    <item name="settings_title" type="id" />
-    <item name="settings_scroll" type="id" />
-    <item name="settings_list" type="id" />
-    <item name="settings_divider" type="id" />
-    <item name="settings_preview" type="id" />
-    <item name="settings_preview_circle" type="id" />
-    <item name="settings_preview_icon" type="id" />
-    <item name="settings_preview_title" type="id" />
-    <item name="settings_preview_description" type="id" />
     <item name="settings_search" type="id" />
     <item name="settings_search_field" type="id" />
     <item name="settings_search_history_button" type="id" />
@@ -89,11 +60,8 @@
     <item name="settings_search_results" type="id" />
     <item name="settings_search_row_title" type="id" />
     <item name="settings_search_row_where" type="id" />
-    <item name="state_icon" type="id" />
     <item name="state_title" type="id" />
     <item name="state_text" type="id" />
-    <item name="state_details" type="id" />
     <item name="state_actions" type="id" />
     <item name="state_scroll" type="id" />
-    <item name="settings_row_text" type="id" />
 </resources>

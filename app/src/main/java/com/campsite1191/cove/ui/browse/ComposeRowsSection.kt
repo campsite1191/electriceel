@@ -108,6 +108,7 @@ class ComposeRowsSection(
     internal val focusRequests = MutableStateFlow<FocusRequest?>(null)
     internal var shelfHeaderInTopBar = false
     internal var onActiveShelfTitleChanged: (String?) -> Unit = {}
+    internal var onAmbientColorChanged: (androidx.compose.ui.graphics.Color) -> Unit = {}
     internal var tileSizeScale = 1f
     private var contentLeftPx by mutableIntStateOf(resources.getDimensionPixelSize(R.dimen.content_left))
     private var enlargeShelf by mutableStateOf(false)
@@ -451,9 +452,9 @@ private fun ShelfRow(
     var focusedItemIndex by remember { mutableIntStateOf(-1) }
 
     val contentLeft = with(density) { section.contentLeft.toDp() }
-    val clipRoom = with(density) { resources.getDimensionPixelSize(R.dimen.tile_clip_room).toDp() }
+    val clipRoom = maxOf(with(density) { resources.getDimensionPixelSize(R.dimen.tile_clip_room).toDp() }, 12.dp)
     val gap = with(density) { resources.getDimensionPixelSize(R.dimen.tile_gap).toDp() }
-    val topMargin = with(density) { dimenDp(R.dimen.tile_top_margin) }
+    val topMargin = maxOf(with(density) { dimenDp(R.dimen.tile_top_margin) }, 12.dp)
     val textAreaHeight = with(density) { dimenDp(R.dimen.tile_text_area) }
     val shorts = shelf.shorts
 
@@ -519,7 +520,7 @@ private fun ShelfRow(
 
         LazyRow(
             state = listState,
-            contentPadding = PaddingValues(start = clipRoom, end = 0.dp, top = topMargin, bottom = ringRoom),
+            contentPadding = PaddingValues(start = clipRoom, end = 0.dp, top = topMargin, bottom = maxOf(ringRoom, 12.dp)),
             horizontalArrangement = Arrangement.spacedBy(gap),
             modifier = Modifier
                 .fillMaxWidth()
@@ -571,7 +572,7 @@ private fun ShelfRow(
                     revision = revision,
                     onClick = { section.onCardClicked(video) },
                     onLongClick = { section.onCardLongClicked(video) },
-                    scaleOnFocus = false,
+                    scaleOnFocus = true,
                     onFocusChanged = { focused ->
                         section.onCardFocusChanged(requesterKey, focused)
                         if (focused) {
@@ -579,7 +580,8 @@ private fun ShelfRow(
                             section.onCardFocused(shelfIndex, shelf, itemIndex, video)
                         }
                     },
-                    focusRequester = requester
+                    focusRequester = requester,
+                    onDominantColor = section.onAmbientColorChanged
                 )
             }
         }

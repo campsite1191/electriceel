@@ -1,7 +1,16 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.campsite1191.cove.ui.playback
 
 import android.graphics.Bitmap
 import android.os.SystemClock
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -25,12 +34,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -44,7 +58,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -63,22 +81,21 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import androidx.media3.ui.compose.indicators.TimeText
 import androidx.media3.ui.compose.state.ProgressStateWithTickInterval
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
-import androidx.tv.material3.Icon
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.ui.components.CoveTheme
-import com.campsite1191.cove.ui.components.Palette
-import com.campsite1191.cove.ui.components.rememberPalette
+import com.campsite1191.cove.ui.components.tabularNumerals
 import com.campsite1191.cove.util.helpers.DateHelper
+import kotlin.math.PI
+import kotlin.math.sin
 
 
 /**
@@ -187,7 +204,6 @@ fun TransportRow(state: TransportState, callbacks: TransportCallbacks) {
     // Media3's own ticker: the position while playing, and the jumps of a seek
     TimeText(player, tickIntervalMs = TICK_MS) {
         val progress: ProgressStateWithTickInterval = this
-        val palette = rememberPalette()
         val margin = dimensionResource(R.dimen.player_margin)
         val context = LocalContext.current
         val playerData = remember(context) { PlayerDataEntryPoint.from(context) }
@@ -197,11 +213,11 @@ fun TransportRow(state: TransportState, callbacks: TransportCallbacks) {
                 .fillMaxSize()
                 .padding(horizontal = margin)
         ) {
-            TimeLine(progress, state, playerData, palette)
+            TimeLine(progress, state, playerData)
             Spacer(Modifier.height(dimensionResource(R.dimen.player_seek_top)))
-            TransportSeekBar(progress, state, callbacks, palette)
+            TransportSeekBar(player, progress, state, callbacks)
             Spacer(Modifier.height(dimensionResource(R.dimen.player_seek_bottom)))
-            TransportControls(player, state, callbacks, palette)
+            TransportControls(player, state, callbacks)
         }
     }
 }
@@ -211,21 +227,24 @@ fun TransportRow(state: TransportState, callbacks: TransportCallbacks) {
 private fun TimeLine(
     progress: ProgressStateWithTickInterval,
     state: TransportState,
-    playerData: PlayerData,
-    palette: Palette
+    playerData: PlayerData
 ) {
     val positionMs = progress.currentPositionMs.coerceAtLeast(0)
     val durationMs = progress.durationMs
     val speed = state.player?.playbackParameters?.speed ?: 1f
     val remainingMs = ((durationMs - positionMs) / speed).toLong().coerceAtLeast(0)
     val isLive = state.player?.isCurrentMediaItemLive == true
-    val style = MaterialTheme.typography.labelSmall
+    val style = MaterialTheme.typography.labelSmall.tabularNumerals()
+    val colorScheme = MaterialTheme.colorScheme
 
-    Row(Modifier.fillMaxWidth().height(dimensionResource(R.dimen.player_time_height))) {
-        Row {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(dimensionResource(R.dimen.player_time_height)),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             TimeLabel(formatTime(positionMs), style)
             if (durationMs > 0 && !isLive) {
-                Separator(style, palette)
+                Separator(style)
                 when {
                     playerData.isRemainingTimeEnabled -> TimeLabel("- ${formatTime(remainingMs)}", style)
 
@@ -239,17 +258,25 @@ private fun TimeLine(
 
         Spacer(Modifier.width(dimensionResource(R.dimen.player_time_gap)))
 
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             if (state.quality.isNotEmpty()) {
                 Text(
                     text = state.quality,
                     style = style,
+                    color = colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.End,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(colorScheme.surfaceContainerHigh.copy(alpha = 0.75f))
+                        .padding(horizontal = 8.dp, vertical = 1.dp)
                 )
-                Separator(style, palette)
+                Separator(style)
             }
             TimeLabel(if (isLive) stringResource(CommonR.string.badge_live) else formatTime(durationMs), style)
         }
@@ -258,17 +285,17 @@ private fun TimeLine(
 
 @Composable
 private fun TimeLabel(text: String, style: androidx.compose.ui.text.TextStyle) {
-    Text(text = text, style = style, maxLines = 1)
+    Text(text = text, style = style, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
 }
 
 /** The dot between two labels (as Cove.Player.Separator). */
 @Composable
-private fun Separator(style: androidx.compose.ui.text.TextStyle, palette: Palette) {
+private fun Separator(style: androidx.compose.ui.text.TextStyle) {
     val gap = dimensionResource(R.dimen.player_separator_gap)
     Text(
         text = stringResource(R.string.player_separator),
         style = style,
-        color = palette.secondary,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         modifier = Modifier.padding(horizontal = gap)
     )
@@ -280,14 +307,16 @@ private fun Separator(style: androidx.compose.ui.text.TextStyle, palette: Palett
  */
 @Composable
 private fun TransportSeekBar(
+    player: Player,
     progress: ProgressStateWithTickInterval,
     state: TransportState,
-    callbacks: TransportCallbacks,
-    palette: Palette
+    callbacks: TransportCallbacks
 ) {
     var focused by remember { mutableStateOf(false) }
     val accelerator = remember { SeekAccelerator() }
     val context = LocalContext.current
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
     val seekIntervalMs = remember(context) { PlayerDataEntryPoint.from(context).seekIncrementMs.toLong() }
     val durationMs = progress.durationMs
     val positionMs = progress.currentPositionMs
@@ -295,9 +324,44 @@ private fun TransportSeekBar(
     val bufferedFraction = fraction(progress.bufferedPositionMs, durationMs)
     val barHeight = dimensionResource(R.dimen.player_bar_height)
     val activeBarHeight = dimensionResource(R.dimen.player_bar_active_height)
-    val knobRadius = dimensionResource(R.dimen.player_knob_radius)
     val seekHeight = dimensionResource(R.dimen.player_seek_height)
     val preview = state.seekPreview
+    val isPlaying = !rememberPlayPauseButtonState(player).showPlay
+
+    val waveAmplitude by animateFloatAsState(
+        targetValue = if (isPlaying && !focused) 1f else 0f,
+        animationSpec = motionScheme.defaultSpatialSpec(),
+        label = "seekWaveAmplitude"
+    )
+    val trackHeight by animateDpAsState(
+        targetValue = if (focused) activeBarHeight else barHeight,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "seekTrackHeight"
+    )
+    val handleWidth by animateDpAsState(
+        targetValue = if (focused) 6.dp else 4.dp,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "seekHandleWidth"
+    )
+    val handleHeight by animateDpAsState(
+        targetValue = if (focused) 22.dp else 16.dp,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "seekHandleHeight"
+    )
+
+    var wavePhase by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(waveAmplitude > 0.01f) {
+        if (waveAmplitude <= 0.01f) return@LaunchedEffect
+        var lastNanos = withFrameNanos { it }
+        while (true) {
+            val now = withFrameNanos { it }
+            val dt = (now - lastNanos) / 1_000_000_000f
+            lastNanos = now
+            wavePhase = (wavePhase + dt * 1.8f) % 1f
+        }
+    }
+
+    val wavePath = remember { Path() }
 
     // The duration may arrive after the video: the storyboard is made for it then
     LaunchedEffect(preview, durationMs) {
@@ -338,32 +402,70 @@ private fun TransportSeekBar(
                 }
                 .focusable()
         ) {
-            val height = (if (focused) activeBarHeight else barHeight).toPx()
-            val radius = knobRadius.toPx()
+            val height = trackHeight.toPx()
+            val hWidth = handleWidth.toPx()
+            val hHeight = handleHeight.toPx()
             val centerY = size.height / 2f
-            val trackInset = height / 2f
-            val trackWidth = size.width - trackInset * 2
-            val progressWidth = size.width - radius * 2
             val corner = CornerRadius(height / 2f)
+            val handleX = (hWidth / 2f) + (size.width - hWidth) * progressFraction
+            val gapPx = 4.dp.toPx()
 
-            drawRoundRect(
-                color = palette.surface30,
-                topLeft = Offset(trackInset, centerY - height / 2f),
-                size = Size(trackWidth, height),
-                cornerRadius = corner
-            )
-            drawRoundRect(
-                color = palette.surface30,
-                topLeft = Offset(trackInset, centerY - height / 2f),
-                size = Size(trackWidth * bufferedFraction, height),
-                cornerRadius = corner
-            )
-            drawRoundRect(
-                color = palette.accent,
-                topLeft = Offset(trackInset, centerY - height / 2f),
-                size = Size(trackWidth * progressFraction, height),
-                cornerRadius = corner
-            )
+            val playedEnd = (handleX - hWidth / 2f - gapPx).coerceAtLeast(0f)
+            val unplayedStart = (handleX + hWidth / 2f + gapPx).coerceAtMost(size.width)
+
+            if (unplayedStart < size.width) {
+                drawRoundRect(
+                    color = colorScheme.surfaceContainerHighest.copy(alpha = 0.72f),
+                    topLeft = Offset(unplayedStart, centerY - height / 2f),
+                    size = Size((size.width - unplayedStart).coerceAtLeast(0f), height),
+                    cornerRadius = corner
+                )
+                val bufferedEnd = size.width * bufferedFraction
+                if (bufferedEnd > unplayedStart) {
+                    drawRoundRect(
+                        color = colorScheme.onSurface.copy(alpha = 0.32f),
+                        topLeft = Offset(unplayedStart, centerY - height / 2f),
+                        size = Size((bufferedEnd - unplayedStart).coerceAtLeast(0f), height),
+                        cornerRadius = corner
+                    )
+                }
+            }
+
+            if (playedEnd > 1f) {
+                if (waveAmplitude > 0.01f) {
+                    val wavelength = 28.dp.toPx()
+                    val amp = 2.6.dp.toPx() * waveAmplitude
+                    val taper = 10.dp.toPx()
+                    val step = 4f
+                    wavePath.reset()
+                    var x = 0f
+                    var first = true
+                    while (x <= playedEnd) {
+                        val edgeFactor = minOf(x / taper, (playedEnd - x) / taper, 1f).coerceIn(0f, 1f)
+                        val y = centerY + sin(2.0 * PI * (x / wavelength - wavePhase)).toFloat() * amp * edgeFactor
+                        if (first) {
+                            wavePath.moveTo(x, y)
+                            first = false
+                        } else {
+                            wavePath.lineTo(x, y)
+                        }
+                        if (x == playedEnd) break
+                        x = (x + step).coerceAtMost(playedEnd)
+                    }
+                    drawPath(
+                        path = wavePath,
+                        color = colorScheme.primary,
+                        style = Stroke(width = height, cap = StrokeCap.Round)
+                    )
+                } else {
+                    drawRoundRect(
+                        color = colorScheme.primary,
+                        topLeft = Offset(0f, centerY - height / 2f),
+                        size = Size(playedEnd, height),
+                        cornerRadius = corner
+                    )
+                }
+            }
 
             for (segment in state.segments) {
                 val start = segment.startProgress.coerceIn(0f, 1f)
@@ -380,10 +482,19 @@ private fun TransportSeekBar(
                 )
             }
 
-            drawCircle(
-                color = palette.focusedPill,
-                radius = radius,
-                center = Offset(radius + progressWidth * progressFraction, centerY)
+            // Crisp dark cutout behind the vertical pill handle for HDR & black-bar contrast
+            val outlinePad = 1.5.dp.toPx()
+            drawRoundRect(
+                color = colorScheme.scrim.copy(alpha = 0.65f),
+                topLeft = Offset(handleX - hWidth / 2f - outlinePad, centerY - hHeight / 2f - outlinePad),
+                size = Size(hWidth + outlinePad * 2f, hHeight + outlinePad * 2f),
+                cornerRadius = CornerRadius(hWidth / 2f + outlinePad)
+            )
+            drawRoundRect(
+                color = colorScheme.inverseSurface,
+                topLeft = Offset(handleX - hWidth / 2f, centerY - hHeight / 2f),
+                size = Size(hWidth, hHeight),
+                cornerRadius = CornerRadius(hWidth / 2f)
             )
         }
 
@@ -406,7 +517,8 @@ private fun TransportSeekBar(
  */
 @Composable
 private fun SeekPreview(bitmap: Bitmap, time: String, modifier: Modifier = Modifier) {
-    val corner = RoundedCornerShape(dimensionResource(R.dimen.player_seek_preview_corner))
+    val colorScheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.large
     val gap = dimensionResource(R.dimen.player_seek_preview_gap)
 
     Column(modifier.wrapContentHeight(Alignment.Bottom, unbounded = true), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -417,17 +529,19 @@ private fun SeekPreview(bitmap: Bitmap, time: String, modifier: Modifier = Modif
             modifier = Modifier
                 .width(dimensionResource(R.dimen.player_seek_preview_width))
                 .aspectRatio(16f / 9f)
-                .clip(corner)
+                .clip(shape)
+                .border(1.dp, colorScheme.outlineVariant, shape)
                 .background(Color.Black)
         )
         Spacer(Modifier.height(gap))
         Text(
             text = time,
-            style = MaterialTheme.typography.labelSmall,
-            color = Color.White,
+            style = MaterialTheme.typography.labelSmallEmphasized.tabularNumerals(),
+            color = colorScheme.onSurface,
             modifier = Modifier
-                .background(Color.Black.copy(alpha = PREVIEW_PILL_ALPHA), corner)
-                .padding(horizontal = gap, vertical = gap)
+                .clip(CircleShape)
+                .background(colorScheme.surfaceContainerLowest.copy(alpha = 0.85f))
+                .padding(horizontal = 10.dp, vertical = 3.dp)
         )
     }
 }
@@ -490,12 +604,39 @@ private fun PlayPause(
     player: Player,
     state: TransportState,
     callbacks: TransportCallbacks,
-    palette: Palette
+    onFocusLabelChanged: (owner: Any, focused: Boolean, label: String?) -> Unit
 ) {
     val playPause = rememberPlayPauseButtonState(player)
     var focused by remember { mutableStateOf(false) }
     val size = dimensionResource(R.dimen.player_play_button)
-    val labelTop = dimensionResource(R.dimen.player_label_top)
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
+    val actionLabel = stringResource(if (playPause.showPlay) R.string.player_play else R.string.player_pause)
+
+    val cornerRadius by animateDpAsState(
+        targetValue = if (playPause.showPlay) size / 2 else 14.dp,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "playPauseShape"
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (focused) 1.10f else 1f,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "playPauseScale"
+    )
+    val container by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseSurface else colorScheme.primaryContainer,
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "playPauseContainer"
+    )
+    val content by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseOnSurface else colorScheme.onPrimaryContainer,
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "playPauseContent"
+    )
+
+    LaunchedEffect(focused, actionLabel) {
+        if (focused) onFocusLabelChanged("play_pause", true, actionLabel)
+    }
 
     Box(
         modifier = Modifier
@@ -506,10 +647,18 @@ private fun PlayPause(
         Box(
             modifier = Modifier
                 .size(size)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
                 .focusRequester(state.playPauseRequester)
                 .focusProperties { up = state.seekRequester }
-                .onFocusChanged { focused = it.isFocused }
-                .background(if (focused) palette.focusedPill else palette.surface10, CircleShape)
+                .onFocusChanged {
+                    focused = it.isFocused
+                    onFocusLabelChanged("play_pause", it.isFocused, actionLabel)
+                }
+                .clip(RoundedCornerShape(cornerRadius))
+                .background(container)
                 // The release clicks (the press is the row's, see PlaybackTransportControlGlue#onKey)
                 .clickable { callbacks.onPlayPauseClicked() }
                 .onPreviewKeyEvent { event ->
@@ -530,32 +679,9 @@ private fun PlayPause(
                 painter = painterResource(
                     if (playPause.showPlay) R.drawable.ic_play_arrow_filled else R.drawable.ic_pause_filled
                 ),
-                contentDescription = stringResource(
-                    if (playPause.showPlay) {
-                        R.string.player_play
-                    } else {
-                        R.string.player_pause
-                    }
-                ),
-                tint = if (focused) palette.onFocusedPill else palette.primary,
+                contentDescription = actionLabel,
+                tint = content,
                 modifier = Modifier.size(dimensionResource(R.dimen.player_transport_icon))
-            )
-        }
-    }
-
-    Box(Modifier.fillMaxWidth()) {
-        if (focused) {
-            Text(
-                text = stringResource(
-                    if (playPause.showPlay) {
-                        R.string.player_play
-                    } else {
-                        R.string.player_pause
-                    }
-                ),
-                style = MaterialTheme.typography.labelSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = labelTop)
             )
         }
     }
@@ -569,48 +695,96 @@ private fun PlayPause(
 private fun TransportControls(
     player: Player,
     state: TransportState,
-    callbacks: TransportCallbacks,
-    palette: Palette
+    callbacks: TransportCallbacks
 ) {
     val playSize = dimensionResource(R.dimen.player_play_button)
     val buttonSize = dimensionResource(R.dimen.player_button)
     val compactButtonSize = dimensionResource(R.dimen.player_button_compact)
     val centerGap = dimensionResource(R.dimen.player_center_gap)
+    val labelTop = dimensionResource(R.dimen.player_label_top)
     val start = remember(state.pills) { state.pills.filter { it.group == ActionStyle.GROUP_LEFT } }
     val end = remember(state.pills) {
         state.pills.filter { it.group == ActionStyle.GROUP_SOCIAL } +
             state.pills.filter { it.group != ActionStyle.GROUP_LEFT && it.group != ActionStyle.GROUP_SOCIAL }
     }
+    var focusedOwner by remember { mutableStateOf<Any?>(null) }
+    var focusedLabel by remember { mutableStateOf<String?>(null) }
+    val updateFocusedLabel: (Any, Boolean, String?) -> Unit = { owner, isFocused, label ->
+        if (isFocused) {
+            focusedOwner = owner
+            focusedLabel = label?.takeIf { it.isNotEmpty() }
+        } else if (focusedOwner == owner) {
+            focusedOwner = null
+            focusedLabel = null
+        }
+    }
 
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        // Many buttons: narrower buttons, as the ControlBar does, so the pills stay off play/pause
-        val needed = buttonSize * (start.size + end.size) + playSize + centerGap * 2
-        val pillButtonSize = if (needed > maxWidth) compactButtonSize else buttonSize
+    Column(Modifier.fillMaxWidth()) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            // Many buttons: narrower buttons, as the ControlBar does, so the pills stay off play/pause
+            val needed = buttonSize * (start.size + end.size) + playSize + centerGap * 2
+            val pillButtonSize = if (needed > maxWidth) compactButtonSize else buttonSize
 
-        PlayPause(player, state, callbacks, palette)
-
-        if (start.isNotEmpty()) {
-            PillGroup(
-                pills = start,
-                isStart = true,
+            PlayPause(
+                player = player,
                 state = state,
                 callbacks = callbacks,
-                palette = palette,
-                buttonWidth = pillButtonSize,
-                modifier = Modifier.align(Alignment.TopStart)
+                onFocusLabelChanged = updateFocusedLabel
             )
+
+            if (start.isNotEmpty()) {
+                PillGroup(
+                    pills = start,
+                    isStart = true,
+                    state = state,
+                    callbacks = callbacks,
+                    buttonWidth = pillButtonSize,
+                    onFocusLabelChanged = updateFocusedLabel,
+                    modifier = Modifier.align(Alignment.TopStart)
+                )
+            }
+
+            if (end.isNotEmpty()) {
+                PillGroup(
+                    pills = end,
+                    isStart = false,
+                    state = state,
+                    callbacks = callbacks,
+                    buttonWidth = pillButtonSize,
+                    onFocusLabelChanged = updateFocusedLabel,
+                    modifier = Modifier.align(Alignment.TopEnd)
+                )
+            }
         }
 
-        if (end.isNotEmpty()) {
-            PillGroup(
-                pills = end,
-                isStart = false,
-                state = state,
-                callbacks = callbacks,
-                palette = palette,
-                buttonWidth = pillButtonSize,
-                modifier = Modifier.align(Alignment.TopEnd)
-            )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = labelTop),
+            contentAlignment = Alignment.Center
+        ) {
+            val motionScheme = MaterialTheme.motionScheme
+            AnimatedContent(
+                targetState = focusedLabel,
+                transitionSpec = {
+                    fadeIn(motionScheme.fastEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec())
+                },
+                label = "focusedTransportTooltip"
+            ) { label ->
+                if (!label.isNullOrEmpty()) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelSmallEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f))
+                            .padding(horizontal = 12.dp, vertical = 3.dp)
+                    )
+                }
+            }
         }
     }
 }
@@ -625,17 +799,18 @@ private fun PillGroup(
     isStart: Boolean,
     state: TransportState,
     callbacks: TransportCallbacks,
-    palette: Palette,
     buttonWidth: Dp,
+    onFocusLabelChanged: (owner: Any, focused: Boolean, label: String?) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(percent = 50)
+    val colorScheme = MaterialTheme.colorScheme
 
     Row(
         modifier = modifier
             .height(dimensionResource(R.dimen.player_controls_height))
-            .background(palette.surface20, shape)
-            .border(dimensionResource(R.dimen.player_pill_border), palette.surface20, shape),
+            .background(colorScheme.surfaceContainerHigh.copy(alpha = 0.86f), CircleShape)
+            .border(dimensionResource(R.dimen.player_pill_border), colorScheme.outlineVariant.copy(alpha = 0.55f), CircleShape)
+            .padding(horizontal = 3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         pills.forEachIndexed { index, pill ->
@@ -657,8 +832,8 @@ private fun PillGroup(
                 next = next,
                 state = state,
                 callbacks = callbacks,
-                palette = palette,
-                buttonWidth = buttonWidth
+                buttonWidth = buttonWidth,
+                onFocusLabelChanged = onFocusLabelChanged
             )
         }
     }
@@ -676,15 +851,34 @@ private fun Pill(
     next: FocusRequester?,
     state: TransportState,
     callbacks: TransportCallbacks,
-    palette: Palette,
-    buttonWidth: Dp
+    buttonWidth: Dp,
+    onFocusLabelChanged: (owner: Any, focused: Boolean, label: String?) -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
     var longClicked by remember { mutableStateOf(false) }
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
     val painter = rememberDrawablePainter(pill.icon)
     val avatar = ActionStyle.shapeOf(pill.actionId) == ActionStyle.SHAPE_AVATAR
     val tintable = !avatar
     val description = pill.contentDescription?.toString().orEmpty()
+    val tooltip = description.ifEmpty { pill.label?.toString().orEmpty() }
+
+    val scale by animateFloatAsState(
+        targetValue = if (focused) 1.08f else 1f,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "pillScale"
+    )
+    val background by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseSurface else Color.Transparent,
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "pillBg"
+    )
+    val iconTint by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseOnSurface else colorScheme.onSurface,
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "pillTint"
+    )
 
     LaunchedEffect(state.pillFocusRequest, pill.actionId) {
         if (state.pillFocusRequest == pill.actionId) {
@@ -697,6 +891,10 @@ private fun Pill(
         modifier = Modifier
             .width(buttonWidth)
             .height(dimensionResource(R.dimen.player_button))
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .focusRequester(requester)
             .focusProperties {
                 up = state.seekRequester
@@ -707,7 +905,10 @@ private fun Pill(
                     right = next
                 }
             }
-            .onFocusChanged { focused = it.isFocused }
+            .onFocusChanged {
+                focused = it.isFocused
+                onFocusLabelChanged(pill.actionId, it.isFocused, tooltip)
+            }
             .onPreviewKeyEvent { event ->
                 val center = event.key == Key.DirectionCenter || event.key == Key.Enter
 
@@ -730,7 +931,7 @@ private fun Pill(
                 }
             }
             .clickable { callbacks.onPillClicked(pill) }
-            .background(if (focused) palette.focusedPill else Color.Transparent, CircleShape)
+            .background(background, CircleShape)
             .semantics {
                 if (description.isNotEmpty()) {
                     contentDescription = description
@@ -742,11 +943,7 @@ private fun Pill(
             Image(
                 painter = painter,
                 contentDescription = null,
-                colorFilter = if (tintable) {
-                    ColorFilter.tint(if (focused) palette.onFocusedPill else palette.primary)
-                } else {
-                    null
-                },
+                colorFilter = if (tintable) ColorFilter.tint(iconTint) else null,
                 modifier = Modifier
                     .size(dimensionResource(R.dimen.player_button_icon))
                     .alpha(if (tintable || focused) 1f else AVATAR_UNFOCUSED_ALPHA)
@@ -755,6 +952,7 @@ private fun Pill(
             Text(
                 text = pill.label.toString(),
                 style = MaterialTheme.typography.labelMedium,
+                color = iconTint,
                 maxLines = 1
             )
         }
@@ -763,9 +961,6 @@ private fun Pill(
 
 /** The channel avatar of an unfocused pill: dimmed with it, still recognizable. */
 private const val AVATAR_UNFOCUSED_ALPHA = 0.65f
-
-/** The seek preview's time pill, dark enough to read over any frame. */
-private const val PREVIEW_PILL_ALPHA = 0.7f
 
 /** The progress of [positionMs] in [durationMs], clamped to 0..1 (0 when the duration is unknown). */
 private fun fraction(positionMs: Long, durationMs: Long): Float = if (durationMs <= 0) 0f else (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)

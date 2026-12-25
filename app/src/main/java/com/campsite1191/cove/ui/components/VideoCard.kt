@@ -9,10 +9,19 @@ import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -27,6 +36,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -86,7 +97,7 @@ import kotlinx.coroutines.delay
 
 private const val PREVIEW_START_DELAY_MS = 2_000L
 private const val PREVIEW_STOP_DELAY_MS = 500L
-private const val FOCUSED_CARD_SCALE = 1.03f
+private const val FOCUSED_CARD_SCALE = 1.035f
 
 /**
  * One Cove tile (video, playlist, channel or channel tab) drawn in Compose. Sizes, colors, typography,
@@ -107,7 +118,8 @@ fun VideoCard(
     scaleOnFocus: Boolean = true,
     focusRequester: FocusRequester? = null,
     onImageReady: (() -> Unit)? = null,
-    thumbnailSlotHeight: Dp = thumbHeight
+    thumbnailSlotHeight: Dp = thumbHeight,
+    onDominantColor: ((Color) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -131,13 +143,15 @@ fun VideoCard(
     val titleLines = 1
     var focused by remember { mutableStateOf(false) }
     var stackColor by remember(video) { mutableStateOf(colorScheme.surfaceContainerHighest) }
+    var dominantColor by remember(video) { mutableStateOf(Color.Transparent) }
     var showPreview by remember(video) { mutableStateOf(false) }
     var wasFocused by remember(video) { mutableStateOf(false) }
     val channelShape = MaterialShapes.Circle.toShape()
+    val isOled = LocalIsOledScheme.current
 
     val ringAlpha by animateFloatAsState(
         targetValue = if (focused) 1f else 0f,
-        animationSpec = motionScheme.fastSpatialSpec(),
+        animationSpec = motionScheme.fastEffectsSpec(),
         label = "cardFocusRing"
     )
     val focusScale by animateFloatAsState(
@@ -145,17 +159,23 @@ fun VideoCard(
         animationSpec = motionScheme.fastSpatialSpec(),
         label = "cardFocusScale"
     )
+    val cornerDp by animateDpAsState(
+        targetValue = if (focused) 20.dp else 14.dp,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "cardCornerRadius"
+    )
 
-    val ringWidthPx = resources.getDimension(R.dimen.focus_ring_width)
-    val ringInsetPx = resources.getDimension(R.dimen.focus_ring_inset)
-    val ringRadiusPx = resources.getDimension(R.dimen.focus_ring_radius)
+    val ringWidthPx = with(density) { 2.5.dp.toPx() }
+    val ringGapPx = with(density) { 2.dp.toPx() }
+    val ringInsetPx = ringGapPx + ringWidthPx
+    val ringRadiusPx = with(density) { (cornerDp + 2.dp).toPx() }
     val stackInsetPx = resources.getDimension(R.dimen.stack_inset)
     val stackHeightPx = resources.getDimension(R.dimen.stack_height)
     val stackGapPx = resources.getDimension(R.dimen.stack_gap)
     val thumbShape = when {
         isChannel -> channelShape
         !roundedCorners -> RectangleShape
-        else -> MaterialTheme.shapes.medium
+        else -> RoundedCornerShape(cornerDp)
     }
 
     val thumbnailUrl = remember(video.videoId, video.cardImageUrl, video.altCardImageUrl, thumbQuality) {
@@ -219,6 +239,9 @@ fun VideoCard(
         .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
         .onFocusChanged { state ->
             focused = state.isFocused
+            if (state.isFocused && dominantColor != Color.Transparent) {
+                onDominantColor?.invoke(dominantColor)
+            }
             onFocusChanged(state.isFocused)
         }
         .combinedClickable(
@@ -259,7 +282,7 @@ fun VideoCard(
                 val top = thumbnailTopPx - ringInsetPx + half
                 val right = widthPx + ringInsetPx - half
                 val bottom = thumbnailTopPx + thumbHeightPx + ringInsetPx - half
-                val radius = if (isChannel) (right - left) / 2f else (ringRadiusPx - half).coerceAtLeast(0f)
+                val radius = if (isChannel) (right - left) / 2f else ringRadiusPx
                 drawRoundRect(
                     color = colorScheme.inverseSurface.copy(alpha = ringAlpha),
                     topLeft = Offset(left, top),
@@ -267,6 +290,16 @@ fun VideoCard(
                     cornerRadius = CornerRadius(radius, radius),
                     style = Stroke(width = ringWidthPx)
                 )
+                if (!isOled) {
+                    val hairline = 1.dp.toPx()
+                    drawRoundRect(
+                        color = colorScheme.primary.copy(alpha = 0.35f * ringAlpha),
+                        topLeft = Offset(-ringInsetPx, thumbnailTopPx - ringInsetPx),
+                        size = Size((widthPx + ringInsetPx * 2).coerceAtLeast(0f), (thumbHeightPx + ringInsetPx * 2).coerceAtLeast(0f)),
+                        cornerRadius = CornerRadius(radius + hairline, radius + hairline),
+                        style = Stroke(width = hairline)
+                    )
+                }
             }
         }
         .then(modifier)
@@ -289,7 +322,13 @@ fun VideoCard(
                     kind = kind,
                     onStackColor = { color -> stackColor = Color(color) },
                     onReady = onImageReady,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    onDominantColor = { color ->
+                        dominantColor = color
+                        if (focused) {
+                            onDominantColor?.invoke(color)
+                        }
+                    }
                 )
             }
 
@@ -302,21 +341,29 @@ fun VideoCard(
             }
 
             if (isTab) {
+                val tabBg by animateColorAsState(
+                    targetValue = if (focused) colorScheme.primaryContainer else colorScheme.surfaceContainerHigh,
+                    animationSpec = motionScheme.fastEffectsSpec(),
+                    label = "tabTileBg"
+                )
+                val tabFg = if (focused) colorScheme.onPrimaryContainer else colorScheme.onSurface
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .background(tabBg, MaterialTheme.shapes.largeIncreased)
                         .padding(dimenDp(R.dimen.tab_tile_padding))
                 ) {
                     Image(
                         painter = painterResource(com.campsite1191.cove.ui.components.CoveIcons.forChannelTab(video.channelTab)),
                         contentDescription = null,
-                        colorFilter = ColorFilter.tint(colorScheme.onSurface),
+                        colorFilter = ColorFilter.tint(tabFg),
                         modifier = Modifier.size(dimenDp(R.dimen.tab_tile_icon))
                     )
                     Spacer(Modifier.weight(1f))
                     Text(
                         text = video.title ?: "",
                         style = MaterialTheme.typography.titleSmall,
+                        color = tabFg,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -325,6 +372,22 @@ fun VideoCard(
 
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 if (!isChannel && !isTab && !badge.isNullOrEmpty()) {
+                    val badgeBg = if (badgeHighlighted) colorScheme.error else colorScheme.surfaceContainerLowest.copy(alpha = 0.84f)
+                    val badgeFg = if (badgeHighlighted) colorScheme.onError else colorScheme.onSurface
+                    val liveDotAlpha = if (video.isLive && focused) {
+                        val pulse = rememberInfiniteTransition(label = "liveDot")
+                        pulse.animateFloat(
+                            initialValue = 1f,
+                            targetValue = 0.35f,
+                            animationSpec = infiniteRepeatable(
+                                animation = tween(700, easing = LinearEasing),
+                                repeatMode = RepeatMode.Reverse
+                            ),
+                            label = "liveDotAlpha"
+                        ).value
+                    } else {
+                        1f
+                    }
                     Row(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
@@ -332,17 +395,32 @@ fun VideoCard(
                                 end = dimenDp(R.dimen.duration_margin),
                                 bottom = dimenDp(R.dimen.duration_margin)
                             )
-                            .clip(MaterialTheme.shapes.extraSmall)
-                            .background(if (badgeHighlighted) colorScheme.error else colorScheme.scrim.copy(alpha = 0.6f))
+                            .clip(CircleShape)
+                            .background(badgeBg)
+                            .then(
+                                if (!badgeHighlighted) {
+                                    Modifier.border(0.75.dp, colorScheme.outlineVariant.copy(alpha = 0.5f), CircleShape)
+                                } else {
+                                    Modifier
+                                }
+                            )
                             .height(dimenDp(R.dimen.badge_height))
-                            .padding(horizontal = dimenDp(R.dimen.badge_padding_h)),
+                            .padding(horizontal = 7.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (isPlaylist) {
+                        if (video.isLive) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(end = 4.dp)
+                                    .size(5.dp)
+                                    .clip(CircleShape)
+                                    .background(badgeFg.copy(alpha = liveDotAlpha))
+                            )
+                        } else if (isPlaylist) {
                             Image(
                                 painter = painterResource(R.drawable.ic_playlist_play),
                                 contentDescription = null,
-                                colorFilter = ColorFilter.tint(colorScheme.onError),
+                                colorFilter = ColorFilter.tint(badgeFg),
                                 modifier = Modifier
                                     .padding(end = dimenDp(R.dimen.badge_padding_h))
                                     .size(dimenDp(R.dimen.badge_icon_size))
@@ -350,8 +428,8 @@ fun VideoCard(
                         }
                         Text(
                             text = badge,
-                            style = MaterialTheme.typography.labelMediumEmphasized,
-                            color = colorScheme.onError
+                            style = MaterialTheme.typography.labelMediumEmphasized.tabularNumerals(),
+                            color = badgeFg
                         )
                     }
                 }
@@ -361,13 +439,16 @@ fun VideoCard(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
-                            .height(dimenDp(R.dimen.resume_bar_height))
-                            .background(colorScheme.outline)
+                            .padding(horizontal = 8.dp, vertical = 6.dp)
+                            .height(4.dp)
+                            .clip(CircleShape)
+                            .background(colorScheme.surfaceContainerHighest.copy(alpha = 0.75f))
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth(progress)
                                 .fillMaxHeight()
+                                .clip(CircleShape)
                                 .background(colorScheme.primary)
                         )
                     }
@@ -391,7 +472,8 @@ fun VideoCard(
             ) {
                 Text(
                     text = titleText,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = if (focused) MaterialTheme.typography.titleSmallEmphasized else MaterialTheme.typography.titleSmall,
+                    color = if (focused) colorScheme.onSurface else colorScheme.onSurface.copy(alpha = 0.90f),
                     textAlign = textAlign,
                     minLines = titleLines,
                     maxLines = titleLines,

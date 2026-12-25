@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -27,6 +28,8 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.ui.components.Theme
 import com.campsite1191.cove.ui.components.VideoCardView
 import com.campsite1191.cove.util.ImageRefresh
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 internal object CardThumbnails {
     private val SIZE_BUCKETS = intArrayOf(360, 720, 1080, 1440, 1920, 2560)
@@ -63,7 +66,8 @@ internal fun CardThumbnail(
     kind: Int,
     onStackColor: ((Int) -> Unit)?,
     onReady: (() -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onDominantColor: ((Color) -> Unit)? = null
 ) {
     if (kind == VideoCardView.KIND_TAB) {
         return
@@ -132,24 +136,31 @@ internal fun CardThumbnail(
                     readyReported = true
                     onReady?.invoke()
                 }
-                onStackColor?.let { callback ->
+                if (onStackColor != null || onDominantColor != null) {
                     val imageBitmap = current.result.image.toBitmap()
-                    val bitmap = if (imageBitmap.config == android.graphics.Bitmap.Config.HARDWARE) {
-                        imageBitmap.copy(android.graphics.Bitmap.Config.ARGB_8888, false)
-                    } else {
-                        imageBitmap
+                    val sampled = withContext(Dispatchers.Default) {
+                        val bitmap = if (imageBitmap.config == android.graphics.Bitmap.Config.HARDWARE) {
+                            imageBitmap.copy(android.graphics.Bitmap.Config.ARGB_8888, false)
+                        } else {
+                            imageBitmap
+                        }
+                        if (bitmap != null && !bitmap.isRecycled) {
+                            val pixel = bitmap.scale(1, 1)
+                            pixel[0, 0]
+                        } else {
+                            null
+                        }
                     }
-                    if (bitmap != null && !bitmap.isRecycled) {
-                        val pixel = bitmap.scale(1, 1)
-                        val color = pixel[0, 0]
+                    if (sampled != null) {
                         val darken = 0.6f
-                        callback(
+                        onStackColor?.invoke(
                             android.graphics.Color.rgb(
-                                (android.graphics.Color.red(color) * darken).toInt(),
-                                (android.graphics.Color.green(color) * darken).toInt(),
-                                (android.graphics.Color.blue(color) * darken).toInt()
+                                (android.graphics.Color.red(sampled) * darken).toInt(),
+                                (android.graphics.Color.green(sampled) * darken).toInt(),
+                                (android.graphics.Color.blue(sampled) * darken).toInt()
                             )
                         )
+                        onDominantColor?.invoke(Color(sampled))
                     }
                 }
                 ImageRefresh.onShown(context, current.result.request.data, version, current.result.dataSource) {

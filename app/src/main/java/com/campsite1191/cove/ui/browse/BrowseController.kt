@@ -13,6 +13,9 @@ import android.view.ViewGroup
 import android.view.ViewParent
 import android.widget.FrameLayout
 import android.widget.ProgressBar
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.res.getDrawableOrThrow
 import androidx.recyclerview.widget.RecyclerView
@@ -46,6 +49,7 @@ import com.campsite1191.cove.presenter.SplashPresenter
 import com.campsite1191.cove.presenter.YTSignInPresenter
 import com.campsite1191.cove.presenter.dialogs.QuickTogglePresenter
 import com.campsite1191.cove.ui.components.ColorScheme
+import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.Rtl
 import com.campsite1191.cove.ui.components.Spinner
 import com.campsite1191.cove.ui.components.StatePage
@@ -55,6 +59,7 @@ import com.campsite1191.cove.ui.components.ShellController
 import com.campsite1191.cove.ui.components.ShellHost
 import com.campsite1191.cove.ui.components.ShellSection
 import com.campsite1191.cove.ui.components.ShellState
+import com.campsite1191.cove.ui.components.ambientBackdropGlow
 import com.campsite1191.cove.ui.components.setBrowseShellContent
 import com.campsite1191.cove.ui.widgets.time.CornerClocksUpdater
 import com.campsite1191.cove.util.SimpleEditDialog
@@ -237,19 +242,35 @@ class BrowseController(context: Context) :
                 marginEnd = res.getDimensionPixelSize(R.dimen.grid_end_margin)
             }
         }
-        val spinner = ProgressBar(requireContext(), null, android.R.attr.progressBarStyleLarge).apply {
+        val spinner = Spinner.createView(requireContext(), contained = false).apply {
             id = R.id.browse_progress
             visibility = View.GONE
-            val size = res.getDimensionPixelSize(R.dimen.spinner_size)
-            layoutParams = FrameLayout.LayoutParams(size, size, android.view.Gravity.CENTER)
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.CENTER
+            )
         }
         progress = spinner
-        Spinner.apply(spinner)
         progressWrapper.addView(spinner)
         root.addView(progressWrapper)
         clockUpdater = CornerClocksUpdater(requireContext())
 
         shellState = ShellState()
+        val ambientBackdrop = ComposeView(requireContext()).apply {
+            isFocusable = false
+            isFocusableInTouchMode = false
+            setContent {
+                CoveTheme {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .ambientBackdropGlow(shellState.ambientColor)
+                    )
+                }
+            }
+        }
+        root.addView(ambientBackdrop, 0, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         shellController = ShellController()
         shellView = ComposeView(requireContext())
         shellView.setBrowseShellContent(shellController, shellState, this, clockUpdater)
@@ -964,11 +985,21 @@ class BrowseController(context: Context) :
             BrowseSection.TYPE_ROW -> return ComposeRowsSection(context, presenter).apply {
                 shelfHeaderInTopBar = true
                 tileSizeScale = if (section.id == MediaGroup.TYPE_HOME) HOME_ROWS_TILE_SCALE else 1f
+                onAmbientColorChanged = { color ->
+                    if (shellStateBacking != null) {
+                        shellState.ambientColor = color
+                    }
+                }
             }
 
             BrowseSection.TYPE_GRID -> {
                 val grid = GridView(context, presenter)
                 grid.updateMessage(section.message)
+                grid.onAmbientColorChanged = { color ->
+                    if (shellStateBacking != null) {
+                        shellState.ambientColor = color
+                    }
+                }
                 return grid
             }
 

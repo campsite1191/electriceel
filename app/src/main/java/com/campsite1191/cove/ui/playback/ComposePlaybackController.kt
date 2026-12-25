@@ -38,6 +38,7 @@ import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedLi
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
 import com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
 import com.campsite1191.cove.ui.components.ColorScheme
+import com.campsite1191.cove.ui.components.ExpressiveSpinnerView
 import com.campsite1191.cove.ui.components.Spinner
 import com.campsite1191.cove.ui.components.Theme
 import com.campsite1191.cove.util.RowContinuation
@@ -873,7 +874,7 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
 
         for (i in 0 until root.childCount) {
             val child = root.getChildAt(i)
-            if (child is ProgressBar) {
+            if (child is ExpressiveSpinnerView || child is ProgressBar) {
                 child.translationX = shift
             }
         }

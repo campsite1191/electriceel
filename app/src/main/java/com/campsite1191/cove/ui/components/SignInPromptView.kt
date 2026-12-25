@@ -128,7 +128,7 @@ private fun SignInPromptContent(
         verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)
     ) {
         Surface(
-            shape = MaterialShapes.Circle.toShape(),
+            shape = MaterialShapes.Cookie7Sided.toShape(),
             color = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
         ) {

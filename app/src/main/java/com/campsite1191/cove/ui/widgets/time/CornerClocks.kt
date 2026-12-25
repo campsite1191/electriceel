@@ -19,11 +19,12 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.style.TextAlign
 import com.campsite1191.cove.R
-import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 import com.campsite1191.cove.manager.TickleManager
+import com.campsite1191.cove.ui.components.CoveTheme
+import com.campsite1191.cove.ui.components.tabularNumerals
 import com.campsite1191.cove.util.helpers.DateHelper
 import com.campsite1191.cove.view.PlaybackView
 
@@ -38,8 +39,8 @@ fun CornerClocks(clocks: CornerClocksUpdater) {
         if (clocks.showClock) {
             Text(
                 clocks.timeText,
-                style = MaterialTheme.typography.titleMedium,
-                color = Color.White,
+                style = MaterialTheme.typography.titleMedium.tabularNumerals(),
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.End
             )
         }
@@ -47,8 +48,8 @@ fun CornerClocks(clocks: CornerClocksUpdater) {
             clocks.endingText?.let { ending ->
                 Text(
                     ending,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.White,
+                    style = MaterialTheme.typography.labelMedium.tabularNumerals(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.End
                 )
             }
@@ -67,7 +68,7 @@ fun TitleClocks(clocks: CornerClocksUpdater, textColor: Color) {
         if (clocks.showClock) {
             Text(
                 clocks.timeText,
-                style = MaterialTheme.typography.titleLargeEmphasized,
+                style = MaterialTheme.typography.titleLargeEmphasized.tabularNumerals(),
                 color = textColor,
                 textAlign = TextAlign.End
             )
@@ -76,8 +77,8 @@ fun TitleClocks(clocks: CornerClocksUpdater, textColor: Color) {
             Spacer(Modifier.height(dimensionResource(R.dimen.clock_date_gap)))
             Text(
                 clocks.dateText,
-                style = MaterialTheme.typography.labelLargeEmphasized,
-                color = textColor,
+                style = MaterialTheme.typography.labelLargeEmphasized.tabularNumerals(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.End
             )
         }
@@ -86,12 +87,12 @@ fun TitleClocks(clocks: CornerClocksUpdater, textColor: Color) {
 
 /** Sets the corner clocks content. For the Java side (PlaybackController), which owns the prefs. */
 fun ComposeView.setCornerClocksContent(clocks: CornerClocksUpdater) {
-    setContent { CornerClocks(clocks) }
+    setContent { CoveTheme { CornerClocks(clocks) } }
 }
 
 /** Sets the title clocks content. For the Java side, which owns the prefs and theme color. */
 fun ComposeView.setTitleClocksContent(clocks: CornerClocksUpdater, textColor: Int) {
-    setContent { TitleClocks(clocks, Color(textColor)) }
+    setContent { CoveTheme { TitleClocks(clocks, Color(textColor)) } }
 }
 
 /**
